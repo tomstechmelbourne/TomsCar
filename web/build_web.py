@@ -182,6 +182,13 @@ body.lp-on #scene{{display:none}}
 #ui{{z-index:1}}
 #tcmap .leaflet-container{{background:#0b1620}}
 body.map-on #tcmap{{display:block}}
+/* 0.9.16 (#156): sun mode — stronger contrast, solid panels, bolder text; colours ease over 0.5 s, nothing moves */
+#tcmap{{transition:filter .5s ease}}
+html.sun #tcmap{{filter:contrast(1.28) saturate(1.15) brightness(1.06)}}
+#ui .pnl{{transition:background-color .5s ease,box-shadow .5s ease}}
+html.sun #ui .pnl,html.sun #ui .jbpill{{background:rgba(2,12,20,.97)!important;box-shadow:0 0 0 2px rgba(255,255,255,.55)!important}}
+html.sun #ui{{text-shadow:0 1px 2px rgba(0,0,0,.85)}}
+html.sun #ui .lbl{{color:#FFFFFF!important}}
 body.map-on #scene,body.map-on #lp{{display:none!important}}
 #tcmap .leaflet-control-attribution{{font-size:9px;background:rgba(0,0,0,.35);color:#aab}}
 #tcmap .leaflet-control-attribution a{{color:#ccd}}

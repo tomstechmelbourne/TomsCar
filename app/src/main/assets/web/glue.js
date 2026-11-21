@@ -28,6 +28,8 @@
       stage.style.height = vh + "px";
       stage.style.transform = "scale(" + s + ")";
       window.__stageScale = s;
+      window.__stageW = vw;
+      window.__stageH = vh;
       if (window.__ui) window.__ui.setState({ narrow: true, live: Object.assign({}, live, { vw, vh: Math.round(vh) }) });
     } else {
       const s = w / h >= 1280 / 720 ? h / 720 : w / 1280;
@@ -35,6 +37,8 @@
       stage.style.height = h / s + "px";
       stage.style.transform = "scale(" + s + ")";
       window.__stageScale = s;
+      window.__stageW = w / s;
+      window.__stageH = h / s;
       if (window.__ui) window.__ui.setState({ narrow: false });
     }
   };
@@ -802,6 +806,13 @@
     } catch (e) {
       return;
     }
+    if (d.lat != null && d.still) {
+      if (!stillAt) stillAt = { lat: d.lat, lon: d.lon };
+      d.lat = stillAt.lat;
+      d.lon = stillAt.lon;
+      d.speed = 0;
+      d.gpsSpeed = 0;
+    } else if (d.lat != null && (d.speed || 0) >= 5) stillAt = null;
     const patch = Object.assign({}, d, tripUpdate(d));
     if (d.lat != null && d.lon != null && !gpsStart && !(d.speed > 8)) gpsStart = { lat: d.lat, lon: d.lon, name: "" };
     if (gpsStart && !gpsStart.name && live.place && live.place.suburb) gpsStart.name = live.place.suburb;
@@ -816,13 +827,13 @@
     if (window.NAV && d.lat != null && d.fix !== lastFix) {
       lastFix = d.fix;
       try {
-        window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing });
+        window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing, still: !!d.still });
       } catch (e) {
         console.log("NAV " + e);
       }
     }
   };
-  let lastFix = -1;
+  let lastFix = -1, stillAt = null;
   window.__liveLL = () => live.lat != null ? [live.lat, live.lon] : null;
   window.__liveSpd = () => live.speed || 0;
   window.tcApps = (a) => {

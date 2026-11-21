@@ -199,7 +199,13 @@
   const pin = (ll, html, z) => Lf.marker(ll, { icon: Lf.divIcon({ className: '', html, iconSize: [0, 0] }), keyboard: false, zIndexOffset: z || 0 });
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dot = (bg, inner, label, logo) => '<div style="transform:translate(-13px,-13px);display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="min-width:26px;height:26px;border-radius:13px;box-sizing:border-box;padding:0 4px;background:' + bg + ';border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);color:#fff;font:800 13px Overpass,sans-serif;display:flex;align-items:center;justify-content:center">' + inner + '</span>' + (label ? '<span style="display:flex;align-items:center;gap:4px;font:700 12px Overpass,sans-serif;color:#10202c;background:rgba(255,255,255,.94);padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)">' + (logo ? '<img src="' + logo + '" style="width:16px;height:16px;border-radius:3px">' : '') + esc(label) + '</span>' : '') + '</div>';
-  const arrowIco = (brg) => Lf.divIcon({ className: '', iconSize: [0, 0], html: '<div style="transform:translate(-22px,-22px) rotate(' + Math.round(brg || 0) + 'deg);width:44px;height:44px"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="rgba(47,208,245,0.18)"/><path d="M22 6l11 28-11-6-11 6z" fill="#FBB040" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg></div>' });
+  // 0.9.16 (#152): own icon set in a HERE-like style — 2 colour sets (Cài Đặt › Bản Đồ › Kiểu icon)
+  const IC = () => NAV.cfg.icons === 'orange' ? { car: '#F29A1A', halo: '251,176,64', start: '#F29A1A', dest: '#E0482F', stop: '#F29A1A', stopT: '#B36A00' } : { car: '#1E6FD9', halo: '43,123,228', start: '#1E6FD9', dest: '#1E6FD9', stop: '#1E6FD9', stopT: '#1E6FD9' };
+  const lab = (label, logo) => label ? '<span style="display:flex;align-items:center;gap:4px;font:700 12px Overpass,sans-serif;color:#10202c;background:rgba(255,255,255,.94);padding:2px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.25)">' + (logo ? '<img src="' + logo + '" style="width:16px;height:16px;border-radius:3px">' : '') + esc(label) + '</span>' : '';
+  const startDot = (label) => { const c = IC(); return '<div style="transform:translate(-10px,-10px);display:flex;align-items:center;gap:5px;white-space:nowrap"><svg width="20" height="20" viewBox="0 0 20 20" style="flex-shrink:0"><circle cx="10" cy="10" r="9" fill="#fff"/><circle cx="10" cy="10" r="6" fill="' + c.start + '"/></svg>' + lab(label) + '</div>'; };
+  const destPin = (label, logo) => { const c = IC(); return '<div style="transform:translate(-17px,-44px);display:flex;align-items:flex-start;gap:4px;white-space:nowrap"><svg width="34" height="44" viewBox="-17 -44 34 44" style="flex-shrink:0"><path d="M0,0 C-4,-10 -15,-17 -15,-28 A15,15 0 1 1 15,-28 C15,-17 4,-10 0,0 Z" fill="' + c.dest + '" stroke="#fff" stroke-width="3"/><path d="M-5,-36 L-5,-20 M-5,-36 L7,-32 L-5,-28 Z" stroke="#fff" stroke-width="2.4" fill="#fff" stroke-linejoin="round"/></svg>' + '<span style="margin-top:6px">' + lab(label, logo) + '</span></div>'; };
+  const stopPin = (n, label, logo, hot) => { const c = IC(); return '<div style="transform:translate(-13px,-34px);display:flex;align-items:flex-start;gap:4px;white-space:nowrap"><svg width="26" height="34" viewBox="-13 -34 26 34" style="flex-shrink:0"><path d="M0,0 C-3,-8 -11,-13 -11,-22 A11,11 0 1 1 11,-22 C11,-13 3,-8 0,0 Z" fill="' + (hot ? c.stop : '#fff') + '" stroke="' + (hot ? '#fff' : c.stop) + '" stroke-width="3"/><text x="0" y="-18" text-anchor="middle" font-family="Overpass,sans-serif" font-size="12" font-weight="800" fill="' + (hot ? '#fff' : c.stopT) + '">' + esc(n) + '</text></svg><span style="margin-top:4px">' + lab(label, logo) + '</span></div>'; };
+  const arrowIco = (brg) => { const c = IC(), r = Math.round(18 + Math.min(14, (Car.acc || 10) / 3)); return Lf.divIcon({ className: '', iconSize: [0, 0], html: '<div style="transform:translate(-32px,-32px);width:64px;height:64px;position:relative;pointer-events:none"><svg width="64" height="64" viewBox="0 0 64 64" style="position:absolute;inset:0"><circle cx="32" cy="32" r="' + r + '" fill="rgba(' + c.halo + ',0.2)"/></svg><svg width="64" height="64" viewBox="0 0 64 64" style="position:absolute;inset:0;transform:rotate(' + Math.round(brg || 0) + 'deg)"><path d="M32 13 L45 47 L32 39 L19 47 Z" fill="' + c.car + '" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></div>' }); };
 
   // o = { show, night, style, bright, van, brg, spd, drive, padL, rt:{sig,pts,stops,color}, places:[{lat,lon,name,logo}], park }
   NAV.sync = (o) => {
@@ -237,7 +243,8 @@
         routeC = Lf.polyline(R.pts, { color: '#0b5f7a', weight: 12, opacity: 0.9, lineCap: 'round' }).addTo(map);
         routeL = Lf.polyline(R.pts, { color: '#2fd0f5', weight: 7, opacity: 1, lineCap: 'round' }).addTo(map);
         const wps = S.wps || [];
-        wps.forEach((w, i) => { if (i === 0) return; const last = i === wps.length - 1; marks.push(pin([w.lat, w.lon], dot(last ? '#D0202E' : '#F28A1A', last ? '⚑' : String(i), w.name, w.logo), 500).addTo(map)); });
+        wps.forEach((w, i) => { if (i === 0) { marks.push(pin([w.lat, w.lon], startDot(''), 300).addTo(map)); return; } const last = i === wps.length - 1; marks.push(pin([w.lat, w.lon], last ? destPin(w.name, w.logo) : stopPin(String(i), w.name, w.logo, false), 500).addTo(map)); });
+        if (!wps.length && R.pts.length) marks.push(pin(R.pts[0], startDot(''), 300).addTo(map));
       } else if (o.rt && o.rt.pts && o.rt.pts.length > 1) {
         routeC = Lf.polyline(o.rt.pts, { color: '#5a3200', weight: 11, opacity: 0.7, lineCap: 'round' }).addTo(map);
         routeL = Lf.polyline(o.rt.pts, { color: '#FF8A1F', weight: 6, opacity: 1, lineCap: 'round' }).addTo(map);
@@ -248,21 +255,23 @@
           if (!ll) return;
           if (s.id) STOPPOS[s.id] = ll;
           const lab = s.start || s.end || s.next || zoomed ? s.short : '';
-          marks.push(pin(ll, dot(s.start ? '#14A05A' : s.end ? '#D0202E' : s.next ? '#FBB040' : '#F28A1A', s.start ? '●' : s.end ? '⚑' : String(s.n || ''), lab, s.logo), s.start || s.end ? 600 : s.next ? 500 : 400).on('click', () => { if (s.id && window.__ui) window.__ui.setState({ dlg: 'stop', stopId: s.id }); }).addTo(map)); });
+          marks.push(pin(ll, s.start ? startDot(lab) : s.end ? destPin(lab, s.logo) : stopPin(String(s.n || ''), lab, s.logo, !!s.next), s.start || s.end ? 600 : s.next ? 500 : 400).on('click', () => { if (s.id && window.__ui) window.__ui.setState({ dlg: 'stop', stopId: s.id }); }).addTo(map)); });
         (o.rt.towns || []).forEach((t) => { if (!zoomed && !t.big) return; marks.push(pin([t.lat, t.lon], '<div style="transform:translate(-50%,-50%);font:700 12px Overpass,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;pointer-events:none">' + t.name + '</div>', 50).addTo(map)); });
       }
       if (S.preview && S.preview.pts && S.preview.pts.length > 1) {
         trailL = Lf.polyline(S.preview.pts, { color: '#2fd0f5', weight: 6, opacity: 0.95 }).addTo(map);
-        marks.push(pin(S.preview.pts[0], dot('#14A05A', '●', ''), 300).addTo(map));
-        marks.push(pin(S.preview.pts[S.preview.pts.length - 1], dot('#D0202E', '⚑', ''), 300).addTo(map));
+        marks.push(pin(S.preview.pts[0], startDot(''), 300).addTo(map));
+        marks.push(pin(S.preview.pts[S.preview.pts.length - 1], destPin(''), 300).addTo(map));
       }
       (o.places || []).forEach((p) => marks.push(pin([p.lat, p.lon], dot('#F28A1A', p.icon || '', p.name, p.logo), 100).on('click', () => { if (NAV.onPlaceClick) NAV.onPlaceClick(p); }).addTo(map)));
       if (o.park) marks.push(pin([o.park.lat, o.park.lon], dot('#2f6bf5', 'P', 'Xe đậu ở đây'), 200).addTo(map));
       const fs = (R ? 'n' + R.id + ':' + S.altPick : o.rt ? o.rt.sig : '') + (S.preview ? S.preview.t0 : '');
       if (fs && fs !== fittedSig && !S.active) { fittedSig = fs; setTimeout(NAV.fitAll, 80); }
     }
+    try { drawHz(); } catch (e) {}   // 0.9.16 (#157/#158)
     // the car: targets only — the animation loop moves the arrow and the map smoothly (#91)
-    lastVan = o.van || null; Car.spd = o.spd || 0; Car.drive = !!o.drive;
+    lastVan = o.van || null; Car.spd = o.spd || 0; Car.drive = !!o.drive; Car.acc = o.acc || Car.acc || 10;
+    if (NAV.cfg.icons !== Car.icSet) { Car.icSet = NAV.cfg.icons; lastSig = ''; lastIcoBrg = null; }
     if (o.van) {
       let tgt = o.van, brg = null;
       // 0.9.13 (#120/#124): like Google Maps / Waze — below 8 km/h the heading is held (a parked phone's GPS heading is noise);
@@ -542,7 +551,7 @@
     const AV = { toll: 'tollRoad', motorway: 'controlledAccessHighway', ferry: 'ferry' }, av = (avoid || []).map((x) => AV[x]).filter(Boolean);
     const u = HERE + '?transportMode=car&origin=' + ll(wps[0]) + (startBrg != null ? ';course=' + Math.round(startBrg) : '') + '&destination=' + ll(wps[wps.length - 1]) +
       wps.slice(1, -1).map((w) => '&via=' + ll(w)).join('') + '&return=polyline,summary,turnByTurnActions' + (wps.length === 2 ? '&alternatives=2' : '') +
-      (av.length ? '&avoid[features]=' + av.join(',') : '') + '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
+      (av.length ? '&avoid[features]=' + av.join(',') : '') + (NAV.cfg.avoidArea ? '&avoid[areas]=bbox:' + [NAV.cfg.avoidArea[1] - 0.03, NAV.cfg.avoidArea[0] - 0.03, NAV.cfg.avoidArea[1] + 0.03, NAV.cfg.avoidArea[0] + 0.03].map((x) => x.toFixed(4)).join(',') : '') + '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
     hereCount();
     return tfetch(u, 8000).then((r) => { if (!r.ok) throw new Error('here ' + r.status); return r.json(); }).then(hereToOsrm);
   };
@@ -596,8 +605,9 @@
     if (f.lat == null) return;
     NAV.st.fixAt = Date.now();
     NAV.recFix(f);
-    histTick(f); camTick(f);
+    if (!f.still) histTick(f); camTick(f);
     const S = NAV.st, R = S.route; if (!S.active || !R) return;
+    if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10;
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if ((spd0 >= 10 && (f.acc || 99) <= 35) || (S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30)) S.moved = true;
@@ -684,7 +694,7 @@
   let ses = null, slowSince = 0;
   const histTick = (f) => {
     if (NAV.cfg.histOff) return;
-    const p = [f.lat, f.lon], moving = (f.spd || 0) > 10;
+    const p = [f.lat, f.lon], moving = (f.spd || 0) > 10 && (f.acc || 99) <= 25;   // #154: only a precise fix counts as driving
     if (moving) {
       slowSince = 0;
       if (!ses) { const fromPark = H.park && dist([H.park.lat, H.park.lon], p) < 600; ses = { t0: Date.now(), from: fromPark ? { name: H.park.name, lat: H.park.lat, lon: H.park.lon } : { name: '', lat: p[0], lon: p[1] }, pts: [p], km: 0 }; if (!ses.from.name) { const s0 = ses; NAV.reverse(p).then((n) => { s0.from.name = n || 'Chỗ xuất phát'; }); } }
@@ -700,10 +710,14 @@
       const to = { name, lat: p[0], lon: p[1] };
       H.trips.unshift({ t0: s.t0, t1: Date.now(), from: s.from, to, km: +s.km.toFixed(1), pts: simplify(s.pts, 35) }); H.trips = H.trips.slice(0, 300);
       const k = pkey(p), pl = H.places[k] || { name, lat: p[0], lon: p[1], n: 0 }; pl.n++; pl.last = Date.now(); if (!pl.name || pl.name === 'Chỗ đậu xe') pl.name = name; H.places[k] = pl;
-      H.park = { lat: p[0], lon: p[1], t: Date.now(), name }; saveH(); redraw();
+      if ((NAV.cfg.parkMode || 'auto') === 'auto') H.park = { lat: p[0], lon: p[1], t: Date.now(), name };   // #154: only when set to auto
+      saveH(); redraw();
     };
     const h = nameFromHome(p); if (h) fin(h); else if (d) fin(d.name); else NAV.reverse(p).then((n) => fin(n || 'Chỗ đậu xe'));
   };
+  // 0.9.16 (#154): the P button + the close button on the parked-car card
+  NAV.parkHere = (p, name) => { if (!p) return; H.park = { lat: p[0], lon: p[1], t: Date.now(), name: name || nameFromHome(p) || '' }; saveH(); redraw(); if (!H.park.name) NAV.reverse(p).then((n) => { if (H.park) { H.park.name = n || 'Chỗ đậu xe'; saveH(); redraw(); } }); };
+  NAV.clearPark = () => { H.park = null; saveH(); redraw(); };
   NAV.clearHist = () => { H.places = {}; H.trips = []; H.park = null; saveH(); redraw(); };
   NAV.delTrip = (t0) => { H.trips = H.trips.filter((t) => t.t0 !== t0); saveH(); redraw(); };
   NAV.delPlace = (k) => { delete H.places[k]; saveH(); redraw(); };
@@ -759,4 +773,147 @@
       const v = { pts, km: Math.round(r0.distance / 1000), mins: Math.round(r0.duration / 60) }; LS.set(k, v); return v;
     }).catch(() => null);
   };
+
+  // ===================== 0.9.16 (#157 / #158): traffic + accidents + natural hazards =====================
+  // Sources: HERE Traffic v7 (Tom's HERE key), VicTraffic unplanned disruptions (Tom's own key), SA CFS incidents + CAP
+  // warnings, CFA incidents + Total Fire Ban, Bureau of Meteorology warnings. Fetched through the app (no CORS), only
+  // while needed, results kept in this phone only.
+  const HZ = NAV.hz = { inc: [], flow: [], warn: [], bom: [], tfb: false, at: {}, said: {}, banner: null, offer: null, ver: 0 };
+  const hcb = {};
+  const http = (url, headers) => new Promise((res) => {
+    if (!window.TCN) return res(null);
+    const id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); hcb[id] = res;
+    try { window.TCN.call('http', JSON.stringify({ id, url, headers: headers || {} })); } catch (e) { delete hcb[id]; return res(null); }
+    setTimeout(() => { if (hcb[id]) { delete hcb[id]; res(null); } }, 25000);
+  });
+  window.tcHttp = (j) => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; const f = hcb[o.id]; if (f) { delete hcb[o.id]; f(o.code >= 200 && o.code < 300 ? o.body : null); } } catch (e) {} };
+  const month = () => new Date().toISOString().slice(0, 7);
+  NAV.trafMonth = () => (LS.get('tc-trafcnt', {})[month()] || 0);
+  const trafCount = () => { const o = {}; o[month()] = NAV.trafMonth() + 1; LS.set('tc-trafcnt', o); };
+  const trafOk = () => !!(NAV.cfg.hereKey && NAV.cfg.trafficOn !== false && NAV.trafMonth() < 4800);   // free tier: 5,000 a month
+  const xmlItems = (txt, tag) => { const out = []; const re = new RegExp('<' + tag + '[\\s>][\\s\\S]*?</' + tag + '>', 'g'); let m; while ((m = re.exec(txt || ''))) out.push(m[0]); return out; };
+  const xv = (blk, tag) => { const m = new RegExp('<' + tag + '[^>]*>([\\s\\S]*?)</' + tag + '>').exec(blk || ''); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim() : ''; };
+  const KIND = {   // kind → [emoji, colour, Vietnamese name]
+    crash: ['💥', '#D6202A', 'Tai nạn'], works: ['🚧', '#F28A1A', 'Làm đường'], closed: ['⛔', '#B0161E', 'Chặn đường'], broke: ['🚗', '#C77700', 'Xe chết máy'],
+    flood: ['🌊', '#1E6FD9', 'Ngập nước'], hazard: ['⚠️', '#D98E00', 'Vật cản / nguy hiểm'], event: ['🎪', '#7A4BB5', 'Sự kiện'], jam: ['🐢', '#D6202A', 'Kẹt xe'],
+    fire: ['🔥', '#D6202A', 'Cháy'], storm: ['⛈', '#5B4BB5', 'Bão'], other: ['❗', '#5E7A8A', 'Sự cố'] };
+  const LEVEL = { advice: ['Lưu ý', '#E5B800'], watch: ['Theo dõi và hành động', '#F28A1A'], emergency: ['Khẩn cấp', '#D6202A'] };
+  const kindOf = (s) => { s = String(s || '').toLowerCase();
+    if (/collision|accident|crash/.test(s)) return 'crash'; if (/closure|closed|road ?block/.test(s)) return 'closed'; if (/breakdown|disabled vehicle/.test(s)) return 'broke';
+    if (/flood|water/.test(s)) return 'flood'; if (/roadwork|construction|maintenance|works/.test(s)) return 'works'; if (/fire|burn|smoke/.test(s)) return 'fire';
+    if (/storm|wind|weather|hail|cyclone/.test(s)) return 'storm'; if (/congestion|jam|queue/.test(s)) return 'jam'; if (/event|concert|sport|parade/.test(s)) return 'event';
+    if (/debris|hazard|animal|obstruction|damage|spill/.test(s)) return 'hazard'; return 'other'; };
+  const levelOf = (s) => { s = String(s || '').toLowerCase(); if (/emergency|extreme/.test(s)) return 'emergency'; if (/watch|act|severe/.test(s)) return 'watch'; if (/advice|moderate|minor|update/.test(s)) return 'advice'; return ''; };
+  const carLL = () => (window.__liveLL && window.__liveLL()) || null;
+  // what part of the map matters: the route ahead (≤ 25 km) while navigating, else 6 km around the car
+  const area = () => { const S = NAV.st, R = S.route, p = carLL(); let pts = [];
+    if (S.active && R && R.pts.length) { const a = S.along || 0; for (let i = S.idx || 0; i < R.pts.length; i++) { if (R.cum[i] - a > 25000) break; pts.push(R.pts[i]); } }
+    if (!pts.length && p) pts = [p]; if (!pts.length) return null;
+    let s = 90, n = -90, w = 180, e = -180; pts.forEach((q) => { s = Math.min(s, q[0]); n = Math.max(n, q[0]); w = Math.min(w, q[1]); e = Math.max(e, q[1]); });
+    const pad = pts.length === 1 ? 0.055 : 0.01; return { s: s - pad, n: n + pad, w: w - pad, e: e + pad };
+  };
+  const inBox = (q, b, m) => b && q[0] >= b.s - (m || 0) && q[0] <= b.n + (m || 0) && q[1] >= b.w - (m || 0) && q[1] <= b.e + (m || 0);
+  const nearRoute = (q, maxM) => { const S = NAV.st, R = S.route; if (!S.active || !R) return null; let best = 1e9, bi = 0;
+    const a = Math.max(0, (S.idx || 0) - 2), b = Math.min(R.pts.length - 1, (S.idx || 0) + 1500);
+    for (let i = a; i < b; i++) { const pr = segProj(q, R.pts[i], R.pts[i + 1]); if (pr.d < best) { best = pr.d; bi = i; } }
+    if (best > maxM) return null; return { off: best, ahead: R.cum[bi] - (S.along || 0) }; };
+  const stateOf = (q) => q && q[1] < 140.97 ? 'SA' : 'VIC';   // only the two states Tom drives in
+
+  const pollHere = () => { const b = area(); if (!b || !trafOk()) return;
+    const bb = 'bbox:' + [b.w, b.s, b.e, b.n].map((x) => x.toFixed(4)).join(','), k = '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
+    trafCount(); http('https://data.traffic.hereapi.com/v7/incidents?in=' + bb + '&locationReferencing=shape' + k).then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
+      const out = (j.results || []).map((r) => { const d = r.incidentDetails || {}, l = (((r.location || {}).shape || {}).links || [])[0], pt = l && l.points && l.points[0];
+        if (!pt) return null; const kd = d.roadClosed ? 'closed' : kindOf(d.type + ' ' + ((d.description || {}).value || ''));
+        return { id: 'h' + (d.id || pt.lat + ',' + pt.lng), src: 'HERE', kind: kd, lat: pt.lat, lon: pt.lng, text: (d.description || {}).value || '', crit: d.criticality || '' }; }).filter(Boolean);
+      HZ.inc = HZ.inc.filter((x) => x.src !== 'HERE').concat(out); HZ.ver++; check(); });
+    trafCount(); http('https://data.traffic.hereapi.com/v7/flow?in=' + bb + '&locationReferencing=shape&functionalClasses=1,2,3,4' + k).then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
+      const segs = []; (j.results || []).forEach((r) => { const jf = (r.currentFlow || {}).jamFactor || 0; if (jf < 4) return;
+        (((r.location || {}).shape || {}).links || []).forEach((l) => { const pts = (l.points || []).map((q) => [q.lat, q.lng]); if (pts.length > 1) segs.push({ jf, pts }); }); });
+      // only what lies on the route (or every jam near the car when not navigating)
+      HZ.flow = NAV.st.active ? segs.filter((g) => nearRoute(g.pts[Math.floor(g.pts.length / 2)], 25)) : segs.slice(0, 300); HZ.ver++; check(); });
+  };
+  const pollVic = () => { const key = NAV.cfg.vicKey; const p = carLL(); if (!key || NAV.cfg.trafficOn === false || (p && stateOf(p) !== 'VIC')) return;
+    http('https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500', { KeyID: key }).then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
+      const b = area(), out = [];
+      (j.features || []).forEach((f) => { const g = f.geometry || {}, pr = f.properties || {}; let c = g.coordinates; if (!c) return;
+        while (Array.isArray(c[0])) c = c[Math.floor(c.length / 2)]; const q = [c[1], c[0]]; if (b && !inBox(q, b, 0.05)) return;
+        const what = [pr.eventType, pr.eventSubType].filter(Boolean).join(' · ');
+        out.push({ id: 'v' + (pr.id || q.join(',')), src: 'VicTraffic', kind: kindOf(what + ' ' + (pr.impact && pr.impact.impactType || '')), lat: q[0], lon: q[1],
+          text: [what, pr.closedRoadName || pr.declaredRoadName, pr.description || (pr.impact && pr.impact.direction)].filter(Boolean).join(' — '), lanes: pr.numberLanesImpacted || '' }); });
+      HZ.inc = HZ.inc.filter((x) => x.src !== 'VicTraffic').concat(out); HZ.ver++; check(); });
+  };
+  const pollFire = () => { if (NAV.cfg.hazardOn === false) return;
+    http('https://cfs.geohub.sa.gov.au/server/rest/services/CFS_Incident_Read/CFS_Incidents/MapServer/0/query?where=1%3D1&outFields=*&f=geojson&outSR=4326').then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
+      const out = (j.features || []).map((f) => { const pr = f.properties || {}, c = (f.geometry || {}).coordinates; const lat = +(pr.lat || (c && c[1])), lon = +(pr.long || (c && c[0]));
+        if (!lat || !lon || /complete|safe/i.test(pr.status || '')) return null;
+        return { id: 'c' + (pr.id || lat + ',' + lon), src: 'CFS', kind: kindOf((pr.incident_name || '') + ' ' + (pr.icon || '') + ' ' + (pr.event || '')), lat, lon, text: [pr.incident_name, pr.name, pr.status].filter(Boolean).join(' — '), level: '' }; }).filter(Boolean);
+      HZ.warn = HZ.warn.filter((x) => x.src !== 'CFS').concat(out); HZ.ver++; check(); });
+    http('https://data.eso.sa.gov.au/prod/cfs/criimson/cfs_cap_incidents.xml').then((t) => { if (!t) return;
+      const out = []; xmlItems(t, 'info').forEach((blk) => { const circ = xv(blk, 'circle'), poly = xv(blk, 'polygon'); let lat = 0, lon = 0;
+        if (circ) { const a = circ.split(/[ ,]+/); lat = +a[0]; lon = +a[1]; } else if (poly) { const ps = poly.split(/\s+/).map((x) => x.split(',').map(Number)); lat = ps.reduce((s, x) => s + x[0], 0) / ps.length; lon = ps.reduce((s, x) => s + x[1], 0) / ps.length; }
+        if (!lat || !lon) return; const lv = levelOf(xv(blk, 'severity') + ' ' + xv(blk, 'headline') + ' ' + xv(blk, 'event'));
+        out.push({ id: 'cap' + lat.toFixed(3) + lon.toFixed(3) + xv(blk, 'event'), src: 'CFS', kind: kindOf(xv(blk, 'event') + ' ' + xv(blk, 'headline')), lat, lon, text: xv(blk, 'headline') || xv(blk, 'event'), level: lv || 'advice', advice: xv(blk, 'instruction').slice(0, 300) }); });
+      HZ.warn = HZ.warn.filter((x) => !(x.src === 'CFS' && x.id.indexOf('cap') === 0)).concat(out); HZ.ver++; check(); });
+    http('https://data.emergency.vic.gov.au/Show?pageId=getIncidentRSS').then((t) => { if (!t) return;
+      const out = []; xmlItems(t, 'item').forEach((blk) => { let lat = 0, lon = 0; const gp = xv(blk, 'georss:point'); if (gp) { const a = gp.split(/\s+/); lat = +a[0]; lon = +a[1]; } else { lat = +xv(blk, 'geo:lat'); lon = +xv(blk, 'geo:long'); }
+        if (!lat || !lon) return; const title = xv(blk, 'title'), desc = xv(blk, 'description');
+        out.push({ id: 'cfa' + lat.toFixed(4) + lon.toFixed(4), src: 'CFA', kind: kindOf(title + ' ' + desc), lat, lon, text: title + (desc ? ' — ' + desc.slice(0, 160) : ''), level: levelOf(title + ' ' + desc) }); });
+      HZ.warn = HZ.warn.filter((x) => x.src !== 'CFA').concat(out); HZ.ver++; check(); });
+    http('https://www.cfa.vic.gov.au/cfa/rssfeed/tfbfdrforecast_rss.xml').then((t) => { if (!t) return; const it = xmlItems(t, 'item')[0] || ''; const txt = (xv(it, 'title') + ' ' + xv(it, 'description')).toLowerCase();
+      HZ.tfb = /total fire ban/.test(txt) && !/no total fire ban|not .* total fire ban/.test(txt); HZ.ver++; redraw(); });
+    const st = stateOf(carLL());
+    http(st === 'SA' ? 'http://www.bom.gov.au/fwo/IDZ00057.warnings_sa.xml' : 'http://www.bom.gov.au/fwo/IDZ00059.warnings_vic.xml').then((t) => { if (!t) return;
+      HZ.bom = xmlItems(t, 'item').map((b) => ({ title: xv(b, 'title'), link: xv(b, 'link'), state: st })).filter((x) => x.title).slice(0, 20); HZ.ver++; check(); });
+  };
+  // ---- tell Tom: banner + Southern voice, once per thing; offers ----
+  const check = () => {
+    const p = carLL(), S = NAV.st;
+    if (NAV.cfg.trafficOn !== false && S.active) HZ.inc.forEach((x) => { const nr = nearRoute([x.lat, x.lon], 40); if (!nr || nr.ahead < 0 || nr.ahead > 2000 || HZ.said[x.id]) return;
+      HZ.said[x.id] = Date.now(); const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + ' ki lô mét').replace('.', ' phẩy ') : Math.round(nr.ahead / 50) * 50 + ' mét';
+      const nm = KIND[x.kind] ? KIND[x.kind][2].toLowerCase() : 'sự cố'; say(EN() ? 'Ahead ' + Math.round(nr.ahead) + ' metres: ' + x.kind : 'Phía trước ' + m + ' có ' + nm + (x.lanes ? ', chặn ' + x.lanes + ' làn' : ''));
+      HZ.banner = { kind: x.kind, text: (KIND[x.kind] || KIND.other)[2] + ' · ' + Math.round(nr.ahead) + ' m phía trước', sub: x.text, at: Date.now(), lvl: x.kind === 'closed' || x.kind === 'crash' ? 'watch' : 'advice' }; });
+    if (NAV.cfg.hazardOn !== false && p) HZ.warn.forEach((x) => { if (HZ.said[x.id] || !(x.level === 'watch' || x.level === 'emergency')) return;
+      const d = dist(p, [x.lat, x.lon]), nr = nearRoute([x.lat, x.lon], 3000); if (d > 20000 && !nr) return;
+      HZ.said[x.id] = Date.now(); const lv = LEVEL[x.level][0];
+      say(EN() ? 'Warning: ' + x.text : 'Cảnh báo ' + lv + ': ' + (KIND[x.kind] || KIND.other)[2].toLowerCase() + ' cách ' + Math.round(d / 1000) + ' ki lô mét');
+      HZ.banner = { kind: x.kind, text: '⚠ ' + lv + ': ' + x.text, sub: x.advice || '', at: Date.now(), lvl: x.level };
+      if (x.level === 'emergency' && nr && S.active) HZ.offer = { type: 'avoid', text: 'Cảnh báo Khẩn cấp nằm trên đường đi — tìm đường tránh?', area: [x.lat, x.lon], at: Date.now() }; });
+    if (NAV.cfg.hazardOn !== false) HZ.bom.forEach((b) => { const k = 'bom' + b.title; if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title)) return; HZ.said[k] = Date.now();
+      HZ.banner = { kind: kindOf(b.title), text: '⚠ BoM: ' + b.title, sub: '', at: Date.now(), lvl: 'watch' }; });
+    redraw();
+  };
+  // faster way while navigating (HERE knows the traffic): every 5 min, quietly ask for a new route; offer it if ≥ 5 min faster
+  const pollFaster = () => { const S = NAV.st, R = S.route, p = carLL(); if (!S.active || !R || !p || !trafOk() || S.rerouting || HZ.offer) return; if ((S.remain || 0) < 3000) return;
+    const passedLegs = R.steps.slice(0, S.next).filter((s) => s.wp).length, rest = S.wps.slice(1 + passedLegs); if (!rest.length) return;
+    NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, null).then((rs) => { const r0 = rs && rs[0]; if (!r0 || r0.src !== 'here' || !S.active) return;
+      const save = (S.remainDur || R.dur) - r0.dur; if (save < 300) return;
+      HZ.offer = { type: 'faster', mins: Math.round(save / 60), text: 'Có đường nhanh hơn ' + Math.round(save / 60) + ' phút — đổi không?', route: r0, wps: [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), at: Date.now() };
+      say(EN() ? 'A faster route saves ' + HZ.offer.mins + ' minutes. Say switch to take it.' : 'Có đường nhanh hơn ' + HZ.offer.mins + ' phút. Nói đổi để đổi đường.'); redraw(); }).catch(() => {});
+  };
+  NAV.hzAccept = () => { const o = HZ.offer, S = NAV.st; HZ.offer = null; if (!o || !S.active) return redraw();
+    if (o.type === 'faster' && o.route) { S.route = o.route; S.alts = [o.route]; S.wps = o.wps; S.idx = 0; S.along = null; S.said = {}; S.next = 1; fittedSig = ''; lastSig = ''; say(EN() ? 'Route changed' : 'Dạ, đã đổi đường'); }
+    else if (o.type === 'avoid' && o.area) { NAV.cfg.avoidArea = o.area; const p = carLL(); if (p) reroute(p, null); setTimeout(() => { NAV.cfg.avoidArea = null; }, 60000); }
+    redraw(); };
+  NAV.hzDismiss = () => { HZ.offer = null; redraw(); };
+  NAV.hzBannerX = () => { HZ.banner = null; redraw(); };
+  // timers: traffic every 4 min while driving / navigating; hazards every 5 min; faster-route check every 5 min
+  const due = (k, ms) => { const now = Date.now(); if (now - (HZ.at[k] || 0) < ms) return false; HZ.at[k] = now; return true; };
+  setInterval(() => { try { if (document.hidden) return; const S = NAV.st, moving = S.active || Car.drive;
+    if (moving && due('here', 240000)) pollHere(); if (moving && due('vic', 180000)) pollVic(); if (due('fire', 300000)) pollFire(); if (S.active && due('faster', 300000) && HZ.at.here) pollFaster();
+    if (HZ.banner && Date.now() - HZ.banner.at > (HZ.banner.lvl === 'emergency' ? 60000 : 12000)) { HZ.banner = null; redraw(); }
+  } catch (e) {} }, 15000);
+  setTimeout(() => { try { pollFire(); } catch (e) {} }, 8000);
+  NAV.hzPollNow = () => { HZ.at = {}; };
+  // ---- draw on the map (under every panel: the map has its own layer) ----
+  let hzMarks = [], hzLines = [], hzSig = '', hzMap = null;
+  const hzIco = (x) => { const k = KIND[x.kind] || KIND.other, lv = x.level && LEVEL[x.level]; const col = lv ? lv[1] : k[1];
+    return '<div style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + '</div>'; };
+  const drawHz = () => { if (!map) return; const sig = HZ.ver + ':' + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false); if (sig === hzSig && hzMap === map) return; hzSig = sig; hzMap = map;
+    hzMarks.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzLines.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzMarks = []; hzLines = [];
+    if (NAV.cfg.trafficOn !== false) { HZ.flow.slice(0, 250).forEach((g) => hzLines.push(Lf.polyline(g.pts, { color: g.jf >= 8 ? '#D6202A' : '#F28A1A', weight: 6, opacity: 0.95, lineCap: 'round' }).addTo(map)));
+      HZ.inc.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 150).on('click', () => toast((KIND[x.kind] || KIND.other)[2] + (x.text ? ': ' + x.text : '') + ' (' + x.src + ')')).addTo(map))); }
+    if (NAV.cfg.hazardOn !== false) HZ.warn.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 160).on('click', () => toast((x.level ? LEVEL[x.level][0] + ' · ' : '') + x.text + ' (' + x.src + ')')).addTo(map)));
+  };
+  NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
+
 })();

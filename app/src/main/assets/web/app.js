@@ -408,6 +408,13 @@ window.__AppComp = function() {
     odoOn: true,
     stateRules: true,
     spPanel: "a",
+    parkMode: "auto",
+    mapIcons: "blue",
+    sunAuto: true,
+    sunOn: false,
+    trafficOn: true,
+    hazardOn: true,
+    vicKey: "",
     spTol: 0,
     callSty: "big",
     awayHide: true,
@@ -711,7 +718,7 @@ window.__AppComp = function() {
     setS(k, v) {
       const n = Object.assign({}, this.state.set, { [k]: v });
       this.save({ set: n });
-      if (/^(musicApp|tts|hot|bubbleOn)/.test(k)) this.syncNative(n);
+      if (/^(musicApp|tts|hot|bubbleOn|vnVoice)/.test(k)) this.syncNative(n);
       if (k === "jbFollow" && v) tcn("media", "jbquery");
     }
     toast(t) {
@@ -719,9 +726,18 @@ window.__AppComp = function() {
     }
     // 0.9.13 (#125): the HERE key is pasted from the clipboard (Tom copies it in the HERE website)
     onClip(t) {
-      if (this.__clipFor !== "here") return;
+      const kind = this.__clipFor;
+      if (kind !== "here" && kind !== "vic") return;
       this.__clipFor = "";
       const k = String(t || "").trim();
+      if (kind === "vic") {
+        if (/^[A-Za-z0-9_-]{16,80}$/.test(k)) {
+          this.setS("vicKey", k);
+          if (window.NAV) window.NAV.hzPollNow();
+          this.toast("\u0110\xE3 l\u01B0u kh\xF3a VicTraffic");
+        } else this.toast(k ? "Ch\u1EEF v\u1EEBa ch\xE9p kh\xF4ng gi\u1ED1ng kh\xF3a VicTraffic \u2014 ch\xE9p l\u1EA1i r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a" : "B\u1ED9 nh\u1EDB t\u1EA1m \u0111ang tr\u1ED1ng \u2014 ch\xE9p kh\xF3a VicTraffic tr\u01B0\u1EDBc");
+        return;
+      }
       if (/^[A-Za-z0-9_-]{30,64}$/.test(k)) {
         this.setS("hereKey", k);
         this.toast("\u0110\xE3 l\u01B0u kh\xF3a HERE \u2014 chuy\u1EBFn sau t\xECm \u0111\u01B0\u1EDDng b\u1EB1ng HERE");
@@ -846,6 +862,7 @@ window.__AppComp = function() {
         aria: "T\u1ED1c \u0111\u1ED9 " + (lost ? "m\u1EA5t GPS" : spd + " km/g"),
         limShow: !!LM && !(est && !C.limitEst),
         limBottom: !!LM && !(est && !C.limitEst) && (C.spPanel || "a") === "off",
+        roadB: window.NAV && window.NAV.st.active && !nar && (S.scr === "home" || S.scr === "rt") ? 156 : 128,
         roadOn: (C.spPanel || "a") !== "off" && !!(zinfo[1] && !est),
         road: zinfo[1],
         lim: LM ? LM.v : "",
@@ -894,14 +911,65 @@ window.__AppComp = function() {
         cycle: () => self.setS("spPanel", sppK === "a" ? "b" : sppK === "b" ? "c" : "a")
       };
       const VS = window.__voiceState || {};
-      const tg = (k, label, hint) => ({ isToggle: true, label, hint, on: C[k] ? "true" : "false", trackBg: C[k] ? "#FBB040" : "#2B4252", knobX: C[k] ? 32 : 4, tick: C[k] ? "\u2713" : "", stateL: C[k] ? "M\u1EDF" : "T\u1EAFt", stateC: C[k] ? "#FFD08A" : "#8FC3D3", toggle: () => self.setS(k, !C[k]), rowTap: () => self.setS(k, !C[k]), rowCur: "pointer" });
+      const tg = (k, label, hint) => ({ isToggle: true, label, hint, on: C[k] ? "true" : "false", trackBg: C[k] ? "#FBB040" : "#2B4252", knobX: C[k] ? 32 : 4, tick: C[k] ? "\u2713" : "", stateL: C[k] ? "M\u1EDF" : "T\u1EAFt", stateC: C[k] ? "#FFD08A" : "#8FC3D3", toggle: () => {
+        self.setS(k, !C[k]);
+        self.preview(k, !C[k]);
+      }, rowTap: () => {
+        self.setS(k, !C[k]);
+        self.preview(k, !C[k]);
+      }, rowCur: "pointer" });
       const sld = (k, label, hint, min, max, def, unit) => {
         const v = C[k] != null ? C[k] : def;
-        return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value) };
+        const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
+        return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
       };
+      const PEEK = { spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+      self.preview = (k, v) => {
+        clearTimeout(self.__pvT);
+        if (k === "callSty" || k === "navBanner") {
+          self.setState({ pv: { k, at: Date.now() } });
+          self.__pvT = setTimeout(() => self.setState({ pv: null }), 4500);
+          return;
+        }
+        if (k === "idleLayout" || k === "idleEdge") {
+          self.setState({ idleOn: true, idleAt: Date.now(), pvIdle: true });
+          self.__pvT = setTimeout(() => {
+            if (self.state.pvIdle) self.setState({ idleOn: false, pvIdle: false });
+          }, 4500);
+          return;
+        }
+        if (PEEK[k]) {
+          self.setState({ scr: "home", peek: Date.now() });
+          self.__pvT = setTimeout(() => {
+            if (self.state.peek) self.setState({ scr: "settings", peek: 0 });
+          }, 4e3);
+          return;
+        }
+        if (k === "chimeVol") tcn("chime", JSON.stringify({ name: "chime_" + (C.chime || "soft"), vol: v, test: true }));
+        else if (/^(vnVoice|ttsRate|ttsPitch|ttsVoice)$/.test(k)) setTimeout(() => tcn("voice", "test"), 450);
+      };
+      if (!self.__peekOut && typeof document !== "undefined") {
+        self.__peekOut = 1;
+        document.addEventListener("pointerdown", (e) => {
+          const st2 = self.state;
+          if (st2.peek) {
+            e.stopPropagation();
+            e.preventDefault();
+            clearTimeout(self.__pvT);
+            self.setState({ scr: "settings", peek: 0 });
+          } else if (st2.pvIdle) {
+            e.stopPropagation();
+            clearTimeout(self.__pvT);
+            self.setState({ idleOn: false, pvIdle: false });
+          }
+        }, true);
+      }
       const ch = (k, label, hint, opts) => ({ isChoice: true, label, hint, opts: opts.map(([v, l]) => {
         const on = C[k] === v;
-        return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS(k, v) };
+        return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
+          self.setS(k, v);
+          self.preview(k, v);
+        } };
       }) });
       const stt = (label, hint, ok, okL, badL, actL, act) => ({ isStatus: true, label, hint, stL: ok ? "\u2713 " + okL : "\u26A0 " + badL, stC: ok ? "#7BD88F" : "#FFD08A", hasAct: !ok && !!actL, actL, act });
       const info = (label, hint, val) => ({ isInfo: true, label, hint, val });
@@ -952,6 +1020,8 @@ window.__AppComp = function() {
           ch("spSize", "C\u1EE1 s\u1ED1 t\u1ED1c \u0111\u1ED9", "", [["S", "Nh\u1ECF"], ["M", "V\u1EEBa"], ["L", "To"]]),
           tg("spRing", "V\xF2ng cung gi\u1EDBi h\u1EA1n quanh s\u1ED1", "G\u1EA7n ch\u1EA1m gi\u1EDBi h\u1EA1n th\xEC v\xF2ng g\u1EA7n k\xEDn"),
           tg("spAuto", "Ki\u1EC3u s\u1ED1 t\u1EF1 \u0111\u1ED5i theo giao di\u1EC7n", "Giao di\u1EC7n \xDAc \u2192 Bi\u1EC3n B\xE1o \xDAc, Synthwave \u2192 Neon\u2026"),
+          tg("sunAuto", "T\u1EF1 \u0111\u1ED5i khi n\u1EAFng g\u1EAFt", "C\u1EA3m bi\u1EBFn \xE1nh s\xE1ng c\u1EE7a \u0111i\u1EC7n tho\u1EA1i th\u1EA5y n\u1EAFng chi\u1EBFu th\u1EB3ng \u2192 t\u01B0\u01A1ng ph\u1EA3n cao, ch\u1EEF \u0111\u1EADm, b\u1EA3ng \u0111\u1EB7c; h\u1EBFt n\u1EAFng 30 gi\xE2y m\u1EDBi tr\u1EDF l\u1EA1i"),
+          tg("sunOn", "Ch\u1EBF \u0110\u1ED9 N\u1EAFng (b\u1EADt tay)", "B\u1EADt lu\xF4n, kh\xF4ng ch\u1EDD c\u1EA3m bi\u1EBFn \u2014 d\xF9ng khi \u0111i\u1EC7n tho\u1EA1i n\u1EB1m trong h\u1ED9c m\xE0 m\xE0n h\xECnh b\u1ECB n\u1EAFng"),
           tg("calm", "D\u1ECBu M\u1EAFt", "Xe ch\u1EA1y th\xEC n\u1EC1n \u0111\u1EE9ng y\xEAn, m\u1EDD v\xE0 t\u1ED1i h\u01A1n"),
           tg("rainFx", "Hi\u1EC7u \u1EE9ng m\u01B0a", "H\u1EA1t m\u01B0a li ti + gi\u1ECDt \u0111\u1ECDng tr\xEAn k\xEDnh; xe ch\u1EA1y t\u1EF1 t\u1EAFt"),
           ch("dimBottom", "\u0110\u1ED9 r\xF5 thanh d\u01B0\u1EDBi c\xF9ng", "Tr\u1EE3 l\xFD, nhi\u1EC7t m\xE1y, b\xECnh \u0111i\u1EC7n, \xF4 S\u1EAFp T\u1EDBi", dimOpts),
@@ -1036,6 +1106,19 @@ window.__AppComp = function() {
               self.toast("\u0110\xE3 xo\xE1 kh\xF3a HERE");
             } } : {}
           ),
+          tg("trafficOn", "K\u1EB9t xe, tai n\u1EA1n tr\xEAn b\u1EA3n \u0111\u1ED3", "\u0110\u01B0\u1EDDng \u0111\u1ED5i m\xE0u cam/\u0111\u1ECF khi ch\u1EADm/k\u1EB9t \xB7 bi\u1EC3u t\u01B0\u1EE3ng tai n\u1EA1n, l\xE0m \u0111\u01B0\u1EDDng, ch\u1EB7n \u0111\u01B0\u1EDDng \xB7 gi\u1ECDng b\xE1o tr\u01B0\u1EDBc \xB7 c\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n th\xEC h\u1ECFi"),
+          info("L\u01B0\u1EE3t HERE Traffic th\xE1ng n\xE0y", "Mi\u1EC5n ph\xED 5.000 l\u01B0\u1EE3t/th\xE1ng \u2014 app ch\u1EC9 h\u1ECFi khi \u0111ang ch\u1EA1y, 4 ph\xFAt/l\u1EA7n, t\u1EDBi 4.800 th\xEC t\u1EF1 ng\u01B0ng", (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + " / 5.000"),
+          Object.assign(
+            stt("Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)", C.vicKey ? "Kh\xF3a " + C.vicKey.slice(0, 4) + "\u2026" + C.vicKey.slice(-3) + " \xB7 tai n\u1EA1n, ch\u1EB7n \u0111\u01B0\u1EDDng, ng\u1EADp\u2026 tr\xEAn \u0111\u01B0\u1EDDng Victoria" : "\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF Data Exchange c\u1EE7a S\u1EDF Giao Th\xF4ng Victoria, ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a", !!C.vicKey, "\u0110ang d\xF9ng", "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
+              self.__clipFor = "vic";
+              tcn("clip", "");
+            }),
+            C.vicKey ? { hasAct: true, actL: "Xo\xE1 Kh\xF3a", act: () => {
+              self.setS("vicKey", "");
+              self.toast("\u0110\xE3 xo\xE1 kh\xF3a VicTraffic");
+            } } : {}
+          ),
+          tg("hazardOn", "C\u1EA3nh b\xE1o thi\xEAn tai (VIC + Nam \xDAc)", "Ch\xE1y, l\u0169, b\xE3o t\u1EEB CFA, CFS v\xE0 S\u1EDF Kh\xED T\u01B0\u1EE3ng \xB7 b\xE1o khi g\u1EA7n ho\u1EB7c tr\xEAn \u0111\u01B0\u1EDDng \u0111i \xB7 Kh\u1EA9n c\u1EA5p tr\xEAn \u0111\u01B0\u1EDDng th\xEC h\u1ECFi t\xECm \u0111\u01B0\u1EDDng tr\xE1nh"),
           tg("driveRec", "Ghi chuy\u1EBFn \u0111i", "Ghi v\u1ECB tr\xED GPS, h\u01B0\u1EDBng b\u1EA3n \u0111\u1ED3, c\xE2u ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \u0111\u1EC3 g\u1EEDi Claude s\u1EEDa l\u1ED7i b\u1EA3n \u0111\u1ED3 \xB7 ch\u1EC9 l\u01B0u trong m\xE1y"),
           Object.assign(stt("G\u1EEDi chuy\u1EBFn \u0111i", window.NAV ? "Chuy\u1EBFn n\xE0y: " + window.NAV.recInfo().min + " ph\xFAt \xB7 k\xE8m chuy\u1EBFn tr\u01B0\u1EDBc" : "", false, "", C.driveRec ? "Ch\u01B0a g\u1EEDi" : 'B\u1EADt "Ghi chuy\u1EBFn \u0111i" tr\u01B0\u1EDBc', C.driveRec ? "G\u1EEDi Chuy\u1EBFn \u0110i" : "", () => {
             const NV1 = window.NAV;
@@ -1045,6 +1128,7 @@ window.__AppComp = function() {
             const nm2 = "TomsCar-chuyen-di-" + d2.getFullYear() + ("0" + (d2.getMonth() + 1)).slice(-2) + ("0" + d2.getDate()).slice(-2) + "-" + ("0" + d2.getHours()).slice(-2) + ("0" + d2.getMinutes()).slice(-2) + ".json";
             tcn("sharefile", JSON.stringify({ name: nm2, subject: "Chuy\u1EBFn \u0111i Tom's Car " + v, text: NV1.recExport({ app: v, device: LV.device || "" }) }));
           }), { stC: "#8FC3D3" }),
+          ch("parkMode", "Ghi ch\u1ED7 \u0111\u1EADu xe", "T\u1EF1 \u0111\u1ED9ng: ch\u1EA1y r\u1ED3i d\u1EEBng h\u01A1n 3 ph\xFAt l\xE0 ghi \xB7 Ch\u1EC9 khi b\u1EA5m: menu \u22EF \u203A \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y", [["auto", "T\u1EF1 \u0111\u1ED9ng"], ["manual", "Ch\u1EC9 khi b\u1EA5m n\xFAt P"], ["off", "T\u1EAFt"]]),
           tg("tripLog", "Nh\u1EADt k\xFD H\xE0nh Tr\xECnh", "T\u1EF1 ghi ch\u1ED7 \u0111\u1EADu h\u01A1n 3 ph\xFAt \u2014 ch\u1EC9 l\u01B0u trong m\xE1y n\xE0y, kh\xF4ng g\u1EEDi \u0111i \u0111\xE2u"),
           { isChoice: true, label: "N\xFAt t\xECm nhanh (H\xE0nh Tr\xECnh)", hint: "Ch\u1EA1m \u0111\u1EC3 b\u1EADt/t\u1EAFt t\u1EEBng n\xFAt \u2014 k\u1EBFt qu\u1EA3 hi\u1EC7n ngay tr\xEAn b\u1EA3n \u0111\u1ED3, \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\xECm d\u1ECDc \u0111\u01B0\u1EDDng", opts: Object.keys(QC).map((k) => {
             const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF;
@@ -1052,6 +1136,7 @@ window.__AppComp = function() {
             return { label: QC[k][0] + " " + QC[k][1], on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS("qcList", on ? cur.filter((x) => x !== k) : cur.concat([k])) };
           }) },
           tg("satFast", "V\u1EC7 Tinh nh\u1EB9 khi ch\u1EA1y nhanh", "\u0110ang d\xF9ng V\u1EC7 Tinh m\xE0 ch\u1EA1y tr\xEAn 80 km/g ho\u1EB7c xem c\u1EA3 tuy\u1EBFn th\xEC t\u1EA1m d\xF9ng b\u1EA3n \u0111\u1ED3 th\u01B0\u1EDDng cho nh\u1EB9 m\xE1y"),
+          ch("mapIcons", "Ki\u1EC3u icon b\u1EA3n \u0111\u1ED3", "M\u0169i t\xEAn xe, \u0111i\u1EC3m xu\u1EA5t ph\xE1t, ch\u1EB7ng gh\xE9, \u0111i\u1EC3m \u0111\u1EBFn", [["blue", "Xanh d\u01B0\u01A1ng"], ["orange", "Cam \xB7 \u0111i\u1EC3m \u0111\u1EBFn \u0111\u1ECF"]]),
           ch("mapStyle", "Ki\u1EC3u b\u1EA3n \u0111\u1ED3", "T\u1EF1 \u0110\u1ED9ng = S\xE1ng ban ng\xE0y, T\u1ED1i ban \u0111\xEAm (theo gi\u1EDD m\u1EB7t tr\u1EDDi m\u1ECDc/l\u1EB7n)", [["auto", "T\u1EF1 \u0110\u1ED9ng"], ["dark", "T\u1ED1i"], ["light", "S\xE1ng"], ["topo", "\u0110\u1ECBa H\xECnh"], ["sat", "V\u1EC7 Tinh"]]),
           ch("mapBright", "\u0110\u1ED9 s\xE1ng b\u1EA3n \u0111\u1ED3", "B\u1EADt D\u1ECBu M\u1EAFt th\xEC t\u1EF1 gi\u1EA3m", [[70, "70%"], [85, "85%"], [100, "100%"], [115, "115%"]]),
           tg("odoOn", "\u0110\u1ED3ng h\u1ED3 km ki\u1EC3u cu\u1ED9n", "Trip A, Trip B, km t\u1EDBi ch\u1EB7ng k\u1EBF, v\xF2ng % chuy\u1EBFn"),
@@ -1768,8 +1853,9 @@ window.__AppComp = function() {
       }));
       const callSec = CALL && CALL.state === "talk" ? Math.floor((S.now - (CALL.since || S.now)) / 1e3) : 0;
       const inCar = !APP || !C.awayHide || !!LV.bt || !!LV.dex;
-      const ringNow = !!CALL && CALL.state === "ring" && inCar, csty = C.callSty || "big";
-      const cnm = priv ? "Cu\u1ED9c g\u1ECDi \u0111\u1EBFn" : APP ? CALL && (CALL.name || CALL.number) || "S\u1ED1 l\u1EA1" : "Anh Minh (m\u1EABu)";
+      const pvCall = !!(S.pv && S.pv.k === "callSty");
+      const ringNow = !!CALL && CALL.state === "ring" && inCar || pvCall, csty = C.callSty || "big";
+      const cnm = priv ? "Cu\u1ED9c g\u1ECDi \u0111\u1EBFn" : pvCall ? "Nguy\u1EC5n V\u0103n A (m\u1EABu)" : APP ? CALL && (CALL.name || CALL.number) || "S\u1ED1 l\u1EA1" : "Anh Minh (m\u1EABu)";
       const cb = {
         ringA: ringNow && csty === "big",
         ringB: ringNow && csty === "oneui",
@@ -2117,6 +2203,73 @@ window.__AppComp = function() {
       const curT = APP ? S.src === "radio" ? LV.radio && LV.radio.name : MD && MD.title : S.nowT || DEF_NOW[S.src][0];
       const mpOpen = S.mpOpen && !(drive && S.now - S.panelAt > 8e3);
       const mpA = C.mpAlpha != null ? C.mpAlpha : 88;
+      {
+        const lux = LV.lux, now0 = Date.now(), sw = self.__sun || (self.__sun = { on: false, hiAt: 0, loAt: 0 });
+        if (C.sunAuto !== false && lux != null) {
+          if (lux > 15e3) {
+            sw.loAt = 0;
+            if (!sw.hiAt) sw.hiAt = now0;
+            if (!sw.on && now0 - sw.hiAt > 5e3) sw.on = true;
+          } else if (lux < 6e3) {
+            sw.hiAt = 0;
+            if (!sw.loAt) sw.loAt = now0;
+            if (sw.on && now0 - sw.loAt > 3e4) sw.on = false;
+          }
+        } else if (C.sunAuto === false) sw.on = false;
+        const sunNow2 = !!C.sunOn || sw.on;
+        if (typeof document !== "undefined" && document.documentElement.classList.contains("sun") !== sunNow2) {
+          document.documentElement.classList.toggle("sun", sunNow2);
+          if (APP) tcn("bright", sunNow2 && !LV.dex ? "1" : "0");
+        }
+      }
+      if (!self.__menuOut && typeof document !== "undefined") {
+        self.__menuOut = 1;
+        document.addEventListener("pointerdown", (e) => {
+          const t = e.target;
+          if (!t || !t.closest) return;
+          const st2 = self.state;
+          if (!(st2.goMenu || st2.lyOpen || st2.rtAdd || st2.rtMore || st2.srcMenu)) return;
+          if (t.closest('[role="menu"]') || t.closest("[aria-expanded]")) return;
+          self.setState({ goMenu: false, lyOpen: false, rtAdd: false, rtMore: false, srcMenu: false });
+        }, true);
+        window.tcBack = () => {
+          const st2 = self.state;
+          const order = [["dlg", null], ["calOpen", false], ["devOpen", false], ["exitOpen", false], ["goMenu", false], ["lyOpen", false], ["rtAdd", false], ["rtMore", false], ["srcMenu", false], ["mpOpen", false], ["volOpen", false], ["ntOpen", false], ["statsOpen", false], ["goOpen", false], ["idleOn", false]];
+          for (const [k, v] of order) if (st2[k]) {
+            self.setState({ [k]: v });
+            return true;
+          }
+          return false;
+        };
+      }
+      if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(() => {
+        try {
+          const el = document.getElementById("tcspp"), bar = document.querySelector(".jbpill");
+          if (!el) return;
+          const sc = window.__stageScale || 1, top = el.getBoundingClientRect().top / sc, h = el.offsetHeight;
+          const limit = (bar ? bar.getBoundingClientRect().top / sc : (window.__stageH || 720) - 96) - 10;
+          const k = h > 0 ? Math.max(0.4, Math.min(1, (limit - top) / h)) : 1;
+          const v = "scale(" + k.toFixed(3) + ")";
+          if (el.style.transform !== v) el.style.transform = v;
+        } catch (e) {
+        }
+      });
+      if (typeof requestAnimationFrame !== "undefined") requestAnimationFrame(() => {
+        try {
+          const d2 = document.querySelector('header [aria-label="Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i"]');
+          if (!d2) return;
+          const sc = window.__stageScale || 1;
+          const L = d2.previousElementSibling, R = d2.nextElementSibling;
+          d2.style.transform = "";
+          const b = d2.getBoundingClientRect();
+          const W2 = window.__stageW || 1280, cx = (b.left + b.right) / 2 / sc;
+          let dx2 = W2 / 2 - cx;
+          if (L) dx2 = Math.max(dx2, L.getBoundingClientRect().right / sc + 12 - b.left / sc);
+          if (R) dx2 = Math.min(dx2, R.getBoundingClientRect().left / sc - 12 - b.right / sc);
+          if (Math.abs(dx2) > 0.5) d2.style.transform = "translateX(" + dx2.toFixed(1) + "px)";
+        } catch (e) {
+        }
+      });
       if (!self.__mpOut && typeof document !== "undefined") {
         self.__mpOut = 1;
         document.addEventListener("pointerdown", (e) => {
@@ -2303,6 +2456,15 @@ window.__AppComp = function() {
           const n0 = S.nmsg, m = (S.msgs || [])[0];
           sayV(n0 && (!m || n0.at >= (m[4] || 0)) ? (priv ? "Tin nh\u1EAFn m\u1EDBi: " : n0.who + " nh\u1EAFn: ") + n0.text : m ? (priv ? "Tin nh\u1EAFn m\u1EDBi: " : m[0] + " nh\u1EAFn: ") + m[3] : "D\u1EA1, kh\xF4ng c\xF3 tin nh\u1EAFn m\u1EDBi", true);
         } },
+        { t: "\u0110\u1ED5i \u0111\u01B0\u1EDDng", re: /^(đổi|đổi đi|đổi đường|ừ đổi|switch)$|(đổi|tránh) (đường|qua đường)/, run: () => {
+          const h = window.NAV && window.NAV.hz;
+          if (h && h.offer) {
+            self.setState({ va: false });
+            window.NAV.hzAccept();
+            return;
+          }
+          return self.say("D\u1EA1, ch\u01B0a c\xF3 \u0111\u01B0\u1EDDng n\xE0o \u0111\u1EC3 \u0111\u1ED5i");
+        } },
         { t: "D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng", re: /(dừng|tắt|thôi|huỷ|hủy|ngưng) (chỉ đường|dẫn đường|đường đi|lộ trình)|stop navigation/, run: () => {
           self.setState({ va: false, wp: [] });
           if (NV) NV.stop();
@@ -2478,6 +2640,7 @@ window.__AppComp = function() {
         WP.cloudy = MOONP(30, 14, 8).concat([{ d: CLOUD, fill: "#E8F1F5", stroke: "none", sw: 0, cls: "cl" }]);
       }
       const wxc = {
+        tfb: !!(C.hazardOn !== false && window.NAV && window.NAV.hz && window.NAV.hz.tfb),
         moonOn: nightSky && (wk === "night" || wk === "cloudy"),
         moonL,
         parts: WP[wk] || WP.cloudy,
@@ -2992,6 +3155,11 @@ window.__AppComp = function() {
         NV.cfg.rotate = C.navHeading !== false;
         NV.cfg.cams = C.navCams !== false;
         NV.cfg.histOff = C.tripLog === false;
+        NV.cfg.parkMode = C.parkMode || "auto";
+        NV.cfg.icons = C.mapIcons || "blue";
+        NV.cfg.trafficOn = C.trafficOn !== false;
+        NV.cfg.hazardOn = C.hazardOn !== false;
+        NV.cfg.vicKey = C.vicKey || "";
         NV.cfg.mute = C.navVoice === false;
         NV.cfg.clip = C.vnVoice === "doan" || C.vnVoice === "son";
       }
@@ -3084,7 +3252,7 @@ window.__AppComp = function() {
       if (homeP) chips.push({ l: "\u{1F3E0} Nh\xE0", go: () => planWp([toWp(Object.assign({}, homeP, { name: "Nh\xE0" }))], false) });
       if (work) chips.push({ l: "\u{1F4BC} Ch\u1ED7 l\xE0m", go: () => planWp([toWp(work)], false) });
       if (habit) chips.push({ l: "\u2B50 " + habit.name, go: () => planWp([toWp(habit)], false) });
-      if (H0.park) chips.push({ l: "\u{1F17F} Xe \u0111\u1EADu", go: () => NV && NV.flyTo([H0.park.lat, H0.park.lon], 17) });
+      if (H0.park && C.parkMode !== "off") chips.push({ l: "\u{1F17F} Xe \u0111\u1EADu", go: () => NV && NV.flyTo([H0.park.lat, H0.park.lon], 17) });
       const qcKeys = (Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF).filter((k) => QC[k]);
       const qcGo = (k) => () => {
         if (S.qc === k) {
@@ -3135,12 +3303,21 @@ window.__AppComp = function() {
           if (!S.goOpen) self.setState({ goOpen: true, goMenu: false, hjTab: S.hjTab === "log" ? "saved" : S.hjTab, last: Date.now() });
         },
         menuOn: !!S.goMenu,
-        menuTap: () => self.setState({ goMenu: !S.goMenu }),
+        menuTap: () => self.setState({ goMenu: !S.goMenu, goOpen: false }),
+        menuX: () => self.setState({ goMenu: false }),
         openLog: () => self.setState({ goMenu: false, goOpen: true, hjTab: "log" }),
+        parkBtnOn: C.parkMode !== "off",
+        parkNow: () => {
+          self.setState({ goMenu: false });
+          const ll = window.__liveLL && window.__liveLL();
+          if (!ll || !NV) return self.toast("Ch\u01B0a c\xF3 v\u1ECB tr\xED GPS");
+          NV.parkHere(ll);
+          self.toast("\u0110\xE3 ghi ch\u1ED7 \u0111\u1EADu xe");
+        },
         openPark: () => {
           self.setState({ goMenu: false });
           if (H0.park && NV) NV.flyTo([H0.park.lat, H0.park.lon], 17);
-          else self.toast("Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe n\xE0o \u2014 \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi");
+          else self.toast(C.parkMode === "manual" ? "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe \u2014 b\u1EA5m \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y" : "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe n\xE0o \u2014 \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi");
         },
         openHomeSet: () => self.setState({ goMenu: false, dlg: "pe", peKind: "home", peQ: "", peRes: [] }),
         shClear: () => {
@@ -3268,6 +3445,8 @@ window.__AppComp = function() {
         },
         ctlOn: shell && mapShow,
         ctlTop,
+        etaL: Math.max(20, (window.__stageW || 1280) - 572),
+        etaW: 400,
         zin: () => NV && NV.zoomIn(),
         zout: () => NV && NV.zoomOut(),
         loc: () => NV && NV.locate(),
@@ -3378,7 +3557,12 @@ window.__AppComp = function() {
         habitOn: !!habit && !navV,
         habitL: habit ? "Gi\u1EDD n\xE0y Tom hay \u0111i " + habit.name : "",
         habitGo: () => habit && planWp([toWp(habit)], true),
-        parkOn: !!H0.park && !drive,
+        parkOn: !!H0.park && !drive && C.parkMode !== "off",
+        parkX: () => {
+          if (NV) NV.clearPark();
+          self.toast("\u0110\xE3 b\u1ECF ch\u1ED7 \u0111\u1EADu xe");
+          self.setState({ panelAt: Date.now() });
+        },
         parkL: H0.park ? "Xe \u0111\u1EADu \u1EDF " + (H0.park.name || "\u0111\xE2y") + " \xB7 " + (parkAgo < 60 ? parkAgo + " ph\xFAt tr\u01B0\u1EDBc" : Math.floor(parkAgo / 60) + " gi\u1EDD tr\u01B0\u1EDBc") : "",
         parkSee: () => H0.park && NV.flyTo([H0.park.lat, H0.park.lon], 17),
         parkR: H0.park && H0.park.until ? "\u23F0 Nh\u1EAFc l\xFAc " + NV.hhmm(H0.park.until - 6e5) : "",
@@ -4180,6 +4364,29 @@ window.__AppComp = function() {
         micBg: APP && PM.mic === false ? "#5E6B73" : "#FBB040",
         micW: APP && PM.mic === false ? "#5E6B73" : S.va ? "#FBB040" : "#5FD4F0",
         micA: APP && PM.mic === false ? "ch\u01B0a c\u1EA5p quy\u1EC1n micro" : S.va ? "\u0111ang nghe" : "s\u1EB5n s\xE0ng",
+        hzv: (() => {
+          const h = window.NAV && window.NAV.hzView ? window.NAV.hzView() : {};
+          const b = h.banner, o = h.offer, ok = shell && mapShow;
+          const BG = { emergency: "rgba(150,18,24,0.97)", watch: "rgba(170,84,0,0.97)", advice: "rgba(20,56,82,0.97)" };
+          const IC2 = { crash: "\u{1F4A5}", works: "\u{1F6A7}", closed: "\u26D4", broke: "\u{1F697}", flood: "\u{1F30A}", hazard: "\u26A0\uFE0F", event: "\u{1F3AA}", jam: "\u{1F422}", fire: "\u{1F525}", storm: "\u26C8", other: "\u2757" };
+          return {
+            bannerOn: ok && !!b,
+            text: b ? b.text : "",
+            sub: b ? b.sub : "",
+            ic: b ? IC2[b.kind] || "\u26A0\uFE0F" : "",
+            bg: b ? BG[b.lvl] || BG.advice : "",
+            top: 92,
+            left: Math.round(((window.__stageW || 1280) - 130) / 2),
+            w: Math.max(300, Math.min(440, (window.__stageW || 1280) - 890)),
+            x: () => window.NAV && window.NAV.hzBannerX(),
+            offerOn: ok && !!o,
+            offerL: o ? o.text : "",
+            offerTop: b ? 162 : 92,
+            yes: () => window.NAV && window.NAV.hzAccept(),
+            no: () => window.NAV && window.NAV.hzDismiss()
+          };
+        })(),
+        pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === "navBanner"), navL: { auto: "G\u1ECCN, T\u1EF0 TO KHI G\u1EA6N CH\u1ED6 QU\u1EB8O", big: "LU\xD4N L\u1EDAN", hide: "\u1EA8N, CH\u1EC8 \u0110\u1ECCC GI\u1ECCNG" }[C.navBanner || "auto"], navBig: (C.navBanner || "auto") !== "hide", navMini: (C.navBanner || "auto") === "auto", navHide: C.navBanner === "hide" },
         isHome: shell,
         isSettings: !nar && S.scr === "settings",
         isTheme: !nar && S.scr === "theme",
@@ -4530,11 +4737,8 @@ input[type=range]{accent-color:#FBB040}
           <div style="font-size: 28px; font-weight: 700; line-height: 1; font-family: Bahnschrift, 'Barlow Semi Condensed', sans-serif; text-shadow: 0 0 12px rgba(95,212,240,0.6)"><span style="color: #48B0C8">TOM'S</span> <span style="position: relative; display: inline-block; color: #FBB040">CAR<svg aria-hidden="true" viewBox="0 10 300 90" style="position: absolute; left: -0.5em; top: -0.56em; width: 2.7em; height: 1.1em; overflow: visible; pointer-events: none"><path d="M12 74 C60 46 104 22 160 20 C204 18 232 30 262 54 C236 36 206 28 162 30 C110 32 66 52 12 74 Z" fill="#FBB040"></path><path d="M96 58 C120 40 150 34 178 34 C204 34 222 42 236 54 C214 48 190 46 166 46 C140 46 118 50 96 58 Z" fill="#FBB040"></path><path d="M176 58 C214 54 256 56 290 64 C296 66 296 71 290 71 C254 63 216 60 176 58 Z" fill="#FBB040"></path><path d="M296 76 C292 82 286 86 276 88 C282 84 288 80 296 76 Z M200 86 C176 90 150 90 128 87 C150 87 176 87 200 86 Z M54 86 C40 86 26 82 16 76 C28 80 40 83 54 86 Z" fill="#FBB040"></path><path d="M58 86 C62 70 76 62 92 62 C108 62 120 72 124 86 C116 76 106 70 92 70 C78 70 66 76 58 86 Z" fill="#FBB040"></path><path d="M206 86 C210 70 224 62 240 62 C256 62 268 72 272 86 C264 76 254 70 240 70 C226 70 214 76 206 86 Z" fill="#FBB040"></path><path d="M281 63 L291 66 L282 67 Z" fill="#FFE9A8"></path></svg></span></div>
           <div style="font-size: 11px; color: #CFE6EE">Focus On One Thing And Do It Well</div>
         </div>
-        <div onClick="{{dev.open}}" role="button" aria-label="Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i" class="pnl gl" style="height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
-          <span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
-          <span role="group" aria-label="Pin thi\u1EBFt b\u1ECB" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
-        </div>
-        <button onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; margin: 0 auto; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
+        <!-- 0.9.16 (#153): \u0110\u1ED3ng h\u1ED3 k\u1EBF logo, \u0110ang Ch\u1EA1y Tr\xEAn \u1EDF gi\u1EEFa -->
+        <button onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
           <sc-if value="{{clk.flip}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 2px"><sc-for list="{{clk.cards}}" as="cd" hint-placeholder-count="4"><span class="fcard {{cd.cls}}" style="margin-left: {{cd.gap}}px">{{cd.d}}</span></sc-for></span></sc-if>
           <sc-if value="{{clk.analog}}" hint-placeholder-val="{{ false }}"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0B141B" stroke="#A9C7D4" stroke-width="1.5"></circle><line x1="20" y1="20" x2="{{clk.hx}}" y2="{{clk.hy}}" stroke="#E8F1F5" stroke-width="2.6" stroke-linecap="round"></line><line x1="20" y1="20" x2="{{clk.mx}}" y2="{{clk.my}}" stroke="#FBB040" stroke-width="1.8" stroke-linecap="round"></line><circle cx="20" cy="20" r="2" fill="#FBB040"></circle></svg></sc-if>
           <sc-if value="{{clk.text}}" hint-placeholder-val="{{ true }}"><span class="tnum" style="font-size: 24px; font-weight: {{clk.fw}}; font-family: {{clk.font}}; font-style: {{clk.fst}}; color: {{clk.c}}; text-shadow: {{clk.glow}}; letter-spacing: {{clk.ls}}">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 3px">{{clk.ap}}</span></span></sc-if>
@@ -4543,12 +4747,17 @@ input[type=range]{accent-color:#FBB040}
             <sc-if value="{{clk.line2On}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{clk.line2C}}; white-space: nowrap">{{clk.line2}}</span></sc-if>
           </span>
         </button>
+        <div onClick="{{dev.open}}" role="button" aria-label="Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i" class="pnl gl" style="margin: 0 auto; height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
+          <span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
+          <span role="group" aria-label="Pin thi\u1EBFt b\u1ECB" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
+        </div>
         <button onClick="{{wxc.open}}" aria-label="Th\u1EDDi ti\u1EBFt: {{wxc.aria}}" class="pnl gl {{wxc.cls}}" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: 230px; min-width: 150px; flex-shrink: 1; padding: 0 18px; overflow: hidden; display: flex; align-items: center; gap: 10px; flex-shrink: 1; background: {{wxc.sky}}">
           <canvas id="wxmini" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas><span aria-hidden="true" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(10,30,50,0.3); pointer-events: none"></span>
           <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" style="position: relative; flex-shrink: 0"><sc-for list="{{wxc.parts}}" as="pp" hint-placeholder-count="3"><path class="{{pp.cls}}" d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg>
           <span style="position: relative; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0">
             <span style="font-size: 26px; font-weight: 300">{{wxT}}</span>
             <span style="font-size: 11px; white-space: nowrap">{{wxc.hl}}</span>
+            <sc-if value="{{wxc.tfb}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 800; color: #FFB199; white-space: nowrap">\u{1F525} C\u1EA5m \u0110\u1ED1t L\u1EEDa</span></sc-if>
           </span>
           <span style="position: relative; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; max-width: 96px"><span style="font-size: 11px">{{wxc.desc}}</span><sc-if value="{{wxc.moonOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; color: #F3EFDC; opacity: 0.85">{{wxc.moonL}}</span></sc-if></span>
         </button>
@@ -4609,7 +4818,9 @@ input[type=range]{accent-color:#FBB040}
         </div>
         <sc-if value="{{nv.menuOn}}" hint-placeholder-val="{{ false }}">
           <div class="pnl" role="menu" style="position: absolute; right: 20px; top: 146px; width: 250px; padding: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 9; background: rgba(4,18,30,0.97); box-shadow: 0 12px 30px rgba(0,0,0,0.55)">
+            <div style="display: flex; align-items: center; padding: 2px 2px 2px 10px"><span class="lbl" style="flex: 1">TH\xCAM</span><button onClick="{{nv.menuX}}" aria-label="\u0110\xF3ng" class="btn" style="width: 34px; height: 34px; padding: 0">\u2715</button></div>
             <button onClick="{{nv.openLog}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F4D2} Nh\u1EADt K\xFD Chuy\u1EBFn \u0110i</button>
+            <sc-if value="{{nv.parkBtnOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.parkNow}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y</button></sc-if>
             <button onClick="{{nv.openPark}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F17F} Ch\u1ED7 \u0110\u1EADu Xe</button>
             <button onClick="{{nv.openHomeSet}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F3E0} \u0110\u1EB7t Nh\xE0 / Ch\u1ED7 L\xE0m</button>
             <button onClick="{{nv.shClear}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px; color: #FF9A9E">\u{1F558} Xo\xE1 L\u1ECBch S\u1EED T\xECm</button>
@@ -4624,7 +4835,7 @@ input[type=range]{accent-color:#FBB040}
           <sc-if value="{{hj.quickOn}}" hint-placeholder-val="{{ true }}"><div style="flex-shrink: 0; display: flex; gap: 6px"><sc-for list="{{hj.quick}}" as="q" hint-placeholder-count="2"><button onClick="{{q.go}}" class="btn" style="flex: 1; height: 50px; font-size: 16px; justify-content: flex-start; padding: 0 12px; gap: 8px; overflow: hidden"><span style="font-size: 20px">{{q.ic}}</span><span style="display: flex; flex-direction: column; align-items: flex-start; min-width: 0"><span style="font-weight: 800">{{q.l}}</span><span style="font-size: 11px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px">{{q.sub}}</span></span></button></sc-for></div></sc-if>
           <sc-if value="{{hj.parkOn}}" hint-placeholder-val="{{ false }}">
             <div style="flex-shrink: 0; padding: 8px 10px; border-radius: 10px; background: rgba(47,107,245,0.14); box-shadow: inset 0 0 0 1px rgba(47,107,245,0.55); display: flex; flex-direction: column; gap: 6px">
-              <button onClick="{{hj.parkSee}}" style="border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">\u{1F17F} {{hj.parkL}}</button>
+              <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{hj.parkSee}}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">\u{1F17F} {{hj.parkL}}</button><button onClick="{{hj.parkX}}" aria-label="B\u1ECF ch\u1ED7 \u0111\u1EADu xe n\xE0y" class="btn" style="width: 30px; height: 30px; padding: 0; flex-shrink: 0">\u2715</button></div>
               <div style="display: flex; gap: 6px; align-items: center"><span style="font-size: 11px; color: #8FC3D3">Nh\u1EAFc h\u1EBFt gi\u1EDD:</span><sc-for list="{{hj.parkRemind}}" as="k" hint-placeholder-count="3"><button onClick="{{k.tap}}" aria-pressed="{{k.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{k.bg}}; color: {{k.fg}}">{{k.l}}</button></sc-for><span style="font-size: 11px; color: #FFD08A">{{hj.parkR}}</span></div>
             </div>
           </sc-if>
@@ -4748,11 +4959,11 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
 
       <sc-if value="{{nv.etaMini}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; right: 20px; bottom: 100px; display: flex; gap: 8px; z-index: 6; align-items: center"><button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; pointer-events: auto">{{nv.voiceIc}}</button><button onClick="{{nv.etaTap}}" aria-label="Gi\u1EDD t\u1EDBi \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n n\xFAt" class="pnl glb" style="position: relative; height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6; border: 0; border-radius: 23px; cursor: pointer; font-family: inherit; color: #E8F1F5; white-space: nowrap"><span class="tnum" style="font-size: 20px; font-weight: 800; color: #7BD88F">{{nv.eta}}</span><span style="font-size: 14px">\xB7 {{nv.left}} \xB7 {{nv.km}}</span></button><button onClick="{{nv.stopAsk}}" aria-label="D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; color: #FF9A9E">\u2715</button></div>
+        <div style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; display: flex; gap: 8px; z-index: 6; align-items: center"><button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; pointer-events: auto">{{nv.voiceIc}}</button><button onClick="{{nv.etaTap}}" aria-label="Gi\u1EDD t\u1EDBi \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n n\xFAt" class="pnl glb" style="position: relative; height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6; border: 0; border-radius: 23px; cursor: pointer; font-family: inherit; color: #E8F1F5; white-space: nowrap"><span class="tnum" style="font-size: 20px; font-weight: 800; color: #7BD88F">{{nv.eta}}</span><span style="font-size: 14px">\xB7 {{nv.left}} \xB7 {{nv.km}}</span></button><button onClick="{{nv.stopAsk}}" aria-label="D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; color: #FF9A9E">\u2715</button></div>
       </sc-if>
       <!-- th\u1EBB gi\u1EDD t\u1EDBi (\u0111ang ch\u1EA1y) -->
       <sc-if value="{{nv.etaOn}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl glb" style="position: absolute; right: 20px; bottom: 100px; width: 470px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
+        <div class="pnl glb" style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
           <div style="flex: 1; min-width: 0"><div class="tnum" style="font-size: 24px; font-weight: 800; color: #7BD88F; line-height: 1.1">{{nv.eta}} <span style="font-size: 13px; font-weight: 600; color: #CFE6EE">t\u1EDBi n\u01A1i</span></div><div style="font-size: 13px; color: #CFE6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.left}} \xB7 {{nv.km}} \xB7 {{nv.dest}}</div></div>
           <button onClick="{{nv.etaTap}}" aria-label="Thu g\u1ECDn" class="btn" style="width: 40px; height: 48px; padding: 0">\u25BE</button>
           <button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="btn" style="width: 48px; height: 48px; padding: 0; font-size: 20px">{{nv.voiceIc}}</button>
@@ -4781,7 +4992,8 @@ input[type=range]{accent-color:#FBB040}
             </div>
           </sc-if>
           <button onClick="{{nv.compass}}" aria-label="La b\xE0n \u2014 v\u1EC1 v\u1ECB tr\xED xe, theo h\u01B0\u1EDBng xe ch\u1EA1y" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
-          <!-- 0.9.15 (#146): b\u1EA3ng t\u1ED1c \u0111\u1ED9 d\u01B0\u1EDBi La B\xE0n \u2014 3 ki\u1EC3u (b\u1EA5m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u) -->
+          <!-- 0.9.15 (#146): b\u1EA3ng t\u1ED1c \u0111\u1ED9 d\u01B0\u1EDBi La B\xE0n \u2014 3 ki\u1EC3u (b\u1EA5m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u) \xB7 0.9.16 (#151): t\u1EF1 thu nh\u1ECF, kh\xF4ng \u0111\xE8 thanh nh\u1EA1c -->
+          <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right">
           <sc-if value="{{spp.a}}" hint-placeholder-val="{{ false }}">
             <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 116px; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center">
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="padding: 9px 0 7px"><span style="width: 80px; height: 80px; border-radius: 40px; border: 9px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #111111; font-family: Overpass, sans-serif">{{spp.lim}}</span></span></sc-if>
@@ -4802,6 +5014,7 @@ input[type=range]{accent-color:#FBB040}
             </button>
           </sc-if>
           <sc-if value="{{spp.aheadOn}}" hint-placeholder-val="{{ false }}"><span class="pnl glb" style="padding: 4px 10px; font-size: 13px; color: #FFD08A; white-space: nowrap">300 m n\u1EEFa: {{spp.ahead}}</span></sc-if>
+          </div>
         </div>
       </sc-if>
 
@@ -4813,7 +5026,7 @@ input[type=range]{accent-color:#FBB040}
           <sc-if value="{{hj.habitOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{hj.habitGo}}" style="border: 0; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left; padding: 8px 12px; border-radius: 10px; background: rgba(251,176,64,0.14); box-shadow: inset 0 0 0 1px rgba(251,176,64,0.6); display: flex; align-items: center; gap: 8px"><span style="flex: 1; font-size: 14px">{{hj.habitL}}</span><span style="font-weight: 800; color: #FBB040">\u0110i \u27A4</span></button></sc-if>
           <sc-if value="{{hj.parkOn}}" hint-placeholder-val="{{ false }}">
             <div style="padding: 8px 10px; border-radius: 10px; background: rgba(47,107,245,0.14); box-shadow: inset 0 0 0 1px rgba(47,107,245,0.55); display: flex; flex-direction: column; gap: 6px">
-              <button onClick="{{hj.parkSee}}" style="border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">\u{1F17F} {{hj.parkL}}</button>
+              <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{hj.parkSee}}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">\u{1F17F} {{hj.parkL}}</button><button onClick="{{hj.parkX}}" aria-label="B\u1ECF ch\u1ED7 \u0111\u1EADu xe n\xE0y" class="btn" style="width: 30px; height: 30px; padding: 0; flex-shrink: 0">\u2715</button></div>
               <div style="display: flex; gap: 6px; align-items: center"><span style="font-size: 11px; color: #8FC3D3">Nh\u1EAFc h\u1EBFt gi\u1EDD:</span><sc-for list="{{hj.parkRemind}}" as="k" hint-placeholder-count="3"><button onClick="{{k.tap}}" aria-pressed="{{k.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{k.bg}}; color: {{k.fg}}">{{k.l}}</button></sc-for><span style="font-size: 11px; color: #FFD08A">{{hj.parkR}}</span></div>
             </div>
           </sc-if>
@@ -5006,7 +5219,7 @@ input[type=range]{accent-color:#FBB040}
           <span style="text-align: center; position: relative"><span class="tnum" style="display: block; font-size: 38px; font-weight: 200; line-height: 1; color: {{dk.numC}}">{{sb.num}}</span><span style="display: block; font-size: 9px; letter-spacing: 2px; opacity: 0.85; margin-top: 2px">{{dk.unit}}</span></span>
         </button>
         <sc-if value="{{sb.limBottom}}" hint-placeholder-val="{{ true }}"><button onClick="{{sb.limTap}}" aria-label="{{sb.limAria}}" style="border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; position: absolute; left: 524px; bottom: 30px; display: flex; flex-direction: column; align-items: center; gap: 3px"><div style="width: 42px; height: 54px; background: #FFFFFF; border-radius: 5px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.35)"><div style="width: 36px; height: 36px; border-radius: 50%; border: 4px solid #D0202E; box-sizing: border-box; color: #111; font-family: Overpass, sans-serif; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center">{{sb.lim}}</div></div><span style="font-size: 12px; font-weight: 700; color: {{sb.limNoteC}}; white-space: nowrap; text-shadow: 0 1px 3px #000">{{sb.limNote}}</span></button></sc-if>
-        <div style="position: absolute; left: 640px; bottom: 128px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
+        <div style="position: absolute; left: 640px; bottom: {{sb.roadB}}px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none">
           <sc-if value="{{sb.roadOn}}" hint-placeholder-val="{{ false }}"><div class="pnl glb" style="padding: 4px 12px; font-size: 13px; font-weight: 700; color: #E8F1F5; white-space: nowrap; max-width: 340px; overflow: hidden; text-overflow: ellipsis">{{sb.road}}</div></sc-if>
           <sc-if value="{{sb.ahead}}" hint-placeholder-val="{{ false }}"><div class="pnl glb fadein" style="padding: 6px 14px; font-size: 14px; color: #FFD08A; text-align: center; white-space: nowrap">Ph\xEDa tr\u01B0\u1EDBc 300 m: {{sb.aheadL}}</div></sc-if>
           <sc-if value="{{sb.statsOpen}}" hint-placeholder-val="{{ false }}"><div class="pnl glb fadein" style="padding: 8px 14px; font-size: 13px; color: #CFE6EE; text-align: center; white-space: nowrap">{{sb.stats}}</div></sc-if>
@@ -5121,7 +5334,7 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
 
       <sc-if value="{{dimHint}}" hint-placeholder-val="{{ false }}">
-        <div class="fadein" style="position: absolute; left: 50%; bottom: 130px; transform: translateX(-50%); font-size: 12px; color: #8FC3D3">Thanh d\u01B0\u1EDBi + thanh nh\u1EA1c t\u1EF1 m\u1EDD sau 5 gi\xE2y \u2014 ch\u1EA1m \u0111\u1EC3 s\xE1ng l\u1EA1i</div>
+        <div class="fadein" style="position: absolute; left: 50%; bottom: 196px; transform: translateX(-50%); font-size: 12px; color: #8FC3D3">Thanh d\u01B0\u1EDBi + thanh nh\u1EA1c t\u1EF1 m\u1EDD sau 5 gi\xE2y \u2014 ch\u1EA1m \u0111\u1EC3 s\xE1ng l\u1EA1i</div>
       </sc-if>
     </sc-if>
 
@@ -5157,6 +5370,7 @@ input[type=range]{accent-color:#FBB040}
                   </div>
                 </sc-if>
                 <sc-if value="{{r.isSlider}}" hint-placeholder-val="{{ false }}">
+                  <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem tr\u01B0\u1EDBc</span></span></sc-if>
                   <label style="display: flex; align-items: center; gap: 10px"><input type="range" min="{{r.min}}" max="{{r.max}}" step="1" value="{{r.val}}" onInput="{{r.slide}}" aria-label="{{r.label}}" style="width: 260px"><span class="tnum" style="min-width: 54px; text-align: right; font-size: 14px; font-weight: 700; color: #FFD08A">{{r.valL}}</span></label>
                 </sc-if>
                 <sc-if value="{{r.isStatus}}" hint-placeholder-val="{{ false }}">
@@ -5441,6 +5655,33 @@ input[type=range]{accent-color:#FBB040}
     </sc-if>
 
     <!-- ===== 0.9.15 (#149): b\u0103ng cu\u1ED9c g\u1ECDi t\u1EDBi \u2014 5 ki\u1EC3u (C\xE0i \u0110\u1EB7t \u203A Cu\u1ED9c G\u1ECDi), gi\u1EA5u khi ra kh\u1ECFi xe ===== -->
+    <!-- 0.9.16 (#157/#158): b\u0103ng b\xE1o k\u1EB9t xe / tai n\u1EA1n / thi\xEAn tai + c\xE2u h\u1ECFi \u0111\u1ED5i \u0111\u01B0\u1EDDng -->
+    <sc-if value="{{hzv.bannerOn}}" hint-placeholder-val="{{ false }}">
+      <div class="pnl fadein" role="alert" style="position: absolute; left: {{hzv.left}}px; top: {{hzv.top}}px; transform: translateX(-50%); z-index: 40; width: {{hzv.w}}px; padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: 10px; background: {{hzv.bg}}; box-shadow: 0 10px 26px rgba(0,0,0,0.5)">
+        <span style="font-size: 26px; line-height: 1">{{hzv.ic}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hzv.text}}</span><span style="font-size: 12px; color: #FFE7C2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hzv.sub}}</span></span>
+        <button onClick="{{hzv.x}}" aria-label="\u0110\xF3ng" class="btn" style="width: 36px; height: 36px; padding: 0; flex-shrink: 0">\u2715</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{hzv.offerOn}}" hint-placeholder-val="{{ false }}">
+      <div class="pnl fadein" role="alertdialog" style="position: absolute; left: {{hzv.left}}px; top: {{hzv.offerTop}}px; max-width: {{hzv.w}}px; transform: translateX(-50%); z-index: 41; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; background: rgba(8,52,36,0.97); box-shadow: 0 10px 26px rgba(0,0,0,0.5)">
+        <span style="font-size: 15px; font-weight: 800; color: #FFFFFF">{{hzv.offerL}}</span>
+        <button onClick="{{hzv.yes}}" class="btn btn-o" style="height: 44px; padding: 0 18px">\u0110\u1ED5i</button>
+        <button onClick="{{hzv.no}}" class="btn" style="height: 44px; padding: 0 14px">Th\xF4i</button>
+      </div>
+    </sc-if>
+    <!-- 0.9.16 (#150): xem tr\u01B0\u1EDBc khi ch\u1ECDn trong C\xE0i \u0110\u1EB7t -->
+    <sc-if value="{{pvx.peek}}" hint-placeholder-val="{{ false }}">
+      <div class="pnl glb fadein" role="status" style="position: absolute; left: 50%; top: 260px; transform: translateX(-50%); z-index: 60; padding: 8px 18px; font-size: 15px; font-weight: 700; color: #FFD08A; white-space: nowrap; pointer-events: none">\u{1F441} Xem tr\u01B0\u1EDBc \u2014 ch\u1EA1m b\u1EA5t k\u1EF3 ch\u1ED7 n\xE0o \u0111\u1EC3 v\u1EC1 C\xE0i \u0110\u1EB7t</div>
+    </sc-if>
+    <sc-if value="{{pvx.nav}}" hint-placeholder-val="{{ false }}">
+      <div class="fadein" role="status" aria-label="Xem tr\u01B0\u1EDBc b\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng" style="position: absolute; right: 30px; top: 90px; z-index: 60; width: 470px; padding: 14px; border-radius: 16px; background: rgba(3,17,28,0.96); box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(95,212,240,0.4); display: flex; flex-direction: column; gap: 10px">
+        <span class="lbl">XEM TR\u01AF\u1EDAC \xB7 {{pvx.navL}}</span>
+        <sc-if value="{{pvx.navBig}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px; background: #1E5A34"><span style="font-size: 44px; line-height: 1">\u21B0</span><span style="display: flex; flex-direction: column"><span class="tnum" style="font-size: 30px; font-weight: 800">150 m</span><span style="font-size: 18px; font-weight: 700">Qu\u1EB9o tr\xE1i v\xF4 Nova Ave</span></span></div></sc-if>
+        <sc-if value="{{pvx.navMini}}" hint-placeholder-val="{{ false }}"><div style="align-self: flex-end; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 22px; background: #1E5A34; font-size: 17px; font-weight: 700"><span style="font-size: 22px">\u21B0</span>350 m \xB7 Nova Ave</div></sc-if>
+        <sc-if value="{{pvx.navHide}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: #CFE6EE"><span style="font-size: 24px">\u{1F50A}</span>Kh\xF4ng hi\u1EC7n b\u0103ng \u2014 ch\u1EC9 \u0111\u1ECDc gi\u1ECDng "Qu\u1EB9o tr\xE1i v\xF4 Nova Avenue"</div></sc-if>
+      </div>
+    </sc-if>
     <sc-if value="{{cb.ringA}}" hint-placeholder-val="{{ false }}">
       <div role="alert" class="fadein" style="position: absolute; left: 20px; right: 20px; top: 8px; z-index: 26; border-radius: 14px; padding: 10px; background: #111A20; box-shadow: 0 12px 30px rgba(0,0,0,0.55)">
         <div style="text-align: center; margin-bottom: 8px"><span style="font-size: 20px; font-weight: 800">{{cb.name}}</span> <span style="font-size: 13px; color: #A9B0B8">\xB7 {{cb.subS}}</span></div>

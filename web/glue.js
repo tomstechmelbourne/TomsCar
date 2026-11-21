@@ -20,12 +20,12 @@
     if (narrow) {
       const vw = 420, s = w / vw, vh = h / s;
       stage.style.width = vw + 'px'; stage.style.height = vh + 'px';
-      stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s;
+      stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s; window.__stageW = vw; window.__stageH = vh;
       if (window.__ui) window.__ui.setState({ narrow: true, live: Object.assign({}, live, { vw, vh: Math.round(vh) }) });
     } else {
       const s = w / h >= 1280 / 720 ? h / 720 : w / 1280;
       stage.style.width = (w / s) + 'px'; stage.style.height = (h / s) + 'px';
-      stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s;
+      stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s; window.__stageW = w / s; window.__stageH = h / s;
       if (window.__ui) window.__ui.setState({ narrow: false });
     }
   };
@@ -450,15 +450,18 @@
   window.tcLive = function (json) {
     if (window.innerWidth !== fitW || window.innerHeight !== fitH) { fitW = window.innerWidth; fitH = window.innerHeight; fit(); }
     let d; try { d = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
+    // 0.9.16 (#151): parked with a wandering fix → the car stays put on the map, speed 0, no route progress
+    if (d.lat != null && d.still) { if (!stillAt) stillAt = { lat: d.lat, lon: d.lon }; d.lat = stillAt.lat; d.lon = stillAt.lon; d.speed = 0; d.gpsSpeed = 0; }
+    else if (d.lat != null && (d.speed || 0) >= 5) stillAt = null;
     const patch = Object.assign({}, d, tripUpdate(d));
     if (d.lat != null && d.lon != null && !gpsStart && !(d.speed > 8)) gpsStart = { lat: d.lat, lon: d.lon, name: '' };   // #49: where the car was when the app started
     if (gpsStart && !gpsStart.name && live.place && live.place.suburb) gpsStart.name = live.place.suburb;
     if (d.lat != null && d.lon != null) { fetchWx(d.lat, d.lon); fetchLimit(d.lat, d.lon, d.bearing, d.speed || 0); checkSpeeding(d.speed || 0); loadRadio(d.lat, d.lon); checkRegion(d.lat, d.lon); }
     push(patch);
     // 0.9.9: live navigation + trip log (nav.js) — once per new GPS fix
-    if (window.NAV && d.lat != null && d.fix !== lastFix) { lastFix = d.fix; try { window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing }); } catch (e) { console.log('NAV ' + e); } }
+    if (window.NAV && d.lat != null && d.fix !== lastFix) { lastFix = d.fix; try { window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing, still: !!d.still }); } catch (e) { console.log('NAV ' + e); } }
   };
-  let lastFix = -1;
+  let lastFix = -1, stillAt = null;
   window.__liveLL = () => live.lat != null ? [live.lat, live.lon] : null;
   window.__liveSpd = () => live.speed || 0;
   // callbacks from native

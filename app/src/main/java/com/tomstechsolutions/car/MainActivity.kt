@@ -55,7 +55,13 @@ import org.json.JSONObject
 import java.util.Locale
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), android.hardware.SensorEventListener {
+    // 0.9.16 (#156): light sensor for sun mode
+    @Volatile private var lux: Float = -1f
+    override fun onSensorChanged(e: android.hardware.SensorEvent) { if (e.values.isNotEmpty()) lux = e.values[0] }
+    override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+    private fun lightOn() { try { val sm = getSystemService(android.hardware.SensorManager::class.java); sm.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT)?.let { sm.registerListener(this, it, 500_000) } } catch (_: Exception) {} }
+    private fun lightOff() { try { getSystemService(android.hardware.SensorManager::class.java).unregisterListener(this) } catch (_: Exception) {} }
 
     private lateinit var web: WebView
     private val main = Handler(Looper.getMainLooper())
@@ -242,6 +248,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Bubble.hide()   // #73: Tom's Car is in front again
+        lightOn()
         immersive()
         startLocation()
         if (hasBtPermission()) obd?.start()
@@ -251,6 +258,7 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        lightOff()
         super.onStop()
         if (!isFinishing && !isChangingConfigurations) Bubble.show(this)   // #73: covered by other apps → floating bubble
     }
@@ -272,7 +280,12 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) { super.onWindowFocusChanged(hasFocus); if (hasFocus) immersive() }
 
     @Deprecated("Back goes to the phone home instead of closing Tom's Car")
-    override fun onBackPressed() { moveTaskToBack(true) }
+    // 0.9.16 (#155): Back first closes the open panel / menu in Tom's Car; with nothing open the app goes to the background
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!::web.isInitialized || !ready) { moveTaskToBack(true); return }
+        web.evaluateJavascript("(window.tcBack && window.tcBack()) ? 1 : 0") { r -> if (r?.trim() != "1") moveTaskToBack(true) }
+    }
 
     private fun immersive() {
         if (!::web.isInitialized) return
@@ -357,6 +370,64 @@ class MainActivity : Activity() {
         } catch (_: Exception) {}
     }
 
+    // ---- 0.9.16 (#157/#158): traffic + hazard feeds are fetched here (the web page cannot: CORS / browser-only sites).
+    // Only these hosts are allowed; nothing of Tom's is sent except the keys Tom typed for those services.
+    private val httpHosts = setOf("data.traffic.hereapi.com", "api.opendata.transport.vic.gov.au", "cfs.geohub.sa.gov.au", "data.eso.sa.gov.au",
+        "data.emergency.vic.gov.au", "www.cfa.vic.gov.au", "www.bom.gov.au")
+    private fun httpProxy(arg: String) {
+        val o = try { JSONObject(arg) } catch (_: Exception) { return }
+        val id = o.optString("id"); val url = o.optString("url")
+        val host = try { java.net.URL(url).host } catch (_: Exception) { "" }
+        if (host !in httpHosts) { js("tcHttp", JSONObject().put("id", id).put("code", 403).toString()); return }
+        bg.execute {
+            var code = 0; var body = ""
+            try {
+                val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.16")
+                c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
+                o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
+                code = c.responseCode
+                if (code in 200..299) c.inputStream.use { ins -> val buf = java.io.ByteArrayOutputStream(); val b = ByteArray(16384); var n: Int; var tot = 0
+                    while (ins.read(b).also { n = it } > 0 && tot < 4_000_000) { buf.write(b, 0, n); tot += n }; body = buf.toString("UTF-8") }
+                c.disconnect()
+            } catch (_: Exception) {}
+            val res = JSONObject().put("id", id).put("code", code).put("body", body).toString()
+            main.post { js("tcHttp", res) }
+        }
+    }
+
+    // ---- 0.9.16 (#151): steady speed — no made-up speeds while parked with a wandering fix ----
+    private val stillWin = ArrayDeque<Pair<Long, Location>>()
+    private var shownSpd = 0.0; private var spdAt = 0L; private var riseCount = 0
+    /** True when every fix of the last ~15 s sits inside one small circle: the car is not moving. */
+    private fun isStill(): Boolean {
+        if (stillWin.size < 3) return false
+        val pts = stillWin.map { it.second }
+        val lat = pts.map { it.latitude }.average(); val lon = pts.map { it.longitude }.average()
+        val c = Location("c").apply { latitude = lat; longitude = lon }
+        val r = maxOf(25f, pts.map { it.accuracy }.average().toFloat() * 1.5f)
+        return pts.all { it.distanceTo(c) <= r }
+    }
+    private fun speedFilter(l: Location): Double {
+        val now = SystemClock.elapsedRealtime()
+        val dop = if (l.hasSpeed()) l.speed * 3.6 else null
+        val dopOk = dop != null && (Build.VERSION.SDK_INT < 26 || !l.hasSpeedAccuracy() || l.speedAccuracyMetersPerSecond < 2.5f)
+        var raw = when {
+            l.accuracy > 40f -> 0.0
+            dop != null && dopOk && (l.accuracy <= 25f || dop > 20) -> dop
+            else -> calcSpd ?: 0.0
+        }
+        if (isStill() && raw < 30) raw = 0.0
+        val dt = ((now - spdAt).coerceIn(200, 5000)) / 1000.0
+        spdAt = now
+        // a car cannot gain more than ~15 km/h a second; numbers that jump further are thrown away
+        if (raw > shownSpd + 15 * dt) raw = shownSpd + 15 * dt
+        // starting to move must hold for 2 readings before the number leaves 0
+        if (shownSpd < 3 && raw >= 5) { riseCount++; if (riseCount < 2) return 0.0 } else if (raw < 5) riseCount = 0
+        shownSpd = if (raw < 3) 0.0 else raw
+        return shownSpd
+    }
     private fun onLocation(l: Location) {
         val now = SystemClock.elapsedRealtime()
         val isGps = l.provider == LocationManager.GPS_PROVIDER
@@ -368,11 +439,14 @@ class MainActivity : Activity() {
         if (pf != null) {
             val d = pf.distanceTo(l); val dt = (now - prevFixAt) / 1000.0
             if (dt in 0.3..30.0) {
-                calcSpd = d / dt * 3.6
-                if (d > 4) calcBrg = pf.bearingTo(l).let { if (it < 0) it + 360f else it }
-                else if (d < 1.5 && calcSpd!! < 3) calcSpd = 0.0
+                // 0.9.16 (#151): a speed worked out from two fixes only counts when both fixes are precise and
+                // the jump is bigger than their error circles — indoors the fix wanders 20–40 m and gave 100+ km/h
+                val good = l.accuracy <= 15f && pf.accuracy <= 15f && d > (l.accuracy + pf.accuracy)
+                calcSpd = if (good) d / dt * 3.6 else 0.0
+                if (d > 4 && good) calcBrg = pf.bearingTo(l).let { if (it < 0) it + 360f else it }
             }
         }
+        stillWin.addLast(now to Location(l)); while (stillWin.size > 1 && now - stillWin.first().first > 20000) stillWin.removeFirst()
         if (pf == null || pf.distanceTo(l) > 2 || now - prevFixAt > 5000) { prevFix = Location(l); prevFixAt = now }
         location = l; locAt = now; fixSeq++
         val g = lastGeo
@@ -408,7 +482,7 @@ class MainActivity : Activity() {
         val fresh = l != null && age < 15000
         val ob = obd
         val obdSpeed = ob?.speed
-        val gpsSpeed = if (!fresh) null else if (l!!.hasSpeed() && l.speed > 0.2f) l.speed * 3.6 else (calcSpd ?: if (l.hasSpeed()) l.speed * 3.6 else null)
+        val gpsSpeed = if (!fresh) null else speedFilter(l!!)
         o.put("gpsSpeed", gpsSpeed ?: org.json.JSONObject.NULL)
         o.put("obdSpeed", obdSpeed ?: org.json.JSONObject.NULL)
         when {
@@ -418,6 +492,8 @@ class MainActivity : Activity() {
             else -> o.put("speed", org.json.JSONObject.NULL)
         }
         o.put("gps", fresh && l?.provider == LocationManager.GPS_PROVIDER)
+        if (lux >= 0) o.put("lux", lux.toDouble())
+        o.put("still", fresh && isStill() && shownSpd < 3)
         o.put("fresh", fresh); o.put("age", age / 1000)
         if (l != null) { o.put("lat", l.latitude); o.put("lon", l.longitude) }
         place?.let { o.put("place", it) }
@@ -836,6 +912,8 @@ class MainActivity : Activity() {
                     "settings" -> settings()
                     "btset" -> try { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
                     "chime" -> chime(arg)
+                    "bright" -> { val w = window.attributes; w.screenBrightness = if (arg == "1") 1f else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = w }
+                    "http" -> httpProxy(arg)
                     "ting" -> try { val tg = android.media.ToneGenerator(AudioManager.STREAM_MUSIC, 85); tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 300); main.postDelayed({ tg.release() }, 600) } catch (_: Exception) {}
                     "cal" -> bg.execute { val j = monthAppts(arg); main.post { js("tcCal", JSONObject().put("key", try { JSONObject(arg).optString("key") } catch (_: Exception) { "" }).put("ev", j).toString()) } }
                     "media" -> mediaAction(arg)
