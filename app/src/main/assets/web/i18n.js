@@ -589,6 +589,621 @@ Th\u1ECB tr\u1EA5n|Town
 L\xEAn|Up
 Xu\u1ED1ng|Down
 Ph\xF3ng to theo m\xE0n h\xECnh DeX|Fit to the DeX screen
++ Th\xEAm Giao Di\u1EC7n (31 ki\u1EC3u)|+ More Themes (31 styles)
++ Th\xEAm N\xFAt|+ Add Button
+. Tom's Car s\u1EBD nh\u1EAFc khi c\u1EA7n. C\u1EA7n b\u1EA1n th\u1EED tr\xEAn Note 8.|. Tom's Car will remind you when needed. Please try it on the Note 8.
+1 gi\xE2y|1 s
+3 gi\xE2y|3 s
+5 gi\xE2y|5 s
+350 kPa tr\u01B0\u1EDBc / sau|350 kPa front / rear
+A \xB7 2 \xF4|A \xB7 2 boxes
+Android (Anh-\xDAc)|Android (Australian)
+Android = gi\u1ECDng Anh-\xDAc c\xF3 s\u1EB5n trong m\xE1y \xB7 Piper = gi\u1ECDng t\u1EA3i v\u1EC1, gi\u1ED1ng nhau tr\xEAn m\u1ECDi m\xE1y|Android = the phone's Australian English voice \xB7 Piper = a downloaded voice, the same on every phone
+App b\u1EA3n \u0111\u1ED3 ch\xEDnh|Main map app
+App b\u1EA3n \u0111\u1ED3, ki\u1EC3u b\u1EA3n \u0111\u1ED3, Nh\xE0, Ch\u1ED7 L\xE0m, 3D|Map app, map style, Home, Work, 3D
+B \xB7 V\xF2ng cung|B \xB7 Arc
+Bi\u1EC3u t\u01B0\u1EE3ng d\u1ECBch v\u1EE5|Service icons
+Bu\u1ED3ng l\xE1i theo giao di\u1EC7n|Cockpit follows the theme
+B\xE0i H\xE1t|Songs
+B\xE1o L\u1ED7i|Report
+B\xE1o l\u1ED7i nhanh|Quick bug report
+B\xE1o tr\u01B0\u1EDBc \u0111\u01B0\u1EDDng ray xe l\u1EEDa|Railway crossing warning
+B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng, ch\u1EC9 l\xE0n, camera, k\u1EB9t xe, thi\xEAn tai, gi\xE1 x\u0103ng|Direction banner, lanes, cameras, traffic, hazards, fuel prices
+B\u0103ng g\u1ECDi ch\u1EC9 ghi "Cu\u1ED9c g\u1ECDi \u0111\u1EBFn", tin nh\u1EAFn ch\u1EC9 ghi "Tin nh\u1EAFn m\u1EDBi" \u2014 kh\xF4ng hi\u1EC7n t\xEAn|Call banner only says "Incoming call", messages only "New message" \u2014 no names shown
+B\u1EA3ng ch\u1EC9 l\xE0n (ki\u1EC3u freeway \xDAc)|Lane guidance (Australian freeway style)
+B\u1EA3ng t\u1ED1c \u0111\u1ED9 (d\u01B0\u1EDBi La B\xE0n)|Speed panel (under the compass)
+B\u1EA3ng \u0111\u1ECF + ti\u1EBFng ting khi v\u01B0\u1EE3t qu\xE1 m\u1EE9c n\xE0y|Red panel + a ding when over this much
+B\u1EA5m "Tr\u1EA1m X\u0103ng" \u0111\u1EC3 t\xECm tr\u1EA1m g\u1EA7n nh\u1EA5t|Tap "Fuel" to find the nearest station
+B\u1EA5m v\xF4 thi\u1EBFt b\u1ECB Bluetooth \u0111\u1EC3 m\u1EDF ph\u1EA7n Bluetooth c\u1EE7a m\xE1y|Tap a Bluetooth device to open the phone's Bluetooth settings
+B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t nh\u1EA1c trong m\xE1y|Tap \u25B6 to play music on the phone
+B\u1EA7u tr\u1EDDi v\xE0 ch\xE2n tr\u1EDDi|Sky and horizon
+B\u1EADt lu\xF4n, kh\xF4ng ch\u1EDD c\u1EA3m bi\u1EBFn \u2014 d\xF9ng khi \u0111i\u1EC7n tho\u1EA1i n\u1EB1m trong h\u1ED9c m\xE0 m\xE0n h\xECnh b\u1ECB n\u1EAFng|Always on, without waiting for the sensor \u2014 for when the phone sits in a holder but the screen gets sun
+Cam \xB7 \u0111i\u1EC3m \u0111\u1EBFn \u0111\u1ECF|Orange \xB7 red destination
+Cho Ph\xE9p \u0110\u1ECDc L\u1ECBch|Allow Calendar Access
+Chuy\u1EBFn \u0110i & \u0110\u1EADu Xe|Trips & Parking
+Ch\xE1y, l\u0169, b\xE3o t\u1EEB CFA, CFS v\xE0 S\u1EDF Kh\xED T\u01B0\u1EE3ng \xB7 b\xE1o khi g\u1EA7n ho\u1EB7c tr\xEAn \u0111\u01B0\u1EDDng \u0111i \xB7 Kh\u1EA9n c\u1EA5p tr\xEAn \u0111\u01B0\u1EDDng th\xEC h\u1ECFi t\xECm \u0111\u01B0\u1EDDng tr\xE1nh|Fires, floods, storms from CFA, CFS and the Bureau of Meteorology \xB7 warns when nearby or on your route \xB7 an Emergency on the route offers a detour
+Ch\xE9p kh\xF3a API c\u1EE7a HERE r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a \xB7 ch\u01B0a c\xF3 th\xEC d\xF9ng m\xE1y ch\u1EE7 mi\u1EC5n ph\xED|Copy your HERE API key, then tap Paste Key \xB7 without one the free server is used
+Ch\u01B0a cho ph\xE9p \u0111\u1ECDc l\u1ECBch trong \u0111i\u1EC7n tho\u1EA1i|Calendar access not allowed yet
+Ch\u01B0a c\xF3 ch\u1EB7ng n\xE0o \u2014 ch\u1EA1y xe l\xE0 app t\u1EF1 ghi.|No legs yet \u2014 the app records them as you drive.
+Ch\u01B0a l\u01B0u ch\u1ED7 n\xE0o \u2014 b\u1EA5m \u2B50 \u1EDF Hay \u0110i / G\u1EA7n \u0110\xE2y \u0111\u1EC3 l\u01B0u.|Nothing saved yet \u2014 tap \u2B50 in Frequent / Recent to save.
+Ch\u01B0a l\u01B0u \u2014 b\u1EA5m \u0111\u1EC3 \u0111\u1EB7t|Not saved \u2014 tap to set
+Ch\u01B0a sao l\u01B0u|Not backed up yet
+Ch\u01B0a th\u1EA5y|Not found
+Ch\u01B0a th\u1EA5y c\u1EE5c OBD|No OBD adapter found
+Ch\u1EA1m v\xE0o b\u1EA3ng tr\xEAn b\u1EA3n \u0111\u1ED3 c\u0169ng \u0111\u1ED5i ki\u1EC3u|Tapping the panel on the map also changes the style
+Ch\u1EA1y Th\u1EED|Start Demo
+Ch\u1EA1y th\u1EED t\u1EA1i nh\xE0|Demo drive at home
+Ch\u1EBF \u0110\u1ED9 N\u1EAFng (b\u1EADt tay)|Sun Mode (manual)
+Ch\u1EC9 khi b\u1EA5m n\xFAt P|Only when I tap P
+Ch\u1EC9 v\u1EDBi b\u1EA3n \u0111\u1ED3 Vector \xB7 m\xE1y y\u1EBFu th\xEC app t\u1EF1 t\u1EAFt cho m\u01B0\u1EE3t|Vector map only \xB7 turned off automatically on slow phones
+Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i|Choose songs and stations
+Ch\u1ECDn file sao l\u01B0u Tom\u2019s Car (m\xE1y c\u0169 ho\u1EB7c m\xE1y m\u1EDBi \u0111\u1EC1u \u0111\u01B0\u1EE3c)|Pick a Tom's Car backup file (from this phone or another)
+Ch\u1ECDn l\xE0 \u0111\u1ED5i ngay. Ki\u1EC3u v\u1EBD G\u1ED1c / Low-Poly \xE1p d\u1EE5ng cho m\u1ECDi giao di\u1EC7n; nh\xF3m Low-Poly lu\xF4n v\u1EBD Low-Poly.|Changes right away. Original / Low-Poly drawing applies to every theme; the Low-Poly group always draws Low-Poly.
+Ch\u1ECDn m\u1ED9t c\u1EA3nh b\xEAn d\u01B0\u1EDBi l\xE0 n\u1EC1n \u0111\u1ED5i sang low-poly \xB7 khi ch\u1EC9 \u0111\u01B0\u1EDDng lu\xF4n hi\u1EC7n b\u1EA3n \u0111\u1ED3|Pick a scene below to use a low-poly background \xB7 the map always shows while navigating
+Ch\u1ECDn ngu\u1ED3n nghe|Choose a source
+Ch\u1ED7 hay \u0111i|Frequent places
+Ch\u1ED7 \u0111\u01B0\u1EDDng ray c\u1EAFt ngang \u0111\u01B0\u1EDDng (level crossing) \u2014 d\u1EEF li\u1EC7u OpenStreetMap|Where a railway crosses the road (level crossing) \u2014 OpenStreetMap data
+Cu\u1ED9c G\u1ECDi & Tin Nh\u1EAFn|Calls & Messages
+C\xC1C CH\u1EB6NG GH\xC9 \xB7 6|STOPS \xB7 6
+C\xD2N L\u1EA0I|REMAINING
+C\xE1c c\xE2u c\xF3 s\u1EB5n khi b\u1EA5m \u21A9 Tr\u1EA3 L\u1EDDi tr\xEAn b\u0103ng tin nh\u1EAFn|Ready-made replies when you tap \u21A9 Reply on a message banner
+C\xE1ch m\u1EDF app tr\xEAn DeX v\xE0 \u0111i\u1EC7n tho\u1EA1i|How apps open on DeX and the phone
+C\u1EA3m bi\u1EBFn \xE1nh s\xE1ng c\u1EE7a \u0111i\u1EC7n tho\u1EA1i th\u1EA5y n\u1EAFng chi\u1EBFu th\u1EB3ng \u2192 t\u01B0\u01A1ng ph\u1EA3n cao, ch\u1EEF \u0111\u1EADm, b\u1EA3ng \u0111\u1EB7c; h\u1EBFt n\u1EAFng 30 gi\xE2y m\u1EDBi tr\u1EDF l\u1EA1i|When the light sensor sees direct sun \u2192 high contrast, bold text, solid panels; back to normal 30 s after the sun is gone
+C\u1EA3nh b\xE1o thi\xEAn tai (VIC + Nam \xDAc)|Hazard warnings (VIC + SA)
+C\u1EA3nh ch\u1EA1y r\u1EA5t ch\u1EADm khi xe ch\u1EA1y|Scene moves very slowly while driving
+C\u1EA7n b\u1EA3n 0.9.5 tr\u1EDF l\xEAn \u0111\u1EC3 Tom\u2019s Car ph\xE1t ng\u1EA7m v\xE0 xem th\u01B0 vi\u1EC7n|Needs version 0.9.5 or later for background play and the library
+C\u1EE5c OBD-II, h\u1ED3 s\u01A1 xe, nh\u1EAFc b\u1EA3o d\u01B0\u1EE1ng|OBD-II adapter, vehicle profile, service reminders
+Danh s\xE1ch b\xE0i v\xE0 \u0111\xE0i|Songs and stations
+DeX Labs \u2192 "Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc"|DeX Labs \u2192 "Force apps to resize"
+DeX Labs: Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc|DeX Labs: Force apps to resize
+D\xE1n Kh\xF3a|Paste Key
+D\u1EA3i m\u1ECFng|Thin strip
+D\u1EA3i s\xE1ng c\xF3 m\u0169i t\xEAn ch\u1EA1y theo h\u01B0\u1EDBng \u0111i|A glowing band with arrows moving in the travel direction
+D\u1EABn \u0110\u01B0\u1EDDng & C\u1EA3nh B\xE1o|Navigation & Alerts
+D\u1ECBu M\u1EAFt khi xe ch\u1EA1y|Calm mode while driving
+D\u1EF1a theo b\u1ED9 bi\u1EC3n c\u1EE7a QLD TMR \u2014 CC BY 4.0|Based on the QLD TMR sign set \u2014 CC BY 4.0
+Ghi chuy\u1EBFn \u0111i|Record trips
+Ghi chuy\u1EBFn, nh\u1EADt k\xFD, ch\u1ED7 \u0111\u1EADu xe, \u0111\u1ED3ng h\u1ED3 km|Trip recording, log, parking spot, odometer
+Ghi ch\u1ED7 \u0111\u1EADu xe|Save parking spot
+Ghi v\u1ECB tr\xED GPS, h\u01B0\u1EDBng b\u1EA3n \u0111\u1ED3, c\xE2u ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \u0111\u1EC3 g\u1EEDi Claude s\u1EEDa l\u1ED7i b\u1EA3n \u0111\u1ED3 \xB7 ch\u1EC9 l\u01B0u trong m\xE1y|Records GPS, map heading, directions\u2026 to send to Claude for map fixes \xB7 kept on the phone only
+Gi\xE1 hi\u1EC7n theo lo\u1EA1i n\xE0y|Prices shown for this fuel
+Gi\xE1 x\u0103ng \u1EDF c\xE2y x\u0103ng|Fuel prices at stations
+Gi\u1EA3 l\u1EADp xe ch\u1EA1y theo tuy\u1EBFn c\xF3 s\u1EB5n (Deanside \u2192 M80) \u0111\u1EC3 coi ch\u1EC9 l\xE0n, c\u1EA3nh b\xE1o, gi\u1ECDng \u0111\u1ECDc|Simulates driving a set route (Deanside \u2192 M80) to check lanes, alerts and the voice
+Gi\u1ECDng N\xF3i & Tr\u1EE3 L\xFD|Voice & Assistant
+Gi\u1ECDng Piper (ti\u1EBFng Anh, ch\u1EA1y kh\xF4ng c\u1EA7n m\u1EA1ng)|Piper voice (English, works offline)
+Gi\u1ECDng Vi\u1EC7t, gi\u1ECDng Anh, \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng, "Hey Tom"|Vietnamese voice, English voice, spoken directions, "Hey Tom"
+Gi\u1ECDng c\xF3 s\u1EB5n trong m\xE1y|Voices on the phone
+Gi\u1ECDng ti\u1EBFng Anh|English voice
+Gi\u1ECDng ti\u1EBFng Anh trong m\xE1y|English voice on the phone
+Gi\u1ECDng ti\u1EBFng Vi\u1EC7t trong m\xE1y|Vietnamese voice on the phone
+Gi\u1ECDng \xDAc (AU) \u0111\u1EE9ng \u0111\u1EA7u \xB7 b\u1EA5m l\xE0 nghe th\u1EED|Australian (AU) voices first \xB7 tap to hear a sample
+Gi\u1EDD S\xE0i G\xF2n tr\xEAn thanh tr\xEAn c\xF9ng v\xE0 m\xE0n h\xECnh ch\u1EDD|Saigon time on the top bar and the idle screen
+Gi\u1EDD \xB7 c\xE2u tr\u1EE3 l\xFD nghe \xB7 \u0111\u1ED9 ch\u1EAFc|Time \xB7 what the assistant heard \xB7 confidence
+Gom \u1EA3nh m\xE0n h\xECnh + nh\u1EADt k\xFD l\u1ED7i + GPS 5 ph\xFAt g\u1EA7n nh\u1EA5t th\xE0nh 1 file \u0111\u1EC3 g\u1EEDi Claude|Packs a screenshot + error log + the last 5 min of GPS into 1 file to send to Claude
+G\xF3c nghi\xEAng t\u1EF1 \u0111\u1ED9ng|Automatic tilt
+G\u1EEDi Chuy\u1EBFn \u0110i|Send Trip
+G\u1EEDi chuy\u1EBFn \u0111i|Send trip
+G\u1EEDi k\xE8m khi b\xE1o l\u1ED7i|Included with bug reports
+HERE (khi c\xF3 kh\xF3a) \xB7 OSRM|HERE (with a key) \xB7 OSRM
+HERE, VicTraffic, Servo Saver \u2014 m\u1ED7i kh\xF3a c\xF3 tr\u1EA1ng th\xE1i|HERE, VicTraffic, Servo Saver \u2014 each key shows its status
+Heading up: the direction of travel is always at the top, like Google Maps \xB7 n\xFAt la b\xE0n c\u0169ng \u0111\u1ED5i \u0111\u01B0\u1EE3c|Heading up: the direction of travel is always at the top, like Google Maps \xB7 the compass button also switches it
+HiAce C\u1EE7a Tom|Tom's HiAce
+H\xF4m Nay|Today
+KI\u1EC2U V\u1EBC|DRAWING STYLE
+Kho\u1EA3ng 2 gi\xE2y \xB7 k\xEAu khi m\u1EDF app sau Tho\xE1t H\u1EB3n (Ch\u1EA1y N\u1EC1n r\u1ED3i quay l\u1EA1i th\xEC kh\xF4ng k\xEAu) \xB7 \u0111ang c\xF3 nh\u1EA1c th\xEC nh\u1EA1c nh\u1ECF xu\u1ED1ng m\u1ED9t ch\xFAt|About 2 s \xB7 plays when the app opens after a full exit (not when coming back from the background) \xB7 music dips a little if playing
+Kho\u1EA3ng 2 tu\u1EA7n tr\u01B0\u1EDBc v\xE0 sau T\u1EBFt: m\xE0n h\xECnh ch\u1EDD d\xF9ng ki\u1EC3u T\u1EBFt mi\u1EC1n Nam|About 2 weeks before and after T\u1EBFt: the idle screen uses the Southern T\u1EBFt style
+Kh\xF3a D\u1ECBch V\u1EE5|Service Keys
+Kh\xF3a HERE \u2014 t\xECm \u0111\u01B0\u1EDDng c\xF3 k\u1EB9t xe|HERE key \u2014 routes that know the traffic
+Kh\xF3a Servo Saver (gi\xE1 x\u0103ng Victoria)|Servo Saver key (Victorian fuel prices)
+Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)|VicTraffic key (Victorian Department of Transport)
+Kh\xF4i Ph\u1EE5c|Restore
+Kh\xF4i ph\u1EE5c t\u1EEB file|Restore from a file
+Kh\xF4ng bao gi\u1EDD hi\u1EC7n khi \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng ho\u1EB7c xe \u0111ang ch\u1EA1y|Never shown while navigating or driving
+Kh\xF4ng n\u1ED1i Bluetooth xe, kh\xF4ng c\u1EAFm DeX \u2192 kh\xF4ng hi\u1EC7n cu\u1ED9c g\u1ECDi, tin nh\u1EAFn|Not on the car's Bluetooth and not on DeX \u2192 no calls or messages shown
+Kh\xF4ng s\u1EA1c|Not charging
+Ki\u1EC3u b\u0103ng cu\u1ED9c g\u1ECDi t\u1EDBi|Incoming call banner style
+Ki\u1EC3u b\u0103ng g\u1ECDi, ri\xEAng t\u01B0, t\u1EF1 nh\u1EAFn l\u1EA1i|Call banner style, privacy, auto-reply
+Ki\u1EC3u c\u0169|Classic
+Ki\u1EC3u giao di\u1EC7n, \u0111\u1ED3ng h\u1ED3 thanh tr\xEAn, \u0111\u1ED9 trong su\u1ED1t, n\u1EAFng, d\u1ECBu m\u1EAFt|Theme, top-bar clock, transparency, sun mode, calm mode
+Ki\u1EC3u icon b\u1EA3n \u0111\u1ED3|Map icon style
+Ki\u1EC3u v\u1EBD b\u1EA3n \u0111\u1ED3|Map drawing type
+Ki\u1EC3u \u0111\u1ED3ng h\u1ED3, \xE2m l\u1ECBch, l\u1ECBch C\xF4ng gi\xE1o, T\u1EBFt, gi\u1EDD VN|Clock style, lunar date, Catholic calendar, T\u1EBFt, Vietnam time
+K\xE9o qua tr\xE1i cho thanh nh\u1EA1c trong h\u01A1n, th\u1EA5y b\u1EA3n \u0111\u1ED3 ph\xEDa sau|Slide left for a more see-through music bar that shows the map behind
+K\xE9o thanh cam (bu\xF4ng tay t\u1EF1 h\xEDt v\xE0o n\u1EA5c) \xB7 ch\u1EA1m 2 l\u1EA7n \u0111\u1EC3 \u0111\u1ED5i nhanh 2 c\u1EE1 hay d\xF9ng \xB7 \u0111ang ch\u1EA1y v\u1EABn k\xE9o \u0111\u01B0\u1EE3c|Drag the orange bar (snaps to a step) \xB7 double-tap to switch between 2 favourite sizes \xB7 works while driving
+K\xEAu c\u1EA3 khi m\xE1y \u0111\u1EC3 Rung / Im L\u1EB7ng|Play even on Vibrate / Silent
+K\u1EB9t xe, tai n\u1EA1n tr\xEAn b\u1EA3n \u0111\u1ED3|Traffic and crashes on the map
+La b\xE0n \u2014 v\u1EC1 v\u1ECB tr\xED xe, theo h\u01B0\u1EDBng xe ch\u1EA1y|Compass \u2014 back to the car, heading up
+Logo + phi\xEAn b\u1EA3n \xB7 ch\u1EA1m \u0111\u1EC3 v\xE0o s\u1EDBm|Logo + version \xB7 tap to skip
+Logo h\xE3ng|Brand logos
+Lo\u1EA1i x\u0103ng|Fuel type
+L\u01B0\u1EE3t HERE Traffic th\xE1ng n\xE0y|HERE Traffic calls this month
+L\u1EA7n g\u1ECDi g\u1EA7n \u0111\xE2y|Recent wake-ups
+L\u1EC5 h\xF4m nay \xB7 m\xF9a ph\u1EE5ng v\u1EE5 \xB7 m\xE0u \xE1o l\u1EC5 \u2014 hi\u1EC7n d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 m\xE0n h\xECnh ch\u1EDD|Today's feast \xB7 liturgical season \xB7 vestment colour \u2014 shown under the idle clock
+L\u1ECACH H\u1EB8N|APPOINTMENTS
+L\u1ECBch|Calendar
+L\u1ECBch C\xF4ng gi\xE1o|Catholic calendar
+L\u1EDDi B\xE0i H\xE1t|Lyrics
+Mi\u1EC5n ph\xED 5.000 l\u01B0\u1EE3t/th\xE1ng \u2014 app ch\u1EC9 h\u1ECFi khi \u0111ang ch\u1EA1y, 4 ph\xFAt/l\u1EA7n, t\u1EDBi 4.800 th\xEC t\u1EF1 ng\u01B0ng|Free for 5,000 calls a month \u2014 asked only while driving, every 4 min, stops by itself at 4,800
+M\xC0U TR\u1EE4 XE + TAPL\xD4|PILLAR + DASH COLOUR
+M\xE0n H\xECnh Ch\u1EDD|Idle Screen
+M\xE0n h\xECnh l\xFAc t\u1EAFt app|Screen when the app closes
+M\xE0u b\u1EA3n \u0111\u1ED3 (S\xE1ng / T\u1ED1i)|Map colours (Light / Dark)
+M\xE1y d\u1EA7u \xB7 c\u1ED5ng OBD 16 ch\xE2n|Diesel \xB7 16-pin OBD port
+M\xE1y n\xF3ng ho\u1EB7c h\xECnh gi\u1EF1t th\xEC t\u1EA1m t\u1EAFt nh\xE0 3D v\xE0 \u0111\u1ED3i n\xFAi|When the phone runs hot or the picture stutters, 3D buildings and hills pause
+M\xE1y \u0111ang ch\u1EA1y|This device
+M\u0169i t\xEAn t\u1EEBng l\xE0n, l\xE0n n\xEAn \u0111i s\xE1ng l\xEAn \xB7 \u0111\u01B0\u1EDDng thi\u1EBFu d\u1EEF li\u1EC7u l\xE0n th\xEC ch\u1EC9 hi\u1EC7n b\u1EA3ng xanh|An arrow per lane, the lanes to use light up \xB7 roads without lane data show the green sign only
+M\u0169i t\xEAn xe, \u0111i\u1EC3m xu\u1EA5t ph\xE1t, ch\u1EB7ng gh\xE9, \u0111i\u1EC3m \u0111\u1EBFn|Car arrow, start, stops, destination
+M\u1EB9o: n\u1EBFu Waze kh\xF4ng ch\u1ECBu ph\xF3ng to, b\u1EADt|Tip: if Waze will not go full size, turn on
+M\u1ECDi l\u1EF1a ch\u1ECDn, ch\u1ED7 quen, l\u1ECBch s\u1EED chuy\u1EBFn \u0111i, c\xE1c kh\xF3a \u2192 1 file trong T\u1EA3i V\u1EC1 (Download)|Every setting, saved places, trip history and keys \u2192 1 file in Downloads
+M\u1EDF Tom\u2019s Car l\xE0 ph\xE1t ti\u1EBFp b\xE0i / \u0111\xE0i / t\u1EADp podcast \u0111ang nghe d\u1EDF (m\u1EB7c \u0111\u1ECBnh t\u1EAFt)|Opening Tom's Car resumes the song / station / podcast you were on (off by default)
+M\u1EDF app th\xEC v\xE0o|Open the app on
+Nghi\xEAng 3D khi ch\u1EA1y|3D tilt while driving
+Ngh\u1EC7 S\u0129|Artists
+Ngu\u1ED3n nh\u1EA1c|Music source
+Ngu\u1ED3n nh\u1EA1c, thanh nh\u1EA1c, s\xF3ng nh\u1EA1c|Music source, music bar, wave
+Ng\xF4n ng\u1EEF gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng|Voice language
+Ng\xF4n ng\u1EEF, gi\u1EDD, \u0111\u01A1n v\u1ECB, m\u1EDF app, nh\u1EA1c ch\xE0o, sao l\u01B0u, b\xE1o l\u1ED7i|Language, time, units, start-up, start-up sound, backup, bug report
+Nh\xE0 3D|3D buildings
+Nh\xE0 gi\xE1o Vi\u1EC7t Nam|Vietnamese Teachers' Day
+Nh\u1EA1c trong m\xE1y \xB7 n\xFAt tr\xEAn v\xF4 l\u0103ng, tai nghe v\xE0 m\xE0n h\xECnh kho\xE1 \u0111\u1EC1u \u0111i\u1EC1u khi\u1EC3n \u0111\u01B0\u1EE3c|Music on the phone \xB7 steering-wheel buttons, headsets and the lock screen all control it
+Nh\u1EA1c t\u1EF1 nh\u1ECF l\u1EA1i trong l\xFAc gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng n\xF3i|Music dips while the voice speaks
+Nh\u1EADt K\xFD Road Trip|Road Trip Log
+Nh\u1EADt k\xFD Road Trip|Road Trip log
+N\xFAt L\u1EDBn|Big Buttons
+N\u1EC0N M\xC0N H\xCCNH CH\xCDNH|MAIN SCREEN BACKGROUND
+N\u1EC1n t\u1ED1i v\xE0 m\u1EDD h\u01A1n|Darker, softer background
+Ph\xE1t|Play
+Pin thi\u1EBFt b\u1ECB|Device battery
+Qu\u1EB9o tr\xE1i, qu\u1EB9o ph\u1EA3i, b\xF9ng binh\u2026 b\u1EB1ng gi\u1ECDng Vi\u1EC7t \xB7 t\u1EAFt nhanh b\u1EB1ng n\xFAt \u{1F50A} c\u1EA1nh gi\u1EDD t\u1EDBi|Turn left, turn right, roundabouts\u2026 spoken aloud \xB7 mute quickly with \u{1F50A} next to the arrival time
+Ra kh\u1ECFi xe l\xE0 gi\u1EA5u h\u1EBFt|Hide everything when out of the car
+Sao L\u01B0u|Back Up
+Sao l\u01B0u c\xE0i \u0111\u1EB7t|Back up settings
+Sau m\xE0n h\xECnh ch\xE0o \xB7 app t\u1EF1 m\u1EDF l\u1EA1i sau s\u1EF1 c\u1ED1 th\xEC v\u1EC1 \u0111\xFAng m\xE0n h\xECnh \u0111ang xem|After the splash \xB7 after a crash the app reopens on the screen you were on
+S\xF3ng th\u1EA5p hay cao l\xEAn trong thanh nh\u1EA1c|How tall the wave is in the music bar
+S\xF3ng \u1EDF m\xE9p d\u01B0\u1EDBi thanh nh\u1EA1c|Wave along the bottom of the music bar
+S\u1ED1 t\u1ED1c \u0111\u1ED9, b\u1EA3ng t\u1ED1c \u0111\u1ED9, nh\u1EAFc qu\xE1 t\u1ED1c \u0111\u1ED9|Speed numbers, speed panel, speeding alerts
+Thanh t\xE1c v\u1EE5 DeX|DeX taskbar
+Theo AS 1742.6 (n\u1EC1n xanh, h\xECnh tr\u1EAFng)|To AS 1742.6 (blue background, white symbol)
+Theo app = \u0111\u1ED5i app sang English th\xEC gi\u1ECDng c\u0169ng n\xF3i ti\u1EBFng Anh \xB7 c\xF3 n\xFAt \u0111\u1ED5i nhanh tr\xEAn m\xE0n h\xECnh ch\u1EC9 \u0111\u01B0\u1EDDng|Follow app = switching the app to English makes the voice speak English too \xB7 quick switch button on the navigation screen
+Thi\u1EBFt B\u1ECB \u0110ang K\u1EBFt N\u1ED1i|Connected Devices
+Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i|Connected devices
+Tho\xE1t Tom's Car|Exit Tom's Car
+Tho\xE1t ch\u01B0\u01A1ng tr\xECnh|Exit the app
+Thu g\u1ECDn Workspace|Collapse Workspace
+Thu g\u1ECDn b\u1EA3ng|Collapse panel
+Th\xE1i S\u01A1n (male)|Th\xE1i S\u01A1n (male)
+Th\xE1ng sau|Next month
+Th\xE1ng tr\u01B0\u1EDBc|Previous month
+Th\xEAm ch\u1EB7ng|Add stop
+Th\xEAm l\u1EF1a ch\u1ECDn|More options
+Th\xEAm \u2014 Nh\u1EADt K\xFD chuy\u1EBFn \u0111i|More \u2014 trip log
+Th\xF4ng tin app|About the app
+Th\u01B0 M\u1EE5c|Folders
+Th\u1EDDi gian \u01B0\u1EDBc t\xEDnh theo \u0111\u01B0\u1EDDng, ch\u01B0a t\xEDnh k\u1EB9t xe.|Estimated time from the roads, not counting traffic.
+Th\u1EDDi ti\u1EBFt n\u01A1i \u0111\u1EBFn|Weather at destination
+Th\u1EDDi ti\u1EBFt: \u0111ang l\u1EA5y|Weather: loading
+Th\u1EE5c \u0110oan (female)|Th\u1EE5c \u0110oan (female)
+Th\u1EED 1 app (ph\xF3ng to h\u1EBFt)|Try 1 app (full size)
+Tin nh\u1EAFn m\u1EDBi d\xF9ng c\xF9ng ki\u1EC3u|New messages use the same style
+Ti\u1EBFn \u0111\u1ED9 chuy\u1EBFn \u2014 b\u1EA5m xem nh\u1EADt k\xFD|Trip progress \u2014 tap for the log
+Tom's Car (c\xF3 s\u1EB5n)|Tom's Car (built in)
+Tom\u2019s Car: nh\u1EA1c trong m\xE1y, radio, podcast c\xF3 s\u1EB5n trong app \xB7 ho\u1EB7c \u0111i\u1EC1u khi\u1EC3n app nh\u1EA1c kh\xE1c|Tom's Car: music on the phone, radio and podcasts built in \xB7 or control another music app
+Trang web ch\xEDnh th\u1EE9c c\u1EE7a t\u1EEBng h\xE3ng|Each brand's official website
+Tr\xEAn \xF4 gi\u1EDD t\u1EDBi: tr\u1EDDi l\xFAc Tom t\u1EDBi n\u01A1i|On the arrival box: the weather when you arrive
+Tr\u0103ng khuy\u1EBFt|Crescent moon
+Tr\u01B0\u1EDBc (0.9.0)|Before (0.9.0)
+Tr\u1EDDi \u0111\u1ED5i m\xE0u theo gi\u1EDD, s\u01B0\u01A1ng m\u1EDD ph\xEDa xa khi nghi\xEAng b\u1EA3n \u0111\u1ED3|The sky changes with the time of day, haze in the distance when the map tilts
+Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i (s\u1EB5n s\xE0ng)|Voice assistant (ready)
+T\xECm trong C\xE0i \u0110\u1EB7t|Search Settings
+\u{1F50D} T\xECm trong C\xE0i \u0110\u1EB7t|\u{1F50D} Search Settings
+T\xECm \u0111\u01B0\u1EDDng|Routing
+T\xF2a nh\xE0 n\u1ED5i kh\u1ED1i \xB7 nh\xE0 g\u1EA7n xe ho\u1EB7c che \u0111\u01B0\u1EDDng t\u1EF1 m\u1EDD \u0111i|Buildings stand up in 3D \xB7 buildings near the car or over the route fade out
+T\u1EA1o chuy\u1EBFn m\u1EDBi|New trip
+T\u1EA3i Gi\u1ECDng Piper|Download Piper Voice
+T\u1EAFt = c\u1EA3nh \u0111\u1EE9ng y\xEAn khi xe ch\u1EA1y (\u0111\u1EE1 nh\u1EE9c m\u1EAFt)|Off = the scene stays still while driving (easier on the eyes)
+T\u1EAFt th\xEC m\xE1y \u0111\u1EC3 Rung ho\u1EB7c Im L\u1EB7ng s\u1EBD kh\xF4ng k\xEAu|Off = silent when the phone is on Vibrate or Silent
+T\u1ED1c \u0110\u1ED9|Speed
+T\u1EEB Servo Saver (Victoria) \xB7 gi\xE1 tr\u1EC5 24 ti\u1EBFng \xB7 c\u1EA7n Kh\xF3a Servo Saver|From Servo Saver (Victoria) \xB7 prices 24 hours old \xB7 needs a Servo Saver key
+T\u1EF1 ch\u1ECDn (\xDAc)|Automatic (Australian)
+T\u1EF1 gi\u1EA3m 3D khi m\xE1y y\u1EBFu|Ease off 3D on slow phones
+T\u1EF1 ph\xE1t ti\u1EBFp khi l\xEAn xe|Resume playing in the car
+T\u1EF1 \u0111\u1ED5i c\u1EA3nh theo v\xF9ng|Change scene by area
+T\u1EF1 \u0111\u1ED5i khi n\u1EAFng g\u1EAFt|Switch in strong sun
+T\u1EF1 \u0111\u1ED5i sang ki\u1EC3u T\u1EBFt|Switch to the T\u1EBFt style
+T\u1EF1 \u0111\u1ED9ng|Automatic
+T\u1EF1 \u0111\u1ED9ng: ch\u1EA1y r\u1ED3i d\u1EEBng h\u01A1n 3 ph\xFAt l\xE0 ghi \xB7 Ch\u1EC9 khi b\u1EA5m: menu \u22EF \u203A \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y|Automatic: saved after driving and stopping for over 3 min \xB7 Only when I tap: menu \u22EF \u203A \u{1F17F} Park Here
+Vector \xA9 OpenFreeMap \xB7 ki\u1EC3u c\u0169 \xA9 Esri \xB7 \u0110\u1ECBa H\xECnh \xA9 OpenTopoMap \xB7 V\u1EC7 Tinh \xA9 Esri|Vector \xA9 OpenFreeMap \xB7 classic \xA9 Esri \xB7 Terrain \xA9 OpenTopoMap \xB7 Satellite \xA9 Esri
+Vector: ch\u1EEF lu\xF4n \u0111\u1EE9ng th\u1EB3ng, xoay m\u01B0\u1EE3t, nghi\xEAng 3D \xB7 Ki\u1EC3u c\u0169: d\xF9ng \u0111\u01B0\u1EE3c b\u1EA3n \u0111\u1ED3 offline \u0111\xE3 t\u1EA3i \xB7 \u0111\u1ED5i xong m\u1EDF l\u1EA1i app|Vector: labels stay upright, smooth rotation, 3D tilt \xB7 Classic: works with downloaded offline maps \xB7 reopen the app after changing
+Vi\u1EC1n m\u1EA3nh \u0111\u1EC1u 4 c\u1EA1nh; t\u1EAFt = kh\xF4ng vi\u1EC1n (m\u1EB7c \u0111\u1ECBnh)|A thin edge on all 4 sides; off = no edge (default)
+Vi\u1EC1n s\xE1ng ch\u1EA1y (m\xE0n h\xECnh ch\xEDnh)|Moving edge light (main screen)
+Vi\u1EC1n s\xE1ng tr\xEAn m\xE0n h\xECnh ch\u1EDD|Edge light on the idle screen
+Vu\u1ED1t \u0111\u1EC3 \u0111\u1ED5i th\xE1ng \xB7 s\u1ED1 \u0111\u1ECF = ng\xE0y ngh\u1EC9 \xB7 xanh l\xE1 = l\u1EC5 \xDAc \xB7 h\u1ED3ng = l\u1EC5 Vi\u1EC7t|Swipe to change month \xB7 red = holiday \xB7 green = Australian holiday \xB7 pink = Vietnamese holiday
+V\u01B0\u1EE3t bao nhi\xEAu m\u1EDBi b\xE1o|Alert when over by
+V\u1EC1 H\xE0nh Tr\xECnh|Back to Journey
+V\u1EC7 Tinh nh\u1EB9 khi ch\u1EA1y nhanh|Light satellite at speed
+Trong ph\u1ED1 nghi\xEAng \xEDt, l\xEAn freeway nghi\xEAng nhi\u1EC1u, g\u1EA7n ch\u1ED7 r\u1EBD t\u1EF1 ph\xF3ng to|Less tilt in town, more on freeways, zooms in near turns
+Xanh d\u01B0\u01A1ng|Blue
+Xem c\u1EA3 n\u0103m|Whole year
+Xem tr\u01B0\u1EDBc|Preview
+\xC1p su\u1EA5t v\u1ECF (b\u01A1m ngu\u1ED9i)|Tyre pressure (cold)
+\xC2m l\u01B0\u1EE3ng gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng|Voice volume
+\u0110ANG CH\u1EA0Y TR\xCAN|NOW ON
+\u0110ANG D\xD9NG|IN USE
+\u0110I \u0110\xC2U?|WHERE TO?
+\u0110ang d\xF9ng V\u1EC7 Tinh m\xE0 ch\u1EA1y tr\xEAn 80 km/g ho\u1EB7c xem c\u1EA3 tuy\u1EBFn th\xEC t\u1EA1m d\xF9ng b\u1EA3n \u0111\u1ED3 th\u01B0\u1EDDng cho nh\u1EB9 m\xE1y|On Satellite above 80 km/h or when viewing the whole route, the normal map is used for a while to keep things smooth
+\u0110ang l\u1EA5y\u2026|Loading\u2026
+\u0110ang t\u1EA3i\u2026|Loading\u2026
+\u0110i qua th\xE0nh ph\u1ED1, ngo\u1EA1i \xF4, \u0111\u1ED3ng qu\xEA, r\u1EEBng, bi\u1EC3n\u2026 c\u1EA3nh t\u1EF1 \u0111\u1ED5i (c\u1EA3nh Low-Poly)|Through city, suburbs, country, forest, coast\u2026 the scene changes by itself (Low-Poly scenes)
+\u0110\xF3ng l\u1ECBch|Close calendar
+\u0110\xF3ng s\u1EB5n trong app l\xFAc build|Packed into the app at build time
+\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF Data Exchange c\u1EE7a S\u1EDF Giao Th\xF4ng Victoria, ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|Register free at the Victorian Department of Transport Data Exchange, copy the key, then tap Paste Key
+\u0110\u0103ng k\xFD \u1EDF Service Victoria \u2192 D\xE1n Kh\xF3a|Register at Service Victoria \u2192 Paste Key
+\u0110\u01B0\u1EDDng \u0111i n\u1ED5i|Raised route line
+\u0110\u01B0\u1EDDng \u0111\u1ED5i m\xE0u cam/\u0111\u1ECF khi ch\u1EADm/k\u1EB9t \xB7 bi\u1EC3u t\u01B0\u1EE3ng tai n\u1EA1n, l\xE0m \u0111\u01B0\u1EDDng, ch\u1EB7n \u0111\u01B0\u1EDDng \xB7 gi\u1ECDng b\xE1o tr\u01B0\u1EDBc \xB7 c\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n th\xEC h\u1ECFi|Roads turn orange/red when slow/jammed \xB7 icons for crashes, roadworks, closures \xB7 spoken warnings \xB7 offers a faster route
+\u0110\u1EA3o Nh\u1ECF|Small Island
+\u0110\u1EC3 Sau|Later
+\u0110\u1ECBa h\xECnh n\u1ED5i + b\xF3ng \u0111\u1ED3i \xB7 x\xE0i th\xEAm ch\xFAt d\u1EEF li\u1EC7u m\u1EA1ng|Raised terrain + hill shading \xB7 uses a little more data
+\u0110\u1ED3i n\xFAi 3D|3D hills
+\u0110\u1ED5i Workspace|Switch Workspace
+\u0110\u1ED5i b\xEAn b\u1EA3n \u0111\u1ED3|Swap map side
+\u0110\u1ED9 cao s\xF3ng nh\u1EA1c|Wave height
+\u0110\u1ED9 m\u1EDD b\u1EA3ng|Panel opacity
+\u0110\u1ED9 trong su\u1ED1t thanh nh\u1EA1c|Music bar transparency
+\u0110\u1ED9 \u0111\u1EADm s\xF3ng nh\u1EA1c|Wave strength
+\u21BB Th\u1EED L\u1EA1i|\u21BB Try Again
+Ch\u01B0a c\xF3 kh\xF3a|No key yet
+Ch\u01B0a g\u1EEDi|Not sent
+Ch\u01B0a t\u1EA3i|Not downloaded
+\u0110\xE3 t\u1EA3i|Downloaded
+\u0110ang t\u1EA3i|Downloading
+\uFF0B Th\xEAm Ch\u1EB7ng|\uFF0B Add Stop
+Xo\xE1 Kh\xF3a|Delete Key
+Theo App|Follow App
+Th\xE1ng 11|November
+\u2014 b\u1EA5m \u0111\u1EC3 xem tr\xEAn b\u1EA3n \u0111\u1ED3| \u2014 tap to see on the map
+\xC2m l\u01B0\u1EE3ng nh\u1EA1c|Music volume
+Chuy\u1EBFn n\xE0y: |This trip: 
+Ngh\u1EC9 ch\xE2n sau |Rest break in 
+Th\u1EDDi ti\u1EBFt: |Weather: 
+Kh\u1EA9u hi\u1EC7u|Slogan
+b\u1EA5m \u0111\u1EC3 xem tr\xEAn b\u1EA3n \u0111\u1ED3|tap to see on the map
+ch\u1EA1m \u0111\u1EC3 xem l\u1ECBch|tap for the calendar
+ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u b\u1EA3ng|tap to change the panel style
+ch\u1EA1m xem chuy\u1EBFn h\xF4m nay|tap for today's trips
+k\xE8m chuy\u1EBFn tr\u01B0\u1EDBc|with the previous trip
+chuy\u1EBFn \u0111i b\u1EAFt \u0111\u1EA7u v\xE0 chuy\u1EBFn v\u1EC1 k\u1EBFt th\xFAc \u1EDF \u0111\xE2y|trips start here and return trips end here
+b\u1EA5m "Chuy\u1EBFn" tr\xEAn Road Trip \u0111\u1EC3 \u0111\u1ED5i|tap "Trip" on Road Trip to change
+b\u1EA5m xem nh\u1EADt k\xFD|tap for the log
+M\u1ED7i l\u1EA7n ch\u1EA1y r\u1ED3i \u0111\u1EADu xe h\u01A1n 10 ph\xFAt l\xE0 m\u1ED9t ch\u1EB7ng|Each drive followed by more than 10 min parked is one leg
+km \u0111o b\u1EB1ng GPS, so v\u1EDBi km \u01B0\u1EDBc t\xEDnh tr\xEAn tuy\u1EBFn.|km measured by GPS, compared with the estimated km on the route.
+TR\u1EA0M X\u0102NG|FUEL
+KH\xD4NG T\xCCM \u0110\u01AF\u1EE2C (M\u1EA4T M\u1EA0NG?)|NOT FOUND (NO NETWORK?)
+B\u1EA4M TH\u1EEC L\u1EA0I|TAP TO RETRY
+m\xE0u s\xF3ng theo h\xECnh b\xECa album|wave colour follows the album art
+ch\u01B0a hi\u1EC3u, b\u1EA1n n\xF3i l\u1EA1i nha|didn't catch that, please say it again
+g\xF5 r\xF5 h\u01A1n (vd "Sydney NSW")|type it more fully (e.g. "Sydney NSW")
+ki\u1EC3m tra l\u1EA1i kh\xF3a|check the key
++ Ch\u1EB7ng Gh\xE9|+ Stop
++ Th\xEAm Ch\u1EB7ng|+ Add Stop
++ Th\xEAm \u0111i\u1EC3m d\u1EEBng \u2014 g\xF5 t\xEAn ch\u1ED7|+ Add a stop \u2014 type a place
++ T\u1EA1o|+ Create
+. Kh\xF4ng t\u1EF1 \u0111\u1ECDc to \u2014 mu\u1ED1n nghe th\xEC n\xF3i "Hey Tom, \u0111\u1ECDc tin nh\u1EAFn".|. Not read aloud \u2014 to hear it, say "Hey Tom, read messages".
+7 NG\xC0Y T\u1EDAI|NEXT 7 DAYS
+App V\u1EEBa B\u1ECB T\u1EAFt B\u1EA5t Ng\u1EDD|The App Closed Unexpectedly
+App v\u1EEBa b\u1ECB t\u1EAFt b\u1EA5t ng\u1EDD|The app closed unexpectedly
+App nh\u1EA1c n\xE0y kh\xF4ng cho xem danh s\xE1ch|This music app does not share its list
+Boxing Day (ngh\u1EC9 b\xF9)|Boxing Day (substitute)
+Christmas Day (ngh\u1EC9 b\xF9)|Christmas Day (substitute)
+Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc|Force apps to resize
+B\xE1o s\u1ED1 sai|Report wrong number
+B\u1EA1n B\xE8|Friends
+B\u1EA3n \u0111\u1ED3 OpenStreetMap \xB7 k\xE9o \u0111\u1EC3 d\u1EDDi, hai ng\xF3n \u0111\u1EC3 ph\xF3ng to|OpenStreetMap \xB7 drag to move, two fingers to zoom
+B\u1EA3n \u0111\u1ED3 ki\u1EC3u c\u0169|Classic map
+B\u1EA3n \u0111\u1ED3 s\u1EBD t\u1EF1 theo xe sau 10 gi\xE2y|The map follows the car again in 10 s
+B\u1EA5m Xo\xE1 l\u1EA7n n\u1EEFa \u0111\u1EC3 xo\xE1 chuy\u1EBFn |Tap Delete again to delete trip 
+B\u1EA5m "Xo\xE1 H\u1EBFt" l\u1EA7n n\u1EEFa \u0111\u1EC3 xo\xE1 th\u1EADt|Tap "Delete All" again to really delete
+B\u1EA5m bi\u1EC3n ch\u1EB7ng xem chi ti\u1EBFt \xB7 ch\u1EA1m 2 l\u1EA7n \u0111\u1EC3 ph\xF3ng t\u1EDBi \xB7 cu\u1ED9n chu\u1ED9t / + \u2212 \u0111\u1EC3 ph\xF3ng to|Tap a stop sign for details \xB7 double-tap to fly there \xB7 scroll / + \u2212 to zoom
+B\u1EA5m v\xF4 k\xEAnh \u0111\u1EC3 xem t\u1EADp \xB7 \u2B07 T\u1EA3i t\u1EEBng t\u1EADp ho\u1EB7c \u2B07 T\u1EA3i T\u1EA5t C\u1EA3 (10 t\u1EADp m\u1EDBi nh\u1EA5t) \xB7 t\u1EF1 xo\xE1 sau 3 ng\xE0y|Tap a show to see episodes \xB7 \u2B07 download one or \u2B07 Download All (10 newest) \xB7 deleted after 3 days
+B\u1EA5m \u0111\u1EC3 th\u1EED l\u1EA1i|Tap to try again
+B\u1EA5m \u0111\u1EC3 th\u1EED l\u1EA1i \xB7 c\u1EA7n Tom\u2019s Jukebox 0.9.6 tr\u1EDF l\xEAn|Tap to try again \xB7 needs Tom's Jukebox 0.9.6 or later
+B\u1EADt ghi nh\u1EADt k\xFD|Turn on the log
+B\u1EADt nh\u1EA1c|Play music
+B\u1EADt ri\xEAng t\u01B0|Privacy on
+B\u1EADt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng|Turn on spoken directions
+T\u1EAFt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng|Turn off spoken directions
+B\u1EAFt \u0110\u1EA7u Chuy\u1EBFn|Start Trip
+B\u1ECF qua chuy\u1EBFn n\xE0y|Skip this trip
+B\u1ED9 nh\u1EDB t\u1EA1m \u0111ang tr\u1ED1ng \u2014 ch\xE9p kh\xF3a HERE tr\u01B0\u1EDBc|The clipboard is empty \u2014 copy the HERE key first
+B\u1ED9 nh\u1EDB t\u1EA1m \u0111ang tr\u1ED1ng \u2014 ch\xE9p kh\xF3a Servo Saver tr\u01B0\u1EDBc|The clipboard is empty \u2014 copy the Servo Saver key first
+B\u1ED9 nh\u1EDB t\u1EA1m \u0111ang tr\u1ED1ng \u2014 ch\xE9p kh\xF3a VicTraffic tr\u01B0\u1EDBc|The clipboard is empty \u2014 copy the VicTraffic key first
+CU\u1ED8C G\u1ECCI \u0110\u1EBEN|INCOMING CALL
+Chia \u0110\u1EC1u|Split Evenly
+Chuy\u1EC3n sang nh\u1EA1c trong m\xE1y?|Switch to music on the phone?
+Ch\xE1y|Fire
+Ch\xE9p|Copy
+Ch\u01B0a c\xF3 GPS \u2014 ch\u1EDD ch\xFAt r\u1ED3i b\u1EA5m Th\u1EED L\u1EA1i|No GPS yet \u2014 wait a moment, then tap Try Again
+Ch\u01B0a c\xF3 GPS \u2014 \u0111ang hi\u1EC7n k\u1EBFt qu\u1EA3 l\u1EA7n tr\u01B0\u1EDBc|No GPS yet \u2014 showing the last results
+Ch\u01B0a c\xF3 b\xE0i y\xEAu th\xEDch \u2014 b\u1EA5m \u2605 b\xEAn c\u1EA1nh b\xE0i|No favourite songs yet \u2014 tap \u2605 next to a song
+Ch\u01B0a c\xF3 b\u1EA3n th\xE2u \u2014 \u0111ang nghe radio th\xEC b\u1EA5m \u23FA tr\xEAn thanh nh\u1EA1c|No recordings yet \u2014 while listening to radio, tap \u23FA on the music bar
+Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi.|No trips yet \u2014 drive, then park for over 3 min and the app records it.
+Ch\u01B0a c\xF3 ch\u1ED7 n\xE0o trong 8 ng\xE0y qua.|No places in the last 8 days.
+Ch\u01B0a c\xF3 gi\u1ECDng Ti\u1EBFng Vi\u1EC7t \u2014 v\xE0o C\xE0i \u0110\u1EB7t \u2192 Tr\u1EE3 L\xFD \u2192 T\u1EA3i Gi\u1ECDng Vi\u1EC7t|No Vietnamese voice yet \u2014 go to Settings \u2192 Voice \u2192 Download Vietnamese Voice
+Ch\u01B0a c\xF3 tuy\u1EBFn \u0111\u01B0\u1EDDng \u0111\u1EC3 t\u1EA3i|No route to download yet
+Ch\u01B0a c\xF3 v\u1ECB tr\xED GPS|No GPS position yet
+Ch\u01B0a c\xF3 \u0111\xE0i y\xEAu th\xEDch \u2014 b\u1EA5m \u2605|No favourite stations yet \u2014 tap \u2605
+Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe n\xE0o \u2014 \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi|No parking spot saved \u2014 park for over 3 min and the app saves it
+Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe \u2014 b\u1EA5m \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y|No parking spot saved \u2014 tap \u{1F17F} Park Here
+Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?|Could not ask yet \u2014 no network?
+Ch\u01B0a l\u1EA5y \u0111\u01B0\u1EE3c danh s\xE1ch t\u1EADp|Could not load the episodes
+Ch\u01B0a l\u1EA5y \u0111\u01B0\u1EE3c th\u1EDDi ti\u1EBFt \u2014 c\u1EA7n m\u1EA1ng v\xE0 v\u1ECB tr\xED GPS.|No weather yet \u2014 needs network and GPS.
+Ch\u01B0a n\u1ED1i \u0111\u01B0\u1EE3c Tom\u2019s Jukebox|Could not connect to Tom's Jukebox
+Ch\u01B0a n\u1ED1i \u2014 m\u1EDF m\xE1y xe \u0111\u1EC3 n\u1ED1i|Not connected \u2014 start the car to connect
+Ch\u01B0a ph\xE1t b\xE0i n\xE0o \u2014 ch\u1ECDn b\xE0i \u1EDF tab B\xE0i H\xE1t|Nothing played yet \u2014 pick a song in the Songs tab
+Ch\u01B0a theo d\xF5i k\xEAnh n\xE0o \u2014 m\u1EDF m\u1ED9t k\xEAnh r\u1ED3i b\u1EA5m \u2606 Theo D\xF5i|Not following any shows \u2014 open one and tap \u2606 Follow
+Ch\u01B0a theo d\xF5i podcast n\xE0o trong Tom's Jukebox|Not following any podcasts in Tom's Jukebox
+Ch\u01B0a th\u1EA5y nh\u1EA1c trong m\xE1y (c\u1EA7n cho ph\xE9p \u0111\u1ECDc nh\u1EA1c)|No music found on the phone (music access needed)
+Ch\u01B0a t\u1EA3i t\u1EADp n\xE0o|No episodes downloaded
+Ch\u01B0a \u0111\u1ECDc \u0111\u01B0\u1EE3c th\u01B0 vi\u1EC7n Tom's Jukebox|Could not read the Tom's Jukebox library
+Ch\u1EA1m m\u1ED9t ch\u1ED7 \u0111\u1EC3 th\xEAm v\xE0o chuy\u1EBFn|Tap a place to add it to the trip
+Ch\u1EA1y Ti\u1EBFp|Keep Going
+Ch\u1EA1y v\xE0i b\u1EEFa l\xE0 app bi\u1EBFt Tom hay \u0111i \u0111\xE2u.|After a few days of driving the app learns where you usually go.
+Ch\u1EB7ng k\u1EBF ch\u01B0a c\xF3 to\u1EA1 \u0111\u1ED9|The next stop has no coordinates
+Ch\u1EB7ng n\xE0y: ch\u01B0a ch\u1EA1y|This leg: not started
+Ch\u1EB7ng v\u1EC1: \u0111\u1EA3o ng\u01B0\u1EE3c ch\u1EB7ng \u0111i + th\xEAm t\u1EEB danh s\xE1ch|Return leg: the outbound leg reversed + added from the list
+Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0: \u0111ang b\u1EADt|Privacy Mode: on
+Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0: \u0111\xE3 gi\u1EA5u t\xEAn v\xE0 th\xF4ng tin kh\xE1ch \xB7 kh\xF4ng \u0111\u1ECDc t\xEAn ra loa|Privacy Mode: names and customer details hidden \xB7 names not read aloud
+Ch\u1EC9 l\u01B0u trong m\xE1y n\xE0y|Kept on this phone only
+Ch\u1EC9 \u0110\u01B0\u1EDDng|Directions
+Ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi \u2026|Directions to \u2026
+Ch\u1ECDn T\u1EEB Th\u01B0 Vi\u1EC7n|Pick From Library
+Ch\u1ECDn t\u1ED1i \u0111a 3 \xF4 \u2014 app ho\u1EB7c widget|Pick up to 3 boxes \u2014 apps or widgets
+Ch\u1ECDn \xEDt nh\u1EA5t 1 app|Pick at least 1 app
+Ch\u1ED7 gh\xE9|Stop
+Ch\u1ED7 n\xE0y|This place
+Ch\u1ED7 n\xE0y c\xE1ch tuy\u1EBFn \u0111\u01B0\u1EDDng qu\xE1 xa (h\u01A1n 150 km)|This place is too far from the route (over 150 km)
+Ch\u1ED7 xu\u1EA5t ph\xE1t|Start
+Ch\u1ED7 \u0111\u1EADu xe|Parking spot
+Ch\u1EE5p H\xECnh Ch\u1ED7 N\xE0y|Take a Photo Here
+Ch\u1EEF v\u1EEBa ch\xE9p kh\xF4ng gi\u1ED1ng kh\xF3a HERE \u2014 ch\xE9p l\u1EA1i kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|The copied text does not look like a HERE key \u2014 copy the key again, then tap Paste Key
+Ch\u1EEF v\u1EEBa ch\xE9p kh\xF4ng gi\u1ED1ng kh\xF3a Servo Saver \u2014 ch\xE9p l\u1EA1i r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|The copied text does not look like a Servo Saver key \u2014 copy it again, then tap Paste Key
+Ch\u1EEF v\u1EEBa ch\xE9p kh\xF4ng gi\u1ED1ng kh\xF3a VicTraffic \u2014 ch\xE9p l\u1EA1i r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|The copied text does not look like a VicTraffic key \u2014 copy it again, then tap Paste Key
+C\xC1CH CHIA M\xC0N H\xCCNH|SCREEN SPLIT
+C\xE0i \u0110\u1EB7t \u2192 Chung|Settings \u2192 General
+C\xE1c Chuy\u1EBFn|Trips
+C\xE1ch chia \u2014 k\xE9o thanh gi\u1EEFa \u0111\u1EC3 ch\u1EC9nh|Split \u2014 drag the middle bar to adjust
+C\xE2u Tr\u1EA3 L\u1EDDi Nhanh|Quick Replies
+C\xF2n bao xa|How far
+C\u1EA3 ng\xE0y|All day
+C\u1EA3nh b\xE1o Kh\u1EA9n c\u1EA5p n\u1EB1m tr\xEAn \u0111\u01B0\u1EDDng \u0111i \u2014 t\xECm \u0111\u01B0\u1EDDng tr\xE1nh?|An Emergency warning is on your route \u2014 find a detour?
+C\u1EA7n Tom's Jukebox 0.9.5 tr\u1EDF l\xEAn \u2014 m\u1EDF Jukebox m\u1ED9t l\u1EA7n r\u1ED3i b\u1EA5m l\u1EA1i|Needs Tom's Jukebox 0.9.5 or later \u2014 open Jukebox once, then tap again
+C\u1EA7n Tom\u2019s Jukebox 0.9.5 \u0111\u1EC3 xem th\u01B0 vi\u1EC7n ngay \u0111\xE2y|Needs Tom's Jukebox 0.9.5 to show the library here
+C\u1EA7n c\xF3 m\u1EA1ng|Needs a network
+Danh s\xE1ch ph\xE1t / album ch\u1ECDn b\xEAn app nh\u1EA1c|Playlists / albums are chosen in the music app
+D\u1EA1, ch\u01B0a c\xF3 \u0111\u01B0\u1EDDng n\xE0o \u0111\u1EC3 \u0111\u1ED5i|There is no other route to switch to
+D\u1EA1, ch\u1EC9 th\xE2u \u0111\u01B0\u1EE3c khi nghe radio trong Tom\u2019s Car|Recording only works while listening to radio in Tom's Car
+D\u1EA1, m\u1EDF danh s\xE1ch podcast|OK, opening podcasts
+D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng|Stop navigation
+D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng?|Stop navigation?
+D\u1EEF li\u1EC7u VicTraffic l\u1EA1 \u2014 b\xE1o Claude|Unexpected VicTraffic data \u2014 tell Claude
+D\u1EF1 b\xE1o th\u1EDDi ti\u1EBFt|Weather forecast
+Gia \u0110\xECnh|Family
+Gi\u1EA3i ph\xF3ng mi\u1EC1n Nam|Reunification Day
+Gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng: English|Voice: English
+Gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng: Ti\u1EBFng Vi\u1EC7t|Voice: Vietnamese
+Gi\u1ED7 T\u1ED5 H\xF9ng V\u01B0\u01A1ng|H\xF9ng Kings' Festival
+G\xF5 ch\u1ED7 mu\u1ED1n t\u1EDBi tr\u01B0\u1EDBc nha|Type where you want to go first
+G\xF5 n\u01A1i t\u1EDBi tr\u01B0\u1EDBc nha|Type the destination first
+G\xF5 t\xEAn k\xEAnh podcast \u0111\u1EC3 t\xECm|Type a podcast name to search
+G\xF5 t\xEAn/\u0111\u1ECBa ch\u1EC9 ho\u1EB7c d\xE1n link|Type a name/address or paste a link
+G\u1ECCN, T\u1EF0 TO KHI G\u1EA6N CH\u1ED6 QU\u1EB8O|COMPACT, GROWS NEAR A TURN
+G\u1ECDi \u2026|Call \u2026
+G\u1EEDi B\xE1o L\u1ED7i|Send Bug Report
+Hey Tom, ph\xE1t\u2026|Hey Tom, play\u2026
+Hey Tom, t\xECm\u2026|Hey Tom, find\u2026
+Hey Tom, \u0111i t\u1EDBi\u2026|Hey Tom, go to\u2026
+Hey Tom, \u0111\u1ECDc tin nh\u1EAFn|Hey Tom, read messages
+Hi\u1EC7n thanh t\xE1c v\u1EE5 DeX|Show the DeX taskbar
+Ho\u1EB7c d\xE1n link Google Maps|Or paste a Google Maps link
+H\xD4M NAY \xB7 THEO GI\u1EDC|TODAY \xB7 HOURLY
+H\u01B0\u1EDBng B\u1EAFc l\xEAn tr\xEAn|North up
+Theo h\u01B0\u1EDBng xe ch\u1EA1y|Heading up
+KI\u1EC2U CH\xCDNH|MAIN STYLE
+Kho\xE1 g\xF5 khi xe ch\u1EA1y \u2014 n\xF3i "Hey Tom, ph\xE1t\u2026"|Typing is locked while driving \u2014 say "Hey Tom, play\u2026"
+Kh\xE1ch H\xE0ng|Customers
+Kh\xF4ng c\xF3 b\xE0i|No songs
+Kh\xF4ng c\xF3 l\u1ECBch h\u1EB9n|No appointments
+Kh\xF4ng hi\u1EC7n b\u0103ng \u2014 ch\u1EC9 \u0111\u1ECDc gi\u1ECDng "Qu\u1EB9o tr\xE1i v\xF4 Nova Avenue"|No banner \u2014 voice only: "Turn left onto Nova Avenue"
+Kh\xF4ng nghe r\xF5 \u2014 b\u1EA5m mic th\u1EED l\u1EA1i|Didn't hear clearly \u2014 tap the mic to try again
+Kh\xF4ng th\u1EA5y \u0111\xE0i|No stations found
+Kh\xF4ng th\u1EA5y \u2014 th\u1EED ch\u1EEF kh\xE1c|Nothing found \u2014 try other words
+Kh\xF4ng t\xEAn|No name
+Kh\xF4ng t\xECm th\u1EA5y \u2014 th\u1EED g\xF5 th\xEAm t\xEAn v\xF9ng (vd Parafield Gardens SA)|Not found \u2014 try adding the area (e.g. Parafield Gardens SA)
+Kh\xF4ng t\xECm \u0111\u01B0\u1EE3c (m\u1EA5t m\u1EA1ng?) \u2014 b\u1EA5m Th\u1EED L\u1EA1i|Not found (no network?) \u2014 tap Try Again
+Kh\xF4ng t\xECm \u0111\u01B0\u1EE3c \u0111\u01B0\u1EDDng (m\u1EA5t m\u1EA1ng?) \u2014 th\u1EED l\u1EA1i|No route found (no network?) \u2014 try again
+Kh\xF4ng t\xECm \u0111\u01B0\u1EE3c \u0111\u01B0\u1EDDng \u2014 ki\u1EC3m tra m\u1EA1ng r\u1ED3i th\u1EED l\u1EA1i|No route found \u2014 check the network and try again
+Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c danh m\u1EE5c \u2014 ki\u1EC3m tra m\u1EA1ng|Could not load the list \u2014 check the network
+Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c ch\u1ED7 trong link n\xE0y|Could not read a place from this link
+K\xE9o \u0111\u1EC3 ch\u1EC9nh \xE2m l\u01B0\u1EE3ng|Drag to change the volume
+K\xE9o \u0111\u1EC3 d\u1EDDi \xB7 xe ch\u1EA1y th\xEC 10 gi\xE2y sau t\u1EF1 v\u1EC1 Theo Xe|Drag to move \xB7 while driving it returns to Follow Car after 10 s
+K\xEAnh Tom theo d\xF5i|Shows you follow
+K\xEAnh tin t\u1EE9c|News channels
+K\u1EB9t xe|Traffic jam
+La b\xE0n|Compass
+L\xE0m \u0111\u01B0\u1EDDng|Roadworks
+L\xE1i \u0110\xEAm|Night Drive
+L\xEAn \u0111\u01B0\u1EDDng d\u1EABn|Take the ramp
+L\u01B0u Ch\u1ED7 \u0110ang \u0110\u1EE9ng|Save Where I Am
+L\u01B0u Workspace|Save Workspace
+L\u01B0u \xFD|Advice
+L\u1EC5 Ph\u1EADt \u0110\u1EA3n|Vesak
+L\u1ECBch Google|Google Calendar
+L\u1EDDi t\u1EEB LRCLIB \xB7 t\u1EF1 cu\u1ED9n theo b\xE0i|Lyrics from LRCLIB \xB7 scrolls with the song
+Mi\u1EC1n qu\xEA|Countryside
+Mu\u1ED1n ch\u1EC9 b\u1ECF qua chuy\u1EBFn n\xE0y th\xEC b\u1EA5m \u2298 thay v\xEC xo\xE1.|To just skip this trip, tap \u2298 instead of deleting.
+M\xE0n H\xECnh G\u1ECDn|Compact Screen
+M\xECnh s\u1EAFp t\u1EDBi r\u1ED3i|Almost there
+M\u1EA1ng ch\u1EADm \u2014 kh\xF4ng t\xECm \u0111\u01B0\u1EE3c|Slow network \u2014 nothing found
+M\u1EA1ng ch\u1EADm \u2014 kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c link|Slow network \u2014 could not read the link
+M\u1EA1ng ch\u1EADm \u2014 \u0111ang th\u1EED l\u1EA1i\u2026|Slow network \u2014 trying again\u2026
+M\u1EA5t m\u1EA1ng \u2014 \u0111ang hi\u1EC7n k\u1EBFt qu\u1EA3 l\u1EA7n tr\u01B0\u1EDBc|No network \u2014 showing the last results
+M\u1EDF m\xE1y \u0111\u1EC3 n\u1ED1i OBD|Start the car to connect OBD
+M\u1EDF \u0111\xE0i \u2026|Play station \u2026
+NH\u1EACT K\xDD CHUY\u1EBEN \u0110I|TRIP LOG
+NH\u1EAEC NGH\u1EC8 CH\xC2N|REST REMINDER
+Ngo\u1EA1i \xF4|Suburbs
+Ng\xE0y ngh\u1EC9|Holiday
+Ng\u1EADp n\u01B0\u1EDBc|Flooding
+Nh\xE0 v\u1EC7 sinh c\xF4ng c\u1ED9ng|Public toilets
+Nh\u1EA1c X\u01B0a|Oldies
+Nh\u1EA1c t\u1EF1 nh\u1ECF l\u1EA1i trong l\xFAc nghe \xB7 "t\xEDt" nh\u1EB9 khi b\u1EAFt \u0111\u1EA7u|Music dips while listening \xB7 a soft beep when it starts
+Nh\u1EADp l\xE0n|Merge
+Nh\u1EADt k\xFD \u0111ang t\u1EAFt.|The log is off.
+Nh\u1ECF l\u1EA1i 10%|10% quieter
+To l\xEAn 10%|10% louder
+Nh\u1ECF ti\u1EBFng|Quieter
+N\u0103m sau|Next year
+N\u0103m tr\u01B0\u1EDBc|Previous year
+OBD-II \xB7 \u0111\xE3 n\u1ED1i|OBD-II \xB7 connected
+OK, c\u1EA3m \u01A1n|OK, thanks
+PH\xCDA TR\u01AF\u1EDAC TR\xCAN \u0110\u01AF\u1EDCNG \u0110ANG CH\u1EA0Y|AHEAD ON THIS ROAD
+Ph\u1EA3i L\u1EDBn|Right Large
+Tr\xE1i L\u1EDBn|Left Large
+Ph\u1EE5 n\u1EEF Vi\u1EC7t Nam|Vietnamese Women's Day
+Quay \u0111\u1EA7u|Make a U-turn
+Qu\u1EB9o g\u1EAFt qua ph\u1EA3i|Sharp right
+Qu\u1EB9o g\u1EAFt qua tr\xE1i|Sharp left
+Qu\u1EB9o nh\u1EB9 qua ph\u1EA3i|Slight right
+Qu\u1EB9o nh\u1EB9 qua tr\xE1i|Slight left
+Qu\u1EB9o ph\u1EA3i|Turn right
+Qu\u1EB9o tr\xE1i|Turn left
+Qu\u1ED1c Kh\xE1nh|National Day
+Qu\u1ED1c t\u1EBF Lao \u0111\u1ED9ng|International Workers' Day
+Qu\u1ED1c t\u1EBF Ph\u1EE5 n\u1EEF|International Women's Day
+Ra kh\u1ECFi b\xF9ng binh|Exit the roundabout
+Radio qua m\u1EA1ng|Internet radio
+Radio qua m\u1EA1ng \xB7 ~30\u201360 MB/gi\u1EDD|Internet radio \xB7 ~30\u201360 MB/hour
+R\u1EB1m Th\xE1ng Gi\xEAng|First Full Moon Festival
+School Zone \xB7 gi\u1EDD h\u1ECDc|School Zone \xB7 school hours
+S\u1EAFp X\u1EBFp G\u1ECDn|Tidy Up
+S\u1EEDa T\xEAn|Rename
+TH\xCAM|ADD
+TH\xCAM \u0110I\u1EC2M D\u1EEANG|ADD A STOP
+Tai nghe / \xE2m thanh xe|Headset / car audio
+Tai n\u1EA1n|Crash
+Theo D\xF5i|Follow
+Theo d\xF5i v\xE0 h\xE0nh \u0111\u1ED9ng|Watch and Act
+Theo h\u01B0\u1EDBng xe: h\u01B0\u1EDBng ch\u1EA1y lu\xF4n \u1EDF ph\xEDa tr\xEAn, nh\u01B0 Google Maps \xB7 n\xFAt la b\xE0n c\u0169ng \u0111\u1ED5i \u0111\u01B0\u1EE3c|Heading up: the direction of travel stays at the top, like Google Maps \xB7 the compass button also switches it
+Thi\u1EBFt b\u1ECB Bluetooth|Bluetooth device
+Thi\u1EBFt b\u1ECB USB|USB device
+Th\xE2u Radio|Record Radio
+Th\xE2u \u0111\xE0i|Record station
+Th\xEAm Ch\u1EB7ng|Add Stop
+Th\xEAm Giao Di\u1EC7n|More Themes
+Th\xEAm T\u1EEB Danh S\xE1ch|Add From List
+Th\xEAm t\u1EEB danh s\xE1ch|Add from list
+Th\xEAm b\xE0i b\xEAn Tom\u2019s Jukebox|Add songs in Tom's Jukebox
+Th\xEAm nh\u1EA1c trong Tom's Jukebox|Add music in Tom's Jukebox
+Th\xF4i|Cancel
+Th\u01B0 vi\u1EC7n Tom\u2019s Jukebox|Tom's Jukebox library
+Tom's Car \u0111\xE3 t\u1EF1 m\u1EDF l\u1EA1i. B\u1EA5m G\u1EEDi B\xE1o L\u1ED7i \u0111\u1EC3 g\u1EEDi l\xFD do cho Tom's Technology Solutions (kh\xF4ng k\xE8m d\u1EEF li\u1EC7u ri\xEAng).|Tom's Car reopened by itself. Tap Send Bug Report to send the reason to Tom's Technology Solutions (no personal data included).
+Tr\xEAn DeX: m\u1EDF C\xE0i \u0111\u1EB7t \u2192 Samsung DeX \u2192 DeX Labs \u2192 b\u1EADt "Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc"|On DeX: open Settings \u2192 Samsung DeX \u2192 DeX Labs \u2192 turn on "Force apps to resize"
+Tr\u0103ng h\u1EA1 huy\u1EC1n|Last quarter
+Tr\u0103ng l\u01B0\u1EE1i li\u1EC1m|Crescent
+Tr\u0103ng non|New moon
+Tr\u0103ng th\u01B0\u1EE3ng huy\u1EC1n|First quarter
+Tr\u0103ng tr\xF2n|Full moon
+T\xEAn Workspace|Workspace name
+T\xEAn chuy\u1EBFn|Trip name
+T\xEAn m\u1EDBi|New name
+T\xECm app|Find app
+T\xECm app trong m\xE1y (vd: spo)|Find an app on the phone (e.g. spo)
+T\xECm tr\u1EA1m x\u0103ng g\u1EA7n nh\u1EA5t|Find the nearest fuel station
+T\u1EA1m d\u1EEBng v\xEC c\xF3 cu\u1ED9c g\u1ECDi|Paused for a call
+T\u1EA1o Chuy\u1EBFn|Create Trip
+T\u1EA1o Workspace|Create Workspace
+T\u1EADp \u0111\xE3 t\u1EA3i t\u1EF1 xo\xE1 sau 3 ng\xE0y \xB7 \u23EE l\xF9i 15 gi\xE2y \xB7 \u23ED t\u1EDBi 30 gi\xE2y|Downloaded episodes are deleted after 3 days \xB7 \u23EE back 15 s \xB7 \u23ED forward 30 s
+T\u1EAFt ghi nh\u1EADt k\xFD|Turn off the log
+T\u1EAFt nh\u1EA1c|Stop music
+T\u1EBFt D\u01B0\u01A1ng L\u1ECBch|New Year's Day
+T\u1EBFt Nguy\xEAn \u0110\xE1n \xB7 M\xF9ng 1|Lunar New Year \xB7 Day 1
+T\u1EBFt \xB7 M\xF9ng 2|T\u1EBFt \xB7 Day 2
+T\u1EBFt \xB7 M\xF9ng 3|T\u1EBFt \xB7 Day 3
+T\u1EBFt \u0110oan Ng\u1ECD|Double Fifth Festival
+T\u1ED1i g\u1ECDi l\u1EA1i nh\xE9|I'll call you tonight
+T\u1EF1 chuy\u1EC3n \u0111ang t\u1EAFt (C\xE0i \u0110\u1EB7t \u2192 Chung) \u2014 b\u1EA5m V\xE0o Ngay|Auto-switch is off (Settings \u2192 General) \u2014 tap Go Now
+T\u1EF1 v\xE0o H\xE0nh Tr\xECnh sau 4 gi\xE2y \u2014 kh\xF4ng c\u1EA7n b\u1EA5m|Goes to Journey after 4 s \u2014 no need to tap
+V\xE0o H\xE0nh Tr\xECnh|Go to Journey
+V\xED d\u1EE5 l\u1EC7nh (b\u1EA5m th\u1EED \u0111\u01B0\u1EE3c):|Example commands (tap to try):
+V\xF4 ACT: qua xe c\u1EE9u th\u01B0\u01A1ng/c\u1EA3nh s\xE1t \u0111ang \u0111\u1EADu ch\u1EDBp \u0111\xE8n ph\u1EA3i ch\u1EA1y 40 km/h.|Entering ACT: pass stopped emergency vehicles with flashing lights at 40 km/h.
+V\xF4 New South Wales: qua xe c\u1EE9u th\u01B0\u01A1ng/c\u1EA3nh s\xE1t \u0111ang \u0111\u1EADu ch\u1EDBp \u0111\xE8n ph\u1EA3i ch\u1EA1y 40 km/h. Camera b\u1EAFt d\xF9ng \u0111i\u1EC7n tho\u1EA1i khi l\xE1i.|Entering New South Wales: pass stopped emergency vehicles with flashing lights at 40 km/h. Cameras catch phone use while driving.
+V\xF4 Northern Territory: \u0111\u01B0\u1EDDng d\xE0i \xEDt tr\u1EA1m x\u0103ng \u2014 \u0111\u1ED5 \u0111\u1EA7y tr\u01B0\u1EDBc khi \u0111i.|Entering the Northern Territory: long roads with few fuel stops \u2014 fill up before you go.
+V\xF4 Queensland: QLD kh\xF4ng \u0111\u1ED5i gi\u1EDD m\xF9a h\xE8. Qua xe c\u1EE9u th\u01B0\u01A1ng/c\u1EA3nh s\xE1t \u0111ang \u0111\u1EADu ch\u1EDBp \u0111\xE8n ph\u1EA3i ch\u1EA1y ch\u1EADm l\u1EA1i.|Entering Queensland: QLD has no daylight saving. Slow down past stopped emergency vehicles with flashing lights.
+V\xF4 South Australia: gi\u1EDD SA ch\u1EADm h\u01A1n VIC 30 ph\xFAt. Qua xe c\u1EE9u th\u01B0\u01A1ng/c\u1EA3nh s\xE1t \u0111ang \u0111\u1EADu ch\u1EDBp \u0111\xE8n ch\u1EA1y 25 km/h. C\xF3 tr\u1EA1m ki\u1EC3m d\u1ECBch tr\xE1i c\xE2y t\u01B0\u01A1i.|Entering South Australia: SA time is 30 min behind VIC. Pass stopped emergency vehicles with flashing lights at 25 km/h. There is a fruit fly checkpoint.
+V\xF4 Tasmania: c\xF3 ki\u1EC3m d\u1ECBch tr\xE1i c\xE2y/rau t\u01B0\u01A1i.|Entering Tasmania: fresh fruit and vegetables are checked.
+V\xF4 Victoria: qua xe c\u1EE9u th\u01B0\u01A1ng/c\u1EA3nh s\xE1t \u0111ang \u0111\u1EADu ch\u1EDBp \u0111\xE8n ph\u1EA3i ch\u1EA1y 40 km/h.|Entering Victoria: pass stopped emergency vehicles with flashing lights at 40 km/h.
+V\xF4 Western Australia: c\xF3 tr\u1EA1m ki\u1EC3m d\u1ECBch, kh\xF4ng mang tr\xE1i c\xE2y/rau t\u01B0\u01A1i. Gi\u1EDD WA kh\xE1c nhi\u1EC1u.|Entering Western Australia: there is a quarantine checkpoint, no fresh fruit or vegetables. WA time is very different.
+V\xF4 SA \xB7 \u221230 ph|Into SA \xB7 \u221230 min
+V\xF4 VIC \xB7 +30 ph|Into VIC \xB7 +30 min
+V\xF9ng tr\u01B0\u1EDDng h\u1ECDc, ch\u1EA1y 40 c\xE2y s\u1ED1 gi\u1EDD|School zone, 40 kilometres an hour
+V\xF9ng:|Area:
+V\u1EADt c\u1EA3n / nguy hi\u1EC3m|Hazard on the road
+Xe t\xF4i \u1EDF \u0111\xE2u?|Where is my car?
+Xe \u0111ang ch\u1EA1y \u2014 \u0111\u1EADu xe r\u1ED3i m\u1EDBi t\u1EA1o chuy\u1EBFn m\u1EDBi|Driving \u2014 park before creating a new trip
+Xe \u0111ang ch\u1EA1y: \u1EA9n n\u1ED9i dung tin nh\u1EAFn|Driving: message text hidden
+Xem tr\u01B0\u1EDBc b\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng|Direction banner preview
+Xo\xE1 H\u1EB3n|Delete Forever
+Xo\xE1 H\u1EBFt|Delete All
+Xo\xE1 Workspace|Delete Workspace
+Xo\xE1 chuy\u1EBFn n\xE0y|Delete this trip
+Xo\xE1 ch\u1EB7ng|Delete stop
+Xo\xE1 th\u1EADt?|Really delete?
+Xu\u1EA5t ph\xE1t|Start
+XU\u1EA4T PH\xC1T|START
+\xD4ng T\xE1o v\u1EC1 tr\u1EDDi|Kitchen Gods' Day
+\u2014 (kh\xF4ng xo\xE1)|\u2014 (not deleted)
+\u2190 Ch\u1ED7 \u0110\xE3 L\u01B0u|\u2190 Saved Places
+\u21A9 Tr\u1EA3 L\u1EDDi|\u21A9 Reply
+\u21BA \u0110\u1EB7t l\u1EA1i|\u21BA Reset
+\u25B6 Ph\xE1t H\u1EBFt|\u25B6 Play All
+\u25C0 M\xE0n H\xECnh G\u1ECDn|\u25C0 Compact Screen
+\u2605 \u0110ang Theo D\xF5i|\u2605 Following
+\u2606 Theo D\xF5i|\u2606 Follow
+\u2B50 Theo D\xF5i|\u2B50 Follow
+\u26A1 \u0110ang s\u1EA1c|\u26A1 Charging
+\u2713 B\u1EA3n \u0111\u1ED3 offline \u0111\xE3 t\u1EA3i|\u2713 Offline map downloaded
+\u2713 \u0110\xE3 th\xEAm|\u2713 Added
+\u2713 \u0111\xE3 c\xF3|\u2713 already added
+\u2713 \u0111\xE3 gh\xE9|\u2713 visited
+\u292E Tr\u1ED9n T\u1EA5t C\u1EA3|\u292E Shuffle All
+\u2B07 T\u1EA3i T\u1EA5t C\u1EA3|\u2B07 Download All
+\u2B07 T\u1EA3i b\u1EA3n \u0111\u1ED3 offline|\u2B07 Download offline map
+\u{1F17F} Ch\u1ED7 \u0110\u1EADu Xe|\u{1F17F} Parking Spot
+\u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y|\u{1F17F} Park Here
+\u{1F3E0} \u0110\u1EB7t Nh\xE0 / Ch\u1ED7 L\xE0m|\u{1F3E0} Set Home / Work
+\u{1F3EB} V\xF9ng tr\u01B0\u1EDDng h\u1ECDc \xB7 40 km/g|\u{1F3EB} School zone \xB7 40 km/h
+\u{1F441} Xem tr\u01B0\u1EDBc \u2014 ch\u1EA1m b\u1EA5t k\u1EF3 ch\u1ED7 n\xE0o \u0111\u1EC3 v\u1EC1 C\xE0i \u0110\u1EB7t|\u{1F441} Preview \u2014 tap anywhere to go back to Settings
+\u{1F4D2} Nh\u1EADt K\xFD Chuy\u1EBFn \u0110i|\u{1F4D2} Trip Log
+\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 ph\xEDa tr\u01B0\u1EDBc|\u{1F4F7} Speed camera ahead
+\u{1F50A} \u0110\u1ECDc|\u{1F50A} Read
+\u{1F525} C\u1EA5m \u0110\u1ED1t L\u1EEDa|\u{1F525} Total Fire Ban
+\u{1F558} T\xCCM G\u1EA6N \u0110\xC2Y|\u{1F558} RECENT SEARCHES
+\u{1F558} Xo\xE1 L\u1ECBch S\u1EED T\xECm|\u{1F558} Clear Search History
+\uFF0B T\u1EEB Danh S\xE1ch|\uFF0B From List
+\u0110ang t\xECm \u0111\u01B0\u1EDDng m\u1EDBi\u2026|Finding a new route\u2026
+\u0110ang t\xECm \u0111\u01B0\u1EDDng m\u1EDBi|Recalculating
+\u0110\xE3 t\u1EDBi n\u01A1i|You have arrived
+\u0110\xE3 d\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng|Navigation stopped
+D\u1EA1, \u0111\xE3 \u0111\u1ED5i \u0111\u01B0\u1EDDng|Route changed
+Ch\u1EB7n \u0111\u01B0\u1EDDng|Road closed
+Xe ch\u1EBFt m\xE1y|Broken-down vehicle
+S\u1EF1 ki\u1EC7n|Event
+B\xE3o|Storm
+S\u1EF1 c\u1ED1|Incident
+Kh\u1EA9n c\u1EA5p|Emergency
+camera t\u1ED1c \u0111\u1ED9|speed camera
+\u0110ang ch\u1EDD l\u1EA7n h\u1ECFi \u0111\u1EA7u\u2026|Waiting for the first check\u2026
+Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i|Key refused
+\u25CF \u0110ang ch\u1EA1y th\u1EED|\u25CF Demo running
 `;
   const D = {};
   RAW.split("\n").forEach((l) => {
@@ -613,7 +1228,6 @@ Ph\xF3ng to theo m\xE0n h\xECnh DeX|Fit to the DeX screen
     ["\u0110\xE3 n\u1ED1i \xB7 ", "Connected \xB7 "],
     ["\u{1F3C1} \u0110\xE3 t\u1EDBi ", "\u{1F3C1} Arrived at "],
     ["\u0110ang t\xECm trong ", "Searching within "],
-    ["Trong ", "Within "],
     ["\u0110ang t\xECm ", "Searching for "],
     ["T\u1EDBi ", "To "],
     ["H\u1EB9n ", "Appt "],
@@ -630,6 +1244,38 @@ Ph\xF3ng to theo m\xE0n h\xECnh DeX|Fit to the DeX screen
     ["\u0110\xE3 g\u1EEDi qua ", "Sent via "],
     ["B\u1EAFt \u0110\u1EA7u \xB7 t\u1EDBi ", "Start \xB7 to "],
     ["Ch\u1EB7ng n\xE0y: ", "This leg: "],
+    ["Chuy\u1EBFn n\xE0y: ", "This trip: "],
+    ["C\xF2n 10 ph\xFAt l\xE0 h\u1EBFt gi\u1EDD \u0111\u1EADu xe ", "Parking time runs out in 10 min "],
+    ["C\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n ", "Faster route "],
+    ["C\u1EA3m gi\xE1c ", "Feels like "],
+    ["C\u1EA3nh b\xE1o ", "Warning "],
+    ["Gi\u1EDD n\xE0y Tom hay \u0111i ", "Around now you often go to "],
+    ["H\xECnh nh\u01B0 b\u1EA1n \u0111ang ch\u1EA1y chuy\u1EBFn ", "Looks like you are on the trip "],
+    ["Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i (", "Key refused ("],
+    ['Kh\xF4ng t\xECm th\u1EA5y "', 'Not found: "'],
+    ['M\xECnh nghe l\xE0 "', 'I heard "'],
+    ["Ph\xEDa tr\u01B0\u1EDBc ", "Ahead "],
+    ["S\u1EBD nh\u1EAFc tr\u01B0\u1EDBc 10 ph\xFAt khi h\u1EBFt gi\u1EDD ", "Will remind you 10 min before time runs out "],
+    ["Tom \u0111ang tr\xEAn \u0111\u01B0\u1EDDng t\u1EDBi ", "Tom is on the way to "],
+    ["Tr\u1EA1m x\u0103ng g\u1EA7n nh\u1EA5t c\xE1ch ", "Nearest fuel station: "],
+    ["T\u1EA3i kho\u1EA3ng ", "Download about "],
+    ["VicTraffic tr\u1EA3 l\u1ED7i ", "VicTraffic error "],
+    ["V\xE0o v\xF9ng m\u1EDBi \xB7 ", "New area \xB7 "],
+    ["T\u1EDBi b\xF9ng binh, ", "At the roundabout, "],
+    ["\u23F0 Nh\u1EAFc l\xFAc ", "\u23F0 Reminder at "],
+    ["\u23FA \u0110ang th\xE2u \xB7 ", "\u23FA Recording \xB7 "],
+    ["\u26A0 C\xF3 \u0111o\u1EA1n thu ph\xED: ", "\u26A0 Toll road: "],
+    ["\u0110\u01B0\u1EDDng n\xE0y c\xF3 \u0111o\u1EA1n thu ph\xED: ", "This route has tolls: "],
+    ["Qu\u1EB9o tr\xE1i v\xF4 ", "Turn left onto "],
+    ["Qu\u1EB9o ph\u1EA3i v\xF4 ", "Turn right onto "],
+    ["\u0110i th\u1EB3ng v\xF4 ", "Continue onto "],
+    ["Chuy\u1EBFn \u0111i Tom's Car ", "Tom's Car trip "],
+    ["G\xF3p \xDD Tom's Car ", "Tom's Car feedback "],
+    ['T\xECm: "', 'Search: "'],
+    ["Ngh\u1EC9 sau ", "Rest in "],
+    ["T\u1ED1c \u0111\u1ED9 ", "Speed "],
+    ["Ch\u1EB7ng \u0111i: ", "Outbound leg: "],
+    ["Ch\u1EB7ng v\u1EC1: ", "Return leg: "],
     ["H\xF4m nay: ", "Today: "],
     ["\u0110\u1ED3ng h\u1ED3 ", "Clock "],
     ["\u0110i\u1EC7n tho\u1EA1i ", "Phone "],
@@ -641,10 +1287,43 @@ Ph\xF3ng to theo m\xE0n h\xECnh DeX|Fit to the DeX screen
   const RX = [
     [/^(\d+) phút$/, "$1 min"],
     [/^(\d+) ph$/, "$1 min"],
-    [/(\d+) giờ (\d+) ph/g, "$1 h $2 min"],
-    [/(\d+) giờ\b/g, "$1 h"],
-    [/(\d+) ph\b/g, "$1 min"],
-    [/(\d+) phút\b/g, "$1 min"],
+    [/(\d+) phút nữa/g, "$1 min"],
+    [/(\d+) phút trước/g, "$1 min ago"],
+    [/(\d+) giờ trước/g, "$1 h ago"],
+    [/(\d+) ngày trước/g, "$1 days ago"],
+    [/(\d+) phút/g, "$1 min"],
+    [/(\d+) giờ (\d+) ph(?![a-zà-ỹ])/g, "$1 h $2 min"],
+    [/(\d+) giờ SA/g, "$1 SA time"],
+    [/(\d+) giờ VIC/g, "$1 VIC time"],
+    [/(\d+) giờ(?![a-zà-ỹ])/g, "$1 h"],
+    [/(\d+) ph(?![a-zà-ỹ])/g, "$1 min"],
+    [/^Nghỉ chân sau (.+)$/, "Rest break in $1"],
+    [/\b(\d+)g(\d\d)\b/g, "$1h$2"],
+    [/^Tải 1 lần \(khoảng (\d+) MB\) qua Wi-Fi rồi chạy offline$/, "Download once (about $1 MB) over Wi-Fi, then it works offline"],
+    [/(\d+) câu\b/g, "$1 replies"],
+    [/^(\d+) bài$/, "$1 songs"],
+    [/^(\d+) sự cố gần đây \((\d+) toàn VIC\)$/, "$1 incidents nearby ($2 across VIC)"],
+    [/^cập nhật (.+)$/, "updated $1"],
+    [/^(\d+) mét có (.+)$/, (m, a, b) => a + " m: " + tr(b)],
+    [/^(\d+) mét$/, "$1 m"],
+    [/^Khóa (.+)…(.+)$/, "Key $1\u2026$2"],
+    [/^Lần trước (.+)$/, "Last time $1"],
+    [/^Đang tải… (\d+)%$/, "Downloading\u2026 $1%"],
+    [/^Đã tải · (\d+) MB$/, "Downloaded \xB7 $1 MB"],
+    [/^(\d+) kết quả$/, "$1 results"],
+    [/^Gọi đi · (.+)$/, "Outgoing \xB7 $1"],
+    [/^Gọi đến · (.+)$/, "Incoming \xB7 $1"],
+    [/^Hôm qua (\d+:\d+)$/, "Yesterday $1"],
+    [/^Âm lượng nhạc (\d+)%$/, "Music volume $1%"],
+    [/\bcòn (\d+)g(\d+)/g, "$1h$2 left"],
+    [/(^|\s)còn (\d+)h(\d+)/g, "$1$2h$3 left"],
+    [/\bcòn (\d+) km/g, "$1 km left"],
+    [/dự kiến (\d+:\d+)/g, "due $1"],
+    [/, giới hạn (\d+)/g, ", limit $1"],
+    [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ "Ch\u1EE7 Nh\u1EADt": "Sunday", "Th\u1EE9 Hai": "Monday", "Th\u1EE9 Ba": "Tuesday", "Th\u1EE9 T\u01B0": "Wednesday", "Th\u1EE9 N\u0103m": "Thursday", "Th\u1EE9 S\xE1u": "Friday", "Th\u1EE9 B\u1EA3y": "Saturday" })[w] + ", " + d + " " + ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] + " " + y],
+    [/^Tháng (\d+)$/, (m, mo) => ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] || m],
+    [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, "Lunar: day $1, month $2, year $3"],
+    [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, "Lunar: months $1 \u2013 $2, year $3"],
     [/km\/g/g, "km/h"],
     [/^Chúa Nhật$/, "Sunday"],
     [/^Thứ Hai$/, "Monday"],
@@ -680,6 +1359,8 @@ Ph\xF3ng to theo m\xE0n h\xECnh DeX|Fit to the DeX screen
       if (sm && D[sm[2]] != null) out = sm[1] + D[sm[2]];
     }
     if (out == null && core.indexOf(" \xB7 ") > 0) out = core.split(" \xB7 ").map((p) => tr(p)).join(" \xB7 ");
+    if (out == null && core.indexOf(" \u2014 ") > 0) out = core.split(" \u2014 ").map((p) => tr(p)).join(" \u2014 ");
+    if (out == null && core.indexOf(", ") > 0 && core.split(", ").every((p) => D[p] != null)) out = core.split(", ").map((p) => D[p]).join(", ");
     if (out == null) {
       for (const [a, b] of PRE) if (core.indexOf(a) === 0) {
         out = b + tr(core.slice(a.length));

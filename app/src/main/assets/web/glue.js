@@ -806,6 +806,16 @@
     } catch (e) {
       return;
     }
+    if (window.__demoOn && !d.__demo) {
+      delete d.lat;
+      delete d.lon;
+      delete d.speed;
+      delete d.gpsSpeed;
+      delete d.bearing;
+      delete d.acc;
+      delete d.fix;
+      delete d.still;
+    }
     if (d.lat != null && d.still) {
       if (!stillAt) stillAt = { lat: d.lat, lon: d.lon };
       d.lat = stillAt.lat;
@@ -824,6 +834,7 @@
       checkRegion(d.lat, d.lon);
     }
     push(patch);
+    window.__lastLive = { lat: live.lat, lon: live.lon, speed: live.speed, acc: live.acc, fresh: live.fresh, place: live.place };
     if (window.NAV && d.lat != null && d.fix !== lastFix) {
       lastFix = d.fix;
       try {
@@ -858,6 +869,39 @@
       u.setState({ crash: o && o.text || "", boot: null, scr: last });
     }
   };
+  window.tcBackup = (r) => {
+    try {
+      const o = typeof r === "string" ? JSON.parse(r) : r;
+      if (window.__ui && window.__ui.onBackup) window.__ui.onBackup(o);
+    } catch (e) {
+    }
+  };
+  window.tcRestore = (r) => {
+    try {
+      const o = typeof r === "string" ? JSON.parse(r) : r;
+      if (window.__ui && window.__ui.onRestore) window.__ui.onRestore(o);
+    } catch (e) {
+    }
+  };
+  window.__tcErrs = [];
+  window.addEventListener("error", (e) => {
+    window.__tcErrs.push((/* @__PURE__ */ new Date()).toISOString().slice(11, 19) + " " + (e.message || "") + " @" + (e.filename || "").split("/").pop() + ":" + (e.lineno || ""));
+    if (window.__tcErrs.length > 60) window.__tcErrs.shift();
+  });
+  {
+    const ol = console.log;
+    console.log = function() {
+      try {
+        const t = Array.prototype.join.call(arguments, " ");
+        if (/^(NAV|idle|err|Error)/i.test(t)) {
+          window.__tcErrs.push((/* @__PURE__ */ new Date()).toISOString().slice(11, 19) + " " + t.slice(0, 300));
+          if (window.__tcErrs.length > 60) window.__tcErrs.shift();
+        }
+      } catch (e) {
+      }
+      return ol.apply(console, arguments);
+    };
+  }
   window.tcClip = (r) => {
     const o = typeof r === "string" ? JSON.parse(r) : r;
     if (window.__ui && window.__ui.onClip) window.__ui.onClip(o && o.text);

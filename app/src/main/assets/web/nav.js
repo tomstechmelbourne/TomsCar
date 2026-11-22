@@ -33,11 +33,42 @@
     return { d: Math.hypot(ax + t * dx, ay + t * dy), t };
   };
   const stepSay = (st) => {
-    if (EN()) return st.text;
+    if (VEN()) return st.tEn || st.text;
+    if (EN() && st.tVi) return st.tVi;
     if (st.road && st.pre) return st.pre + "\xA7" + st.road;
     return NAV.cfg && NAV.cfg.clip && st.plain ? st.plain : st.text;
   };
+  const ROADW = { fwy: "Freeway", frwy: "Freeway", hwy: "Highway", rd: "Road", st: "Street", ave: "Avenue", av: "Avenue", dr: "Drive", pde: "Parade", cres: "Crescent", cr: "Crescent", ct: "Court", pl: "Place", bvd: "Boulevard", blvd: "Boulevard", bvde: "Boulevard", tce: "Terrace", cct: "Circuit", gr: "Grove", gve: "Grove", esp: "Esplanade", mwy: "Motorway", hts: "Heights", ln: "Lane", cl: "Close", sq: "Square", wy: "Way", tfwy: "Tollway", bypass: "Bypass", rdwy: "Roadway" };
+  const ROADT = "Freeway|Highway|Road|Street|Avenue|Drive|Parade|Crescent|Court|Place|Boulevard|Terrace|Circuit|Grove|Esplanade|Motorway|Heights|Lane|Close|Square|Way|Tollway|Bypass|Link|Ring Road|Roadway";
+  const STOPW = /^(theo|vao|ra|len|xuong|qua|di|tren|toi|con|co|la|khi|sau|roi|then|onto|into|the|on|to|at|via|keep|take|exit|left|right|and|turn|continue|and|of|in|metres|mét|phía)$/i;
+  const spk = (t) => {
+    t = String(t || "");
+    t = t.replace(new RegExp("(?<![\\p{L}\\p{N}])([A-Za-z]{2,5})(?![\\p{L}\\p{N}])(?!\\.?\\s+\\p{Lu})", "gu"), (w, a) => {
+      const k = a.toLowerCase();
+      return ROADW[k] && (a === k || a[0] === a[0].toUpperCase()) ? ROADW[k] : w;
+    });
+    t = t.replace(new RegExp("((?:(?<![\\p{L}\\p{N}])[a-z][a-z'-]*\\s+){1,3})(" + ROADT + ")(?![\\p{L}])", "gu"), (all, words, type) => {
+      const ws = words.trim().split(/\s+/);
+      let i = ws.length;
+      while (i > 0 && !STOPW.test(ws[i - 1])) i--;
+      return ws.slice(0, i).concat(ws.slice(i).map((w) => w[0].toUpperCase() + w.slice(1))).join(" ") + " " + type;
+    });
+    return t;
+  };
+  NAV.spk = spk;
+  const destPt = (p, brg, m) => {
+    const R0 = 6371e3, b = brg * Math.PI / 180, la = p[0] * Math.PI / 180, lo = p[1] * Math.PI / 180, d = m / R0;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+    const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+    return [la2 * 180 / Math.PI, lo2 * 180 / Math.PI];
+  };
+  const laneInfo = (s) => {
+    const x = (s.intersections || [])[0];
+    if (!x || !x.lanes || x.lanes.length < 2) return null;
+    return x.lanes.map((l) => ({ ind: (l.indications || ["straight"])[0] || "straight", ok: !!l.valid }));
+  };
   const say = (t) => {
+    t = spk(t);
     if (NAV.logEvt) NAV.logEvt("say", t);
     try {
       if (window.TCN && !(NAV.cfg && NAV.cfg.mute)) window.TCN.call("say", t);
@@ -155,8 +186,13 @@
   };
   const fmtDist = (m) => m >= 1e3 ? (m >= 1e4 ? Math.round(m / 1e3) : (Math.round(m / 100) / 10).toString().replace(".", ",")) + " km" : (m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10)) + " m";
   const EN = () => window.TC_LANG === "en";
+  const VEN = () => {
+    const v = NAV.cfg && NAV.cfg.voiceLang || "auto";
+    return v === "auto" ? EN() : v === "en";
+  };
+  NAV.ven = VEN;
   const kmClip = (k) => k < 3 ? Math.max(1, Math.round(k * 2) / 2) : k <= 20 ? Math.round(k) : k <= 100 ? Math.round(k / 5) * 5 : k < 135 ? 120 : k < 175 ? 150 : 200;
-  const sayDist = (m) => NAV.cfg && NAV.cfg.clip && !EN() && m >= 1e3 ? String(kmClip(m / 1e3)).replace(".", ",") + " c\xE2y s\u1ED1" : EN() ? m >= 1e3 ? Math.round(m / 100) / 10 + " kilometres" : (Math.round(m / 50) * 50 || 50) + " metres" : m >= 1e3 ? (Math.round(m / 100) / 10).toString().replace(".", ",") + " c\xE2y s\u1ED1" : (Math.round(m / 50) * 50 || 50) + " m\xE9t";
+  const sayDist = (m) => NAV.cfg && NAV.cfg.clip && !VEN() && m >= 1e3 ? String(kmClip(m / 1e3)).replace(".", ",") + " c\xE2y s\u1ED1" : VEN() ? m >= 1e3 ? Math.round(m / 100) / 10 + " kilometres" : (Math.round(m / 50) * 50 || 50) + " metres" : m >= 1e3 ? (Math.round(m / 100) / 10).toString().replace(".", ",") + " c\xE2y s\u1ED1" : (Math.round(m / 50) * 50 || 50) + " m\xE9t";
   const fmtDur = (s) => {
     const m = Math.max(1, Math.round(s / 60));
     if (EN()) return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60 ? m % 60 + " min" : "") : m + " min";
@@ -165,6 +201,11 @@
   const hhmm = (t) => {
     const d = new Date(t);
     return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  const durV = (s) => {
+    const m = Math.max(1, Math.round(s / 60));
+    if (VEN()) return m >= 60 ? Math.floor(m / 60) + (Math.floor(m / 60) > 1 ? " hours " : " hour ") + (m % 60 ? m % 60 + " minutes" : "") : m + " minutes";
+    return m >= 60 ? Math.floor(m / 60) + " ti\u1EBFng " + (m % 60 ? m % 60 + " ph\xFAt" : "") : m + " ph\xFAt";
   };
   NAV.fmtDist = fmtDist;
   NAV.fmtDur = fmtDur;
@@ -345,7 +386,7 @@
     const k = (t - L[i - 1]) / (L[i] - L[i - 1] || 1);
     return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
   };
-  let map = null, layer = null, layerKey = "", box = null, wrap = null;
+  let map = null, layer = null, layerKey = "", box = null, wrap = null, routeG = null;
   let Lf = window.L, GLM = false;
   const OFM = "https://tiles.openfreemap.org/styles/";
   const rasterStyle = (T) => ({
@@ -407,7 +448,7 @@
         layerKey = "";
         lastSig = "";
         fittedSig = "";
-        routeL = routeC = trailL = passedL = null;
+        routeL = routeC = routeG = trailL = passedL = null;
         altL = [];
         marks = [];
         passedL0 = "";
@@ -433,6 +474,7 @@
       };
       map.on("dragstart", off2);
       let zLab2 = 0;
+      map.on("move", () => NAV.hzHide && NAV.hzHide());
       map.on("zoomend", () => {
         const zl = map.getZoom() >= 9 ? 1 : 0;
         if (zl !== zLab2) {
@@ -469,6 +511,7 @@
       if (e.touches && e.touches.length > 1) off();
     }, { passive: true });
     let zLab = 0;
+    map.on("move", () => NAV.hzHide && NAV.hzHide());
     map.on("zoomend", () => {
       const zl = map.getZoom() >= 9 ? 1 : 0;
       if (zl !== zLab) {
@@ -682,10 +725,10 @@
     const sig = (R ? "n" + R.id + ":" + S.altPick + ":" + S.alts.length : "") + "|" + (o.rt ? o.rt.sig : "") + "|" + (S.preview ? S.preview.t0 : "") + "|" + (o.places || []).map((p) => p.name).join(",") + "|" + (o.park ? o.park.t : "") + "|" + (S.wps || []).length;
     if (sig !== lastSig) {
       lastSig = sig;
-      [routeL, routeC, trailL, passedL].concat(altL).forEach((l) => {
+      [routeL, routeC, routeG, trailL, passedL].concat(altL).forEach((l) => {
         if (l) map.removeLayer(l);
       });
-      routeL = routeC = trailL = passedL = null;
+      routeL = routeC = routeG = trailL = passedL = null;
       passedL0 = "";
       altL = [];
       marks.forEach((m) => map.removeLayer(m));
@@ -697,8 +740,9 @@
           l.on("click", () => NAV.pickAlt(i));
           altL.push(l);
         });
+        if (GLM && NAV.cfg.glow !== false) routeG = Lf.polyline(R.pts, { color: "#7ff0ff", weight: 24, opacity: 0.32, blur: 10, lineCap: "round" }).addTo(map);
         routeC = Lf.polyline(R.pts, { color: "#0b5f7a", weight: 12, opacity: 0.9, lineCap: "round" }).addTo(map);
-        routeL = Lf.polyline(R.pts, { color: "#2fd0f5", weight: 7, opacity: 1, lineCap: "round" }).addTo(map);
+        routeL = Lf.polyline(R.pts, { color: "#2fd0f5", weight: 7, opacity: 1, lineCap: "round", arrows: GLM && NAV.cfg.glow !== false }).addTo(map);
         const wps = S.wps || [];
         wps.forEach((w, i) => {
           if (i === 0) {
@@ -749,6 +793,8 @@
     }
     try {
       drawHz();
+      NAV.hzHide();
+      apply3d();
     } catch (e) {
     }
     lastVan = o.van || null;
@@ -763,7 +809,13 @@
     if (o.van) {
       let tgt = o.van, brg = null;
       const moving = (o.spd || 0) >= 8;
-      if (S.active && !S.offRoute && S.snap && Date.now() - S.snap.t < 4e3) {
+      const offNow = S.active && (S.offRoute || S.rerouting);
+      let mvB = null;
+      if (Car.lastFix && dist(Car.lastFix, o.van) > 8) mvB = bearingOf(Car.lastFix, o.van);
+      if (!Car.lastFix || dist(Car.lastFix, o.van) > 8) Car.lastFix = o.van;
+      if (offNow) {
+        if (moving) brg = o.brg != null ? o.brg : mvB;
+      } else if (S.active && !S.offRoute && S.snap && Date.now() - S.snap.t < 4e3) {
         tgt = S.snap.p;
         if (moving || !Car.headInit) brg = S.snap.brgA != null ? S.snap.brgA : S.snap.brg;
       } else if (S.active && !S.offRoute && R && R.pts.length > 1 && !S.snap && !Car.headInit) brg = bearingOf(R.pts[0], posAlong(R, 40));
@@ -907,6 +959,18 @@
   };
   const Cam = { z: null, b: 0, p: 0, last: 0, slow: 0, n: 0 };
   NAV.lowFx = false;
+  const apply3d = () => {
+    if (!GLM || !map || !map.set3d) return;
+    const S = NAV.st, hr = (/* @__PURE__ */ new Date()).getHours() + (/* @__PURE__ */ new Date()).getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
+    map.set3d({
+      bld: NAV.cfg.bld3d !== false && !perfOff,
+      terrain: NAV.cfg.terrain !== false && !perfOff,
+      sky: NAV.cfg.sky !== false,
+      dark: map.styleKey === "dark",
+      tod: hr >= 5.5 && hr < 7 || hr >= 18 && hr < 20 ? "dusk" : hr >= 7 && hr < 18 ? "day" : "night",
+      bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6
+    });
+  };
   const glFrame = (ts) => {
     const S = NAV.st, busy = S.active || Car.drive, easing = Cam.easing;
     const fps = busy || easing ? 30 : 8;
@@ -940,7 +1004,8 @@
         if (S.toNext != null && S.toNext < 220 && sp < 75) zt = 17.3;
       } else if (Car.drive) zt = Math.max(15, Math.min(17, z0));
       const bt = Car.rotate ? Car.brg : 0;
-      const pt = NAV.cfg.tilt !== false && !NAV.lowFx && busy ? 52 : 0;
+      const sp0 = Car.spd || 0, nearT = S.active && S.toNext != null && S.toNext < 250;
+      const pt = NAV.cfg.tilt !== false && !NAV.lowFx && busy ? NAV.cfg.autoPitch === false ? 52 : nearT ? 34 : sp0 > 85 ? 60 : sp0 > 60 ? 55 : sp0 > 30 ? 46 : 38 : 0;
       const z = z0 + (zt - z0) * Math.min(1, dt * 1.6), b = (g.getBearing() + angDiff(g.getBearing(), bt) * Math.min(1, dt * 5) + 360) % 360, p = g.getPitch() + (pt - g.getPitch()) * Math.min(1, dt * 1.8);
       const h = box.clientHeight || 720, pad = { top: busy ? Math.round(h * (pt ? 0.34 : 0.42)) : 0, bottom: 0, left: NAV.padL > 100 ? NAV.padL : 0, right: 0 };
       Cam.easing = Math.abs(zt - z) > 0.02 || Math.abs(angDiff(b, bt)) > 0.3 || Math.abs(pt - p) > 0.3;
@@ -953,6 +1018,7 @@
         still = false;
       }
     } else Cam.easing = false;
+    apply3d();
     Rot.view = (360 - map.gl.getBearing()) % 360;
     const cmp = document.getElementById("tccompassN");
     if (cmp) cmp.style.transform = "rotate(" + (-map.gl.getBearing()).toFixed(0) + "deg)";
@@ -1217,7 +1283,7 @@
       }
       const rd = nm(s), tx0 = viText0(s, isWp ? wps[li + 1] && wps[li + 1].name : s.maneuver.type === "arrive" ? wps[wps.length - 1] && wps[wps.length - 1].name : "");
       const cut = rd && !/^(arrive|off ramp)$/.test(s.maneuver.type) ? Math.max(tx0.lastIndexOf(" v\xF4 " + rd), tx0.lastIndexOf(" theo " + rd)) : -1;
-      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, "") : "", pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(" theo " + rd, cut) === cut ? " theo" : " v\xF4") : "", rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: "", ref: "", destinations: "", exits: "" }), ""), text: viText(s, isWp ? wps[li + 1] && wps[li + 1].name : s.maneuver.type === "arrive" ? wps[wps.length - 1] && wps[wps.length - 1].name : ""), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === "arrive" });
+      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, "") : "", pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(" theo " + rd, cut) === cut ? " theo" : " v\xF4") : "", rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: "", ref: "", destinations: "", exits: "" }), ""), text: viText(s, isWp ? wps[li + 1] && wps[li + 1].name : s.maneuver.type === "arrive" ? wps[wps.length - 1] && wps[wps.length - 1].name : ""), tEn: enText(s, isWp ? wps[li + 1] && wps[li + 1].name : s.maneuver.type === "arrive" ? wps[wps.length - 1] && wps[wps.length - 1].name : ""), tVi: viText0(s, isWp ? wps[li + 1] && wps[li + 1].name : s.maneuver.type === "arrive" ? wps[wps.length - 1] && wps[wps.length - 1].name : ""), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === "arrive", ut: /uturn/.test(s.maneuver.modifier || ""), lanes: laneInfo(s), mtype: s.maneuver.type, mod: s.maneuver.modifier || "", dest: s.destinations || "", exitNo: s.exits || "", ref: s.ref || "" });
       (s.intersections || []).forEach((x) => {
         if ((x.classes || []).indexOf("toll") >= 0 && s.name && tolls.indexOf(s.name) < 0) tolls.push(s.name);
       });
@@ -1448,16 +1514,29 @@
     follow = true;
     userAt = 0;
     const first = S.route.steps[1];
-    if (EN()) say("Starting directions to " + (S.dest ? S.dest.name : "your destination") + ". " + fmtDur(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " In " + sayDist(first.at) + ", " + first.text.toLowerCase() + "." : ""));
+    if (VEN()) say("Starting directions to " + (S.dest ? S.dest.name : "your destination") + ". " + durV(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " In " + sayDist(first.at) + ", " + (first.tEn || first.text).toLowerCase() + "." : ""));
     else if (NAV.cfg.clip) say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + stepSay(first).toLowerCase() + "." : ""));
-    else say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi " + (S.dest ? S.dest.name : "n\u01A1i \u0111\u1EBFn") + ". " + fmtDur(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + first.text.toLowerCase() + "." : ""));
+    else say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi " + (S.dest ? S.dest.name : "n\u01A1i \u0111\u1EBFn") + ". " + durV(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + (first.tVi || first.text).toLowerCase() + "." : ""));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf("toll") < 0) toast("\u0110\u01B0\u1EDDng n\xE0y c\xF3 \u0111o\u1EA1n thu ph\xED: " + S.route.tolls.slice(0, 2).join(", "));
-    if (NAV.cfg.cams) loadCams(S.route.pts);
+    if (NAV.cfg.cams || NAV.cfg.rail !== false) loadCams(S.route.pts);
+    setTimeout(() => {
+      try {
+        fuelAheadTip();
+      } catch (e) {
+      }
+    }, 4e3);
+    S.destWx = null;
+    setTimeout(() => {
+      try {
+        destWeather();
+      } catch (e) {
+      }
+    }, 2500);
     redraw();
   };
   NAV.stop = (quiet) => {
     const S = NAV.st;
-    if (S.active && !quiet) say(EN() ? "Navigation stopped" : "\u0110\xE3 d\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng");
+    if (S.active && !quiet) say(VEN() ? "Navigation stopped" : "\u0110\xE3 d\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng");
     NAV.cancel();
   };
   NAV.startTo = (place, opt) => {
@@ -1471,16 +1550,70 @@
     }).catch(() => {
     });
   };
+  const DEMO = { on: false, t: 0, along: 0, fix: 1e5 };
+  NAV.demoOn = () => DEMO.on;
+  NAV.demoStop = () => {
+    if (!DEMO.on) return;
+    DEMO.on = false;
+    window.__demoOn = false;
+    clearInterval(DEMO.t);
+    NAV.stop(true);
+    toast(EN() ? "Demo drive stopped" : "\u0110\xE3 d\u1EEBng ch\u1EA1y th\u1EED");
+    redraw();
+  };
+  NAV.demoStart = () => {
+    if (DEMO.on) return NAV.demoStop();
+    const here = window.__liveLL && window.__liveLL() || [-37.7445, 144.7352];
+    toast(EN() ? "Demo drive: finding the route\u2026" : "Ch\u1EA1y th\u1EED: \u0111ang t\xECm \u0111\u01B0\u1EDDng\u2026");
+    NAV.plan([{ name: EN() ? "Start (demo)" : "Xu\u1EA5t ph\xE1t (ch\u1EA1y th\u1EED)", lat: here[0], lon: here[1] }, { name: "Sunshine (" + (EN() ? "demo" : "ch\u1EA1y th\u1EED") + ")", lat: -37.7612, lon: 144.8318 }]).then(() => {
+      DEMO.on = true;
+      window.__demoOn = true;
+      DEMO.along = 0;
+      NAV.start();
+      const R = NAV.st.route;
+      let last = Date.now();
+      DEMO.t = setInterval(() => {
+        if (!DEMO.on || !NAV.st.active || NAV.st.route !== R) {
+          if (DEMO.on && NAV.st.route !== R) {
+          }
+        }
+        const RR = NAV.st.route;
+        if (!RR || !DEMO.on) return NAV.demoStop();
+        const now = Date.now(), dt = Math.min(2, (now - last) / 1e3);
+        last = now;
+        const lim = NAV.limitNow && NAV.limitNow() || null, v = Math.min(100, lim && lim.v ? lim.v : 60) * (NAV.st.toNext != null && NAV.st.toNext < 120 ? 0.55 : 1);
+        DEMO.along = Math.min(RR.dist, (NAV.st.along != null && RR === R ? Math.max(DEMO.along, 0) : DEMO.along) + v / 3.6 * dt);
+        if (DEMO.along >= RR.dist - 5) {
+          NAV.demoStop();
+          return;
+        }
+        const p = posAlong(RR, DEMO.along), p2 = posAlong(RR, DEMO.along + 15), brg = bearingOf(p, p2);
+        try {
+          window.tcLive({ lat: p[0], lon: p[1], speed: Math.round(v), gpsSpeed: Math.round(v), acc: 4, bearing: brg, fresh: true, fix: ++DEMO.fix, __demo: true });
+        } catch (e) {
+        }
+      }, 1e3);
+    }).catch(() => toast(EN() ? "Demo drive needs the internet to find the route" : "Ch\u1EA1y th\u1EED c\u1EA7n c\xF3 m\u1EA1ng \u0111\u1EC3 t\xECm \u0111\u01B0\u1EDDng"));
+  };
+  const FIXES = [];
+  NAV.lastFixes = () => FIXES.filter((x) => Date.now() - x[0] < 3e5);
   NAV.tick = (f) => {
+    FIXES.push([Date.now(), +(+f.lat).toFixed(6), +(+f.lon).toFixed(6), Math.round(f.spd || 0), Math.round(f.acc || 0), f.brg == null ? null : Math.round(f.brg), f.still ? 1 : 0]);
+    if (FIXES.length > 400) FIXES.shift();
     if (f.lat == null) return;
     NAV.st.fixAt = Date.now();
     NAV.recFix(f);
-    if (!f.still) histTick(f);
+    if (!f.still && !window.__demoOn) histTick(f);
     camTick(f);
+    try {
+      restTick(f);
+    } catch (e) {
+    }
     const S = NAV.st, R = S.route;
     if (!S.active || !R) return;
     if (f.still) return;
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10;
+    S.lastSpd = spd0;
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if (spd0 >= 10 && (f.acc || 99) <= 35 || S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30) S.moved = true;
     if (!S.moved && !S.fixedStart && (f.acc || 99) <= 40 && R.pts.length > 1 && dist(p, R.pts[0]) > 40 && !S.rerouting) {
@@ -1503,13 +1636,17 @@
       return bearingOf(A, B);
     };
     const wrongWay = f.brg != null && spd0 >= 12 && best > 20 && Math.abs(angDiff(segB(bi), f.brg)) > 70;
-    if (!slow && (best > Math.max(40, (f.acc || 0) * 1.5) || wrongWay)) {
+    const offLim = Math.max(Date.now() - (S.rerouteAt || 0) < 12e3 ? 90 : 40, (f.acc || 0) * 1.5);
+    if (!slow && (best > offLim || wrongWay && Date.now() - (S.rerouteAt || 0) > 12e3)) {
       S.off = (S.off || 0) + 1;
       if (S.off >= 2 && !S.offRoute) {
         S.offRoute = true;
         redraw();
       }
-      if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 8e3 : 4e3)) reroute(p, spd0 >= 15 ? f.brg : null);
+      if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 15e3 : 6e3)) {
+        const hb = f.brg != null ? f.brg : Car.lastFix ? null : null;
+        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null);
+      }
       return;
     }
     if (best > Math.max(40, (f.acc || 0) * 1.5)) return;
@@ -1539,6 +1676,9 @@
       S.said[n] = old ? { far: old.far, near: old.near } : {};
     }
     const said = S.said[n];
+    if (st.ut && spd >= 50) {
+      said.far = said.near = 1;
+    }
     const markSaid = () => {
       const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)];
       if (at) {
@@ -1549,7 +1689,7 @@
     if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && R.steps[n].at - R.steps[n - 1].at > near * 2) {
       said.far = 1;
       markSaid();
-      say(EN() ? "In " + sayDist(S.toNext) + ", " + st.text.toLowerCase() : sayDist(S.toNext) + " n\u1EEFa, " + stepSay(st).toLowerCase());
+      say(VEN() ? "In " + sayDist(S.toNext) + ", " + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + " n\u1EEFa" + laneSay(st) + ", " + stepSay(st).toLowerCase());
     }
     if (!said.near && S.toNext <= near) {
       said.near = 1;
@@ -1562,7 +1702,7 @@
   };
   const arrive = () => {
     const S = NAV.st, d = S.dest;
-    say(EN() ? "You have arrived" + (d && d.name ? " at " + d.name : "") + "." : "\u0110\xE3 t\u1EDBi n\u01A1i" + (d && d.name && !NAV.cfg.clip ? ", " + d.name : "") + ".");
+    say(VEN() ? "You have arrived" + (d && d.name ? " at " + d.name : "") + "." : "\u0110\xE3 t\u1EDBi n\u01A1i" + (d && d.name && !NAV.cfg.clip ? ", " + d.name : "") + ".");
     toast("\u{1F3C1} \u0110\xE3 t\u1EDBi " + (d ? d.name : "n\u01A1i"));
     S.arrivedAt = Date.now();
     S.active = false;
@@ -1579,7 +1719,7 @@
     NAV.logEvt && NAV.logEvt("reroute", quiet ? "start-fix" : "");
     if (!quiet && Date.now() - (S.rerouteSaid || 0) > 25e3) {
       S.rerouteSaid = Date.now();
-      say(EN() ? "Recalculating" : "\u0110ang t\xECm \u0111\u01B0\u1EDDng m\u1EDBi");
+      say(VEN() ? "Recalculating" : "\u0110ang t\xECm \u0111\u01B0\u1EDDng m\u1EDBi");
     }
     const R = S.route;
     const passedLegs = R.steps.slice(0, S.next).filter((s) => s.wp).length;
@@ -1590,6 +1730,15 @@
     }
     NAV.route([{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, brg).then((rs) => {
       if (!S.active) return;
+      const u0 = rs[0].steps.slice(0, 3).find((x) => x.ut && x.at < 400);
+      if (u0 && (S.lastSpd || 0) >= 50 && !S.utRetry && brg != null) {
+        S.utRetry = 1;
+        S.rerouting = false;
+        NAV.logEvt && NAV.logEvt("reroute", "u-turn at speed \u2014 retry further ahead");
+        reroute(destPt(p, brg, 600), brg, true);
+        return;
+      }
+      S.utRetry = 0;
       S.route = rs[0];
       S.alts = [rs[0]];
       S.wps = [{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: p[0], lon: p[1] }].concat(rest);
@@ -1652,8 +1801,88 @@
       noEx: R.noEx,
       alts: S.alts.map((a, i) => ({ label: a.label || "\u0110\u01B0\u1EDDng " + (i + 1), km: fmtDist(a.dist), min: fmtDur(a.dur), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })),
       planning: !!S.planning,
-      err: S.err
+      err: S.err,
+      lane: laneSign(st),
+      destWx: S.active && NAV.cfg.destWx !== false ? S.destWx || "" : ""
     };
+  };
+  const laneSign = (st) => {
+    const S = NAV.st;
+    if (!S.active || NAV.cfg.lanes === false || !st || S.toNext == null) return null;
+    const fast = (S.lastSpd || 0) >= 70, ramp = /off ramp|fork|on ramp|merge/.test(st.mtype || "");
+    const lanes = st.lanes && st.lanes.length >= 2 && st.lanes.some((l) => l.ok) && !st.lanes.every((l) => l.ok) ? st.lanes : ramp && st.lanes && st.lanes.length >= 2 ? st.lanes : null;
+    if (!lanes && !ramp) return null;
+    if (S.toNext > (fast ? 1600 : 450)) return null;
+    const refs = String(st.ref || "").split(";").map((x) => x.trim()).filter(Boolean).slice(0, 2);
+    const dest = String(st.dest || "").split(",").map((x) => x.replace(/^[A-Z]\d+(;[A-Z]\d+)*:\s*/, "").trim()).filter(Boolean).slice(0, 2).join(" \xB7 ");
+    return { lanes: lanes || [], exit: String(st.exitNo || "").split(";")[0] || "", refs, dest: dest || st.name || "", dist: fmtDist(S.toNext), ramp };
+  };
+  const WXI = (c) => c == null ? "" : c === 0 ? "\u2600" : c <= 2 ? "\u26C5" : c === 3 ? "\u2601" : c <= 48 ? "\u{1F32B}" : c <= 67 || c >= 80 && c <= 82 ? "\u{1F327}" : c <= 77 || c >= 85 && c <= 86 ? "\u{1F328}" : "\u26C8";
+  const destWeather = () => {
+    const S = NAV.st;
+    if (!S.active || NAV.cfg.destWx === false || !S.dest || S.dest.lat == null) return;
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + (+S.dest.lat).toFixed(3) + "&longitude=" + (+S.dest.lon).toFixed(3) + "&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=auto&timeformat=unixtime";
+    tfetch(u, 8e3).then((r) => r.json()).then((j) => {
+      const h = j.hourly;
+      if (!h || !h.time) return;
+      const eta = Date.now() / 1e3 + (S.remainDur || 0);
+      let k = 0;
+      for (let i = 0; i < h.time.length; i++) if (Math.abs(h.time[i] - eta) < Math.abs(h.time[k] - eta)) k = i;
+      const pr = h.precipitation_probability ? h.precipitation_probability[k] : null;
+      S.destWx = WXI(h.weather_code[k]) + " " + Math.round(h.temperature_2m[k]) + "\xB0" + (pr != null && pr >= 30 ? (EN() ? " \xB7 rain " : " \xB7 m\u01B0a ") + pr + "%" : "");
+      redraw();
+    }).catch(() => {
+    });
+  };
+  const laneSay = (st) => {
+    const L = st && st.lanes;
+    if (!L || L.length < 2 || NAV.cfg.lanes === false) return "";
+    const ok = L.map((l) => l.ok), n = ok.filter(Boolean).length;
+    if (!n || n === L.length) return "";
+    const first = ok.indexOf(true), last = ok.lastIndexOf(true);
+    const left = first === 0, right = last === L.length - 1;
+    if (VEN()) return left ? ", use the left " + (n === 1 ? "lane" : n + " lanes") : right ? ", use the right " + (n === 1 ? "lane" : n + " lanes") : ", use the middle " + (n === 1 ? "lane" : "lanes");
+    return left ? ", \u0111i " + (n === 1 ? "l\xE0n tr\xE1i c\xF9ng" : n + " l\xE0n b\xEAn tr\xE1i") : right ? ", \u0111i " + (n === 1 ? "l\xE0n ph\u1EA3i c\xF9ng" : n + " l\xE0n b\xEAn ph\u1EA3i") : ", \u0111i l\xE0n gi\u1EEFa";
+  };
+  const RST = { drive: 0, lastT: 0, lastMove: 0, next: 0 };
+  const restTick = (f) => {
+    const now = Date.now(), dt = RST.lastT ? Math.min(1e4, now - RST.lastT) : 0;
+    RST.lastT = now;
+    if ((f.spd || 0) >= 10 && !f.still) {
+      RST.drive += dt;
+      RST.lastMove = now;
+    } else if (RST.lastMove && now - RST.lastMove > 15 * 6e4) {
+      RST.drive = 0;
+      RST.next = 0;
+    }
+    const lim = (NAV.cfg.restH || 2) * 36e5;
+    if (!RST.next) RST.next = lim;
+    if (RST.drive < RST.next) return;
+    RST.next = RST.drive + 30 * 6e4;
+    const h = Math.round(RST.drive / 36e4) / 10, p = [f.lat, f.lon];
+    const base = VEN() ? "You have been driving for " + String(h) + " hours \u2014 time for a short break." : "Tom l\xE1i " + String(h).replace(".", ",") + " ti\u1EBFng r\u1ED3i, ngh\u1EC9 ch\xE2n ch\xFAt nha.";
+    const q = '[out:json][timeout:15];(node["highway"="rest_area"](around:15000,' + p[0].toFixed(4) + "," + p[1].toFixed(4) + ');node["highway"="services"](around:15000,' + p[0].toFixed(4) + "," + p[1].toFixed(4) + ');node["amenity"="cafe"](around:6000,' + p[0].toFixed(4) + "," + p[1].toFixed(4) + ');node["amenity"="fuel"](around:8000,' + p[0].toFixed(4) + "," + p[1].toFixed(4) + "););out 60;";
+    fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q) }).then((r) => r.json()).then((j) => {
+      let best = null;
+      (j.elements || []).forEach((e) => {
+        if (e.lat == null) return;
+        const d = dist(p, [e.lat, e.lon]);
+        let ahead = true;
+        if (f.brg != null) {
+          const b = bearingOf(p, [e.lat, e.lon]);
+          ahead = Math.abs((b - f.brg + 540) % 360 - 180) < 70;
+        }
+        if (!ahead) return;
+        const w = d * ((e.tags || {}).highway ? 0.6 : 1);
+        if (!best || w < best.w) best = { w, d, name: e.tags && (e.tags.name || (e.tags.highway === "rest_area" ? VEN() ? "Rest area" : "Tr\u1EA1m d\u1EEBng ngh\u1EC9" : e.tags.amenity === "cafe" ? "Caf\xE9" : VEN() ? "Fuel station" : "C\xE2y x\u0103ng")) || "", ll: [e.lat, e.lon] };
+      });
+      say(base + (best ? VEN() ? " Nearby: " + best.name + ", " + sayDist(best.d) + " ahead." : " G\u1EA7n \u0111\xE2y c\xF3 " + best.name + ", c\xE1ch " + sayDist(best.d) + "." : ""));
+      toast("\u2615 " + base + (best ? " \xB7 " + best.name + " \xB7 " + fmtDist(best.d) : ""));
+      NAV.restTip = best;
+    }).catch(() => {
+      say(base);
+      toast("\u2615 " + base);
+    });
   };
   let cams = [], camWarned = {};
   const loadCams = (pts) => {
@@ -1674,12 +1903,12 @@
     const one = (k) => {
       if (k >= chunks.length || k > 12) return;
       const line = chunks[k].map((p) => p[0].toFixed(5) + "," + p[1].toFixed(5)).join(",");
-      const q = '[out:json][timeout:20];(node["highway"="speed_camera"](around:120,' + line + ');nwr["amenity"="school"](around:220,' + line + "););out center 400;";
+      const q = '[out:json][timeout:20];(node["highway"="speed_camera"](around:120,' + line + ');nwr["amenity"="school"](around:220,' + line + ');node["railway"="level_crossing"](around:25,' + line + "););out center 600;";
       fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q) }).then((r) => r.json()).then((j) => {
         (j.elements || []).forEach((e) => {
           const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
           if (la == null) return;
-          cams.push({ id: e.type + e.id, lat: la, lon: lo, school: !!(e.tags && e.tags.amenity === "school") });
+          cams.push({ id: e.type + e.id, lat: la, lon: lo, school: !!(e.tags && e.tags.amenity === "school"), rail: !!(e.tags && e.tags.railway === "level_crossing") });
         });
       }).catch(() => {
       }).then(() => one(k + 1));
@@ -1691,20 +1920,30 @@
     return wd >= 1 && wd <= 5 && (h >= 8 && h <= 9.5 || h >= 14.5 && h <= 16);
   };
   const camTick = (f) => {
-    if (!NAV.cfg.cams || !cams.length || !(f.spd > 20)) return;
+    if (!cams.length || !(f.spd > 20)) return;
     const p = [f.lat, f.lon];
     cams.forEach((c) => {
       if (camWarned[c.id]) return;
       const d = dist(p, [c.lat, c.lon]);
+      if (c.rail) {
+        if (NAV.cfg.rail === false || d > 360 || d < 60) return;
+        const nr = nearRoute([c.lat, c.lon], 40);
+        if (!nr || nr.ahead < 0 || nr.ahead > 420) return;
+        camWarned[c.id] = 1;
+        say(VEN() ? "Railway crossing ahead in " + sayDist(nr.ahead) : "Ph\xEDa tr\u01B0\u1EDBc " + sayDist(Math.max(50, Math.round(nr.ahead / 50) * 50)) + " c\xF3 \u0111\u01B0\u1EDDng ray xe l\u1EEDa");
+        toast("\u{1F686} " + (EN() ? "Railway crossing ahead" : "\u0110\u01B0\u1EDDng ray xe l\u1EEDa ph\xEDa tr\u01B0\u1EDBc"));
+        return;
+      }
+      if (!NAV.cfg.cams) return;
       if (c.school) {
         if (d < 180 && schoolTime() && f.spd > 45) {
           camWarned[c.id] = 1;
-          say(EN() ? "School zone, 40 kilometres an hour" : "V\xF9ng tr\u01B0\u1EDDng h\u1ECDc, ch\u1EA1y 40 c\xE2y s\u1ED1 gi\u1EDD");
+          say(VEN() ? "School zone, 40 kilometres an hour" : "V\xF9ng tr\u01B0\u1EDDng h\u1ECDc, ch\u1EA1y 40 c\xE2y s\u1ED1 gi\u1EDD");
           toast("\u{1F3EB} V\xF9ng tr\u01B0\u1EDDng h\u1ECDc \xB7 40 km/g");
         }
       } else if (d < 330) {
         camWarned[c.id] = 1;
-        say(EN() ? "Speed camera ahead in " + sayDist(d) : "Ph\xEDa tr\u01B0\u1EDBc " + sayDist(Math.max(50, Math.round(d / 50) * 50)) + " c\xF3 camera t\u1ED1c \u0111\u1ED9");
+        say(VEN() ? "Speed camera ahead in " + sayDist(d) : "Ph\xEDa tr\u01B0\u1EDBc " + sayDist(Math.max(50, Math.round(d / 50) * 50)) + " c\xF3 camera t\u1ED1c \u0111\u1ED9");
         toast("\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 ph\xEDa tr\u01B0\u1EDBc");
       }
     });
@@ -1953,20 +2192,21 @@
   };
   const HZ = NAV.hz = { inc: [], flow: [], warn: [], bom: [], tfb: false, at: {}, said: {}, banner: null, offer: null, ver: 0 };
   const hcb = {};
-  const http = (url, headers) => new Promise((res) => {
-    if (!window.TCN) return res(null);
+  const http = (url, headers, full) => new Promise((res0) => {
+    const res = full ? res0 : (o) => res0(o && o.code >= 200 && o.code < 300 ? o.body : null);
+    if (!window.TCN) return res(full ? { code: 0, body: "" } : null);
     const id = "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     hcb[id] = res;
     try {
       window.TCN.call("http", JSON.stringify({ id, url, headers: headers || {} }));
     } catch (e) {
       delete hcb[id];
-      return res(null);
+      return res({ code: 0, body: "" });
     }
     setTimeout(() => {
       if (hcb[id]) {
         delete hcb[id];
-        res(null);
+        res({ code: 0, body: "" });
       }
     }, 25e3);
   });
@@ -1976,7 +2216,7 @@
       const f = hcb[o.id];
       if (f) {
         delete hcb[o.id];
-        f(o.code >= 200 && o.code < 300 ? o.body : null);
+        f({ code: o.code || 0, body: o.body || "" });
       }
     } catch (e) {
     }
@@ -2014,6 +2254,7 @@
     storm: ["\u26C8", "#5B4BB5", "B\xE3o"],
     other: ["\u2757", "#5E7A8A", "S\u1EF1 c\u1ED1"]
   };
+  const KIND_EN = { crash: "a crash", works: "roadworks", closed: "a road closure", broke: "a broken-down vehicle", flood: "flooding", hazard: "a hazard on the road", event: "an event", jam: "a traffic jam", fire: "a fire", storm: "a storm", other: "an incident" };
   const LEVEL = { advice: ["L\u01B0u \xFD", "#E5B800"], watch: ["Theo d\xF5i v\xE0 h\xE0nh \u0111\u1ED9ng", "#F28A1A"], emergency: ["Kh\u1EA9n c\u1EA5p", "#D6202A"] };
   const kindOf = (s) => {
     s = String(s || "").toLowerCase();
@@ -2122,16 +2363,36 @@
       check();
     });
   };
+  HZ.vic = { n: 0, all: 0, at: 0, err: "" };
+  NAV.vicStatus = () => {
+    const v = HZ.vic;
+    if (v.err) return v.err;
+    if (!v.at) return NAV.cfg.vicKey ? "\u0110ang ch\u1EDD l\u1EA7n h\u1ECFi \u0111\u1EA7u\u2026" : "";
+    return v.n + " s\u1EF1 c\u1ED1 g\u1EA7n \u0111\xE2y (" + v.all + " to\xE0n VIC) \xB7 c\u1EADp nh\u1EADt " + hhmm(v.at);
+  };
   const pollVic = () => {
     const key = NAV.cfg.vicKey;
     const p = carLL();
     if (!key || NAV.cfg.trafficOn === false || p && stateOf(p) !== "VIC") return;
-    http("https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500", { KeyID: key }).then((t) => {
-      if (!t) return;
+    http("https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500", { KeyID: key }, true).then((r) => {
+      if (!r.code) {
+        HZ.vic.err = "Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?";
+        return;
+      }
+      if (r.code === 401 || r.code === 403) {
+        HZ.vic.err = "Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i (" + r.code + ") \u2014 ki\u1EC3m tra l\u1EA1i kh\xF3a";
+        return;
+      }
+      if (r.code < 200 || r.code >= 300) {
+        HZ.vic.err = "VicTraffic tr\u1EA3 l\u1ED7i " + r.code;
+        return;
+      }
+      const t = r.body;
       let j;
       try {
         j = JSON.parse(t);
       } catch (e) {
+        HZ.vic.err = "D\u1EEF li\u1EC7u VicTraffic l\u1EA1 \u2014 b\xE1o Claude";
         return;
       }
       const b = area(), out = [];
@@ -2153,6 +2414,7 @@
           lanes: pr.numberLanesImpacted || ""
         });
       });
+      HZ.vic = { n: out.length, all: (j.features || []).length, at: Date.now(), err: "" };
       HZ.inc = HZ.inc.filter((x) => x.src !== "VicTraffic").concat(out);
       HZ.ver++;
       check();
@@ -2239,31 +2501,56 @@
       check();
     });
   };
+  HZ.lastSay = 0;
+  HZ.saidPts = [];
+  const hzDup = (ll) => {
+    const now = Date.now();
+    HZ.saidPts = HZ.saidPts.filter((q) => now - q.t < 6e5);
+    return !!ll && HZ.saidPts.some((q) => dist(q.p, ll) < 400);
+  };
+  const hzBusy = () => Date.now() - HZ.lastSay < 3e4;
+  const hzMark = (ll) => {
+    HZ.lastSay = Date.now();
+    if (ll) HZ.saidPts.push({ p: ll, t: Date.now() });
+  };
   const check = () => {
     const p = carLL(), S = NAV.st;
     if (NAV.cfg.trafficOn !== false && S.active) HZ.inc.forEach((x) => {
       const nr = nearRoute([x.lat, x.lon], 40);
       if (!nr || nr.ahead < 0 || nr.ahead > 2e3 || HZ.said[x.id]) return;
+      if (hzDup([x.lat, x.lon])) {
+        HZ.said[x.id] = Date.now();
+        return;
+      }
+      if (hzBusy()) return;
       HZ.said[x.id] = Date.now();
-      const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + " ki l\xF4 m\xE9t").replace(".", " ph\u1EA9y ") : Math.round(nr.ahead / 50) * 50 + " m\xE9t";
+      hzMark([x.lat, x.lon]);
+      const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + " c\xE2y s\u1ED1").replace(".", " ph\u1EA9y ") : Math.round(nr.ahead / 50) * 50 + " m\xE9t";
       const nm2 = KIND[x.kind] ? KIND[x.kind][2].toLowerCase() : "s\u1EF1 c\u1ED1";
-      say(EN() ? "Ahead " + Math.round(nr.ahead) + " metres: " + x.kind : "Ph\xEDa tr\u01B0\u1EDBc " + m + " c\xF3 " + nm2 + (x.lanes ? ", ch\u1EB7n " + x.lanes + " l\xE0n" : ""));
+      say(VEN() ? "In " + sayDist(nr.ahead) + ", " + (KIND_EN[x.kind] || "an incident") + (x.lanes ? ", " + x.lanes + " lanes blocked" : "") : "Ph\xEDa tr\u01B0\u1EDBc " + m + " c\xF3 " + nm2 + (x.lanes ? ", ch\u1EB7n " + x.lanes + " l\xE0n" : ""));
       HZ.banner = { kind: x.kind, text: (KIND[x.kind] || KIND.other)[2] + " \xB7 " + Math.round(nr.ahead) + " m ph\xEDa tr\u01B0\u1EDBc", sub: x.text, at: Date.now(), lvl: x.kind === "closed" || x.kind === "crash" ? "watch" : "advice" };
     });
     if (NAV.cfg.hazardOn !== false && p) HZ.warn.forEach((x) => {
       if (HZ.said[x.id] || !(x.level === "watch" || x.level === "emergency")) return;
       const d = dist(p, [x.lat, x.lon]), nr = nearRoute([x.lat, x.lon], 3e3);
       if (d > 2e4 && !nr) return;
+      if (hzDup([x.lat, x.lon])) {
+        HZ.said[x.id] = Date.now();
+        return;
+      }
+      if (hzBusy()) return;
       HZ.said[x.id] = Date.now();
+      hzMark([x.lat, x.lon]);
       const lv = LEVEL[x.level][0];
-      say(EN() ? "Warning: " + x.text : "C\u1EA3nh b\xE1o " + lv + ": " + (KIND[x.kind] || KIND.other)[2].toLowerCase() + " c\xE1ch " + Math.round(d / 1e3) + " ki l\xF4 m\xE9t");
+      say(VEN() ? "Warning, " + (x.level === "emergency" ? "emergency" : "watch and act") + ": " + (KIND_EN[x.kind] || "an incident") + ", " + Math.round(d / 1e3) + " kilometres away" : "C\u1EA3nh b\xE1o " + lv + ": " + (KIND[x.kind] || KIND.other)[2].toLowerCase() + " c\xE1ch " + Math.round(d / 1e3) + " c\xE2y s\u1ED1");
       HZ.banner = { kind: x.kind, text: "\u26A0 " + lv + ": " + x.text, sub: x.advice || "", at: Date.now(), lvl: x.level };
       if (x.level === "emergency" && nr && S.active) HZ.offer = { type: "avoid", text: "C\u1EA3nh b\xE1o Kh\u1EA9n c\u1EA5p n\u1EB1m tr\xEAn \u0111\u01B0\u1EDDng \u0111i \u2014 t\xECm \u0111\u01B0\u1EDDng tr\xE1nh?", area: [x.lat, x.lon], at: Date.now() };
     });
     if (NAV.cfg.hazardOn !== false) HZ.bom.forEach((b) => {
       const k = "bom" + b.title;
-      if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title)) return;
+      if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title) || hzBusy()) return;
       HZ.said[k] = Date.now();
+      HZ.lastSay = Date.now();
       HZ.banner = { kind: kindOf(b.title), text: "\u26A0 BoM: " + b.title, sub: "", at: Date.now(), lvl: "watch" };
     });
     redraw();
@@ -2280,7 +2567,7 @@
       const save = (S.remainDur || R.dur) - r0.dur;
       if (save < 300) return;
       HZ.offer = { type: "faster", mins: Math.round(save / 60), text: "C\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n " + Math.round(save / 60) + " ph\xFAt \u2014 \u0111\u1ED5i kh\xF4ng?", route: r0, wps: [{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: p[0], lon: p[1] }].concat(rest), at: Date.now() };
-      say(EN() ? "A faster route saves " + HZ.offer.mins + " minutes. Say switch to take it." : "C\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n " + HZ.offer.mins + " ph\xFAt. N\xF3i \u0111\u1ED5i \u0111\u1EC3 \u0111\u1ED5i \u0111\u01B0\u1EDDng.");
+      say(VEN() ? "A faster route saves " + HZ.offer.mins + " minutes. Say switch to take it." : "C\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n " + HZ.offer.mins + " ph\xFAt. N\xF3i \u0111\u1ED5i \u0111\u1EC3 \u0111\u1ED5i \u0111\u01B0\u1EDDng.");
       redraw();
     }).catch(() => {
     });
@@ -2299,7 +2586,7 @@
       S.next = 1;
       fittedSig = "";
       lastSig = "";
-      say(EN() ? "Route changed" : "D\u1EA1, \u0111\xE3 \u0111\u1ED5i \u0111\u01B0\u1EDDng");
+      say(VEN() ? "Route changed" : "D\u1EA1, \u0111\xE3 \u0111\u1ED5i \u0111\u01B0\u1EDDng");
     } else if (o.type === "avoid" && o.area) {
       NAV.cfg.avoidArea = o.area;
       const p = carLL();
@@ -2329,7 +2616,7 @@
       if (document.hidden) return;
       const S = NAV.st, moving = S.active || Car.drive;
       if (moving && due("here", 24e4)) pollHere();
-      if (moving && due("vic", 18e4)) pollVic();
+      if (due("vic", moving ? 18e4 : 9e5)) pollVic();
       if (due("fire", 3e5)) pollFire();
       if (S.active && due("faster", 3e5) && HZ.at.here) pollFaster();
       if (HZ.banner && Date.now() - HZ.banner.at > (HZ.banner.lvl === "emergency" ? 6e4 : 12e3)) {
@@ -2352,7 +2639,7 @@
   const hzIco = (x) => {
     const k = KIND[x.kind] || KIND.other, lv = x.level && LEVEL[x.level];
     const col = lv ? lv[1] : k[1];
-    return '<div style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + "</div>";
+    return '<div class="hzm" style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + "</div>";
   };
   const drawHz = () => {
     if (!map) return;
@@ -2380,5 +2667,108 @@
     }
     if (NAV.cfg.hazardOn !== false) HZ.warn.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 160).on("click", () => toast((x.level ? LEVEL[x.level][0] + " \xB7 " : "") + x.text + " (" + x.src + ")")).addTo(map)));
   };
+  let hzHideQ = 0;
+  NAV.hzHide = () => {
+    if (hzHideQ) return;
+    hzHideQ = 1;
+    requestAnimationFrame(() => {
+      hzHideQ = 0;
+      try {
+        const rs = ["#tcspp", ".jbpill", "[data-hzcover]"].map((q) => [...document.querySelectorAll(q)]).flat().map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+        document.querySelectorAll(".hzm").forEach((m) => {
+          const b = m.getBoundingClientRect();
+          const hit = rs.some((r) => b.right > r.left - 4 && b.left < r.right + 4 && b.bottom > r.top - 4 && b.top < r.bottom + 4);
+          const v = hit ? "hidden" : "";
+          if (m.style.visibility !== v) m.style.visibility = v;
+        });
+      } catch (e) {
+      }
+    });
+  };
+  const FUEL = { list: LS.get("tc-fuel", { at: 0, l: [] }).l || [], at: LS.get("tc-fuel", { at: 0 }).at || 0, err: "", busy: false };
+  const uuid4 = () => "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : r & 3 | 8).toString(16);
+  });
+  const pollFuel = (force) => {
+    const key = NAV.cfg.fuelKey;
+    if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
+    if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 36e5) return;
+    FUEL.busy = true;
+    http("https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices", { "x-consumer-id": key, "x-transactionid": uuid4(), "User-Agent": "TomsCar/0.9.17" }, true).then((r) => {
+      FUEL.busy = false;
+      if (!r.code) {
+        FUEL.err = EN() ? "No network?" : "Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?";
+        return;
+      }
+      if (r.code === 403) {
+        FUEL.err = EN() ? "Key refused (403)" : "Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i (403) \u2014 ki\u1EC3m tra l\u1EA1i kh\xF3a";
+        return;
+      }
+      if (r.code === 429) {
+        FUEL.err = EN() ? "Too many requests \u2014 try later" : "H\u1ECFi nhi\u1EC1u qu\xE1 \u2014 l\xE1t n\u1EEFa app h\u1ECFi l\u1EA1i";
+        return;
+      }
+      if (r.code < 200 || r.code >= 300) {
+        FUEL.err = "Servo Saver " + r.code;
+        return;
+      }
+      let j;
+      try {
+        j = JSON.parse(r.body);
+      } catch (e) {
+        FUEL.err = EN() ? "Unexpected data" : "D\u1EEF li\u1EC7u l\u1EA1 \u2014 b\xE1o Claude";
+        return;
+      }
+      const out = [];
+      (j.fuelPriceDetails || []).forEach((x) => {
+        const st = x.fuelStation || {}, loc = st.location || {};
+        if (loc.latitude == null) return;
+        const pr = {};
+        (x.fuelPrices || []).forEach((q) => {
+          if (q.isAvailable !== false && q.price != null) pr[q.fuelType] = q.price;
+        });
+        out.push([+loc.latitude.toFixed(5), +loc.longitude.toFixed(5), st.name || "", pr, x.updatedAt || ""]);
+      });
+      FUEL.list = out;
+      FUEL.at = Date.now();
+      FUEL.err = "";
+      LS.set("tc-fuel", { at: FUEL.at, l: out });
+      redraw();
+    });
+  };
+  NAV.fuelPollNow = () => {
+    FUEL.at = 0;
+    pollFuel(true);
+  };
+  const fuelFmt = (c) => EN() ? c.toFixed(1) + " c/L" : c.toFixed(1).replace(".", ",") + " xu/l\xEDt";
+  NAV.fuelAt = (lat, lon) => {
+    if (NAV.cfg.fuel === false || !FUEL.list.length) return null;
+    const t = NAV.cfg.fuelType || "U91";
+    let best = null, bd = 160;
+    FUEL.list.forEach((s) => {
+      const d = dist([lat, lon], [s[0], s[1]]);
+      if (d < bd && s[3][t] != null) {
+        bd = d;
+        best = s;
+      }
+    });
+    return best ? { price: best[3][t], txt: "\u26FD " + fuelFmt(best[3][t]) + " (" + t + ")", name: best[2] } : null;
+  };
+  NAV.fuelStatus = () => FUEL.err ? FUEL.err : FUEL.list.length ? FUEL.list.length + (EN() ? " stations \xB7 fetched " : " tr\u1EA1m \xB7 l\u1EA5y l\xFAc ") + hhmm(FUEL.at) + (EN() ? " (prices ~24 h old)" : " (gi\xE1 tr\u1EC5 ~24 ti\u1EBFng)") : EN() ? "Waiting for the first check\u2026" : "\u0110ang ch\u1EDD l\u1EA7n h\u1ECFi \u0111\u1EA7u\u2026";
+  const fuelAheadTip = () => {
+    if (NAV.cfg.fuel === false || !FUEL.list.length || !NAV.st.active) return;
+    const t = NAV.cfg.fuelType || "U91";
+    let best = null;
+    FUEL.list.forEach((s) => {
+      if (s[3][t] == null) return;
+      const nr = nearRoute([s[0], s[1]], 1e3);
+      if (!nr || nr.ahead < 300 || nr.ahead > 4e4) return;
+      if (!best || s[3][t] < best.p) best = { p: s[3][t], s, ahead: nr.ahead };
+    });
+    if (best) toast("\u26FD " + (EN() ? "Cheapest on the way: " : "R\u1EBB nh\u1EA5t tr\xEAn \u0111\u01B0\u1EDDng: ") + best.s[2] + " \xB7 " + fuelFmt(best.p) + " \xB7 " + fmtDist(best.ahead));
+  };
+  setTimeout(() => pollFuel(false), 12e3);
+  setInterval(() => pollFuel(false), 18e5);
   NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
 })();

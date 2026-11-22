@@ -55,7 +55,7 @@
       this.gl = new ml.Map({ container: el, style: o.style, center: LL(o.center || [-37.75, 144.73]), zoom: o.zoom || 13, attributionControl: { compact: true }, pixelRatio: Math.min(4, (window.devicePixelRatio || 1) * (window.__stageScale || 1)),
         maxPitch: 60, dragRotate: true, touchPitch: false, pitchWithRotate: false, fadeDuration: 150, refreshExpiredTiles: false, maxTileCacheSize: 120 });
       this.gl.touchZoomRotate.enableRotation();
-      this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); });
+      this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); });
       this.gl.on('click', (e) => {
         const f = this.gl.queryRenderedFeatures(e.point, { layers: this._lines.filter((l) => l.clicks.length && this.gl.getLayer(l.id)).map((l) => l.id) });
         if (f && f.length) { const l = this._lines.find((x) => x.id === f[0].layer.id); if (l) { l.clicks.forEach((fn) => fn(e)); return; } }
@@ -65,26 +65,49 @@
       ['dragstart', 'rotatestart', 'pitchstart'].forEach((n) => this.gl.on(n, (e) => { if (e.originalEvent) (this._ev.dragstart || []).forEach((fn) => fn(e)); }));
       this.gl.on('zoomstart', (e) => { if (e.originalEvent) (this._ev.dragstart || []).forEach((fn) => fn(e)); });
       this.gl.on('zoomend', () => (this._ev.zoomend || []).forEach((fn) => fn()));
+      this.gl.on('move', () => (this._ev.move || []).forEach((fn) => fn()));
       this.attributionControl = { setPrefix() {} };
       this.dragging = this.touchZoom = this.doubleClickZoom = { enable() {}, disable() {} };
     }
     on(n, fn) { (this._ev[n] = this._ev[n] || []).push(fn); return this; }
+    // 0.9.17 (#170): 3D — buildings (OpenMapTiles heights), hills (free Terrarium elevation tiles) and a sky that follows the time of day
+    set3d(o) { const k = JSON.stringify(o); if (k === this._3dk) return; this._3dk = k; this._3d = o; this._apply3d(); }
+    _apply3d() { const g = this.gl, o = this._3d; if (!o || !g.getStyle()) return;
+      try {
+        const st = g.getStyle(), vec = Object.keys(st.sources || {}).find((k) => st.sources[k].type === 'vector');
+        if (o.bld && vec && !st.layers.some((l) => l.type === 'fill-extrusion')) g.addLayer({ id: 'tc-bld3d', type: 'fill-extrusion', source: vec, 'source-layer': 'building', minzoom: 14.5,
+          paint: { 'fill-extrusion-color': o.dark ? '#33404c' : '#d8d2c6', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 7], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0], 'fill-extrusion-opacity': 0.6 } }, this._firstSymbol());
+        (g.getStyle().layers || []).filter((l) => l.type === 'fill-extrusion').forEach((l) => { g.setLayoutProperty(l.id, 'visibility', o.bld ? 'visible' : 'none'); if (o.bld) g.setPaintProperty(l.id, 'fill-extrusion-opacity', o.bldOp || 0.6); });
+        if (o.terrain) {
+          if (!g.getSource('tcdem')) g.addSource('tcdem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
+          if (!g.getSource('tcdemh')) g.addSource('tcdemh', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
+          if (!g.getLayer('tc-hill')) g.addLayer({ id: 'tc-hill', type: 'hillshade', source: 'tcdemh', paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': o.dark ? '#000000' : '#5b5141' } }, this._firstSymbol());
+          g.setTerrain({ source: 'tcdem', exaggeration: 1.3 });
+        } else { try { g.setTerrain(null); } catch (e) {} if (g.getLayer('tc-hill')) g.removeLayer('tc-hill'); }
+        if (g.setSky) { const SKY = { day: ['#7fb8ee', '#d9ecf8', '#e9eef2'], dusk: ['#45507a', '#f2a65a', '#c9a58a'], night: ['#050b1f', '#1b2c4f', '#1a2333'] }[o.tod] || ['#7fb8ee', '#d9ecf8', '#e9eef2'];
+          g.setSky(o.sky ? { 'sky-color': SKY[0], 'horizon-color': SKY[1], 'fog-color': SKY[2], 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.8 } : { 'sky-color': 'rgba(0,0,0,0)', 'horizon-color': 'rgba(0,0,0,0)', 'fog-color': 'rgba(0,0,0,0)', 'fog-ground-blend': 1, 'atmosphere-blend': 0 }); }
+      } catch (e) { /* style still loading — style.load applies it again */ }
+    }
     setStyle(key, style) { if (this.styleKey === key) return; this.styleKey = key; this.gl.setStyle(style, { diff: false }); }
     _firstSymbol() { const L = (this.gl.getStyle() || {}).layers || []; const s = L.find((l) => l.type === 'symbol'); return s ? s.id : undefined; }
     _addLine(l) {
       const g = this.gl; if (!g.isStyleLoaded() && !g.getStyle()) return;
       try {
-        if (g.getLayer(l.id)) g.removeLayer(l.id); if (g.getSource(l.id)) g.removeSource(l.id);
+        if (g.getLayer(l.id + '-ar')) g.removeLayer(l.id + '-ar'); if (g.getLayer(l.id)) g.removeLayer(l.id); if (g.getSource(l.id)) g.removeSource(l.id);
         g.addSource(l.id, { type: 'geojson', data: l.geo() });
         g.addLayer({ id: l.id, type: 'line', source: l.id, layout: { 'line-cap': l.o.lineCap === 'round' || !l.o.lineCap ? 'round' : l.o.lineCap, 'line-join': 'round' },
-          paint: { 'line-color': l.o.color || '#2fd0f5', 'line-width': l.o.weight || 6, 'line-opacity': l.o.opacity == null ? 1 : l.o.opacity } }, this._firstSymbol());
+          paint: Object.assign({ 'line-color': l.o.color || '#2fd0f5', 'line-width': l.o.weight || 6, 'line-opacity': l.o.opacity == null ? 1 : l.o.opacity }, l.o.blur ? { 'line-blur': l.o.blur } : {}) }, this._firstSymbol());
+        // 0.9.17 (#170): direction arrows along the route
+        if (l.o.arrows) { if (!g.hasImage('tcarrow')) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = '#ffffff'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(9, 8); x.lineTo(21, 16); x.lineTo(9, 24); x.stroke(); g.addImage('tcarrow', x.getImageData(0, 0, 32, 32)); }
+          if (g.getLayer(l.id + '-ar')) g.removeLayer(l.id + '-ar');
+          g.addLayer({ id: l.id + '-ar', type: 'symbol', source: l.id, layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'tcarrow', 'icon-size': 0.55, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map' }, paint: { 'icon-opacity': 0.9 } }, this._firstSymbol()); }
       } catch (e) { /* style still loading — style.load adds it */ }
     }
     _toBack(l) { const g = this.gl; const ours = this._lines.filter((x) => x !== l && g.getLayer(x.id)); if (ours.length && g.getLayer(l.id)) { try { g.moveLayer(l.id, ours[0].id); } catch (e) {} } }
     removeLayer(x) {
       if (!x) return this;
       if (x instanceof Pin) { x.remove(); return this; }
-      if (x instanceof Line) { const g = this.gl; try { if (g.getLayer(x.id)) g.removeLayer(x.id); if (g.getSource(x.id)) g.removeSource(x.id); } catch (e) {} this._lines = this._lines.filter((l) => l !== x); x.map = null; }
+      if (x instanceof Line) { const g = this.gl; try { if (g.getLayer(x.id + '-ar')) g.removeLayer(x.id + '-ar'); if (g.getLayer(x.id)) g.removeLayer(x.id); if (g.getSource(x.id)) g.removeSource(x.id); } catch (e) {} this._lines = this._lines.filter((l) => l !== x); x.map = null; }
       return this;
     }
     getZoom() { return this.gl.getZoom(); }

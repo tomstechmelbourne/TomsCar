@@ -80,7 +80,10 @@
   const tiles = (s, cls, go) => '<div class="row">' + s.split("").map((c, i) => '<div class="t ' + (c === " " ? "e" : cls) + (go ? " go" : "") + '" style="animation-delay:' + i * 0.05 + 's">' + (c === " " ? "" : c) + "</div>").join("") + "</div>";
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const big = (d, sz, extra) => d.place ? '<div class="pl sh" style="font-size:' + sz + "px;" + (extra || "") + '">' + esc(d.place) + "</div>" : "";
-  const S = {};
+  const cathPill = (d) => d.cath ? '<div style="position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;pointer-events:none"><span style="display:inline-flex;align-items:center;gap:10px;max-width:1100px;padding:7px 18px;border-radius:20px;background:rgba(0,0,0,.42);color:#F4EFE6;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)"><i style="width:14px;height:14px;border-radius:7px;flex-shrink:0;background:' + d.cath.color + ';box-shadow:0 0 0 2px rgba(255,255,255,.35)"></i>\u271D ' + esc(d.cath.line) + "</span></div>" : "";
+  window.__TCIdleEsc = esc;
+  window.__TCIdleIc = ic;
+  const S = window.__TCIdleS = {};
   S.htc = (d, f) => '<div style="position:absolute;left:0;right:0;top:70px;display:flex;justify-content:center;gap:28px"><div class="flip">' + dgs(d.H, f.h, f.pH) + '</div><div class="flip">' + dgs(d.M, f.m, f.pM) + '</div></div><div style="position:absolute;left:0;right:0;top:320px;text-align:center">' + big(d, 64) + '</div><div class="sh" style="position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;align-items:center;gap:22px">' + ic(d.code, 84) + '<span style="font-size:88px;font-weight:200;line-height:1">' + esc(d.temp) + '</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:26px;font-weight:700">' + esc(d.desc) + '</span><span style="font-size:18px;opacity:.9">' + esc(d.hilo) + (d.rainP ? " \xB7 " + esc(d.rainP) : "") + '</span></div><span style="width:2px;height:70px;background:rgba(255,255,255,.35)"></span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:26px;font-weight:700">' + esc(d.date) + '</span><span style="font-size:18px;opacity:.9">' + esc(d.sub) + "</span></div></div>" + (d.appt ? '<div class="glass sh" style="position:absolute;left:50%;transform:translateX(-50%);top:560px;padding:10px 22px;font-size:20px;white-space:nowrap">\u23F0 ' + esc(d.appt) + "</div>" : "");
   S.mini = (d, f) => '<div class="mini" style="position:absolute;left:60px;top:50px;display:flex;align-items:center;gap:16px"><div class="flip">' + dgs(d.H, f.h, f.pH) + '</div><div class="flip">' + dgs(d.M, f.m, f.pM) + '</div><div class="sh" style="margin-left:14px;display:flex;flex-direction:column;gap:4px">' + big(d, 46) + '<span style="font-size:26px;font-weight:700">' + esc(d.date) + '</span><span style="font-size:20px;opacity:.9">' + esc(d.desc) + " \xB7 " + esc(d.temp) + (d.sub ? " \xB7 " + esc(d.sub) : "") + "</span></div></div>" + (d.days.length ? '<div class="glass" style="position:absolute;left:60px;right:60px;bottom:56px;padding:22px 30px;display:grid;grid-template-columns:repeat(' + d.days.length + ',1fr);gap:16px">' + d.days.map((x) => '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span style="font-size:20px;font-weight:700">' + esc(x.n) + "</span>" + ic(x.code, 60) + '<span style="font-size:22px">' + x.hi + '\xB0 <span style="opacity:.7">' + x.lo + '\xB0</span></span><span style="width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);position:relative"><span style="position:absolute;left:' + x.l + "%;width:" + x.w + '%;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#7cc4ff,#FFC542)"></span></span></div>').join("") + "</div>" : "");
   S.flap = (d, f) => {
@@ -119,7 +122,7 @@
   S.xiaomi = (d) => '<svg style="position:absolute;left:120px;top:60px" width="600" height="600"><circle cx="300" cy="300" r="280" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle class="sweep" cx="300" cy="300" r="280" fill="none" stroke="#5FD4F0" stroke-width="3" stroke-linecap="round" stroke-dasharray="1760" stroke-dashoffset="1760" style="transform:rotate(-90deg);transform-origin:300px 300px;animation-delay:-' + d.sec + 's"/></svg><div style="position:absolute;left:220px;top:120px;font-weight:100;font-size:260px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums">' + d.H + '</div><div style="position:absolute;left:370px;top:340px;font-weight:100;font-size:260px;line-height:.9;color:#5FD4F0;font-variant-numeric:tabular-nums">' + d.M + '</div><div style="position:absolute;left:800px;top:220px;right:40px;display:flex;flex-direction:column;gap:12px">' + big(d, 54, "font-weight:300") + '<span style="font-size:30px;font-weight:300">' + esc(d.date) + '</span><span style="font-size:22px;opacity:.75;display:flex;align-items:center;gap:10px">' + ic(d.code, 40) + esc(d.desc) + " " + esc(d.temp) + "</span>" + (d.sub ? '<span style="font-size:20px;opacity:.6">' + esc(d.sub) + "</span>" : "") + "</div>";
   S.samsung = (d) => '<div class="sh" style="position:absolute;left:0;right:0;top:72px;text-align:center;line-height:.88;font-variant-numeric:tabular-nums"><div style="font-size:196px;font-weight:800;color:#fff">' + d.H + '</div><div style="font-size:196px;font-weight:200;color:#9fc4ff">' + d.M + '</div></div><div style="position:absolute;left:0;right:0;top:450px;text-align:center">' + big(d, 52) + '</div><div class="glass" style="position:absolute;left:50%;transform:translateX(-50%);top:540px;border-radius:999px;padding:14px 34px;display:flex;align-items:center;gap:22px;white-space:nowrap;font-size:22px">' + ic(d.code, 40) + "<span>" + esc(d.temp) + " " + esc(d.desc) + '</span><span style="opacity:.5">|</span><span>' + esc(d.date) + "</span>" + (d.sub ? '<span style="opacity:.5">|</span><span>' + esc(d.sub) + "</span>" : "") + (d.batt ? '<span style="opacity:.5">|</span><span>' + esc(d.batt) + "</span>" : "") + "</div>";
   S.sony = (d) => '<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,20,40,.5),rgba(0,20,40,0) 70%)"></div><div class="sh" style="position:absolute;left:100px;top:60px">' + big(d, 58, "font-weight:300;letter-spacing:3px;text-transform:uppercase") + '</div><div class="sh" style="position:absolute;left:92px;top:150px;font-weight:100;font-size:340px;line-height:.85;letter-spacing:-6px;font-variant-numeric:tabular-nums;transform:scaleY(1.12);transform-origin:left top">' + d.H + ":" + d.M + '</div><div class="sh" style="position:absolute;left:100px;top:575px;display:flex;gap:26px;align-items:center;font-size:24px;font-weight:300;letter-spacing:1px"><span style="font-weight:700">' + esc(d.date.toUpperCase()) + '</span><span style="width:40px;height:2px;background:#fff;opacity:.6"></span><span>' + esc(d.desc) + " " + esc(d.temp) + "</span>" + (d.sub ? '<span style="opacity:.8">' + esc(d.sub) + "</span>" : "") + "</div>";
-  const OWN_BG = { flap: "#05070a", minimal: "#000", ios: "radial-gradient(ellipse at 50% 30%,#4b5a6a,#1c232b 75%)", xiaomi: "linear-gradient(160deg,#0d1b2a,#13293f 60%,#1d3a52)" };
+  const OWN_BG = window.__TCIdleBG = { flap: "#05070a", minimal: "#000", ios: "radial-gradient(ellipse at 50% 30%,#4b5a6a,#1c232b 75%)", xiaomi: "linear-gradient(160deg,#0d1b2a,#13293f 60%,#1d3a52)" };
   let cur = null, layer = null, box = null, canv = null, dim = null, edge = null, flapN = 10, flapPlace = "", flapOff = 0, flapT = 0;
   let last = "", prevH = "", prevM = "", styleEl = null, shownAt = 0;
   const fitBox = () => {
@@ -133,7 +136,7 @@
     if (layer) return;
     if (!styleEl) {
       styleEl = document.createElement("style");
-      styleEl.textContent = CSS + "#tcidleL{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0B1A2A;cursor:pointer;animation:tcidlein .4s ease-out}@keyframes tcidlein{from{opacity:0}to{opacity:1}}#tcidleL .bx{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform 3s ease-in-out}#tcidleL .tap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:14px Overpass,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);animation:tctap 6s forwards}@keyframes tctap{0%,70%{opacity:.8}100%{opacity:0}}";
+      styleEl.textContent = CSS + "#tcidleL{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0B1A2A;cursor:pointer;animation:tcidlein .4s ease-out}@keyframes tcidlein{from{opacity:0}to{opacity:1}}#tcidleL .bx{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform 3s ease-in-out}#tcidleL .tap{position:absolute;left:50%;top:12px;transform:translateX(-50%);font:14px Overpass,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);animation:tctap 6s forwards}@keyframes tctap{0%,70%{opacity:.8}100%{opacity:0}}";
       document.head.appendChild(styleEl);
     }
     layer = document.createElement("div");
@@ -182,7 +185,7 @@
     });
   };
   window.TCIdle = {
-    styles: ["htc", "mini", "flap", "analog", "minimal", "ios", "xiaomi", "samsung", "sony"],
+    styles: ["htc", "mini", "flap", "analog", "minimal", "ios", "xiaomi", "samsung", "sony", "bloc", "nixie", "word", "dash", "lcd", "sky", "tet", "abo", "flag", "jerseym", "jerseyw"],
     paint(d) {
       const shiftWas = cur ? cur.shift : null;
       cur = d;
@@ -201,7 +204,7 @@
         pw.innerHTML = phHtml;
         pw.setAttribute("data-u", photo);
       }
-      const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.days.map((x) => x.n + x.hi + x.lo).join(","), d.night, d.batt, d.hilo, d.sunL].join("|");
+      const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.cath ? d.cath.line : "", d.tet ? d.tet.days : "", d.var || "", d.days.map((x) => x.n + x.hi + x.lo).join(","), d.night, d.batt, d.hilo, d.sunL].join("|");
       if (sig === last && box.firstChild) return;
       const f = { h: false, m: false, pH: prevH, pM: prevM };
       if (prevM && prevM !== d.M && last.split("|")[0] === st) {
@@ -211,7 +214,7 @@
       last = sig;
       prevH = d.H;
       prevM = d.M;
-      box.innerHTML = S[st](d, f);
+      box.innerHTML = S[st](d, f) + cathPill(d);
       clearInterval(flapT);
       flapOff = 0;
       if (st === "flap" && flapPlace.length > flapN - 1) flapT = setInterval(flapTick, 900);
