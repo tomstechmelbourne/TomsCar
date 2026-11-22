@@ -619,7 +619,9 @@
     const first = S.route.steps[1];
     if (VEN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + (first.tEn || first.text).toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + stepSay(first).toLowerCase() + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + (first.tVi || first.text).toLowerCase() + '.' : ''));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf('toll') < 0) toast('Đường này có đoạn thu phí: ' + S.route.tolls.slice(0, 2).join(', '));
-    if (NAV.cfg.cams) loadCams(S.route.pts);
+    if (NAV.cfg.cams || NAV.cfg.rail !== false) loadCams(S.route.pts);
+    setTimeout(() => { try { fuelAheadTip(); } catch (e) {} }, 4000);
+    S.destWx = null; setTimeout(() => { try { destWeather(); } catch (e) {} }, 2500);
     redraw();
   };
   NAV.stop = (quiet) => { const S = NAV.st; if (S.active && !quiet) say(VEN() ? 'Navigation stopped' : 'Đã dừng chỉ đường'); NAV.cancel(); };
@@ -633,7 +635,7 @@
     if (f.lat == null) return;
     NAV.st.fixAt = Date.now();
     NAV.recFix(f);
-    if (!f.still) histTick(f); camTick(f);
+    if (!f.still) histTick(f); camTick(f); try { restTick(f); } catch (e) {}
     const S = NAV.st, R = S.route; if (!S.active || !R) return;
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;
@@ -675,7 +677,7 @@
     if (st.ut && spd >= 50) { said.far = said.near = 1; }
     const markSaid = () => { const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)]; if (at) { S.saidPts = (S.saidPts || []).filter((q) => dist(q.p, at) >= 35).concat([{ p: at, far: said.far, near: said.near }]).slice(-20); } };
     const far = spd > 75 ? 1500 : spd > 45 ? 600 : 350, near = spd > 75 ? 350 : spd > 45 ? 160 : 70;
-    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(VEN() ? 'In ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() : sayDist(S.toNext) + ' nữa, ' + stepSay(st).toLowerCase()); }
+    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(VEN() ? 'In ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + ' nữa' + laneSay(st) + ', ' + stepSay(st).toLowerCase()); }
     if (!said.near && S.toNext <= near) { said.near = 1; markSaid(); say(stepSay(st)); if (st.wp && n < R.steps.length - 1) toast(st.text); }
     if (n === R.steps.length - 1 && S.toNext < 25) arrive();
     redraw();
@@ -701,7 +703,47 @@
     if (S.active && (S.rerouting || S.offRoute)) return { active: true, ico: 'straight', dist: '…', text: EN() ? 'Finding a new route…' : 'Đang tìm đường mới…', then: '', thenDist: '', thenIco: '', eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: '', tolls: R.tolls, noEx: R.noEx, alts: [], planning: false, err: '', rerouting: true };
     return { active: S.active, ico: st ? st.ico : 'straight', dist: fmtDist(S.active ? S.toNext : (R.steps[1] ? R.steps[1].at : R.dist)), text: st ? st.text : '', then: st2 ? st2.text : '', thenDist: st2 ? fmtDist(st2.at - st.at) : '', thenIco: st2 ? st2.ico : '',
       eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: S.dest ? S.dest.logo || logoOf(S.dest.name) : '', tolls: R.tolls, noEx: R.noEx,
-      alts: S.alts.map((a, i) => ({ label: a.label || ('Đường ' + (i + 1)), km: fmtDist(a.dist), min: fmtDur(a.dur), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })), planning: !!S.planning, err: S.err };
+      alts: S.alts.map((a, i) => ({ label: a.label || ('Đường ' + (i + 1)), km: fmtDist(a.dist), min: fmtDur(a.dur), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })), planning: !!S.planning, err: S.err,
+      lane: laneSign(st), destWx: S.active && NAV.cfg.destWx !== false ? (S.destWx || '') : '' };
+  };
+  // 0.9.17 (#169): Australian freeway-style sign before a turn: lane arrows (the lanes to use lit), exit number,
+  // route number, where the exit goes and the distance. Shown on freeways from ~1.5 km, in town from ~400 m.
+  const laneSign = (st) => { const S = NAV.st; if (!S.active || NAV.cfg.lanes === false || !st || S.toNext == null) return null;
+    const fast = (S.lastSpd || 0) >= 70, ramp = /off ramp|fork|on ramp|merge/.test(st.mtype || '');
+    const lanes = st.lanes && st.lanes.length >= 2 && st.lanes.some((l) => l.ok) && !st.lanes.every((l) => l.ok) ? st.lanes : (ramp && st.lanes && st.lanes.length >= 2 ? st.lanes : null);
+    if (!lanes && !ramp) return null; if (S.toNext > (fast ? 1600 : 450)) return null;
+    const refs = String(st.ref || '').split(';').map((x) => x.trim()).filter(Boolean).slice(0, 2);
+    const dest = String(st.dest || '').split(',').map((x) => x.replace(/^[A-Z]\d+(;[A-Z]\d+)*:\s*/, '').trim()).filter(Boolean).slice(0, 2).join(' · ');
+    return { lanes: lanes || [], exit: String(st.exitNo || '').split(';')[0] || '', refs, dest: dest || st.name || '', dist: fmtDist(S.toNext), ramp };
+  };
+  // 0.9.17 (#169): weather at the destination at the arrival time (Open-Meteo, free, no key)
+  const WXI = (c) => c == null ? '' : c === 0 ? '☀' : c <= 2 ? '⛅' : c === 3 ? '☁' : c <= 48 ? '🌫' : c <= 67 || (c >= 80 && c <= 82) ? '🌧' : c <= 77 || (c >= 85 && c <= 86) ? '🌨' : '⛈';
+  const destWeather = () => { const S = NAV.st; if (!S.active || NAV.cfg.destWx === false || !S.dest || S.dest.lat == null) return;
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + (+S.dest.lat).toFixed(3) + '&longitude=' + (+S.dest.lon).toFixed(3) + '&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=auto&timeformat=unixtime';
+    tfetch(u, 8000).then((r) => r.json()).then((j) => { const h = j.hourly; if (!h || !h.time) return; const eta = Date.now() / 1000 + (S.remainDur || 0);
+      let k = 0; for (let i = 0; i < h.time.length; i++) if (Math.abs(h.time[i] - eta) < Math.abs(h.time[k] - eta)) k = i;
+      const pr = h.precipitation_probability ? h.precipitation_probability[k] : null; S.destWx = WXI(h.weather_code[k]) + ' ' + Math.round(h.temperature_2m[k]) + '°' + (pr != null && pr >= 30 ? (EN() ? ' · rain ' : ' · mưa ') + pr + '%' : ''); redraw(); }).catch(() => {}); };
+  const laneSay = (st) => { const L = st && st.lanes; if (!L || L.length < 2 || NAV.cfg.lanes === false) return ''; const ok = L.map((l) => l.ok), n = ok.filter(Boolean).length; if (!n || n === L.length) return '';
+    const first = ok.indexOf(true), last = ok.lastIndexOf(true); const left = first === 0, right = last === L.length - 1;
+    if (VEN()) return left ? ', use the left ' + (n === 1 ? 'lane' : n + ' lanes') : right ? ', use the right ' + (n === 1 ? 'lane' : n + ' lanes') : ', use the middle ' + (n === 1 ? 'lane' : 'lanes');
+    return left ? ', đi ' + (n === 1 ? 'làn trái cùng' : n + ' làn bên trái') : right ? ', đi ' + (n === 1 ? 'làn phải cùng' : n + ' làn bên phải') : ', đi làn giữa'; };
+
+  // ---------------- 0.9.17 (#169): rest reminder after the set hours of driving, with a place to stop nearby ----------------
+  const RST = { drive: 0, lastT: 0, lastMove: 0, next: 0 };
+  const restTick = (f) => { const now = Date.now(), dt = RST.lastT ? Math.min(10000, now - RST.lastT) : 0; RST.lastT = now;
+    if ((f.spd || 0) >= 10 && !f.still) { RST.drive += dt; RST.lastMove = now; } else if (RST.lastMove && now - RST.lastMove > 15 * 60000) { RST.drive = 0; RST.next = 0; }
+    const lim = (NAV.cfg.restH || 2) * 3600000; if (!RST.next) RST.next = lim;
+    if (RST.drive < RST.next) return; RST.next = RST.drive + 30 * 60000;
+    const h = Math.round(RST.drive / 360000) / 10, p = [f.lat, f.lon];
+    const base = VEN() ? 'You have been driving for ' + String(h) + ' hours — time for a short break.' : 'Tom lái ' + String(h).replace('.', ',') + ' tiếng rồi, nghỉ chân chút nha.';
+    const q = '[out:json][timeout:15];(node["highway"="rest_area"](around:15000,' + p[0].toFixed(4) + ',' + p[1].toFixed(4) + ');node["highway"="services"](around:15000,' + p[0].toFixed(4) + ',' + p[1].toFixed(4) + ');node["amenity"="cafe"](around:6000,' + p[0].toFixed(4) + ',' + p[1].toFixed(4) + ');node["amenity"="fuel"](around:8000,' + p[0].toFixed(4) + ',' + p[1].toFixed(4) + '););out 60;';
+    fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) }).then((r) => r.json()).then((j) => {
+      let best = null; (j.elements || []).forEach((e) => { if (e.lat == null) return; const d = dist(p, [e.lat, e.lon]); let ahead = true;
+        if (f.brg != null) { const b = bearingOf(p, [e.lat, e.lon]); ahead = Math.abs(((b - f.brg + 540) % 360) - 180) < 70; } if (!ahead) return;
+        const w = d * ((e.tags || {}).highway ? 0.6 : 1); if (!best || w < best.w) best = { w, d, name: (e.tags && (e.tags.name || (e.tags.highway === 'rest_area' ? (VEN() ? 'Rest area' : 'Trạm dừng nghỉ') : e.tags.amenity === 'cafe' ? 'Café' : (VEN() ? 'Fuel station' : 'Cây xăng')))) || '', ll: [e.lat, e.lon] }; });
+      say(base + (best ? (VEN() ? ' Nearby: ' + best.name + ', ' + sayDist(best.d) + ' ahead.' : ' Gần đây có ' + best.name + ', cách ' + sayDist(best.d) + '.') : ''));
+      toast('☕ ' + base + (best ? ' · ' + best.name + ' · ' + fmtDist(best.d) : '')); NAV.restTip = best;
+    }).catch(() => { say(base); toast('☕ ' + base); });
   };
 
   // ---------------- speed cameras + school zones (Overpass, along the route) ----------------
@@ -712,14 +754,19 @@
     if (smp.length < 2) smp.unshift(pts[0]);
     const chunks = []; for (let i = 0; i < smp.length; i += 80) chunks.push(smp.slice(Math.max(0, i - 1), i + 80));
     const one = (k) => { if (k >= chunks.length || k > 12) return; const line = chunks[k].map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(',');
-      const q = '[out:json][timeout:20];(node["highway"="speed_camera"](around:120,' + line + ');nwr["amenity"="school"](around:220,' + line + '););out center 400;';
-      fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) }).then((r) => r.json()).then((j) => { (j.elements || []).forEach((e) => { const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return; cams.push({ id: e.type + e.id, lat: la, lon: lo, school: !!(e.tags && e.tags.amenity === 'school') }); }); }).catch(() => {}).then(() => one(k + 1)); };
+      const q = '[out:json][timeout:20];(node["highway"="speed_camera"](around:120,' + line + ');nwr["amenity"="school"](around:220,' + line + ');node["railway"="level_crossing"](around:25,' + line + '););out center 600;';
+      fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) }).then((r) => r.json()).then((j) => { (j.elements || []).forEach((e) => { const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return; cams.push({ id: e.type + e.id, lat: la, lon: lo, school: !!(e.tags && e.tags.amenity === 'school'), rail: !!(e.tags && e.tags.railway === 'level_crossing') }); }); }).catch(() => {}).then(() => one(k + 1)); };
     one(0);
   };
   const schoolTime = () => { const d = new Date(), h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(); return wd >= 1 && wd <= 5 && ((h >= 8 && h <= 9.5) || (h >= 14.5 && h <= 16)); };
   const camTick = (f) => {
-    if (!NAV.cfg.cams || !cams.length || !(f.spd > 20)) return; const p = [f.lat, f.lon];
-    cams.forEach((c) => { if (camWarned[c.id]) return; const d = dist(p, [c.lat, c.lon]); if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(VEN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (d < 330) { camWarned[c.id] = 1; say(VEN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
+    if (!cams.length || !(f.spd > 20)) return; const p = [f.lat, f.lon];
+    cams.forEach((c) => { if (camWarned[c.id]) return; const d = dist(p, [c.lat, c.lon]);
+      // 0.9.17 (#169): railway level crossing on the route, ~350 m before (only crossings ahead on the route, once each)
+      if (c.rail) { if (NAV.cfg.rail === false || d > 360 || d < 60) return; const nr = nearRoute([c.lat, c.lon], 40); if (!nr || nr.ahead < 0 || nr.ahead > 420) return;
+        camWarned[c.id] = 1; say(VEN() ? 'Railway crossing ahead in ' + sayDist(nr.ahead) : 'Phía trước ' + sayDist(Math.max(50, Math.round(nr.ahead / 50) * 50)) + ' có đường ray xe lửa'); toast('🚆 ' + (EN() ? 'Railway crossing ahead' : 'Đường ray xe lửa phía trước')); return; }
+      if (!NAV.cfg.cams) return;
+      if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(VEN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (d < 330) { camWarned[c.id] = 1; say(VEN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
   };
 
   // ---------------- history: places, trips, parking (only in this phone) ----------------
@@ -976,6 +1023,30 @@
       const hit = rs.some((r) => b.right > r.left - 4 && b.left < r.right + 4 && b.bottom > r.top - 4 && b.top < r.bottom + 4);
       const v = hit ? 'hidden' : ''; if (m.style.visibility !== v) m.style.visibility = v; });
   } catch (e) {} }); };
+  // ---- 0.9.17 (#169): fuel prices from Servo Saver (Service Victoria, prices ~24 h old), with Tom's own consumer key ----
+  const FUEL = { list: LS.get('tc-fuel', { at: 0, l: [] }).l || [], at: LS.get('tc-fuel', { at: 0 }).at || 0, err: '', busy: false };
+  const uuid4 = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+  const pollFuel = (force) => { const key = NAV.cfg.fuelKey; if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
+    if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 3600000) return; FUEL.busy = true;
+    http('https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices', { 'x-consumer-id': key, 'x-transactionid': uuid4(), 'User-Agent': 'TomsCar/0.9.17' }, true).then((r) => { FUEL.busy = false;
+      if (!r.code) { FUEL.err = EN() ? 'No network?' : 'Chưa hỏi được — không có mạng?'; return; } if (r.code === 403) { FUEL.err = EN() ? 'Key refused (403)' : 'Khóa bị từ chối (403) — kiểm tra lại khóa'; return; }
+      if (r.code === 429) { FUEL.err = EN() ? 'Too many requests — try later' : 'Hỏi nhiều quá — lát nữa app hỏi lại'; return; } if (r.code < 200 || r.code >= 300) { FUEL.err = 'Servo Saver ' + r.code; return; }
+      let j; try { j = JSON.parse(r.body); } catch (e) { FUEL.err = EN() ? 'Unexpected data' : 'Dữ liệu lạ — báo Claude'; return; }
+      const out = []; (j.fuelPriceDetails || []).forEach((x) => { const st = x.fuelStation || {}, loc = st.location || {}; if (loc.latitude == null) return; const pr = {};
+        (x.fuelPrices || []).forEach((q) => { if (q.isAvailable !== false && q.price != null) pr[q.fuelType] = q.price; }); out.push([+loc.latitude.toFixed(5), +loc.longitude.toFixed(5), st.name || '', pr, x.updatedAt || '']); });
+      FUEL.list = out; FUEL.at = Date.now(); FUEL.err = ''; LS.set('tc-fuel', { at: FUEL.at, l: out }); redraw(); }); };
+  NAV.fuelPollNow = () => { FUEL.at = 0; pollFuel(true); };
+  const fuelFmt = (c) => EN() ? c.toFixed(1) + ' c/L' : c.toFixed(1).replace('.', ',') + ' xu/lít';
+  NAV.fuelAt = (lat, lon) => { if (NAV.cfg.fuel === false || !FUEL.list.length) return null; const t = NAV.cfg.fuelType || 'U91'; let best = null, bd = 160;
+    FUEL.list.forEach((s) => { const d = dist([lat, lon], [s[0], s[1]]); if (d < bd && s[3][t] != null) { bd = d; best = s; } });
+    return best ? { price: best[3][t], txt: '⛽ ' + fuelFmt(best[3][t]) + ' (' + t + ')', name: best[2] } : null; };
+  NAV.fuelStatus = () => FUEL.err ? FUEL.err : FUEL.list.length ? FUEL.list.length + (EN() ? ' stations · fetched ' : ' trạm · lấy lúc ') + hhmm(FUEL.at) + (EN() ? ' (prices ~24 h old)' : ' (giá trễ ~24 tiếng)') : (EN() ? 'Waiting for the first check…' : 'Đang chờ lần hỏi đầu…');
+  // the cheapest station within 1 km of the route in the next 40 km (said on screen when navigation starts)
+  const fuelAheadTip = () => { if (NAV.cfg.fuel === false || !FUEL.list.length || !NAV.st.active) return; const t = NAV.cfg.fuelType || 'U91'; let best = null;
+    FUEL.list.forEach((s) => { if (s[3][t] == null) return; const nr = nearRoute([s[0], s[1]], 1000); if (!nr || nr.ahead < 300 || nr.ahead > 40000) return; if (!best || s[3][t] < best.p) best = { p: s[3][t], s, ahead: nr.ahead }; });
+    if (best) toast('⛽ ' + (EN() ? 'Cheapest on the way: ' : 'Rẻ nhất trên đường: ') + best.s[2] + ' · ' + fuelFmt(best.p) + ' · ' + fmtDist(best.ahead)); };
+  setTimeout(() => pollFuel(false), 12000); setInterval(() => pollFuel(false), 1800000);
+
   NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
 
 })();

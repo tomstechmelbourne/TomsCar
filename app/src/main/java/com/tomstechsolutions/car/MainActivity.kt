@@ -374,7 +374,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     // ---- 0.9.16 (#157/#158): traffic + hazard feeds are fetched here (the web page cannot: CORS / browser-only sites).
     // Only these hosts are allowed; nothing of Tom's is sent except the keys Tom typed for those services.
     private val httpHosts = setOf("data.traffic.hereapi.com", "api.opendata.transport.vic.gov.au", "cfs.geohub.sa.gov.au", "data.eso.sa.gov.au",
-        "data.emergency.vic.gov.au", "www.cfa.vic.gov.au", "www.bom.gov.au")
+        "data.emergency.vic.gov.au", "www.cfa.vic.gov.au", "www.bom.gov.au", "api.fuel.service.vic.gov.au")
     private fun httpProxy(arg: String) {
         val o = try { JSONObject(arg) } catch (_: Exception) { return }
         val id = o.optString("id"); val url = o.optString("url")
