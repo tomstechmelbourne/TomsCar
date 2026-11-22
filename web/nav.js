@@ -148,7 +148,7 @@
   const STOPPOS = {}; NAV.stopPos = (id) => STOPPOS[id] || null;   // 0.9.14 (#132): tap a stop in the list → the map flies there
   NAV.stopLL = (q) => { if (!q) return null; const c = STOPLL[q]; if (c) return { lat: c[0], lon: c[1] }; if (c === 0 || stopBusy[q]) return null; stopBusy[q] = 1; stopQ.push(q); stopRun(); return null; };
   const ptAtFrac = (pts, f) => { if (!pts || pts.length < 2) return null; const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1], pts[i])); const t = Math.max(0, Math.min(1, f)) * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < t) i++; const k = (t - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; };
-  let map = null, layer = null, layerKey = '', box = null, wrap = null;
+  let map = null, layer = null, layerKey = '', box = null, wrap = null, routeG = null;
   // 0.9.13 (#126): vector map (MapLibre) by default; "Bản đồ kiểu cũ" (Leaflet + picture tiles) stays as a choice,
   // and is used automatically when the phone cannot draw vector maps or starts without internet (saved offline tiles)
   let Lf = window.L, GLM = false;
@@ -172,7 +172,7 @@
       // vector map server not answering → use the old picture map for this session instead of showing an empty map
       let styled = false; map.gl.once('style.load', () => { styled = true; });
       setTimeout(() => { if (styled || !map || !GLM) return; NAV.__glFailed = true; NAV.logEvt && NAV.logEvt('gl-fallback');
-        try { map.gl.remove(); } catch (e) {} box.innerHTML = ''; map = null; van = null; layer = null; layerKey = ''; lastSig = ''; fittedSig = ''; routeL = routeC = trailL = passedL = null; altL = []; marks = []; passedL0 = '';
+        try { map.gl.remove(); } catch (e) {} box.innerHTML = ''; map = null; van = null; layer = null; layerKey = ''; lastSig = ''; fittedSig = ''; routeL = routeC = routeG = trailL = passedL = null; altL = []; marks = []; passedL0 = '';
         GLM = false; loopOn = false; box.__first = false; box.__sz = ''; NAV.__shown = false; redraw(); toast('Bản đồ vector chưa tải được — tạm dùng bản đồ kiểu cũ'); }, 10000);
       map.gl.on('error', (e) => { const m = String(e && e.error && (e.error.message || e.error.url) || ''); if (map.styleKey === 'dark' && /styles\/dark/.test(m)) { map.styleKey = ''; map.setStyle('dark2', OFM + 'fiord'); } });
       const off = () => { follow = false; userAt = Date.now(); redraw(); };
@@ -258,12 +258,14 @@
     const sig = (R ? 'n' + R.id + ':' + S.altPick + ':' + S.alts.length : '') + '|' + (o.rt ? o.rt.sig : '') + '|' + (S.preview ? S.preview.t0 : '') + '|' + (o.places || []).map((p) => p.name).join(',') + '|' + (o.park ? o.park.t : '') + '|' + (S.wps || []).length;
     if (sig !== lastSig) {
       lastSig = sig;
-      [routeL, routeC, trailL, passedL].concat(altL).forEach((l) => { if (l) map.removeLayer(l); }); routeL = routeC = trailL = passedL = null; passedL0 = ''; altL = [];
+      [routeL, routeC, routeG, trailL, passedL].concat(altL).forEach((l) => { if (l) map.removeLayer(l); }); routeL = routeC = routeG = trailL = passedL = null; passedL0 = ''; altL = [];
       marks.forEach((m) => map.removeLayer(m)); marks = [];
       if (R) {
         S.alts.forEach((a, i) => { if (a === R) return; const l = Lf.polyline(a.pts, { color: '#7d8f9c', weight: 7, opacity: 0.75 }).addTo(map); l.on('click', () => NAV.pickAlt(i)); altL.push(l); });
+        // 0.9.17 (#170): "Đường đi nổi" — a soft glow under the route and direction arrows along it (vector map)
+        if (GLM && NAV.cfg.glow !== false) routeG = Lf.polyline(R.pts, { color: '#7ff0ff', weight: 24, opacity: 0.32, blur: 10, lineCap: 'round' }).addTo(map);
         routeC = Lf.polyline(R.pts, { color: '#0b5f7a', weight: 12, opacity: 0.9, lineCap: 'round' }).addTo(map);
-        routeL = Lf.polyline(R.pts, { color: '#2fd0f5', weight: 7, opacity: 1, lineCap: 'round' }).addTo(map);
+        routeL = Lf.polyline(R.pts, { color: '#2fd0f5', weight: 7, opacity: 1, lineCap: 'round', arrows: GLM && NAV.cfg.glow !== false }).addTo(map);
         const wps = S.wps || [];
         wps.forEach((w, i) => { if (i === 0) { marks.push(pin([w.lat, w.lon], startDot(''), 300).addTo(map)); return; } const last = i === wps.length - 1; marks.push(pin([w.lat, w.lon], last ? destPin(w.name, w.logo) : stopPin(String(i), w.name, w.logo, false), 500).addTo(map)); });
         if (!wps.length && R.pts.length) marks.push(pin(R.pts[0], startDot(''), 300).addTo(map));
@@ -290,7 +292,7 @@
       const fs = (R ? 'n' + R.id + ':' + S.altPick : o.rt ? o.rt.sig : '') + (S.preview ? S.preview.t0 : '');
       if (fs && fs !== fittedSig && !S.active) { fittedSig = fs; setTimeout(NAV.fitAll, 80); }
     }
-    try { drawHz(); NAV.hzHide(); } catch (e) {}   // 0.9.16 (#157/#158) · 0.9.17 (#167)
+    try { drawHz(); NAV.hzHide(); apply3d(); } catch (e) {}   // 0.9.16 (#157/#158) · 0.9.17 (#167, #170)
     // the car: targets only — the animation loop moves the arrow and the map smoothly (#91)
     lastVan = o.van || null; Car.spd = o.spd || 0; Car.drive = !!o.drive; Car.acc = o.acc || Car.acc || 10;
     if (NAV.cfg.icons !== Car.icSet) { Car.icSet = NAV.cfg.icons; lastSig = ''; lastIcoBrg = null; }
@@ -383,6 +385,9 @@
   // tilted 3D while driving, zoom by speed and closer just before a turn; all changes ease in, nothing jumps ----
   const Cam = { z: null, b: 0, p: 0, last: 0, slow: 0, n: 0 };
   NAV.lowFx = false;
+  const apply3d = () => { if (!GLM || !map || !map.set3d) return; const S = NAV.st, hr = new Date().getHours() + new Date().getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
+    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff, terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
+      tod: (hr >= 5.5 && hr < 7) || (hr >= 18 && hr < 20) ? 'dusk' : hr >= 7 && hr < 18 ? 'day' : 'night', bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6 }); };
   const glFrame = (ts) => {
     const S = NAV.st, busy = S.active || Car.drive, easing = Cam.easing;
     const fps = busy || easing ? 30 : 8;
@@ -401,13 +406,16 @@
       if (S.active) { const sp = Car.spd; zt = sp > 85 ? 14.8 : sp > 60 ? 15.6 : sp > 30 ? 16.4 : 16.9; if (S.toNext != null && S.toNext < 220 && sp < 75) zt = 17.3; }
       else if (Car.drive) zt = Math.max(15, Math.min(17, z0));
       const bt = Car.rotate ? Car.brg : 0;
-      const pt = NAV.cfg.tilt !== false && !NAV.lowFx && busy ? 52 : 0;
+      // 0.9.17 (#170): automatic tilt — less in town, more on freeways, flatter close to a turn so the turn is easy to see
+      const sp0 = Car.spd || 0, nearT = S.active && S.toNext != null && S.toNext < 250;
+      const pt = NAV.cfg.tilt !== false && !NAV.lowFx && busy ? (NAV.cfg.autoPitch === false ? 52 : nearT ? 34 : sp0 > 85 ? 60 : sp0 > 60 ? 55 : sp0 > 30 ? 46 : 38) : 0;
       const z = z0 + (zt - z0) * Math.min(1, dt * 1.6), b = (g.getBearing() + angDiff(g.getBearing(), bt) * Math.min(1, dt * 5) + 360) % 360, p = g.getPitch() + (pt - g.getPitch()) * Math.min(1, dt * 1.8);
       const h = box.clientHeight || 720, pad = { top: busy ? Math.round(h * (pt ? 0.34 : 0.42)) : 0, bottom: 0, left: NAV.padL > 100 ? NAV.padL : 0, right: 0 };
       Cam.easing = Math.abs(zt - z) > 0.02 || Math.abs(angDiff(b, bt)) > 0.3 || Math.abs(pt - p) > 0.3;
       const c = g.getCenter(); const moved = Math.abs(c.lat - Car.cur[0]) + Math.abs(c.lng - Car.cur[1]) > 2e-7;
       if (moved || Cam.easing || Cam.padT !== pad.top || Cam.padL !== pad.left) { Cam.padT = pad.top; Cam.padL = pad.left; g.jumpTo({ center: [Car.cur[1], Car.cur[0]], zoom: z, bearing: b, pitch: p, padding: pad }); still = false; }
     } else Cam.easing = false;
+    apply3d();
     Rot.view = (360 - map.gl.getBearing()) % 360;
     const cmp = document.getElementById('tccompassN'); if (cmp) cmp.style.transform = 'rotate(' + (-map.gl.getBearing()).toFixed(0) + 'deg)';
     if (still && !busy && !Cam.easing) { loopOn = false; }   // parked and settled: stop drawing until the next fix
@@ -630,12 +638,39 @@
     if (!here) { toast('Chưa bắt được GPS — chờ chút rồi bấm lại'); return Promise.resolve(); }
     return NAV.plan([{ name: 'Vị trí của Tom', lat: here[0], lon: here[1] }, place], opt).then(() => { if (!opt || opt.start !== false) NAV.start(); }).catch(() => {});
   };
+  // ---- 0.9.17 (#174): "Chạy thử tại nhà" — the car drives a set route by itself (Deanside → Sunshine over the freeway)
+  // so lanes, warnings, the voice and the speed panel can be checked at home. Nothing is recorded while it runs.
+  const DEMO = { on: false, t: 0, along: 0, fix: 100000 };
+  NAV.demoOn = () => DEMO.on;
+  NAV.demoStop = () => { if (!DEMO.on) return; DEMO.on = false; window.__demoOn = false; clearInterval(DEMO.t); NAV.stop(true); toast(EN() ? 'Demo drive stopped' : 'Đã dừng chạy thử'); redraw(); };
+  NAV.demoStart = () => { if (DEMO.on) return NAV.demoStop();
+    const here = (window.__liveLL && window.__liveLL()) || [-37.7445, 144.7352];
+    toast(EN() ? 'Demo drive: finding the route…' : 'Chạy thử: đang tìm đường…');
+    NAV.plan([{ name: EN() ? 'Start (demo)' : 'Xuất phát (chạy thử)', lat: here[0], lon: here[1] }, { name: 'Sunshine (' + (EN() ? 'demo' : 'chạy thử') + ')', lat: -37.7612, lon: 144.8318 }]).then(() => {
+      DEMO.on = true; window.__demoOn = true; DEMO.along = 0; NAV.start();
+      const R = NAV.st.route; let last = Date.now();
+      DEMO.t = setInterval(() => { if (!DEMO.on || !NAV.st.active || NAV.st.route !== R) { if (DEMO.on && NAV.st.route !== R) { /* new route after a reroute: keep driving it */ } }
+        const RR = NAV.st.route; if (!RR || !DEMO.on) return NAV.demoStop();
+        const now = Date.now(), dt = Math.min(2, (now - last) / 1000); last = now;
+        const lim = (NAV.limitNow && NAV.limitNow()) || null, v = Math.min(100, lim && lim.v ? lim.v : 60) * (NAV.st.toNext != null && NAV.st.toNext < 120 ? 0.55 : 1);
+        DEMO.along = Math.min(RR.dist, (NAV.st.along != null && RR === R ? Math.max(DEMO.along, 0) : DEMO.along) + v / 3.6 * dt);
+        if (DEMO.along >= RR.dist - 5) { NAV.demoStop(); return; }
+        const p = posAlong(RR, DEMO.along), p2 = posAlong(RR, DEMO.along + 15), brg = bearingOf(p, p2);
+        try { window.tcLive({ lat: p[0], lon: p[1], speed: Math.round(v), gpsSpeed: Math.round(v), acc: 4, bearing: brg, fresh: true, fix: ++DEMO.fix, __demo: true }); } catch (e) {}
+      }, 1000);
+    }).catch(() => toast(EN() ? 'Demo drive needs the internet to find the route' : 'Chạy thử cần có mạng để tìm đường'));
+  };
+  // ---- last 5 minutes of GPS for the quick bug report ----
+  const FIXES = [];
+  NAV.lastFixes = () => FIXES.filter((x) => Date.now() - x[0] < 300000);
+
   // ---- live progress (called on every GPS fix) ----
   NAV.tick = (f) => {
+    FIXES.push([Date.now(), +(+f.lat).toFixed(6), +(+f.lon).toFixed(6), Math.round(f.spd || 0), Math.round(f.acc || 0), f.brg == null ? null : Math.round(f.brg), f.still ? 1 : 0]); if (FIXES.length > 400) FIXES.shift();
     if (f.lat == null) return;
     NAV.st.fixAt = Date.now();
     NAV.recFix(f);
-    if (!f.still) histTick(f); camTick(f); try { restTick(f); } catch (e) {}
+    if (!f.still && !window.__demoOn) histTick(f); camTick(f); try { restTick(f); } catch (e) {}
     const S = NAV.st, R = S.route; if (!S.active || !R) return;
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;

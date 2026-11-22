@@ -230,6 +230,14 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     @Deprecated("file chooser result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        // 0.9.17 (#174): restore — the backup file Tom picked is read and handed to the screen
+        if (requestCode == 52) {
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) { js("tcRestore", JSONObject().put("ok", false).put("cancel", true).toString()); return }
+            bg.execute { val t = try { contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: "" } catch (_: Exception) { "" }
+                main.post { js("tcRestore", JSONObject().put("ok", t.isNotEmpty()).put("text", t).toString()) } }
+            return
+        }
         if (requestCode == 41) {
             val cb = fileCb; fileCb = null
             var res = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
@@ -375,6 +383,43 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     // Only these hosts are allowed; nothing of Tom's is sent except the keys Tom typed for those services.
     private val httpHosts = setOf("data.traffic.hereapi.com", "api.opendata.transport.vic.gov.au", "cfs.geohub.sa.gov.au", "data.eso.sa.gov.au",
         "data.emergency.vic.gov.au", "www.cfa.vic.gov.au", "www.bom.gov.au", "api.fuel.service.vic.gov.au")
+    private fun saveDownload(text: String): JSONObject {
+        val name = "TomsCar-saoluu-" + java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(java.util.Date()) + ".json"
+        return try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val v = android.content.ContentValues().apply { put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name); put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
+                    put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS) }
+                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw Exception("no uri")
+                contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+            } else {
+                val dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: filesDir; java.io.File(dir, name).writeText(text)
+            }
+            JSONObject().put("ok", true).put("name", name)
+        } catch (e: Exception) { JSONObject().put("ok", false).put("err", e.message ?: "") }
+    }
+    private fun bugReport(arg: String) {
+        // screenshot of the app as it is now + the screen's log/GPS + crash notes → one zip, shared by e-mail (Tom picks the app and taps Send)
+        val shot = try { val b = Bitmap.createBitmap(web.width.coerceAtLeast(1), web.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888); web.draw(android.graphics.Canvas(b)); b } catch (_: Exception) { null }
+        bg.execute {
+            try {
+                val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(java.util.Date())
+                val zf = java.io.File(dir, "TomsCar-baoloi-$stamp.zip")
+                java.util.zip.ZipOutputStream(zf.outputStream()).use { z ->
+                    z.putNextEntry(java.util.zip.ZipEntry("baoloi.json")); z.write(arg.toByteArray(Charsets.UTF_8)); z.closeEntry()
+                    if (shot != null) { z.putNextEntry(java.util.zip.ZipEntry("manhinh.png")); shot.compress(Bitmap.CompressFormat.PNG, 90, z); z.closeEntry() }
+                    val crash = java.io.File(filesDir, "crash.txt"); if (crash.exists()) { z.putNextEntry(java.util.zip.ZipEntry("crash.txt")); z.write(crash.readBytes().takeLast(200000).toByteArray()); z.closeEntry() }
+                    z.putNextEntry(java.util.zip.ZipEntry("may.txt")); z.write((Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " · " + BuildConfig.VERSION_NAME).toByteArray()); z.closeEntry()
+                }
+                main.post {
+                    try { val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", zf)
+                        val i = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "Báo lỗi Tom's Car " + BuildConfig.VERSION_NAME + " · " + stamp)
+                            .putExtra(Intent.EXTRA_EMAIL, arrayOf("tomstechmelbourne@gmail.com")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        startActivity(Intent.createChooser(i, "Gửi báo lỗi").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                }
+            } catch (_: Exception) {}
+        }
+    }
     private fun httpProxy(arg: String) {
         val o = try { JSONObject(arg) } catch (_: Exception) { return }
         val id = o.optString("id"); val url = o.optString("url")
@@ -934,6 +979,11 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                         val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
                         val i = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, o.optString("subject")).putExtra(Intent.EXTRA_EMAIL, arrayOf("tomstechmelbourne@gmail.com")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         startActivity(Intent.createChooser(i, "Gửi chuyến đi").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                    // 0.9.17 (#174): back up settings to Downloads, pick a backup file to restore, quick bug report
+                    "backup" -> bg.execute { val r = saveDownload(arg); main.post { js("tcBackup", r.toString()) } }
+                    "restore" -> try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream")), 52) } catch (_: Exception) { js("tcRestore", JSONObject().put("ok", false).toString()) }
+                    "bugreport" -> bugReport(arg)
                     "clip" -> { val t = try { (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: "" } catch (_: Exception) { "" }
                         js("tcClip", JSONObject().put("text", t.trim().take(200)).toString()) }
                     "mail" -> try { val o = JSONObject(arg); startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf("tomstechmelbourne@gmail.com")).putExtra(Intent.EXTRA_SUBJECT, o.optString("subject")).putExtra(Intent.EXTRA_TEXT, o.optString("body")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}

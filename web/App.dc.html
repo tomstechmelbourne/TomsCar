@@ -1761,6 +1761,23 @@ class Component extends DCLogic {
     try { window.localStorage.setItem(STORE, JSON.stringify({ set: st.set, goList: st.goList, backList: st.backList, skip: st.skip, wsList: st.wsList, custom: st.custom, photos: st.photos, savedPl: st.savedPl, trips: st.trips, tripId: st.tripId, melStore: st.melStore })); } catch (e) {}
     this.setState(patch);
   }
+  // 0.9.17 (#174): backup / restore / quick bug report / demo drive
+  lsDump() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tc-/.test(k) && !/placeph|fuel|tile|logo|wxc|radioc/i.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
+  backup(quiet) { const data = JSON.stringify({ app: "Tom's Car", kind: 'backup', ver: window.TC_VERSION || '', at: new Date().toISOString(), ls: this.lsDump() });
+    if (!APP) { this.toast('Sao lưu chỉ có trong app'); return; } this.__bkQuiet = !!quiet; tcn('backup', data); }
+  onBackup(r) { if (this.__bkQuiet) { this.__bkQuiet = false; return; } if (r && r.ok) { const t = new Date(); this.save({ bkAt: ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2) + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) }); this.toast('Đã sao lưu: Tải Về › ' + r.name); } else this.toast('Chưa sao lưu được — máy không cho ghi vào Tải Về'); }
+  restore() { if (!APP) { this.toast('Khôi phục chỉ có trong app'); return; } tcn('restore', ''); }
+  onRestore(r) { if (!r || r.cancel) return; let j = null; try { j = JSON.parse(r.text || ''); } catch (e) {}
+    if (!j || j.kind !== 'backup' || !j.ls) { this.toast('File này không phải file sao lưu của Tom’s Car'); return; }
+    this.backup(true);   // keep what is on the phone now as one more backup first
+    setTimeout(() => { try { Object.keys(j.ls).forEach((k) => { if (/^tc-/.test(k)) localStorage.setItem(k, j.ls[k]); }); } catch (e) {}
+      this.toast('Đã khôi phục — app mở lại…'); setTimeout(() => { try { location.reload(); } catch (e) {} }, 1500); }, 800); }
+  bugReport() { const C = this.state.set || {}; const safe = Object.assign({}, C); ['hereKey', 'vicKey', 'fuelKey'].forEach((k) => { if (safe[k]) safe[k] = '(có)'; });
+    const NV = window.NAV; const rep = { app: "Tom's Car", ver: window.TC_VERSION || '', at: new Date().toISOString(), screen: this.state.scr, lang: C.lang || 'vi', size: [window.__stageW, window.__stageH, window.innerWidth, window.innerHeight],
+      errors: (window.__tcErrs || []).slice(-40), settings: safe, nav: NV ? { debug: NV.debug ? NV.debug() : null, active: NV.st.active, toNext: NV.st.toNext, dest: NV.st.dest ? NV.st.dest.name : '', offRoute: NV.st.offRoute, rerouting: NV.st.rerouting } : null,
+      hazards: NV && NV.hzView ? NV.hzView() : null, gps5min: NV && NV.lastFixes ? NV.lastFixes() : [], live: Object.assign({}, window.__lastLive || {}) };
+    if (!APP) { console.log(rep); this.toast('Báo lỗi chỉ có trong app'); return; } tcn('bugreport', JSON.stringify(rep)); this.toast('Đang gom báo lỗi… chọn Gmail rồi bấm Gửi'); }
+  demoDrive() { if (!window.NAV) return; window.NAV.demoStart(); this.setState({ scr: 'home', last: Date.now() }); }
   setS(k, v) { const n = Object.assign({}, this.state.set, { [k]: v }); this.save({ set: n }); if (/^(musicApp|tts|hot|bubbleOn|vnVoice|voiceLang|enVoice|lang|navVol)/.test(k)) this.syncNative(n); if (k === 'jbFollow' && v) tcn('media', 'jbquery'); }
   toast(t) { this.setState({ toast: t, toastAt: Date.now() }); }
   // 0.9.13 (#125): the HERE key is pasted from the clipboard (Tom copies it in the HERE website)

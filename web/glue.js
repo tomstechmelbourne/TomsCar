@@ -450,6 +450,8 @@
   window.tcLive = function (json) {
     if (window.innerWidth !== fitW || window.innerHeight !== fitH) { fitW = window.innerWidth; fitH = window.innerHeight; fit(); }
     let d; try { d = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
+    // 0.9.17 (#174): during the demo drive the real GPS position is ignored (the demo sends its own)
+    if (window.__demoOn && !d.__demo) { delete d.lat; delete d.lon; delete d.speed; delete d.gpsSpeed; delete d.bearing; delete d.acc; delete d.fix; delete d.still; }
     // 0.9.16 (#151): parked with a wandering fix → the car stays put on the map, speed 0, no route progress
     if (d.lat != null && d.still) { if (!stillAt) stillAt = { lat: d.lat, lon: d.lon }; d.lat = stillAt.lat; d.lon = stillAt.lon; d.speed = 0; d.gpsSpeed = 0; }
     else if (d.lat != null && (d.speed || 0) >= 5) stillAt = null;
@@ -457,7 +459,7 @@
     if (d.lat != null && d.lon != null && !gpsStart && !(d.speed > 8)) gpsStart = { lat: d.lat, lon: d.lon, name: '' };   // #49: where the car was when the app started
     if (gpsStart && !gpsStart.name && live.place && live.place.suburb) gpsStart.name = live.place.suburb;
     if (d.lat != null && d.lon != null) { fetchWx(d.lat, d.lon); fetchLimit(d.lat, d.lon, d.bearing, d.speed || 0); checkSpeeding(d.speed || 0); loadRadio(d.lat, d.lon); checkRegion(d.lat, d.lon); }
-    push(patch);
+    push(patch); window.__lastLive = { lat: live.lat, lon: live.lon, speed: live.speed, acc: live.acc, fresh: live.fresh, place: live.place };
     // 0.9.9: live navigation + trip log (nav.js) — once per new GPS fix
     if (window.NAV && d.lat != null && d.fix !== lastFix) { lastFix = d.fix; try { window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing, still: !!d.still }); } catch (e) { console.log('NAV ' + e); } }
   };
@@ -469,6 +471,11 @@
   window.tcCallLog = (a) => { if (window.__ui) window.__ui.setState({ calls: typeof a === 'string' ? JSON.parse(a) : a }); };
   window.tcMsgs = (a) => { if (window.__ui) window.__ui.setState({ msgs: typeof a === 'string' ? JSON.parse(a) : a }); };
   window.tcCrash = (r) => { const o = typeof r === 'string' ? JSON.parse(r) : r; let last = 'home'; try { last = localStorage.getItem('tc-lastScr') || 'home'; } catch (e) {} const u = window.__ui; if (u) { clearTimeout(u.b2); u.setState({ crash: (o && o.text) || '', boot: null, scr: last }); } };   // #111: after a crash, back to the screen Tom was on
+  window.tcBackup = (r) => { try { const o = typeof r === 'string' ? JSON.parse(r) : r; if (window.__ui && window.__ui.onBackup) window.__ui.onBackup(o); } catch (e) {} };
+  window.tcRestore = (r) => { try { const o = typeof r === 'string' ? JSON.parse(r) : r; if (window.__ui && window.__ui.onRestore) window.__ui.onRestore(o); } catch (e) {} };
+  // 0.9.17 (#174): last errors on screen, for the quick bug report
+  window.__tcErrs = []; window.addEventListener('error', (e) => { window.__tcErrs.push(new Date().toISOString().slice(11, 19) + ' ' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); if (window.__tcErrs.length > 60) window.__tcErrs.shift(); });
+  { const ol = console.log; console.log = function () { try { const t = Array.prototype.join.call(arguments, ' '); if (/^(NAV|idle|err|Error)/i.test(t)) { window.__tcErrs.push(new Date().toISOString().slice(11, 19) + ' ' + t.slice(0, 300)); if (window.__tcErrs.length > 60) window.__tcErrs.shift(); } } catch (e) {} return ol.apply(console, arguments); }; }
   window.tcClip = (r) => { const o = typeof r === 'string' ? JSON.parse(r) : r; if (window.__ui && window.__ui.onClip) window.__ui.onClip(o && o.text); };
   window.tcGeo = (r) => { if (window.__geoCb) window.__geoCb(typeof r === 'string' ? JSON.parse(r) : r); };
   window.tcToast = (t) => { if (window.__ui) window.__ui.toast(t); };
