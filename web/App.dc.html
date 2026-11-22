@@ -142,7 +142,7 @@ input[type=range]{accent-color:#FBB040}
             <sc-if value="{{clk.line2On}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{clk.line2C}}; white-space: nowrap">{{clk.line2}}</span></sc-if>
           </span>
         </button>
-        <div onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0 auto; transform: translateX({{dev.dx}}px); height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
+        <div id="tcdevpill" onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0 auto; transform: translateX({{dev.dx}}px); height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
           <span class="lbl">ĐANG CHẠY TRÊN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thiết bị" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
         </div>
@@ -333,7 +333,7 @@ input[type=range]{accent-color:#FBB040}
         </button>
       </sc-if>
       <sc-if value="{{nv.waitGps}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl" role="status" style="position: absolute; right: 20px; top: {{nv.gpsTop}}px; height: 34px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: rgba(60,72,82,0.92); z-index: 7; border-radius: 17px; color: #E8F1F5; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFC46B; animation: tw 1s steps(1) infinite alternate"></span>{{nv.gpsL}}</div>
+        <div class="pnl" role="status" style="position: absolute; right: {{nv.gpsR}}px; top: {{nv.gpsTop}}px; height: 34px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: rgba(60,72,82,0.92); z-index: 7; border-radius: 17px; color: #E8F1F5; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFC46B; animation: tw 1s steps(1) infinite alternate"></span>{{nv.gpsL}}</div>
       </sc-if>
       <sc-if value="{{nv.stopOn}}" hint-placeholder-val="{{ false }}">
         <div onClick="{{nv.stopNo}}" style="position: absolute; inset: 0; background: rgba(1,6,10,0.5); display: flex; align-items: center; justify-content: center; z-index: 22">
@@ -400,7 +400,7 @@ input[type=range]{accent-color:#FBB040}
               <sc-for list="{{nv.lyOpts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" role="menuitemradio" aria-checked="{{o.on}}" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 16px; color: {{o.fg}}; background: {{o.bg}}">{{o.ic}} {{o.label}}</button></sc-for>
             </div>
           </sc-if>
-          <button onClick="{{nv.compass}}" aria-label="La bàn — về vị trí xe, theo hướng xe chạy" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
+          <button id="tccompass" onClick="{{nv.compass}}" aria-label="La bàn — về vị trí xe, theo hướng xe chạy" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
           <!-- 0.9.15 (#146): bảng tốc độ dưới La Bàn — 3 kiểu (bấm để đổi kiểu) · 0.9.16 (#151): tự thu nhỏ, không đè thanh nhạc -->
           <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right; transform: scale({{spp.k}}); margin-top: {{spp.mt}}px">
           <sc-if value="{{spp.a}}" hint-placeholder-val="{{ false }}">
@@ -687,7 +687,7 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
       <!-- bảng chọn bài / đài (trượt lên từ thanh nhạc) — 0.9.15 (#141): nhỏ gọn, chỉnh độ mờ, bấm ra ngoài là đóng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); backdrop-filter: blur(8px)">
+        <section id="tcmp" aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); backdrop-filter: blur(8px)">
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
             <label title="Độ mờ bảng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">◐<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="Độ mờ bảng" style="width: 70px"></label>
@@ -1862,7 +1862,7 @@ class Component extends DCLogic {
       arcBg: arcPath(1, 90), arc: arcPath(lost ? 0 : spd / lim, 90), ticks: DIALT, nx: needle[0].toFixed(1), ny: needle[1].toFixed(1), barW: Math.min(100, Math.round(spd / 160 * 100)),
       parked, tap: () => { if (!drive) self.setState({ statsOpen: !S.statsOpen }); }, statsOpen: S.statsOpen && parked,
       aria: 'Tốc độ ' + (lost ? 'mất GPS' : spd + ' km/g'),
-      limShow: !!LM && !(est && !C.limitEst), limBottom: !!LM && !(est && !C.limitEst) && (C.spPanel || 'a') === 'off', roadB: (window.NAV && window.NAV.st.active && !nar && (S.scr === 'home' || S.scr === 'rt')) ? 156 : 128, roadOn: (C.spPanel || 'a') !== 'off' && !!(zinfo[1] && !est), road: zinfo[1], lim: LM ? LM.v : '', limAria: 'Giới hạn ' + lim + (est ? ' (ước tính)' : ''), limBorder: '0',
+      limShow: !!LM && !(est && !C.limitEst), limBottom: !!LM && !(est && !C.limitEst) && (C.spPanel || 'a') === 'off', roadB: (window.NAV && window.NAV.st.active && !nar && (S.scr === 'home' || S.scr === 'rt')) ? (S.etaOpen ? 176 : 156) : 128, roadOn: (C.spPanel || 'a') !== 'off' && !!(zinfo[1] && !est), road: zinfo[1], lim: LM ? LM.v : '', limAria: 'Giới hạn ' + lim + (est ? ' (ước tính)' : ''), limBorder: '0',
       limNote: est ? 'ước tính' : (LM && LM.school) ? 'School Zone · giờ học' : zinfo[1], limNoteC: est ? '#9AAAB2' : '#CFE6EE',
       pop: !!(LM && LM.at && S.now - LM.at < 3200), zoneL: (est ? 'Ước tính · ' : 'Vào vùng mới · ') + zinfo[1],
       ahead: !!(LM && LM.ahead), aheadL: LM && LM.ahead ? LM.ahead + '' : '',
@@ -2581,22 +2581,24 @@ class Component extends DCLogic {
     // 0.9.17 (#159/#166): the speed panel and the "Đang Chạy Trên" pill are placed by template bindings.
     // After each draw we only measure; values change (and redraw once) only when the layout really moved,
     // so a redraw never snaps them back to the default spot (that was the flicker in 0.9.16).
-    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => { try {
+    if (!self.__measure) self.__measure = () => { try {
       const sc = window.__stageScale || 1; let ch = false;
-      const el = document.getElementById('tcspp'), cp = document.querySelector('[aria-label^="La bàn"]'), bar = document.querySelector('.jbpill');
-      if (el && cp) { const h = el.offsetHeight, cb = cp.getBoundingClientRect().bottom / sc;
-        const bt = bar ? bar.getBoundingClientRect().top / sc : (window.__stageH || 720) - 96, room = bt - cb;
-        const k = h > 0 ? Math.max(0.4, Math.min(1, (room - 24) / h)) : 1, gap = Math.max(12, (room - h * k) / 2), mt = Math.max(0, gap - 6);
-        if (Math.abs(k - (self.__sppK || 1)) > 0.004 || Math.abs(mt - (self.__sppMT || 0)) > 0.5) { self.__sppK = k; self.__sppMT = mt; ch = true; } }
-      const d = document.querySelector('header [aria-label="Thiết bị đang kết nối"]');
+      // the speed panel's own height and the music bar's top are measured (they never slide); where the panel sits is
+      // worked out in the same draw as the map buttons above it, so it never jumps when those buttons move
+      const el = document.getElementById('tcspp'), bar = document.querySelector('.jbpill');
+      if (el) { const h = el.offsetHeight, bt = bar ? Math.round(bar.getBoundingClientRect().top / sc) : 0;
+        if (h > 0 && (h !== self.__sppH || (bt && bt !== self.__barTop))) { self.__sppH = h; if (bt) self.__barTop = bt; ch = true; } }
+      const d = document.getElementById('tcdevpill');
       if (d) { const cur = self.__devDx || 0, L = d.previousElementSibling, R = d.nextElementSibling, b = d.getBoundingClientRect();
         const l0 = b.left / sc - cur, r0 = b.right / sc - cur, W = (window.__stageW || 1280); let dx = W / 2 - (l0 + r0) / 2;
         if (L) dx = Math.max(dx, (L.getBoundingClientRect().right / sc + 12) - l0); if (R) dx = Math.min(dx, (R.getBoundingClientRect().left / sc - 12) - r0);
         if (Math.abs(dx - cur) > 0.5) { self.__devDx = dx; ch = true; } }
       if (window.NAV && window.NAV.hzHide) window.NAV.hzHide();
       if (ch && !self.__layBusy) { self.__layBusy = 1; self.setState({ layAt: Date.now() }); self.__layBusy = 0; }
-    } catch (e) {} });
-    if (!self.__mpOut && typeof document !== 'undefined') { self.__mpOut = 1; document.addEventListener('pointerdown', (e) => { if (self.state.mpOpen && e.target && e.target.closest && !e.target.closest('section[aria-label="Chọn bài và đài"], .jbpill')) self.setState({ mpOpen: false }); }, true); }   // #141: tap outside closes the list
+    } catch (e) {} };
+    if (typeof requestAnimationFrame !== 'undefined') { requestAnimationFrame(self.__measure); clearTimeout(self.__mT1); clearTimeout(self.__mT2); self.__mT1 = setTimeout(self.__measure, 180); self.__mT2 = setTimeout(self.__measure, 420); }   // panels that slide (top transition) are measured again when they settle
+    if (!self.__layIv && typeof setInterval !== 'undefined') self.__layIv = setInterval(() => self.__measure && self.__measure(), 700);
+    if (!self.__mpOut && typeof document !== 'undefined') { self.__mpOut = 1; document.addEventListener('pointerdown', (e) => { if (self.state.mpOpen && e.target && e.target.closest && !e.target.closest('#tcmp, .jbpill')) self.setState({ mpOpen: false }); }, true); }   // #141: tap outside closes the list
     const mp = {
       open: mpOpen, touch: () => self.setState({ panelAt: Date.now() }), close: () => self.setState({ mpOpen: false }),
       w: drive ? 470 : 440, h: drive ? 350 : 340, alpha: (mpA / 100).toFixed(2), alphaV: mpA, setAlpha: (e) => self.setS('mpAlpha', +e.target.value),
@@ -3052,6 +3054,9 @@ class Component extends DCLogic {
     const qcPins = qcItems.slice(0, 12).map((p) => { const pg = NV && NV.pict ? NV.pict(p.kind || '', false) : null; return { name: p.name, lat: p.lat, lon: p.lon, icon: S.qc ? QC[S.qc][0] : '', logo: p.logo || (pg ? pg.url : ''), raw: p }; });
     const pnlMin = !!(S.pnlMin || {})[S.scr];
     const ctlTop = (navAct && (C.navBanner === 'big' || ((C.navBanner || 'auto') === 'auto' && NV.st.toNext != null && NV.st.toNext < 200))) ? 214 : (navAct ? 160 : (S.scr === 'home' ? 200 : 138));
+    { const spOn = (C.spPanel || 'a') !== 'off', cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !navAct || !spOn, fitOn0 = !!navV || S.scr === 'rt' || !!(NV && NV.st.preview);
+      const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || ((window.__stageH || 720) - 88);
+      if (h > 0) { const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, (room - h * k) / 2); spp.k = k.toFixed(3); spp.mt = Math.max(0, gap - cbG0).toFixed(1); } }
     const shortRd = (t) => (t || '').replace(/\bAvenue\b/g, 'Ave').replace(/\bBoulevard\b/g, 'Blvd').replace(/\bRoad\b/g, 'Rd').replace(/\bDrive\b/g, 'Dr').replace(/\bStreet\b/g, 'St').replace(/\bHighway\b/g, 'Hwy').replace(/\bFreeway\b/g, 'Fwy').replace(/\bCourt\b/g, 'Ct').replace(/\bCrescent\b/g, 'Cres').replace(/\bParade\b/g, 'Pde').replace(/\bService Road\b/g, 'Service Rd');
     const waitGps = !!(APP && navAct && (!LV.fresh || Date.now() - ((NV && NV.st.fixAt) || 0) > 8000));
     if (waitGps && !self.__gpsWait) self.__gpsWait = Date.now(); else if (!waitGps) self.__gpsWait = 0;
@@ -3084,7 +3089,7 @@ class Component extends DCLogic {
         // arrow shapes for each lane (white on green, like the overhead signs); lanes to use bright, the rest faded
         const AR = { straight: 'M20 52V10M8 22l12-12 12 12', 'slight right': 'M14 52V30l16-16M18 12h12v12', right: 'M12 52V26h22M26 16l10 10-10 10', 'sharp right': 'M12 52V18l20 20M22 40h12V28', 'slight left': 'M26 52V30L10 14M22 12H10v12', left: 'M28 52V26H6M14 16L4 26l10 10', 'sharp left': 'M28 52V18L8 38M18 40H6V28', uturn: 'M28 52V18a8 8 0 0 0-16 0v12M4 24l8 8 8-8', none: 'M20 52V10M8 22l12-12 12 12' };
         const lanes = on ? L.lanes.map((x) => ({ d: AR[x.ind] || AR.straight, op: x.ok ? 1 : 0.32 })) : [];
-        return { laneOn: on, laneArr: lanes, laneArrOn: lanes.length > 0, laneExitOn: !!(on && L.exit), laneExit: on ? L.exit : '', laneRefs: on ? L.refs.map((r) => ({ r })) : [], laneDest: on ? L.dest : '', laneDist: on ? L.dist : '', laneR: 470 }; })(), bnMini: shell && navAct && mapShow && bnSize === 'mini', bnTiny: shell && navAct && mapShow && bnSize === 'tiny', waitGps: shell && navAct && mapShow && waitGps, gpsTop: ctlTop - 44,
+        return { laneOn: on, laneArr: lanes, laneArrOn: lanes.length > 0, laneExitOn: !!(on && L.exit), laneExit: on ? L.exit : '', laneRefs: on ? L.refs.map((r) => ({ r })) : [], laneDest: on ? L.dest : '', laneDist: on ? L.dist : '', laneR: 470 }; })(), bnMini: shell && navAct && mapShow && bnSize === 'mini', bnTiny: shell && navAct && mapShow && bnSize === 'tiny', waitGps: shell && navAct && mapShow && waitGps, gpsTop: navAct ? 96 : ctlTop - 44, gpsR: navAct ? 470 : 20,
       cbS: (C.spPanel || 'a') !== 'off' ? 48 : 54, cbG: (C.spPanel || 'a') !== 'off' ? 6 : 8, zoomOn: !navAct || (C.spPanel || 'a') === 'off', gpsL: (S.now - (self.__gpsWait || S.now)) > 30000 ? 'GPS yếu — ra chỗ thoáng trời' : 'Đang chờ GPS…',
       stopAsk: () => self.setState({ stopAsk: true }), stopOn: !!S.stopAsk && navAct, stopNo: () => self.setState({ stopAsk: false }), stopYes: () => { self.setState({ stopAsk: false, wp: [] }); NV && NV.stop(); },
       bnTap: () => self.setS('navBanner', C.navBanner === 'big' ? 'hide' : C.navBanner === 'hide' ? 'auto' : 'big'), shortText: navV ? shortRd(navV.text) : '', thenShort: navV && navV.then ? shortRd(navV.then).replace(/^(Rẽ|Chếch|Giữ|Đi|Ra|Vô)[^ ]* [^ ]* (vô |theo )?/, '') : '', bar: navV && NV.st.toNext != null ? Math.max(4, Math.min(100, 100 - NV.st.toNext / 2)) : 0, thenIcoD: navV ? (MAN[navV.thenIco] || '') : '', thenIcoOn: !!(navV && navV.then),
