@@ -593,16 +593,635 @@ Thị trấn|Town
 Lên|Up
 Xuống|Down
 Phóng to theo màn hình DeX|Fit to the DeX screen
++ Thêm Giao Diện (31 kiểu)|+ More Themes (31 styles)
++ Thêm Nút|+ Add Button
+. Tom's Car sẽ nhắc khi cần. Cần bạn thử trên Note 8.|. Tom's Car will remind you when needed. Please try it on the Note 8.
+1 giây|1 s
+3 giây|3 s
+5 giây|5 s
+350 kPa trước / sau|350 kPa front / rear
+A · 2 ô|A · 2 boxes
+Android (Anh-Úc)|Android (Australian)
+Android = giọng Anh-Úc có sẵn trong máy · Piper = giọng tải về, giống nhau trên mọi máy|Android = the phone's Australian English voice · Piper = a downloaded voice, the same on every phone
+App bản đồ chính|Main map app
+App bản đồ, kiểu bản đồ, Nhà, Chỗ Làm, 3D|Map app, map style, Home, Work, 3D
+B · Vòng cung|B · Arc
+Biểu tượng dịch vụ|Service icons
+Buồng lái theo giao diện|Cockpit follows the theme
+Bài Hát|Songs
+Báo Lỗi|Report
+Báo lỗi nhanh|Quick bug report
+Báo trước đường ray xe lửa|Railway crossing warning
+Băng chỉ đường, chỉ làn, camera, kẹt xe, thiên tai, giá xăng|Direction banner, lanes, cameras, traffic, hazards, fuel prices
+Băng gọi chỉ ghi "Cuộc gọi đến", tin nhắn chỉ ghi "Tin nhắn mới" — không hiện tên|Call banner only says "Incoming call", messages only "New message" — no names shown
+Bảng chỉ làn (kiểu freeway Úc)|Lane guidance (Australian freeway style)
+Bảng tốc độ (dưới La Bàn)|Speed panel (under the compass)
+Bảng đỏ + tiếng ting khi vượt quá mức này|Red panel + a ding when over this much
+Bấm "Trạm Xăng" để tìm trạm gần nhất|Tap "Fuel" to find the nearest station
+Bấm vô thiết bị Bluetooth để mở phần Bluetooth của máy|Tap a Bluetooth device to open the phone's Bluetooth settings
+Bấm ▶ để phát nhạc trong máy|Tap ▶ to play music on the phone
+Bầu trời và chân trời|Sky and horizon
+Bật luôn, không chờ cảm biến — dùng khi điện thoại nằm trong hộc mà màn hình bị nắng|Always on, without waiting for the sensor — for when the phone sits in a holder but the screen gets sun
+Cam · điểm đến đỏ|Orange · red destination
+Cho Phép Đọc Lịch|Allow Calendar Access
+Chuyến Đi & Đậu Xe|Trips & Parking
+Cháy, lũ, bão từ CFA, CFS và Sở Khí Tượng · báo khi gần hoặc trên đường đi · Khẩn cấp trên đường thì hỏi tìm đường tránh|Fires, floods, storms from CFA, CFS and the Bureau of Meteorology · warns when nearby or on your route · an Emergency on the route offers a detour
+Chép khóa API của HERE rồi bấm Dán Khóa · chưa có thì dùng máy chủ miễn phí|Copy your HERE API key, then tap Paste Key · without one the free server is used
+Chưa cho phép đọc lịch trong điện thoại|Calendar access not allowed yet
+Chưa có chặng nào — chạy xe là app tự ghi.|No legs yet — the app records them as you drive.
+Chưa lưu chỗ nào — bấm ⭐ ở Hay Đi / Gần Đây để lưu.|Nothing saved yet — tap ⭐ in Frequent / Recent to save.
+Chưa lưu — bấm để đặt|Not saved — tap to set
+Chưa sao lưu|Not backed up yet
+Chưa thấy|Not found
+Chưa thấy cục OBD|No OBD adapter found
+Chạm vào bảng trên bản đồ cũng đổi kiểu|Tapping the panel on the map also changes the style
+Chạy Thử|Start Demo
+Chạy thử tại nhà|Demo drive at home
+Chế Độ Nắng (bật tay)|Sun Mode (manual)
+Chỉ khi bấm nút P|Only when I tap P
+Chỉ với bản đồ Vector · máy yếu thì app tự tắt cho mượt|Vector map only · turned off automatically on slow phones
+Chọn bài và đài|Choose songs and stations
+Chọn file sao lưu Tom’s Car (máy cũ hoặc máy mới đều được)|Pick a Tom's Car backup file (from this phone or another)
+Chọn là đổi ngay. Kiểu vẽ Gốc / Low-Poly áp dụng cho mọi giao diện; nhóm Low-Poly luôn vẽ Low-Poly.|Changes right away. Original / Low-Poly drawing applies to every theme; the Low-Poly group always draws Low-Poly.
+Chọn một cảnh bên dưới là nền đổi sang low-poly · khi chỉ đường luôn hiện bản đồ|Pick a scene below to use a low-poly background · the map always shows while navigating
+Chọn nguồn nghe|Choose a source
+Chỗ hay đi|Frequent places
+Chỗ đường ray cắt ngang đường (level crossing) — dữ liệu OpenStreetMap|Where a railway crosses the road (level crossing) — OpenStreetMap data
+Cuộc Gọi & Tin Nhắn|Calls & Messages
+CÁC CHẶNG GHÉ · 6|STOPS · 6
+CÒN LẠI|REMAINING
+Các câu có sẵn khi bấm ↩ Trả Lời trên băng tin nhắn|Ready-made replies when you tap ↩ Reply on a message banner
+Cách mở app trên DeX và điện thoại|How apps open on DeX and the phone
+Cảm biến ánh sáng của điện thoại thấy nắng chiếu thẳng → tương phản cao, chữ đậm, bảng đặc; hết nắng 30 giây mới trở lại|When the light sensor sees direct sun → high contrast, bold text, solid panels; back to normal 30 s after the sun is gone
+Cảnh báo thiên tai (VIC + Nam Úc)|Hazard warnings (VIC + SA)
+Cảnh chạy rất chậm khi xe chạy|Scene moves very slowly while driving
+Cần bản 0.9.5 trở lên để Tom’s Car phát ngầm và xem thư viện|Needs version 0.9.5 or later for background play and the library
+Cục OBD-II, hồ sơ xe, nhắc bảo dưỡng|OBD-II adapter, vehicle profile, service reminders
+Danh sách bài và đài|Songs and stations
+DeX Labs → "Buộc app thay đổi kích thước"|DeX Labs → "Force apps to resize"
+DeX Labs: Buộc app thay đổi kích thước|DeX Labs: Force apps to resize
+Dán Khóa|Paste Key
+Dải mỏng|Thin strip
+Dải sáng có mũi tên chạy theo hướng đi|A glowing band with arrows moving in the travel direction
+Dẫn Đường & Cảnh Báo|Navigation & Alerts
+Dịu Mắt khi xe chạy|Calm mode while driving
+Dựa theo bộ biển của QLD TMR — CC BY 4.0|Based on the QLD TMR sign set — CC BY 4.0
+Ghi chuyến đi|Record trips
+Ghi chuyến, nhật ký, chỗ đậu xe, đồng hồ km|Trip recording, log, parking spot, odometer
+Ghi chỗ đậu xe|Save parking spot
+Ghi vị trí GPS, hướng bản đồ, câu chỉ đường… để gửi Claude sửa lỗi bản đồ · chỉ lưu trong máy|Records GPS, map heading, directions… to send to Claude for map fixes · kept on the phone only
+Giá hiện theo loại này|Prices shown for this fuel
+Giá xăng ở cây xăng|Fuel prices at stations
+Giả lập xe chạy theo tuyến có sẵn (Deanside → M80) để coi chỉ làn, cảnh báo, giọng đọc|Simulates driving a set route (Deanside → M80) to check lanes, alerts and the voice
+Giọng Nói & Trợ Lý|Voice & Assistant
+Giọng Piper (tiếng Anh, chạy không cần mạng)|Piper voice (English, works offline)
+Giọng Việt, giọng Anh, đọc chỉ đường, "Hey Tom"|Vietnamese voice, English voice, spoken directions, "Hey Tom"
+Giọng có sẵn trong máy|Voices on the phone
+Giọng tiếng Anh|English voice
+Giọng tiếng Anh trong máy|English voice on the phone
+Giọng tiếng Việt trong máy|Vietnamese voice on the phone
+Giọng Úc (AU) đứng đầu · bấm là nghe thử|Australian (AU) voices first · tap to hear a sample
+Giờ Sài Gòn trên thanh trên cùng và màn hình chờ|Saigon time on the top bar and the idle screen
+Giờ · câu trợ lý nghe · độ chắc|Time · what the assistant heard · confidence
+Gom ảnh màn hình + nhật ký lỗi + GPS 5 phút gần nhất thành 1 file để gửi Claude|Packs a screenshot + error log + the last 5 min of GPS into 1 file to send to Claude
+Góc nghiêng tự động|Automatic tilt
+Gửi Chuyến Đi|Send Trip
+Gửi chuyến đi|Send trip
+Gửi kèm khi báo lỗi|Included with bug reports
+HERE (khi có khóa) · OSRM|HERE (with a key) · OSRM
+HERE, VicTraffic, Servo Saver — mỗi khóa có trạng thái|HERE, VicTraffic, Servo Saver — each key shows its status
+Heading up: the direction of travel is always at the top, like Google Maps · nút la bàn cũng đổi được|Heading up: the direction of travel is always at the top, like Google Maps · the compass button also switches it
+HiAce Của Tom|Tom's HiAce
+Hôm Nay|Today
+KIỂU VẼ|DRAWING STYLE
+Khoảng 2 giây · kêu khi mở app sau Thoát Hẳn (Chạy Nền rồi quay lại thì không kêu) · đang có nhạc thì nhạc nhỏ xuống một chút|About 2 s · plays when the app opens after a full exit (not when coming back from the background) · music dips a little if playing
+Khoảng 2 tuần trước và sau Tết: màn hình chờ dùng kiểu Tết miền Nam|About 2 weeks before and after Tết: the idle screen uses the Southern Tết style
+Khóa Dịch Vụ|Service Keys
+Khóa HERE — tìm đường có kẹt xe|HERE key — routes that know the traffic
+Khóa Servo Saver (giá xăng Victoria)|Servo Saver key (Victorian fuel prices)
+Khóa VicTraffic (Sở Giao Thông Victoria)|VicTraffic key (Victorian Department of Transport)
+Khôi Phục|Restore
+Khôi phục từ file|Restore from a file
+Không bao giờ hiện khi đang chỉ đường hoặc xe đang chạy|Never shown while navigating or driving
+Không nối Bluetooth xe, không cắm DeX → không hiện cuộc gọi, tin nhắn|Not on the car's Bluetooth and not on DeX → no calls or messages shown
+Không sạc|Not charging
+Kiểu băng cuộc gọi tới|Incoming call banner style
+Kiểu băng gọi, riêng tư, tự nhắn lại|Call banner style, privacy, auto-reply
+Kiểu cũ|Classic
+Kiểu giao diện, đồng hồ thanh trên, độ trong suốt, nắng, dịu mắt|Theme, top-bar clock, transparency, sun mode, calm mode
+Kiểu icon bản đồ|Map icon style
+Kiểu vẽ bản đồ|Map drawing type
+Kiểu đồng hồ, âm lịch, lịch Công giáo, Tết, giờ VN|Clock style, lunar date, Catholic calendar, Tết, Vietnam time
+Kéo qua trái cho thanh nhạc trong hơn, thấy bản đồ phía sau|Slide left for a more see-through music bar that shows the map behind
+Kéo thanh cam (buông tay tự hít vào nấc) · chạm 2 lần để đổi nhanh 2 cỡ hay dùng · đang chạy vẫn kéo được|Drag the orange bar (snaps to a step) · double-tap to switch between 2 favourite sizes · works while driving
+Kêu cả khi máy để Rung / Im Lặng|Play even on Vibrate / Silent
+Kẹt xe, tai nạn trên bản đồ|Traffic and crashes on the map
+La bàn — về vị trí xe, theo hướng xe chạy|Compass — back to the car, heading up
+Logo + phiên bản · chạm để vào sớm|Logo + version · tap to skip
+Logo hãng|Brand logos
+Loại xăng|Fuel type
+Lượt HERE Traffic tháng này|HERE Traffic calls this month
+Lần gọi gần đây|Recent wake-ups
+Lễ hôm nay · mùa phụng vụ · màu áo lễ — hiện dưới đồng hồ màn hình chờ|Today's feast · liturgical season · vestment colour — shown under the idle clock
+LỊCH HẸN|APPOINTMENTS
+Lịch|Calendar
+Lịch Công giáo|Catholic calendar
+Lời Bài Hát|Lyrics
+Miễn phí 5.000 lượt/tháng — app chỉ hỏi khi đang chạy, 4 phút/lần, tới 4.800 thì tự ngưng|Free for 5,000 calls a month — asked only while driving, every 4 min, stops by itself at 4,800
+MÀU TRỤ XE + TAPLÔ|PILLAR + DASH COLOUR
+Màn Hình Chờ|Idle Screen
+Màn hình lúc tắt app|Screen when the app closes
+Màu bản đồ (Sáng / Tối)|Map colours (Light / Dark)
+Máy dầu · cổng OBD 16 chân|Diesel · 16-pin OBD port
+Máy nóng hoặc hình giựt thì tạm tắt nhà 3D và đồi núi|When the phone runs hot or the picture stutters, 3D buildings and hills pause
+Máy đang chạy|This device
+Mũi tên từng làn, làn nên đi sáng lên · đường thiếu dữ liệu làn thì chỉ hiện bảng xanh|An arrow per lane, the lanes to use light up · roads without lane data show the green sign only
+Mũi tên xe, điểm xuất phát, chặng ghé, điểm đến|Car arrow, start, stops, destination
+Mẹo: nếu Waze không chịu phóng to, bật|Tip: if Waze will not go full size, turn on
+Mọi lựa chọn, chỗ quen, lịch sử chuyến đi, các khóa → 1 file trong Tải Về (Download)|Every setting, saved places, trip history and keys → 1 file in Downloads
+Mở Tom’s Car là phát tiếp bài / đài / tập podcast đang nghe dở (mặc định tắt)|Opening Tom's Car resumes the song / station / podcast you were on (off by default)
+Mở app thì vào|Open the app on
+Nghiêng 3D khi chạy|3D tilt while driving
+Nghệ Sĩ|Artists
+Nguồn nhạc|Music source
+Nguồn nhạc, thanh nhạc, sóng nhạc|Music source, music bar, wave
+Ngôn ngữ giọng chỉ đường|Voice language
+Ngôn ngữ, giờ, đơn vị, mở app, nhạc chào, sao lưu, báo lỗi|Language, time, units, start-up, start-up sound, backup, bug report
+Nhà 3D|3D buildings
+Nhà giáo Việt Nam|Vietnamese Teachers' Day
+Nhạc trong máy · nút trên vô lăng, tai nghe và màn hình khoá đều điều khiển được|Music on the phone · steering-wheel buttons, headsets and the lock screen all control it
+Nhạc tự nhỏ lại trong lúc giọng chỉ đường nói|Music dips while the voice speaks
+Nhật Ký Road Trip|Road Trip Log
+Nhật ký Road Trip|Road Trip log
+Nút Lớn|Big Buttons
+NỀN MÀN HÌNH CHÍNH|MAIN SCREEN BACKGROUND
+Nền tối và mờ hơn|Darker, softer background
+Phát|Play
+Pin thiết bị|Device battery
+Quẹo trái, quẹo phải, bùng binh… bằng giọng Việt · tắt nhanh bằng nút 🔊 cạnh giờ tới|Turn left, turn right, roundabouts… spoken aloud · mute quickly with 🔊 next to the arrival time
+Ra khỏi xe là giấu hết|Hide everything when out of the car
+Sao Lưu|Back Up
+Sao lưu cài đặt|Back up settings
+Sau màn hình chào · app tự mở lại sau sự cố thì về đúng màn hình đang xem|After the splash · after a crash the app reopens on the screen you were on
+Sóng thấp hay cao lên trong thanh nhạc|How tall the wave is in the music bar
+Sóng ở mép dưới thanh nhạc|Wave along the bottom of the music bar
+Số tốc độ, bảng tốc độ, nhắc quá tốc độ|Speed numbers, speed panel, speeding alerts
+Thanh tác vụ DeX|DeX taskbar
+Theo AS 1742.6 (nền xanh, hình trắng)|To AS 1742.6 (blue background, white symbol)
+Theo app = đổi app sang English thì giọng cũng nói tiếng Anh · có nút đổi nhanh trên màn hình chỉ đường|Follow app = switching the app to English makes the voice speak English too · quick switch button on the navigation screen
+Thiết Bị Đang Kết Nối|Connected Devices
+Thiết bị đang kết nối|Connected devices
+Thoát Tom's Car|Exit Tom's Car
+Thoát chương trình|Exit the app
+Thu gọn Workspace|Collapse Workspace
+Thu gọn bảng|Collapse panel
+Thái Sơn (male)|Thái Sơn (male)
+Tháng sau|Next month
+Tháng trước|Previous month
+Thêm chặng|Add stop
+Thêm lựa chọn|More options
+Thêm — Nhật Ký chuyến đi|More — trip log
+Thông tin app|About the app
+Thư Mục|Folders
+Thời gian ước tính theo đường, chưa tính kẹt xe.|Estimated time from the roads, not counting traffic.
+Thời tiết nơi đến|Weather at destination
+Thời tiết: đang lấy|Weather: loading
+Thục Đoan (female)|Thục Đoan (female)
+Thử 1 app (phóng to hết)|Try 1 app (full size)
+Tin nhắn mới dùng cùng kiểu|New messages use the same style
+Tiến độ chuyến — bấm xem nhật ký|Trip progress — tap for the log
+Tom's Car (có sẵn)|Tom's Car (built in)
+Tom’s Car: nhạc trong máy, radio, podcast có sẵn trong app · hoặc điều khiển app nhạc khác|Tom's Car: music on the phone, radio and podcasts built in · or control another music app
+Trang web chính thức của từng hãng|Each brand's official website
+Trên ô giờ tới: trời lúc Tom tới nơi|On the arrival box: the weather when you arrive
+Trăng khuyết|Crescent moon
+Trước (0.9.0)|Before (0.9.0)
+Trời đổi màu theo giờ, sương mờ phía xa khi nghiêng bản đồ|The sky changes with the time of day, haze in the distance when the map tilts
+Trợ lý giọng nói (sẵn sàng)|Voice assistant (ready)
+Tìm trong Cài Đặt|Search Settings
+🔍 Tìm trong Cài Đặt|🔍 Search Settings
+Tìm đường|Routing
+Tòa nhà nổi khối · nhà gần xe hoặc che đường tự mờ đi|Buildings stand up in 3D · buildings near the car or over the route fade out
+Tạo chuyến mới|New trip
+Tải Giọng Piper|Download Piper Voice
+Tắt = cảnh đứng yên khi xe chạy (đỡ nhức mắt)|Off = the scene stays still while driving (easier on the eyes)
+Tắt thì máy để Rung hoặc Im Lặng sẽ không kêu|Off = silent when the phone is on Vibrate or Silent
+Tốc Độ|Speed
+Từ Servo Saver (Victoria) · giá trễ 24 tiếng · cần Khóa Servo Saver|From Servo Saver (Victoria) · prices 24 hours old · needs a Servo Saver key
+Tự chọn (Úc)|Automatic (Australian)
+Tự giảm 3D khi máy yếu|Ease off 3D on slow phones
+Tự phát tiếp khi lên xe|Resume playing in the car
+Tự đổi cảnh theo vùng|Change scene by area
+Tự đổi khi nắng gắt|Switch in strong sun
+Tự đổi sang kiểu Tết|Switch to the Tết style
+Tự động|Automatic
+Tự động: chạy rồi dừng hơn 3 phút là ghi · Chỉ khi bấm: menu ⋯ › 🅿 Đậu Xe Ở Đây|Automatic: saved after driving and stopping for over 3 min · Only when I tap: menu ⋯ › 🅿 Park Here
+Vector © OpenFreeMap · kiểu cũ © Esri · Địa Hình © OpenTopoMap · Vệ Tinh © Esri|Vector © OpenFreeMap · classic © Esri · Terrain © OpenTopoMap · Satellite © Esri
+Vector: chữ luôn đứng thẳng, xoay mượt, nghiêng 3D · Kiểu cũ: dùng được bản đồ offline đã tải · đổi xong mở lại app|Vector: labels stay upright, smooth rotation, 3D tilt · Classic: works with downloaded offline maps · reopen the app after changing
+Viền mảnh đều 4 cạnh; tắt = không viền (mặc định)|A thin edge on all 4 sides; off = no edge (default)
+Viền sáng chạy (màn hình chính)|Moving edge light (main screen)
+Viền sáng trên màn hình chờ|Edge light on the idle screen
+Vuốt để đổi tháng · số đỏ = ngày nghỉ · xanh lá = lễ Úc · hồng = lễ Việt|Swipe to change month · red = holiday · green = Australian holiday · pink = Vietnamese holiday
+Vượt bao nhiêu mới báo|Alert when over by
+Về Hành Trình|Back to Journey
+Vệ Tinh nhẹ khi chạy nhanh|Light satellite at speed
+Trong phố nghiêng ít, lên freeway nghiêng nhiều, gần chỗ rẽ tự phóng to|Less tilt in town, more on freeways, zooms in near turns
+Xanh dương|Blue
+Xem cả năm|Whole year
+Xem trước|Preview
+Áp suất vỏ (bơm nguội)|Tyre pressure (cold)
+Âm lượng giọng chỉ đường|Voice volume
+ĐANG CHẠY TRÊN|NOW ON
+ĐANG DÙNG|IN USE
+ĐI ĐÂU?|WHERE TO?
+Đang dùng Vệ Tinh mà chạy trên 80 km/g hoặc xem cả tuyến thì tạm dùng bản đồ thường cho nhẹ máy|On Satellite above 80 km/h or when viewing the whole route, the normal map is used for a while to keep things smooth
+Đang lấy…|Loading…
+Đang tải…|Loading…
+Đi qua thành phố, ngoại ô, đồng quê, rừng, biển… cảnh tự đổi (cảnh Low-Poly)|Through city, suburbs, country, forest, coast… the scene changes by itself (Low-Poly scenes)
+Đóng lịch|Close calendar
+Đóng sẵn trong app lúc build|Packed into the app at build time
+Đăng ký miễn phí ở Data Exchange của Sở Giao Thông Victoria, chép khóa rồi bấm Dán Khóa|Register free at the Victorian Department of Transport Data Exchange, copy the key, then tap Paste Key
+Đăng ký ở Service Victoria → Dán Khóa|Register at Service Victoria → Paste Key
+Đường đi nổi|Raised route line
+Đường đổi màu cam/đỏ khi chậm/kẹt · biểu tượng tai nạn, làm đường, chặn đường · giọng báo trước · có đường nhanh hơn thì hỏi|Roads turn orange/red when slow/jammed · icons for crashes, roadworks, closures · spoken warnings · offers a faster route
+Đảo Nhỏ|Small Island
+Để Sau|Later
+Địa hình nổi + bóng đồi · xài thêm chút dữ liệu mạng|Raised terrain + hill shading · uses a little more data
+Đồi núi 3D|3D hills
+Đổi Workspace|Switch Workspace
+Đổi bên bản đồ|Swap map side
+Độ cao sóng nhạc|Wave height
+Độ mờ bảng|Panel opacity
+Độ trong suốt thanh nhạc|Music bar transparency
+Độ đậm sóng nhạc|Wave strength
+↻ Thử Lại|↻ Try Again
+Chưa có khóa|No key yet
+Chưa gửi|Not sent
+Chưa tải|Not downloaded
+Đã tải|Downloaded
+Đang tải|Downloading
+＋ Thêm Chặng|＋ Add Stop
+Xoá Khóa|Delete Key
+Theo App|Follow App
+Tháng 11|November
+— bấm để xem trên bản đồ| — tap to see on the map
+Âm lượng nhạc|Music volume
+Chuyến này: |This trip: 
+Nghỉ chân sau |Rest break in 
+Thời tiết: |Weather: 
+Khẩu hiệu|Slogan
+bấm để xem trên bản đồ|tap to see on the map
+chạm để xem lịch|tap for the calendar
+chạm để đổi kiểu bảng|tap to change the panel style
+chạm xem chuyến hôm nay|tap for today's trips
+kèm chuyến trước|with the previous trip
+chuyến đi bắt đầu và chuyến về kết thúc ở đây|trips start here and return trips end here
+bấm "Chuyến" trên Road Trip để đổi|tap "Trip" on Road Trip to change
+bấm xem nhật ký|tap for the log
+Mỗi lần chạy rồi đậu xe hơn 10 phút là một chặng|Each drive followed by more than 10 min parked is one leg
+km đo bằng GPS, so với km ước tính trên tuyến.|km measured by GPS, compared with the estimated km on the route.
+TRẠM XĂNG|FUEL
+KHÔNG TÌM ĐƯỢC (MẤT MẠNG?)|NOT FOUND (NO NETWORK?)
+BẤM THỬ LẠI|TAP TO RETRY
+màu sóng theo hình bìa album|wave colour follows the album art
+chưa hiểu, bạn nói lại nha|didn't catch that, please say it again
+gõ rõ hơn (vd "Sydney NSW")|type it more fully (e.g. "Sydney NSW")
+kiểm tra lại khóa|check the key
++ Chặng Ghé|+ Stop
++ Thêm Chặng|+ Add Stop
++ Thêm điểm dừng — gõ tên chỗ|+ Add a stop — type a place
++ Tạo|+ Create
+. Không tự đọc to — muốn nghe thì nói "Hey Tom, đọc tin nhắn".|. Not read aloud — to hear it, say "Hey Tom, read messages".
+7 NGÀY TỚI|NEXT 7 DAYS
+App Vừa Bị Tắt Bất Ngờ|The App Closed Unexpectedly
+App vừa bị tắt bất ngờ|The app closed unexpectedly
+App nhạc này không cho xem danh sách|This music app does not share its list
+Boxing Day (nghỉ bù)|Boxing Day (substitute)
+Christmas Day (nghỉ bù)|Christmas Day (substitute)
+Buộc app thay đổi kích thước|Force apps to resize
+Báo số sai|Report wrong number
+Bạn Bè|Friends
+Bản đồ OpenStreetMap · kéo để dời, hai ngón để phóng to|OpenStreetMap · drag to move, two fingers to zoom
+Bản đồ kiểu cũ|Classic map
+Bản đồ sẽ tự theo xe sau 10 giây|The map follows the car again in 10 s
+Bấm Xoá lần nữa để xoá chuyến |Tap Delete again to delete trip 
+Bấm "Xoá Hết" lần nữa để xoá thật|Tap "Delete All" again to really delete
+Bấm biển chặng xem chi tiết · chạm 2 lần để phóng tới · cuộn chuột / + − để phóng to|Tap a stop sign for details · double-tap to fly there · scroll / + − to zoom
+Bấm vô kênh để xem tập · ⬇ Tải từng tập hoặc ⬇ Tải Tất Cả (10 tập mới nhất) · tự xoá sau 3 ngày|Tap a show to see episodes · ⬇ download one or ⬇ Download All (10 newest) · deleted after 3 days
+Bấm để thử lại|Tap to try again
+Bấm để thử lại · cần Tom’s Jukebox 0.9.6 trở lên|Tap to try again · needs Tom's Jukebox 0.9.6 or later
+Bật ghi nhật ký|Turn on the log
+Bật nhạc|Play music
+Bật riêng tư|Privacy on
+Bật đọc chỉ đường|Turn on spoken directions
+Tắt đọc chỉ đường|Turn off spoken directions
+Bắt Đầu Chuyến|Start Trip
+Bỏ qua chuyến này|Skip this trip
+Bộ nhớ tạm đang trống — chép khóa HERE trước|The clipboard is empty — copy the HERE key first
+Bộ nhớ tạm đang trống — chép khóa Servo Saver trước|The clipboard is empty — copy the Servo Saver key first
+Bộ nhớ tạm đang trống — chép khóa VicTraffic trước|The clipboard is empty — copy the VicTraffic key first
+CUỘC GỌI ĐẾN|INCOMING CALL
+Chia Đều|Split Evenly
+Chuyển sang nhạc trong máy?|Switch to music on the phone?
+Cháy|Fire
+Chép|Copy
+Chưa có GPS — chờ chút rồi bấm Thử Lại|No GPS yet — wait a moment, then tap Try Again
+Chưa có GPS — đang hiện kết quả lần trước|No GPS yet — showing the last results
+Chưa có bài yêu thích — bấm ★ bên cạnh bài|No favourite songs yet — tap ★ next to a song
+Chưa có bản thâu — đang nghe radio thì bấm ⏺ trên thanh nhạc|No recordings yet — while listening to radio, tap ⏺ on the music bar
+Chưa có chuyến nào — chạy xe rồi đậu hơn 3 phút là app tự ghi.|No trips yet — drive, then park for over 3 min and the app records it.
+Chưa có chỗ nào trong 8 ngày qua.|No places in the last 8 days.
+Chưa có giọng Tiếng Việt — vào Cài Đặt → Trợ Lý → Tải Giọng Việt|No Vietnamese voice yet — go to Settings → Voice → Download Vietnamese Voice
+Chưa có tuyến đường để tải|No route to download yet
+Chưa có vị trí GPS|No GPS position yet
+Chưa có đài yêu thích — bấm ★|No favourite stations yet — tap ★
+Chưa ghi chỗ đậu xe nào — đậu hơn 3 phút là app tự ghi|No parking spot saved — park for over 3 min and the app saves it
+Chưa ghi chỗ đậu xe — bấm 🅿 Đậu Xe Ở Đây|No parking spot saved — tap 🅿 Park Here
+Chưa hỏi được — không có mạng?|Could not ask yet — no network?
+Chưa lấy được danh sách tập|Could not load the episodes
+Chưa lấy được thời tiết — cần mạng và vị trí GPS.|No weather yet — needs network and GPS.
+Chưa nối được Tom’s Jukebox|Could not connect to Tom's Jukebox
+Chưa nối — mở máy xe để nối|Not connected — start the car to connect
+Chưa phát bài nào — chọn bài ở tab Bài Hát|Nothing played yet — pick a song in the Songs tab
+Chưa theo dõi kênh nào — mở một kênh rồi bấm ☆ Theo Dõi|Not following any shows — open one and tap ☆ Follow
+Chưa theo dõi podcast nào trong Tom's Jukebox|Not following any podcasts in Tom's Jukebox
+Chưa thấy nhạc trong máy (cần cho phép đọc nhạc)|No music found on the phone (music access needed)
+Chưa tải tập nào|No episodes downloaded
+Chưa đọc được thư viện Tom's Jukebox|Could not read the Tom's Jukebox library
+Chạm một chỗ để thêm vào chuyến|Tap a place to add it to the trip
+Chạy Tiếp|Keep Going
+Chạy vài bữa là app biết Tom hay đi đâu.|After a few days of driving the app learns where you usually go.
+Chặng kế chưa có toạ độ|The next stop has no coordinates
+Chặng này: chưa chạy|This leg: not started
+Chặng về: đảo ngược chặng đi + thêm từ danh sách|Return leg: the outbound leg reversed + added from the list
+Chế Độ Riêng Tư: đang bật|Privacy Mode: on
+Chế Độ Riêng Tư: đã giấu tên và thông tin khách · không đọc tên ra loa|Privacy Mode: names and customer details hidden · names not read aloud
+Chỉ lưu trong máy này|Kept on this phone only
+Chỉ Đường|Directions
+Chỉ đường tới …|Directions to …
+Chọn Từ Thư Viện|Pick From Library
+Chọn tối đa 3 ô — app hoặc widget|Pick up to 3 boxes — apps or widgets
+Chọn ít nhất 1 app|Pick at least 1 app
+Chỗ ghé|Stop
+Chỗ này|This place
+Chỗ này cách tuyến đường quá xa (hơn 150 km)|This place is too far from the route (over 150 km)
+Chỗ xuất phát|Start
+Chỗ đậu xe|Parking spot
+Chụp Hình Chỗ Này|Take a Photo Here
+Chữ vừa chép không giống khóa HERE — chép lại khóa rồi bấm Dán Khóa|The copied text does not look like a HERE key — copy the key again, then tap Paste Key
+Chữ vừa chép không giống khóa Servo Saver — chép lại rồi bấm Dán Khóa|The copied text does not look like a Servo Saver key — copy it again, then tap Paste Key
+Chữ vừa chép không giống khóa VicTraffic — chép lại rồi bấm Dán Khóa|The copied text does not look like a VicTraffic key — copy it again, then tap Paste Key
+CÁCH CHIA MÀN HÌNH|SCREEN SPLIT
+Cài Đặt → Chung|Settings → General
+Các Chuyến|Trips
+Cách chia — kéo thanh giữa để chỉnh|Split — drag the middle bar to adjust
+Câu Trả Lời Nhanh|Quick Replies
+Còn bao xa|How far
+Cả ngày|All day
+Cảnh báo Khẩn cấp nằm trên đường đi — tìm đường tránh?|An Emergency warning is on your route — find a detour?
+Cần Tom's Jukebox 0.9.5 trở lên — mở Jukebox một lần rồi bấm lại|Needs Tom's Jukebox 0.9.5 or later — open Jukebox once, then tap again
+Cần Tom’s Jukebox 0.9.5 để xem thư viện ngay đây|Needs Tom's Jukebox 0.9.5 to show the library here
+Cần có mạng|Needs a network
+Danh sách phát / album chọn bên app nhạc|Playlists / albums are chosen in the music app
+Dạ, chưa có đường nào để đổi|There is no other route to switch to
+Dạ, chỉ thâu được khi nghe radio trong Tom’s Car|Recording only works while listening to radio in Tom's Car
+Dạ, mở danh sách podcast|OK, opening podcasts
+Dừng chỉ đường|Stop navigation
+Dừng chỉ đường?|Stop navigation?
+Dữ liệu VicTraffic lạ — báo Claude|Unexpected VicTraffic data — tell Claude
+Dự báo thời tiết|Weather forecast
+Gia Đình|Family
+Giải phóng miền Nam|Reunification Day
+Giọng chỉ đường: English|Voice: English
+Giọng chỉ đường: Tiếng Việt|Voice: Vietnamese
+Giỗ Tổ Hùng Vương|Hùng Kings' Festival
+Gõ chỗ muốn tới trước nha|Type where you want to go first
+Gõ nơi tới trước nha|Type the destination first
+Gõ tên kênh podcast để tìm|Type a podcast name to search
+Gõ tên/địa chỉ hoặc dán link|Type a name/address or paste a link
+GỌN, TỰ TO KHI GẦN CHỖ QUẸO|COMPACT, GROWS NEAR A TURN
+Gọi …|Call …
+Gửi Báo Lỗi|Send Bug Report
+Hey Tom, phát…|Hey Tom, play…
+Hey Tom, tìm…|Hey Tom, find…
+Hey Tom, đi tới…|Hey Tom, go to…
+Hey Tom, đọc tin nhắn|Hey Tom, read messages
+Hiện thanh tác vụ DeX|Show the DeX taskbar
+Hoặc dán link Google Maps|Or paste a Google Maps link
+HÔM NAY · THEO GIỜ|TODAY · HOURLY
+Hướng Bắc lên trên|North up
+Theo hướng xe chạy|Heading up
+KIỂU CHÍNH|MAIN STYLE
+Khoá gõ khi xe chạy — nói "Hey Tom, phát…"|Typing is locked while driving — say "Hey Tom, play…"
+Khách Hàng|Customers
+Không có bài|No songs
+Không có lịch hẹn|No appointments
+Không hiện băng — chỉ đọc giọng "Quẹo trái vô Nova Avenue"|No banner — voice only: "Turn left onto Nova Avenue"
+Không nghe rõ — bấm mic thử lại|Didn't hear clearly — tap the mic to try again
+Không thấy đài|No stations found
+Không thấy — thử chữ khác|Nothing found — try other words
+Không tên|No name
+Không tìm thấy — thử gõ thêm tên vùng (vd Parafield Gardens SA)|Not found — try adding the area (e.g. Parafield Gardens SA)
+Không tìm được (mất mạng?) — bấm Thử Lại|Not found (no network?) — tap Try Again
+Không tìm được đường (mất mạng?) — thử lại|No route found (no network?) — try again
+Không tìm được đường — kiểm tra mạng rồi thử lại|No route found — check the network and try again
+Không tải được danh mục — kiểm tra mạng|Could not load the list — check the network
+Không đọc được chỗ trong link này|Could not read a place from this link
+Kéo để chỉnh âm lượng|Drag to change the volume
+Kéo để dời · xe chạy thì 10 giây sau tự về Theo Xe|Drag to move · while driving it returns to Follow Car after 10 s
+Kênh Tom theo dõi|Shows you follow
+Kênh tin tức|News channels
+Kẹt xe|Traffic jam
+La bàn|Compass
+Làm đường|Roadworks
+Lái Đêm|Night Drive
+Lên đường dẫn|Take the ramp
+Lưu Chỗ Đang Đứng|Save Where I Am
+Lưu Workspace|Save Workspace
+Lưu ý|Advice
+Lễ Phật Đản|Vesak
+Lịch Google|Google Calendar
+Lời từ LRCLIB · tự cuộn theo bài|Lyrics from LRCLIB · scrolls with the song
+Miền quê|Countryside
+Muốn chỉ bỏ qua chuyến này thì bấm ⊘ thay vì xoá.|To just skip this trip, tap ⊘ instead of deleting.
+Màn Hình Gọn|Compact Screen
+Mình sắp tới rồi|Almost there
+Mạng chậm — không tìm được|Slow network — nothing found
+Mạng chậm — không đọc được link|Slow network — could not read the link
+Mạng chậm — đang thử lại…|Slow network — trying again…
+Mất mạng — đang hiện kết quả lần trước|No network — showing the last results
+Mở máy để nối OBD|Start the car to connect OBD
+Mở đài …|Play station …
+NHẬT KÝ CHUYẾN ĐI|TRIP LOG
+NHẮC NGHỈ CHÂN|REST REMINDER
+Ngoại ô|Suburbs
+Ngày nghỉ|Holiday
+Ngập nước|Flooding
+Nhà vệ sinh công cộng|Public toilets
+Nhạc Xưa|Oldies
+Nhạc tự nhỏ lại trong lúc nghe · "tít" nhẹ khi bắt đầu|Music dips while listening · a soft beep when it starts
+Nhập làn|Merge
+Nhật ký đang tắt.|The log is off.
+Nhỏ lại 10%|10% quieter
+To lên 10%|10% louder
+Nhỏ tiếng|Quieter
+Năm sau|Next year
+Năm trước|Previous year
+OBD-II · đã nối|OBD-II · connected
+OK, cảm ơn|OK, thanks
+PHÍA TRƯỚC TRÊN ĐƯỜNG ĐANG CHẠY|AHEAD ON THIS ROAD
+Phải Lớn|Right Large
+Trái Lớn|Left Large
+Phụ nữ Việt Nam|Vietnamese Women's Day
+Quay đầu|Make a U-turn
+Quẹo gắt qua phải|Sharp right
+Quẹo gắt qua trái|Sharp left
+Quẹo nhẹ qua phải|Slight right
+Quẹo nhẹ qua trái|Slight left
+Quẹo phải|Turn right
+Quẹo trái|Turn left
+Quốc Khánh|National Day
+Quốc tế Lao động|International Workers' Day
+Quốc tế Phụ nữ|International Women's Day
+Ra khỏi bùng binh|Exit the roundabout
+Radio qua mạng|Internet radio
+Radio qua mạng · ~30–60 MB/giờ|Internet radio · ~30–60 MB/hour
+Rằm Tháng Giêng|First Full Moon Festival
+School Zone · giờ học|School Zone · school hours
+Sắp Xếp Gọn|Tidy Up
+Sửa Tên|Rename
+THÊM|ADD
+THÊM ĐIỂM DỪNG|ADD A STOP
+Tai nghe / âm thanh xe|Headset / car audio
+Tai nạn|Crash
+Theo Dõi|Follow
+Theo dõi và hành động|Watch and Act
+Theo hướng xe: hướng chạy luôn ở phía trên, như Google Maps · nút la bàn cũng đổi được|Heading up: the direction of travel stays at the top, like Google Maps · the compass button also switches it
+Thiết bị Bluetooth|Bluetooth device
+Thiết bị USB|USB device
+Thâu Radio|Record Radio
+Thâu đài|Record station
+Thêm Chặng|Add Stop
+Thêm Giao Diện|More Themes
+Thêm Từ Danh Sách|Add From List
+Thêm từ danh sách|Add from list
+Thêm bài bên Tom’s Jukebox|Add songs in Tom's Jukebox
+Thêm nhạc trong Tom's Jukebox|Add music in Tom's Jukebox
+Thôi|Cancel
+Thư viện Tom’s Jukebox|Tom's Jukebox library
+Tom's Car đã tự mở lại. Bấm Gửi Báo Lỗi để gửi lý do cho Tom's Technology Solutions (không kèm dữ liệu riêng).|Tom's Car reopened by itself. Tap Send Bug Report to send the reason to Tom's Technology Solutions (no personal data included).
+Trên DeX: mở Cài đặt → Samsung DeX → DeX Labs → bật "Buộc app thay đổi kích thước"|On DeX: open Settings → Samsung DeX → DeX Labs → turn on "Force apps to resize"
+Trăng hạ huyền|Last quarter
+Trăng lưỡi liềm|Crescent
+Trăng non|New moon
+Trăng thượng huyền|First quarter
+Trăng tròn|Full moon
+Tên Workspace|Workspace name
+Tên chuyến|Trip name
+Tên mới|New name
+Tìm app|Find app
+Tìm app trong máy (vd: spo)|Find an app on the phone (e.g. spo)
+Tìm trạm xăng gần nhất|Find the nearest fuel station
+Tạm dừng vì có cuộc gọi|Paused for a call
+Tạo Chuyến|Create Trip
+Tạo Workspace|Create Workspace
+Tập đã tải tự xoá sau 3 ngày · ⏮ lùi 15 giây · ⏭ tới 30 giây|Downloaded episodes are deleted after 3 days · ⏮ back 15 s · ⏭ forward 30 s
+Tắt ghi nhật ký|Turn off the log
+Tắt nhạc|Stop music
+Tết Dương Lịch|New Year's Day
+Tết Nguyên Đán · Mùng 1|Lunar New Year · Day 1
+Tết · Mùng 2|Tết · Day 2
+Tết · Mùng 3|Tết · Day 3
+Tết Đoan Ngọ|Double Fifth Festival
+Tối gọi lại nhé|I'll call you tonight
+Tự chuyển đang tắt (Cài Đặt → Chung) — bấm Vào Ngay|Auto-switch is off (Settings → General) — tap Go Now
+Tự vào Hành Trình sau 4 giây — không cần bấm|Goes to Journey after 4 s — no need to tap
+Vào Hành Trình|Go to Journey
+Ví dụ lệnh (bấm thử được):|Example commands (tap to try):
+Vô ACT: qua xe cứu thương/cảnh sát đang đậu chớp đèn phải chạy 40 km/h.|Entering ACT: pass stopped emergency vehicles with flashing lights at 40 km/h.
+Vô New South Wales: qua xe cứu thương/cảnh sát đang đậu chớp đèn phải chạy 40 km/h. Camera bắt dùng điện thoại khi lái.|Entering New South Wales: pass stopped emergency vehicles with flashing lights at 40 km/h. Cameras catch phone use while driving.
+Vô Northern Territory: đường dài ít trạm xăng — đổ đầy trước khi đi.|Entering the Northern Territory: long roads with few fuel stops — fill up before you go.
+Vô Queensland: QLD không đổi giờ mùa hè. Qua xe cứu thương/cảnh sát đang đậu chớp đèn phải chạy chậm lại.|Entering Queensland: QLD has no daylight saving. Slow down past stopped emergency vehicles with flashing lights.
+Vô South Australia: giờ SA chậm hơn VIC 30 phút. Qua xe cứu thương/cảnh sát đang đậu chớp đèn chạy 25 km/h. Có trạm kiểm dịch trái cây tươi.|Entering South Australia: SA time is 30 min behind VIC. Pass stopped emergency vehicles with flashing lights at 25 km/h. There is a fruit fly checkpoint.
+Vô Tasmania: có kiểm dịch trái cây/rau tươi.|Entering Tasmania: fresh fruit and vegetables are checked.
+Vô Victoria: qua xe cứu thương/cảnh sát đang đậu chớp đèn phải chạy 40 km/h.|Entering Victoria: pass stopped emergency vehicles with flashing lights at 40 km/h.
+Vô Western Australia: có trạm kiểm dịch, không mang trái cây/rau tươi. Giờ WA khác nhiều.|Entering Western Australia: there is a quarantine checkpoint, no fresh fruit or vegetables. WA time is very different.
+Vô SA · −30 ph|Into SA · −30 min
+Vô VIC · +30 ph|Into VIC · +30 min
+Vùng trường học, chạy 40 cây số giờ|School zone, 40 kilometres an hour
+Vùng:|Area:
+Vật cản / nguy hiểm|Hazard on the road
+Xe tôi ở đâu?|Where is my car?
+Xe đang chạy — đậu xe rồi mới tạo chuyến mới|Driving — park before creating a new trip
+Xe đang chạy: ẩn nội dung tin nhắn|Driving: message text hidden
+Xem trước băng chỉ đường|Direction banner preview
+Xoá Hẳn|Delete Forever
+Xoá Hết|Delete All
+Xoá Workspace|Delete Workspace
+Xoá chuyến này|Delete this trip
+Xoá chặng|Delete stop
+Xoá thật?|Really delete?
+Xuất phát|Start
+XUẤT PHÁT|START
+Ông Táo về trời|Kitchen Gods' Day
+— (không xoá)|— (not deleted)
+← Chỗ Đã Lưu|← Saved Places
+↩ Trả Lời|↩ Reply
+↺ Đặt lại|↺ Reset
+▶ Phát Hết|▶ Play All
+◀ Màn Hình Gọn|◀ Compact Screen
+★ Đang Theo Dõi|★ Following
+☆ Theo Dõi|☆ Follow
+⭐ Theo Dõi|⭐ Follow
+⚡ Đang sạc|⚡ Charging
+✓ Bản đồ offline đã tải|✓ Offline map downloaded
+✓ Đã thêm|✓ Added
+✓ đã có|✓ already added
+✓ đã ghé|✓ visited
+⤮ Trộn Tất Cả|⤮ Shuffle All
+⬇ Tải Tất Cả|⬇ Download All
+⬇ Tải bản đồ offline|⬇ Download offline map
+🅿 Chỗ Đậu Xe|🅿 Parking Spot
+🅿 Đậu Xe Ở Đây|🅿 Park Here
+🏠 Đặt Nhà / Chỗ Làm|🏠 Set Home / Work
+🏫 Vùng trường học · 40 km/g|🏫 School zone · 40 km/h
+👁 Xem trước — chạm bất kỳ chỗ nào để về Cài Đặt|👁 Preview — tap anywhere to go back to Settings
+📒 Nhật Ký Chuyến Đi|📒 Trip Log
+📷 Camera tốc độ phía trước|📷 Speed camera ahead
+🔊 Đọc|🔊 Read
+🔥 Cấm Đốt Lửa|🔥 Total Fire Ban
+🕘 TÌM GẦN ĐÂY|🕘 RECENT SEARCHES
+🕘 Xoá Lịch Sử Tìm|🕘 Clear Search History
+＋ Từ Danh Sách|＋ From List
+Đang tìm đường mới…|Finding a new route…
+Đang tìm đường mới|Recalculating
+Đã tới nơi|You have arrived
+Đã dừng chỉ đường|Navigation stopped
+Dạ, đã đổi đường|Route changed
+Chặn đường|Road closed
+Xe chết máy|Broken-down vehicle
+Sự kiện|Event
+Bão|Storm
+Sự cố|Incident
+Khẩn cấp|Emergency
+camera tốc độ|speed camera
+Đang chờ lần hỏi đầu…|Waiting for the first check…
+Khóa bị từ chối|Key refused
+● Đang chạy thử|● Demo running
 `;
   const D = {}; RAW.split('\n').forEach((l) => { const i = l.indexOf('|'); if (i > 0) D[l.slice(0, i)] = l.slice(i + 1); });
   const PRE = [
     ['Dạ, đang chỉ đường tới ', 'OK, directions to '], ['Dạ, đang gọi ', 'OK, calling '], ['Dạ, đang mở ', 'OK, opening '], ['Dạ, đang tìm ', 'OK, searching for '], ['Dạ, mình không tìm thấy ', "Sorry, I couldn't find "], ['Dạ, xe đậu ở ', 'Your car is parked at '], ['Dạ, còn ', 'OK, '], ['Đã lưu Nhà: ', 'Home saved: '], ['Đã lưu Chỗ Làm: ', 'Work saved: '], ['Đã lưu: ', 'Saved: '], ['Đang lưu: ', 'Saved: '], ['Đã thêm điểm dừng: ', 'Stop added: '], ['Đã thêm vào chặng ghé: ', 'Added to stops: '], ['Đã thêm ', 'Added '],
-    ['Đã nối · ', 'Connected · '], ['🏁 Đã tới ', '🏁 Arrived at '], ['Đang tìm trong ', 'Searching within '], ['Trong ', 'Within '], ['Đang tìm ', 'Searching for '], ['Tới ', 'To '], ['Hẹn ', 'Appt '], ['Gió ', 'Wind '], ['Mưa ', 'Rain '],
+    ['Đã nối · ', 'Connected · '], ['🏁 Đã tới ', '🏁 Arrived at '], ['Đang tìm trong ', 'Searching within '], ['Đang tìm ', 'Searching for '], ['Tới ', 'To '], ['Hẹn ', 'Appt '], ['Gió ', 'Wind '], ['Mưa ', 'Rain '],
     ['Mọc ', 'Rise '], ['Lặn ', 'Set '], ['Kiểu bản đồ: ', 'Map style: '], ['Đã chuyển sang ', 'Switched to '], ['Xe đậu ở ', 'Parked at '], ['Đang nối ', 'Connecting '], ['Nguồn: ', 'Source: '], ['Vùng hiện tại: ', 'Current region: '], ['Đã gửi qua ', 'Sent via '],
-    ['Bắt Đầu · tới ', 'Start · to '], ['Chặng này: ', 'This leg: '], ['Hôm nay: ', 'Today: '], ['Đồng hồ ', 'Clock '], ['Điện thoại ', 'Phone '], ['Tốc độ ', 'Speed '], ['Thành phố ', 'City '], ['ÂL ', 'Lunar '], ['Âm lịch ', 'Lunar ']
+    ['Bắt Đầu · tới ', 'Start · to '], ['Chặng này: ', 'This leg: '], ['Chuyến này: ', 'This trip: '], ['Còn 10 phút là hết giờ đậu xe ', 'Parking time runs out in 10 min '], ['Có đường nhanh hơn ', 'Faster route '], ['Cảm giác ', 'Feels like '], ['Cảnh báo ', 'Warning '], ['Giờ này Tom hay đi ', 'Around now you often go to '], ['Hình như bạn đang chạy chuyến ', 'Looks like you are on the trip '], ['Khóa bị từ chối (', 'Key refused ('], ['Không tìm thấy "', 'Not found: "'], ['Mình nghe là "', 'I heard "'], ['Phía trước ', 'Ahead '], ['Sẽ nhắc trước 10 phút khi hết giờ ', 'Will remind you 10 min before time runs out '], ['Tom đang trên đường tới ', 'Tom is on the way to '], ['Trạm xăng gần nhất cách ', 'Nearest fuel station: '], ['Tải khoảng ', 'Download about '], ['VicTraffic trả lỗi ', 'VicTraffic error '], ['Vào vùng mới · ', 'New area · '], ['Tới bùng binh, ', 'At the roundabout, '], ['⏰ Nhắc lúc ', '⏰ Reminder at '], ['⏺ Đang thâu · ', '⏺ Recording · '], ['⚠ Có đoạn thu phí: ', '⚠ Toll road: '], ['Đường này có đoạn thu phí: ', 'This route has tolls: '], ['Quẹo trái vô ', 'Turn left onto '], ['Quẹo phải vô ', 'Turn right onto '], ['Đi thẳng vô ', 'Continue onto '], ['Chuyến đi Tom\'s Car ', 'Tom\'s Car trip '], ['Góp Ý Tom\'s Car ', 'Tom\'s Car feedback '], ['Tìm: "', 'Search: "'], ['Nghỉ sau ', 'Rest in '], ['Tốc độ ', 'Speed '], ['Chặng đi: ', 'Outbound leg: '], ['Chặng về: ', 'Return leg: '], ['Hôm nay: ', 'Today: '], ['Đồng hồ ', 'Clock '], ['Điện thoại ', 'Phone '], ['Tốc độ ', 'Speed '], ['Thành phố ', 'City '], ['ÂL ', 'Lunar '], ['Âm lịch ', 'Lunar ']
   ].sort((a, b) => b[0].length - a[0].length);
   const RX = [
-    [/^(\d+) phút$/, '$1 min'], [/^(\d+) ph$/, '$1 min'], [/(\d+) giờ (\d+) ph/g, '$1 h $2 min'], [/(\d+) giờ\b/g, '$1 h'], [/(\d+) ph\b/g, '$1 min'], [/(\d+) phút\b/g, '$1 min'],
+    [/^(\d+) phút$/, '$1 min'], [/^(\d+) ph$/, '$1 min'], [/(\d+) phút nữa/g, '$1 min'], [/(\d+) phút trước/g, '$1 min ago'], [/(\d+) giờ trước/g, '$1 h ago'], [/(\d+) ngày trước/g, '$1 days ago'], [/(\d+) phút/g, '$1 min'], [/(\d+) giờ (\d+) ph(?![a-zà-ỹ])/g, '$1 h $2 min'], [/(\d+) giờ SA/g, '$1 SA time'], [/(\d+) giờ VIC/g, '$1 VIC time'], [/(\d+) giờ(?![a-zà-ỹ])/g, '$1 h'], [/(\d+) ph(?![a-zà-ỹ])/g, '$1 min'],
+    [/^Nghỉ chân sau (.+)$/, 'Rest break in $1'], [/\b(\d+)g(\d\d)\b/g, '$1h$2'], [/^Tải 1 lần \(khoảng (\d+) MB\) qua Wi-Fi rồi chạy offline$/, 'Download once (about $1 MB) over Wi-Fi, then it works offline'], [/(\d+) câu\b/g, '$1 replies'], [/^(\d+) bài$/, '$1 songs'], [/^(\d+) sự cố gần đây \((\d+) toàn VIC\)$/, '$1 incidents nearby ($2 across VIC)'], [/^cập nhật (.+)$/, 'updated $1'], [/^(\d+) mét có (.+)$/, (m, a, b) => a + ' m: ' + tr(b)], [/^(\d+) mét$/, '$1 m'], [/^Khóa (.+)…(.+)$/, 'Key $1…$2'], [/^Lần trước (.+)$/, 'Last time $1'], [/^Đang tải… (\d+)%$/, 'Downloading… $1%'], [/^Đã tải · (\d+) MB$/, 'Downloaded · $1 MB'], [/^(\d+) kết quả$/, '$1 results'], [/^Gọi đi · (.+)$/, 'Outgoing · $1'], [/^Gọi đến · (.+)$/, 'Incoming · $1'], [/^Hôm qua (\d+:\d+)$/, 'Yesterday $1'], [/^Âm lượng nhạc (\d+)%$/, 'Music volume $1%'], [/\bcòn (\d+)g(\d+)/g, '$1h$2 left'], [/\bcòn (\d+) km/g, '$1 km left'], [/dự kiến (\d+:\d+)/g, 'due $1'], [/, giới hạn (\d+)/g, ', limit $1'],
+    [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ 'Chủ Nhật': 'Sunday', 'Thứ Hai': 'Monday', 'Thứ Ba': 'Tuesday', 'Thứ Tư': 'Wednesday', 'Thứ Năm': 'Thursday', 'Thứ Sáu': 'Friday', 'Thứ Bảy': 'Saturday' })[w] + ', ' + d + ' ' + ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] + ' ' + y],
+    [/^Tháng (\d+)$/, (m, mo) => ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] || m],
+    [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, 'Lunar: day $1, month $2, year $3'], [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, 'Lunar: months $1 – $2, year $3'],
     [/km\/g/g, 'km/h'], [/^Chúa Nhật$/, 'Sunday'], [/^Thứ Hai$/, 'Monday'], [/^Thứ Ba$/, 'Tuesday'], [/^Thứ Tư$/, 'Wednesday'], [/^Thứ Năm$/, 'Thursday'], [/^Thứ Sáu$/, 'Friday'], [/^Thứ Bảy$/, 'Saturday'],
     [/\bCN\b/g, 'Sun'], [/\bT2\b/g, 'Mon'], [/\bT3\b/g, 'Tue'], [/\bT4\b/g, 'Wed'], [/\bT5\b/g, 'Thu'], [/\bT6\b/g, 'Fri'], [/\bT7\b/g, 'Sat'], [/\bTh (\d)\b/g, (m, d) => ['', '', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][+d]],
     [/^Hôm nay\b/, 'Today'], [/mưa (\d+)%/g, 'rain $1%'], [/gió (\d+)/g, 'wind $1']
@@ -617,6 +1236,8 @@ Phóng to theo màn hình DeX|Fit to the DeX screen
     if (D[core] != null) out = D[core];
     if (out == null) { const sm = core.match(/^([^A-Za-zÀ-ỹ0-9"(]+)(.+)$/); if (sm && D[sm[2]] != null) out = sm[1] + D[sm[2]]; }
     if (out == null && core.indexOf(' · ') > 0) out = core.split(' · ').map((p) => tr(p)).join(' · ');
+    if (out == null && core.indexOf(' — ') > 0) out = core.split(' — ').map((p) => tr(p)).join(' — ');
+    if (out == null && core.indexOf(', ') > 0 && core.split(', ').every((p) => D[p] != null)) out = core.split(', ').map((p) => D[p]).join(', ');
     if (out == null) for (const [a, b] of PRE) if (core.indexOf(a) === 0) { out = b + tr(core.slice(a.length)); break; }
     if (out == null) { out = core; RX.forEach(([r, w]) => { out = out.replace(r, w); }); }
     const res = m[1] + out + m[3]; if (cache.size > 4000) cache.clear(); cache.set(s, res); return res;
