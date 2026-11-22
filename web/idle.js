@@ -66,7 +66,10 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const big = (d, sz, extra) => d.place ? '<div class="pl sh" style="font-size:' + sz + 'px;' + (extra || '') + '">' + esc(d.place) + '</div>' : '';
 
-  const S = {};
+  // 0.9.17 (#168): Catholic calendar line under every clock style (can be turned off in Settings)
+  const cathPill = (d) => d.cath ? '<div style="position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;pointer-events:none"><span style="display:inline-flex;align-items:center;gap:10px;max-width:1100px;padding:7px 18px;border-radius:20px;background:rgba(0,0,0,.42);color:#F4EFE6;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)"><i style="width:14px;height:14px;border-radius:7px;flex-shrink:0;background:' + d.cath.color + ';box-shadow:0 0 0 2px rgba(255,255,255,.35)"></i>✝ ' + esc(d.cath.line) + '</span></div>' : '';
+  window.__TCIdleEsc = esc; window.__TCIdleIc = ic;
+  const S = window.__TCIdleS = {};
   S.htc = (d, f) => '<div style="position:absolute;left:0;right:0;top:70px;display:flex;justify-content:center;gap:28px"><div class="flip">' + dgs(d.H, f.h, f.pH) + '</div><div class="flip">' + dgs(d.M, f.m, f.pM) + '</div></div>' +
     '<div style="position:absolute;left:0;right:0;top:320px;text-align:center">' + big(d, 64) + '</div>' +
     '<div class="sh" style="position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;align-items:center;gap:22px">' + ic(d.code, 84) + '<span style="font-size:88px;font-weight:200;line-height:1">' + esc(d.temp) + '</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:26px;font-weight:700">' + esc(d.desc) + '</span><span style="font-size:18px;opacity:.9">' + esc(d.hilo) + (d.rainP ? ' · ' + esc(d.rainP) : '') + '</span></div><span style="width:2px;height:70px;background:rgba(255,255,255,.35)"></span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:26px;font-weight:700">' + esc(d.date) + '</span><span style="font-size:18px;opacity:.9">' + esc(d.sub) + '</span></div></div>' +
@@ -106,7 +109,7 @@
     '<div class="sh" style="position:absolute;left:100px;top:60px">' + big(d, 58, 'font-weight:300;letter-spacing:3px;text-transform:uppercase') + '</div>' +
     '<div class="sh" style="position:absolute;left:92px;top:150px;font-weight:100;font-size:340px;line-height:.85;letter-spacing:-6px;font-variant-numeric:tabular-nums;transform:scaleY(1.12);transform-origin:left top">' + d.H + ':' + d.M + '</div>' +
     '<div class="sh" style="position:absolute;left:100px;top:575px;display:flex;gap:26px;align-items:center;font-size:24px;font-weight:300;letter-spacing:1px"><span style="font-weight:700">' + esc(d.date.toUpperCase()) + '</span><span style="width:40px;height:2px;background:#fff;opacity:.6"></span><span>' + esc(d.desc) + ' ' + esc(d.temp) + '</span>' + (d.sub ? '<span style="opacity:.8">' + esc(d.sub) + '</span>' : '') + '</div>';
-  const OWN_BG = { flap: '#05070a', minimal: '#000', ios: 'radial-gradient(ellipse at 50% 30%,#4b5a6a,#1c232b 75%)', xiaomi: 'linear-gradient(160deg,#0d1b2a,#13293f 60%,#1d3a52)' };
+  const OWN_BG = window.__TCIdleBG = { flap: '#05070a', minimal: '#000', ios: 'radial-gradient(ellipse at 50% 30%,#4b5a6a,#1c232b 75%)', xiaomi: 'linear-gradient(160deg,#0d1b2a,#13293f 60%,#1d3a52)' };
 
   // ---- 0.9.11 (#96 #97 #103): the idle screen lives in its own full-screen layer outside the app's page,
   // so the app's once-a-second redraw can never wipe it; it is drawn once and only changed parts update. ----
@@ -117,7 +120,7 @@
     box.style.transform = 'translate(' + Math.round((W - 1280 * sc) / 2 + sh[0]) + 'px,' + Math.round((H - 720 * sc) / 2 + sh[1]) + 'px) scale(' + sc + ')'; };
   const mkLayer = () => {
     if (layer) return;
-    if (!styleEl) { styleEl = document.createElement('style'); styleEl.textContent = CSS + '#tcidleL{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0B1A2A;cursor:pointer;animation:tcidlein .4s ease-out}@keyframes tcidlein{from{opacity:0}to{opacity:1}}#tcidleL .bx{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform 3s ease-in-out}#tcidleL .tap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:14px Overpass,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);animation:tctap 6s forwards}@keyframes tctap{0%,70%{opacity:.8}100%{opacity:0}}'; document.head.appendChild(styleEl); }
+    if (!styleEl) { styleEl = document.createElement('style'); styleEl.textContent = CSS + '#tcidleL{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0B1A2A;cursor:pointer;animation:tcidlein .4s ease-out}@keyframes tcidlein{from{opacity:0}to{opacity:1}}#tcidleL .bx{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform 3s ease-in-out}#tcidleL .tap{position:absolute;left:50%;top:12px;transform:translateX(-50%);font:14px Overpass,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);animation:tctap 6s forwards}@keyframes tctap{0%,70%{opacity:.8}100%{opacity:0}}'; document.head.appendChild(styleEl); }
     layer = document.createElement('div'); layer.id = 'tcidleL'; layer.setAttribute('role', 'button'); layer.setAttribute('aria-label', window.TC_LANG === 'en' ? 'Close the idle screen' : 'Đóng màn hình chờ');
     canv = document.createElement('canvas'); canv.id = 'idlesky'; canv.setAttribute('aria-hidden', 'true'); canv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
     dim = document.createElement('div'); dim.style.cssText = 'position:absolute;inset:0;pointer-events:none';
@@ -137,7 +140,7 @@
     [].forEach.call(row.children, (t, i) => { const c = seg[i] || ' '; if (t.textContent !== c.trim()) { t.textContent = c === ' ' ? '' : c; t.className = 't ' + (c === ' ' ? 'e' : 'w'); } });
   };
   window.TCIdle = {
-    styles: ['htc', 'mini', 'flap', 'analog', 'minimal', 'ios', 'xiaomi', 'samsung', 'sony'],
+    styles: ['htc', 'mini', 'flap', 'analog', 'minimal', 'ios', 'xiaomi', 'samsung', 'sony', 'bloc', 'nixie', 'word', 'dash', 'lcd', 'sky', 'tet', 'abo', 'flag', 'jerseym', 'jerseyw'],
     paint(d) {
       const shiftWas = cur ? cur.shift : null; cur = d; mkLayer();
       if (shiftWas !== d.shift) fitBox();
@@ -150,12 +153,12 @@
       const pw = layer.querySelector('.phw'); const phHtml = photo ? '<div class="ph" style="background-image:url(\'' + photo.replace(/'/g, '%27') + '\')"></div><div class="phd"></div>' : '';
       if (pw.getAttribute('data-u') !== photo) { pw.innerHTML = phHtml; pw.setAttribute('data-u', photo); }
       // redraw only when something on screen changes (minute, weather, place…), never every second
-      const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.days.map((x) => x.n + x.hi + x.lo).join(','), d.night, d.batt, d.hilo, d.sunL].join('|');
+      const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.cath ? d.cath.line : '', d.tet ? d.tet.days : '', d.var || '', d.days.map((x) => x.n + x.hi + x.lo).join(','), d.night, d.batt, d.hilo, d.sunL].join('|');
       if (sig === last && box.firstChild) return;
       const f = { h: false, m: false, pH: prevH, pM: prevM };
       if (prevM && prevM !== d.M && last.split('|')[0] === st) { f.m = true; f.h = prevH !== d.H; }
       last = sig; prevH = d.H; prevM = d.M;
-      box.innerHTML = S[st](d, f);
+      box.innerHTML = S[st](d, f) + cathPill(d);
       clearInterval(flapT); flapOff = 0; if (st === 'flap' && flapPlace.length > flapN - 1) flapT = setInterval(flapTick, 900);
     },
     hide() { if (!layer) return; clearInterval(flapT); layer.remove(); layer = box = canv = dim = edge = null; cur = null; last = ''; prevH = prevM = ''; },

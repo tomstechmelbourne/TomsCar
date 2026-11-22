@@ -1529,6 +1529,15 @@ const easterSun = (y) => { const a = y % 19, b = INT(y / 100), c = y % 100, d = 
 const nthDow = (y, m, dow, n) => { const d1 = new Date(y, m, 1); return new Date(y, m, 1 + ((dow - d1.getDay() + 7) % 7) + (n - 1) * 7); };
 const ymd = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 const HOLI = {};
+// 0.9.17 (#168): days to the next Tết (negative = days after Mùng 1, within the 2 weeks after), and the year's name
+const TETC = {};
+function tetInfo(d) {
+  const key = ymd(d); if (TETC[key] !== undefined) return TETC[key];
+  let res = null;
+  for (let i = -15; i <= 400; i++) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 12); const l = solar2lunar(x.getDate(), x.getMonth() + 1, x.getFullYear());
+    if (l && l[0] === 1 && l[1] === 1 && !l[3]) { if (i >= -14) { const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'], CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi']; res = { days: i, year: CAN[l[2] % 10] + ' ' + CHI[l[2] % 12] }; break; } } }
+  for (const k in TETC) delete TETC[k]; TETC[key] = res; return res;
+}
 function holidaysOf(y) {
   if (HOLI[y]) return HOLI[y];
   const H = {}; const add = (d, name, kind, off) => { const k = ymd(d); (H[k] = H[k] || []).push({ name, kind, off: !!off }); };
@@ -1885,7 +1894,7 @@ class Component extends DCLogic {
         Object.assign(stt('Chạy thử tại nhà', 'Giả lập xe chạy theo tuyến có sẵn (Deanside → M80) để coi chỉ làn, cảnh báo, giọng đọc', false, '', '', (window.NAV && window.NAV.demoOn && window.NAV.demoOn()) ? 'Dừng' : 'Chạy Thử', () => self.demoDrive()), { hasAct: true, stL: (window.NAV && window.NAV.demoOn && window.NAV.demoOn()) ? '● Đang chạy thử' : '', stC: '#7BD88F' })] },
       cho: { label: 'Màn Hình Chờ', icon: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', desc: 'Kiểu đồng hồ, âm lịch, lịch Công giáo, Tết, giờ VN', rows: [
         tg('idleOn', 'Màn hình chờ', 'Khi đậu xe và lâu không đụng màn hình'),
-        ch('idleLayout', 'Kiểu đồng hồ màn hình chờ', 'HTC là kiểu gợi ý', [['htc', 'HTC lật số'], ['mini', 'Lật số mini + 5 ngày'], ['flap', 'Bảng sân bay'], ['analog', 'Kim mặt kính'], ['minimal', 'Số lớn tối giản'], ['ios', 'iOS 6'], ['xiaomi', 'Xiaomi'], ['samsung', 'Samsung'], ['sony', 'Sony']]),
+        ch('idleLayout', 'Kiểu đồng hồ màn hình chờ', 'HTC là kiểu gợi ý', [['htc', 'HTC lật số'], ['mini', 'Lật số mini + 5 ngày'], ['flap', 'Bảng sân bay'], ['analog', 'Kim mặt kính'], ['minimal', 'Số lớn tối giản'], ['ios', 'iOS 6'], ['xiaomi', 'Xiaomi'], ['samsung', 'Samsung'], ['sony', 'Sony'], ['bloc', 'Lịch bloc'], ['nixie', 'Đèn Nixie'], ['word', 'Đồng hồ chữ'], ['dash', 'Táp-lô xe'], ['lcd', 'LCD xe cổ'], ['sky', 'Bầu trời theo giờ'], ['tet', 'Tết miền Nam'], ['abo', 'Thổ dân Úc'], ['flag', 'Cờ Úc'], ['jerseym', 'Áo vàng (nam)'], ['jerseyw', 'Áo vàng (nữ)']]),
         ch('idleMin', 'Hiện màn hình chờ sau', 'Không bao giờ hiện khi đang chỉ đường hoặc xe đang chạy', [[0, 'Tắt'], [1, '1 phút'], [3, '3 phút'], [5, '5 phút'], [10, '10 phút']]),
         tg('tetAuto', 'Tự đổi sang kiểu Tết', 'Khoảng 2 tuần trước và sau Tết: màn hình chờ dùng kiểu Tết miền Nam'),
         tg('clkLunar', 'Ngày âm lịch', 'Hiện ngày âm lịch, Rằm, mùng 1, Tết — cả tiếng Việt lẫn tiếng Anh'),
@@ -2935,6 +2944,17 @@ class Component extends DCLogic {
         appt: C.idleAppt !== false && AP && apMin > -15 && apMin < 600 ? p2(new Date(AP.start).getHours()) + ':' + p2(new Date(AP.start).getMinutes()) + ' · ' + (AP.title || '') : '',
         days: dDays, batt: LV.batt != null ? (EN ? 'Battery ' : 'Pin ') + LV.batt + '%' : '' };
       Object.assign(idata, { shift, bgOp: C.idleWxBg === false ? 0 : 1, dark: tod === 'night' ? 0.2 : 0.02, edge: C.idleEdge === true });
+      // 0.9.17 (#168): data for the new clock styles, the Catholic calendar line and the Tết countdown
+      const MONF = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+      const hol = (holidaysOf(d.getFullYear())[ymd(d)] || []).map((h) => h.name)[0] || '';
+      const tetI = tetInfo(d), lunArr = lun || null;
+      const CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'], CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+      const lyName = lunArr ? CAN[lunArr[2] % 10] + ' ' + CHI[lunArr[2] % 12] : '';
+      Object.assign(idata, { day: d.getDate(), mon: d.getMonth(), dow: d.getDay(), dowFull: DOWF[d.getDay()], monYear: MONF[d.getMonth()] + ' · ' + d.getFullYear(), holiday: hol,
+        lunarFull: lunArr ? (EN ? 'day ' + lunArr[0] + ', month ' + lunArr[1] + ' · ' + lyName : lunArr[0] + ' tháng ' + lunArr[1] + ' · ' + lyName) : '', lunarShort: lunArr ? (EN ? 'Lunar ' : 'ÂL ') + lunArr[0] + '/' + lunArr[1] : '',
+        riseMin: sunT ? new Date(sunT.rise).getHours() * 60 + new Date(sunT.rise).getMinutes() : null, setMin: sunT ? new Date(sunT.set).getHours() * 60 + new Date(sunT.set).getMinutes() : null,
+        cath: C.cathOn !== false && window.TCCath ? window.TCCath.day(d, EN ? 'en' : 'vi') : null, tet: tetI });
+      if (C.tetAuto !== false && tetI && Math.abs(tetI.days) <= 14) idata.style = 'tet';
       window.__idleClose = () => self.setState({ clkBig: false, idleOn: false, last: Date.now(), parkedAt: S.now });
       try { window.TCIdle.paint(idata); } catch (e) { console.log('idle ' + e); }
     } else if (window.TCIdle && window.TCIdle.isOn()) window.TCIdle.hide();
