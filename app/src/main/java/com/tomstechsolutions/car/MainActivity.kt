@@ -224,6 +224,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         jukebox.start()
         MediaListener.onNew = { o -> main.post { js("tcNewMsg", o.toString()) } }
         Music.init(this) { fn, j -> js(fn, j) }   // 0.9.15 (#138): music built into Tom's Car
+        Piper.init(this) { if (ready) push() }   // 0.9.17 (#171): optional Piper English voice
     }
 
     @Deprecated("file chooser result")
@@ -384,7 +385,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.16")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.17")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -482,6 +483,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         val l = location
         if (::vol.isInitialized) { o.put("vol", vol.percent); o.put("volAt", vol.changedAt) }
         o.put("device", Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE)
+        try { o.put("piper", Piper.state()) } catch (_: Exception) {}
         val age = SystemClock.elapsedRealtime() - locAt
         val fresh = l != null && age < 15000
         val ob = obd
@@ -922,6 +924,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                     "cal" -> bg.execute { val j = monthAppts(arg); main.post { js("tcCal", JSONObject().put("key", try { JSONObject(arg).optString("key") } catch (_: Exception) { "" }).put("ev", j).toString()) } }
                     "media" -> mediaAction(arg)
                     "mus" -> { Music.cmd(arg); main.postDelayed({ if (ready) push() }, 800) }
+                    "piper" -> { Piper.cmd(arg); main.postDelayed({ if (ready) push() }, 300) }
                     "launch" -> { Launcher.workspace(this@MainActivity, arg); Bubble.askOnce(this@MainActivity) }
                     "bubble" -> { Bubble.enabled = arg != "off"; if (!Bubble.enabled) Bubble.hide() }
                     // 0.9.13: share a trip recording as a file (Gmail, Drive…) and read the clipboard for the HERE key
@@ -951,7 +954,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                     "voice" -> when {
                         arg == "start" -> voice.listen(); arg == "stop" -> voice.cancel()
                         arg == "installvi" -> voice.installVi(); arg == "report" -> voice.report()
-                        arg == "test" -> voice.say("Dạ, em là trợ lý Tom's Car. Anh cần gì cứ nói nha.")
+                        arg == "test" -> voice.say(if (voice.slang == "en") "In 500 metres, keep left, then take the exit to Sunshine." else "Dạ, em là trợ lý Tom's Car. Anh cần gì cứ nói nha.")
                         arg.startsWith("cfg:") -> try { voice.config(JSONObject(arg.removePrefix("cfg:"))) } catch (_: Exception) {}
                         else -> {}
                     }

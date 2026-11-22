@@ -19,7 +19,7 @@
   };
   // 0.9.15 (#145): "Quẹo trái vô§Taylors Road" — the part before § is the Southern voice (clips or Vietnamese TTS),
   // the road name after it is read by an English voice (Australian names read badly in Vietnamese)
-  const stepSay = (st) => { if (EN()) return st.text; if (st.road && st.pre) return st.pre + '§' + st.road; return (NAV.cfg && NAV.cfg.clip && st.plain) ? st.plain : st.text; };
+  const stepSay = (st) => { if (VEN()) return st.tEn || st.text; if (EN() && st.tVi) return st.tVi; if (st.road && st.pre) return st.pre + '§' + st.road; return (NAV.cfg && NAV.cfg.clip && st.plain) ? st.plain : st.text; };
   // 0.9.17 (#163): road names are spoken in full and with capitals ("princes fwy" → "Princes Freeway"),
   // so the voice does not spell out "f-w-y" or read a lower-case name like an ordinary word
   const ROADW = { fwy: 'Freeway', frwy: 'Freeway', hwy: 'Highway', rd: 'Road', st: 'Street', ave: 'Avenue', av: 'Avenue', dr: 'Drive', pde: 'Parade', cres: 'Crescent', cr: 'Crescent', ct: 'Court', pl: 'Place', bvd: 'Boulevard', blvd: 'Boulevard', bvde: 'Boulevard', tce: 'Terrace', cct: 'Circuit', gr: 'Grove', gve: 'Grove', esp: 'Esplanade', mwy: 'Motorway', hts: 'Heights', ln: 'Lane', cl: 'Close', sq: 'Square', wy: 'Way', tfwy: 'Tollway', bypass: 'Bypass', rdwy: 'Roadway' };
@@ -71,10 +71,14 @@
   // ---------------- formatting (Vietnamese, Southern wording) ----------------
   const fmtDist = (m) => m >= 1000 ? (m >= 10000 ? Math.round(m / 1000) : (Math.round(m / 100) / 10).toString().replace('.', ',')) + ' km' : (m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10)) + ' m';
   const EN = () => window.TC_LANG === 'en';
+  // 0.9.17 (#173): the voice has its own language — "Theo App" (default) follows the screen, or always Việt / always English
+  const VEN = () => { const v = (NAV.cfg && NAV.cfg.voiceLang) || 'auto'; return v === 'auto' ? EN() : v === 'en'; };
+  NAV.ven = VEN;
   const kmClip = (k) => k < 3 ? Math.max(1, Math.round(k * 2) / 2) : k <= 20 ? Math.round(k) : k <= 100 ? Math.round(k / 5) * 5 : k < 135 ? 120 : k < 175 ? 150 : 200;
-  const sayDist = (m) => (NAV.cfg && NAV.cfg.clip && !EN() && m >= 1000) ? String(kmClip(m / 1000)).replace('.', ',') + ' cây số' : EN() ? (m >= 1000 ? (Math.round(m / 100) / 10) + ' kilometres' : (Math.round(m / 50) * 50 || 50) + ' metres') : m >= 1000 ? (Math.round(m / 100) / 10).toString().replace('.', ',') + ' cây số' : (Math.round(m / 50) * 50 || 50) + ' mét';
+  const sayDist = (m) => (NAV.cfg && NAV.cfg.clip && !VEN() && m >= 1000) ? String(kmClip(m / 1000)).replace('.', ',') + ' cây số' : VEN() ? (m >= 1000 ? (Math.round(m / 100) / 10) + ' kilometres' : (Math.round(m / 50) * 50 || 50) + ' metres') : m >= 1000 ? (Math.round(m / 100) / 10).toString().replace('.', ',') + ' cây số' : (Math.round(m / 50) * 50 || 50) + ' mét';
   const fmtDur = (s) => { const m = Math.max(1, Math.round(s / 60)); if (EN()) return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; return m >= 60 ? Math.floor(m / 60) + ' giờ ' + (m % 60 ? (m % 60) + ' ph' : '') : m + ' phút'; };
   const hhmm = (t) => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const durV = (s) => { const m = Math.max(1, Math.round(s / 60)); if (VEN()) return m >= 60 ? Math.floor(m / 60) + (Math.floor(m / 60) > 1 ? ' hours ' : ' hour ') + (m % 60 ? (m % 60) + ' minutes' : '') : m + ' minutes'; return m >= 60 ? Math.floor(m / 60) + ' tiếng ' + (m % 60 ? (m % 60) + ' phút' : '') : m + ' phút'; };
   NAV.fmtDist = fmtDist; NAV.fmtDur = fmtDur; NAV.hhmm = hhmm;
   const DIRW = { uturn: 'Quay đầu', 'sharp right': 'Quẹo gắt qua phải', right: 'Quẹo phải', 'slight right': 'Quẹo nhẹ qua phải', straight: 'Đi thẳng', 'slight left': 'Quẹo nhẹ qua trái', left: 'Quẹo trái', 'sharp left': 'Quẹo gắt qua trái' };
   // 0.9.12 (#119): at a roundabout say which way to go (Australia: clockwise, exit 1 ≈ left, 2 ≈ straight, 3 ≈ right), never "exit number"
@@ -503,7 +507,7 @@
       if (/^exit (roundabout|rotary)$/.test(s.maneuver.type) || (rb && prev && prev.rb && (cum[startIdx] || 0) - prev.at < 45)) { legI = li; return; }
       const rd = nm(s), tx0 = viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : ''));
       const cut = rd && !/^(arrive|off ramp)$/.test(s.maneuver.type) ? Math.max(tx0.lastIndexOf(' vô ' + rd), tx0.lastIndexOf(' theo ' + rd)) : -1;
-      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive', ut: /uturn/.test(s.maneuver.modifier || ''), lanes: laneInfo(s), mtype: s.maneuver.type, mod: s.maneuver.modifier || '', dest: s.destinations || '', exitNo: s.exits || '', ref: s.ref || '' });
+      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tEn: enText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tVi: viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive', ut: /uturn/.test(s.maneuver.modifier || ''), lanes: laneInfo(s), mtype: s.maneuver.type, mod: s.maneuver.modifier || '', dest: s.destinations || '', exitNo: s.exits || '', ref: s.ref || '' });
       (s.intersections || []).forEach((x) => { if ((x.classes || []).indexOf('toll') >= 0 && s.name && tolls.indexOf(s.name) < 0) tolls.push(s.name); });
       legI = li;
     }));
@@ -613,12 +617,12 @@
     S.active = true; S.idx = 0; S.along = null; S.moved = false; S.fixedStart = false; S.said = { 1: { far: 1 } }; S.saidPts = []; S.startFix = null; S.off = 0; S.offRoute = false; S.rerouting = false; S.snap = null; Car.headInit = false; S.startAt = Date.now(); S.alts = [S.route]; S.next = 1; S.toNext = S.route.steps[1] ? S.route.steps[1].at : S.route.dist;
     S.remain = S.route.dist; S.remainDur = S.route.dur; follow = true; userAt = 0;
     const first = S.route.steps[1];
-    if (EN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + fmtDur(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + first.text.toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + stepSay(first).toLowerCase() + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + fmtDur(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + first.text.toLowerCase() + '.' : ''));
+    if (VEN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + (first.tEn || first.text).toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + stepSay(first).toLowerCase() + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + (first.tVi || first.text).toLowerCase() + '.' : ''));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf('toll') < 0) toast('Đường này có đoạn thu phí: ' + S.route.tolls.slice(0, 2).join(', '));
     if (NAV.cfg.cams) loadCams(S.route.pts);
     redraw();
   };
-  NAV.stop = (quiet) => { const S = NAV.st; if (S.active && !quiet) say(EN() ? 'Navigation stopped' : 'Đã dừng chỉ đường'); NAV.cancel(); };
+  NAV.stop = (quiet) => { const S = NAV.st; if (S.active && !quiet) say(VEN() ? 'Navigation stopped' : 'Đã dừng chỉ đường'); NAV.cancel(); };
   NAV.startTo = (place, opt) => {   // one tap "Đi": route from the car to a place and start
     const here = lastVan || (window.__liveLL && window.__liveLL());
     if (!here) { toast('Chưa bắt được GPS — chờ chút rồi bấm lại'); return Promise.resolve(); }
@@ -671,15 +675,15 @@
     if (st.ut && spd >= 50) { said.far = said.near = 1; }
     const markSaid = () => { const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)]; if (at) { S.saidPts = (S.saidPts || []).filter((q) => dist(q.p, at) >= 35).concat([{ p: at, far: said.far, near: said.near }]).slice(-20); } };
     const far = spd > 75 ? 1500 : spd > 45 ? 600 : 350, near = spd > 75 ? 350 : spd > 45 ? 160 : 70;
-    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(EN() ? 'In ' + sayDist(S.toNext) + ', ' + st.text.toLowerCase() : sayDist(S.toNext) + ' nữa, ' + stepSay(st).toLowerCase()); }
+    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(VEN() ? 'In ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() : sayDist(S.toNext) + ' nữa, ' + stepSay(st).toLowerCase()); }
     if (!said.near && S.toNext <= near) { said.near = 1; markSaid(); say(stepSay(st)); if (st.wp && n < R.steps.length - 1) toast(st.text); }
     if (n === R.steps.length - 1 && S.toNext < 25) arrive();
     redraw();
   };
-  const arrive = () => { const S = NAV.st, d = S.dest; say(EN() ? 'You have arrived' + (d && d.name ? ' at ' + d.name : '') + '.' : 'Đã tới nơi' + (d && d.name && !NAV.cfg.clip ? ', ' + d.name : '') + '.'); toast('🏁 Đã tới ' + (d ? d.name : 'nơi')); S.arrivedAt = Date.now(); S.active = false; setTimeout(() => { if (!NAV.st.active) NAV.cancel(); }, 45000); redraw(); };
+  const arrive = () => { const S = NAV.st, d = S.dest; say(VEN() ? 'You have arrived' + (d && d.name ? ' at ' + d.name : '') + '.' : 'Đã tới nơi' + (d && d.name && !NAV.cfg.clip ? ', ' + d.name : '') + '.'); toast('🏁 Đã tới ' + (d ? d.name : 'nơi')); S.arrivedAt = Date.now(); S.active = false; setTimeout(() => { if (!NAV.st.active) NAV.cancel(); }, 45000); redraw(); };
   const reroute = (p, brg, quiet) => {
     const S = NAV.st; S.rerouteAt = Date.now(); S.rerouting = true; redraw(); NAV.logEvt && NAV.logEvt('reroute', quiet ? 'start-fix' : '');
-    if (!quiet && Date.now() - (S.rerouteSaid || 0) > 25000) { S.rerouteSaid = Date.now(); say(EN() ? 'Recalculating' : 'Đang tìm đường mới'); }
+    if (!quiet && Date.now() - (S.rerouteSaid || 0) > 25000) { S.rerouteSaid = Date.now(); say(VEN() ? 'Recalculating' : 'Đang tìm đường mới'); }
     const R = S.route; const passedLegs = R.steps.slice(0, S.next).filter((s) => s.wp).length;
     const rest = S.wps.slice(1 + passedLegs);
     if (!rest.length) { S.rerouting = false; return; }
@@ -715,7 +719,7 @@
   const schoolTime = () => { const d = new Date(), h = d.getHours() + d.getMinutes() / 60, wd = d.getDay(); return wd >= 1 && wd <= 5 && ((h >= 8 && h <= 9.5) || (h >= 14.5 && h <= 16)); };
   const camTick = (f) => {
     if (!NAV.cfg.cams || !cams.length || !(f.spd > 20)) return; const p = [f.lat, f.lon];
-    cams.forEach((c) => { if (camWarned[c.id]) return; const d = dist(p, [c.lat, c.lon]); if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(EN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (d < 330) { camWarned[c.id] = 1; say(EN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
+    cams.forEach((c) => { if (camWarned[c.id]) return; const d = dist(p, [c.lat, c.lon]); if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(VEN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (d < 330) { camWarned[c.id] = 1; say(VEN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
   };
 
   // ---------------- history: places, trips, parking (only in this phone) ----------------
@@ -813,13 +817,14 @@
   // while needed, results kept in this phone only.
   const HZ = NAV.hz = { inc: [], flow: [], warn: [], bom: [], tfb: false, at: {}, said: {}, banner: null, offer: null, ver: 0 };
   const hcb = {};
-  const http = (url, headers) => new Promise((res) => {
-    if (!window.TCN) return res(null);
+  const http = (url, headers, full) => new Promise((res0) => {
+    const res = full ? res0 : (o) => res0(o && o.code >= 200 && o.code < 300 ? o.body : null);
+    if (!window.TCN) return res(full ? { code: 0, body: '' } : null);
     const id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); hcb[id] = res;
-    try { window.TCN.call('http', JSON.stringify({ id, url, headers: headers || {} })); } catch (e) { delete hcb[id]; return res(null); }
-    setTimeout(() => { if (hcb[id]) { delete hcb[id]; res(null); } }, 25000);
+    try { window.TCN.call('http', JSON.stringify({ id, url, headers: headers || {} })); } catch (e) { delete hcb[id]; return res({ code: 0, body: '' }); }
+    setTimeout(() => { if (hcb[id]) { delete hcb[id]; res({ code: 0, body: '' }); } }, 25000);
   });
-  window.tcHttp = (j) => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; const f = hcb[o.id]; if (f) { delete hcb[o.id]; f(o.code >= 200 && o.code < 300 ? o.body : null); } } catch (e) {} };
+  window.tcHttp = (j) => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; const f = hcb[o.id]; if (f) { delete hcb[o.id]; f({ code: o.code || 0, body: o.body || '' }); } } catch (e) {} };
   const month = () => new Date().toISOString().slice(0, 7);
   NAV.trafMonth = () => (LS.get('tc-trafcnt', {})[month()] || 0);
   const trafCount = () => { const o = {}; o[month()] = NAV.trafMonth() + 1; LS.set('tc-trafcnt', o); };
@@ -830,6 +835,7 @@
     crash: ['💥', '#D6202A', 'Tai nạn'], works: ['🚧', '#F28A1A', 'Làm đường'], closed: ['⛔', '#B0161E', 'Chặn đường'], broke: ['🚗', '#C77700', 'Xe chết máy'],
     flood: ['🌊', '#1E6FD9', 'Ngập nước'], hazard: ['⚠️', '#D98E00', 'Vật cản / nguy hiểm'], event: ['🎪', '#7A4BB5', 'Sự kiện'], jam: ['🐢', '#D6202A', 'Kẹt xe'],
     fire: ['🔥', '#D6202A', 'Cháy'], storm: ['⛈', '#5B4BB5', 'Bão'], other: ['❗', '#5E7A8A', 'Sự cố'] };
+  const KIND_EN = { crash: 'a crash', works: 'roadworks', closed: 'a road closure', broke: 'a broken-down vehicle', flood: 'flooding', hazard: 'a hazard on the road', event: 'an event', jam: 'a traffic jam', fire: 'a fire', storm: 'a storm', other: 'an incident' };
   const LEVEL = { advice: ['Lưu ý', '#E5B800'], watch: ['Theo dõi và hành động', '#F28A1A'], emergency: ['Khẩn cấp', '#D6202A'] };
   const kindOf = (s) => { s = String(s || '').toLowerCase();
     if (/collision|accident|crash/.test(s)) return 'crash'; if (/closure|closed|road ?block/.test(s)) return 'closed'; if (/breakdown|disabled vehicle/.test(s)) return 'broke';
@@ -865,14 +871,20 @@
       // only what lies on the route (or every jam near the car when not navigating)
       HZ.flow = NAV.st.active ? segs.filter((g) => nearRoute(g.pts[Math.floor(g.pts.length / 2)], 25)) : segs.slice(0, 300); HZ.ver++; check(); });
   };
+  // 0.9.17: VicTraffic shows how it is going in Settings › Khóa Dịch Vụ ("12 sự cố gần đây · cập nhật 10:52" or what went wrong)
+  HZ.vic = { n: 0, all: 0, at: 0, err: '' };
+  NAV.vicStatus = () => { const v = HZ.vic; if (v.err) return v.err; if (!v.at) return NAV.cfg.vicKey ? 'Đang chờ lần hỏi đầu…' : ''; return v.n + ' sự cố gần đây (' + v.all + ' toàn VIC) · cập nhật ' + hhmm(v.at); };
   const pollVic = () => { const key = NAV.cfg.vicKey; const p = carLL(); if (!key || NAV.cfg.trafficOn === false || (p && stateOf(p) !== 'VIC')) return;
-    http('https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500', { KeyID: key }).then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
+    http('https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500', { KeyID: key }, true).then((r) => {
+      if (!r.code) { HZ.vic.err = 'Chưa hỏi được — không có mạng?'; return; } if (r.code === 401 || r.code === 403) { HZ.vic.err = 'Khóa bị từ chối (' + r.code + ') — kiểm tra lại khóa'; return; }
+      if (r.code < 200 || r.code >= 300) { HZ.vic.err = 'VicTraffic trả lỗi ' + r.code; return; } const t = r.body; let j; try { j = JSON.parse(t); } catch (e) { HZ.vic.err = 'Dữ liệu VicTraffic lạ — báo Claude'; return; }
       const b = area(), out = [];
       (j.features || []).forEach((f) => { const g = f.geometry || {}, pr = f.properties || {}; let c = g.coordinates; if (!c) return;
         while (Array.isArray(c[0])) c = c[Math.floor(c.length / 2)]; const q = [c[1], c[0]]; if (b && !inBox(q, b, 0.05)) return;
         const what = [pr.eventType, pr.eventSubType].filter(Boolean).join(' · ');
         out.push({ id: 'v' + (pr.id || q.join(',')), src: 'VicTraffic', kind: kindOf(what + ' ' + (pr.impact && pr.impact.impactType || '')), lat: q[0], lon: q[1],
           text: [what, pr.closedRoadName || pr.declaredRoadName, pr.description || (pr.impact && pr.impact.direction)].filter(Boolean).join(' — '), lanes: pr.numberLanesImpacted || '' }); });
+      HZ.vic = { n: out.length, all: (j.features || []).length, at: Date.now(), err: '' };
       HZ.inc = HZ.inc.filter((x) => x.src !== 'VicTraffic').concat(out); HZ.ver++; check(); });
   };
   const pollFire = () => { if (NAV.cfg.hazardOn === false) return;
@@ -910,13 +922,13 @@
     if (NAV.cfg.trafficOn !== false && S.active) HZ.inc.forEach((x) => { const nr = nearRoute([x.lat, x.lon], 40); if (!nr || nr.ahead < 0 || nr.ahead > 2000 || HZ.said[x.id]) return;
       if (hzDup([x.lat, x.lon])) { HZ.said[x.id] = Date.now(); return; } if (hzBusy()) return;
       HZ.said[x.id] = Date.now(); hzMark([x.lat, x.lon]); const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + ' cây số').replace('.', ' phẩy ') : Math.round(nr.ahead / 50) * 50 + ' mét';
-      const nm = KIND[x.kind] ? KIND[x.kind][2].toLowerCase() : 'sự cố'; say(EN() ? 'Ahead ' + Math.round(nr.ahead) + ' metres: ' + x.kind : 'Phía trước ' + m + ' có ' + nm + (x.lanes ? ', chặn ' + x.lanes + ' làn' : ''));
+      const nm = KIND[x.kind] ? KIND[x.kind][2].toLowerCase() : 'sự cố'; say(VEN() ? 'In ' + sayDist(nr.ahead) + ', ' + (KIND_EN[x.kind] || 'an incident') + (x.lanes ? ', ' + x.lanes + ' lanes blocked' : '') : 'Phía trước ' + m + ' có ' + nm + (x.lanes ? ', chặn ' + x.lanes + ' làn' : ''));
       HZ.banner = { kind: x.kind, text: (KIND[x.kind] || KIND.other)[2] + ' · ' + Math.round(nr.ahead) + ' m phía trước', sub: x.text, at: Date.now(), lvl: x.kind === 'closed' || x.kind === 'crash' ? 'watch' : 'advice' }; });
     if (NAV.cfg.hazardOn !== false && p) HZ.warn.forEach((x) => { if (HZ.said[x.id] || !(x.level === 'watch' || x.level === 'emergency')) return;
       const d = dist(p, [x.lat, x.lon]), nr = nearRoute([x.lat, x.lon], 3000); if (d > 20000 && !nr) return;
       if (hzDup([x.lat, x.lon])) { HZ.said[x.id] = Date.now(); return; } if (hzBusy()) return;
       HZ.said[x.id] = Date.now(); hzMark([x.lat, x.lon]); const lv = LEVEL[x.level][0];
-      say(EN() ? 'Warning: ' + x.text : 'Cảnh báo ' + lv + ': ' + (KIND[x.kind] || KIND.other)[2].toLowerCase() + ' cách ' + Math.round(d / 1000) + ' cây số');
+      say(VEN() ? 'Warning, ' + (x.level === 'emergency' ? 'emergency' : 'watch and act') + ': ' + (KIND_EN[x.kind] || 'an incident') + ', ' + Math.round(d / 1000) + ' kilometres away' : 'Cảnh báo ' + lv + ': ' + (KIND[x.kind] || KIND.other)[2].toLowerCase() + ' cách ' + Math.round(d / 1000) + ' cây số');
       HZ.banner = { kind: x.kind, text: '⚠ ' + lv + ': ' + x.text, sub: x.advice || '', at: Date.now(), lvl: x.level };
       if (x.level === 'emergency' && nr && S.active) HZ.offer = { type: 'avoid', text: 'Cảnh báo Khẩn cấp nằm trên đường đi — tìm đường tránh?', area: [x.lat, x.lon], at: Date.now() }; });
     if (NAV.cfg.hazardOn !== false) HZ.bom.forEach((b) => { const k = 'bom' + b.title; if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title) || hzBusy()) return; HZ.said[k] = Date.now(); HZ.lastSay = Date.now();
@@ -929,10 +941,10 @@
     NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, null).then((rs) => { const r0 = rs && rs[0]; if (!r0 || r0.src !== 'here' || !S.active) return;
       const save = (S.remainDur || R.dur) - r0.dur; if (save < 300) return;
       HZ.offer = { type: 'faster', mins: Math.round(save / 60), text: 'Có đường nhanh hơn ' + Math.round(save / 60) + ' phút — đổi không?', route: r0, wps: [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), at: Date.now() };
-      say(EN() ? 'A faster route saves ' + HZ.offer.mins + ' minutes. Say switch to take it.' : 'Có đường nhanh hơn ' + HZ.offer.mins + ' phút. Nói đổi để đổi đường.'); redraw(); }).catch(() => {});
+      say(VEN() ? 'A faster route saves ' + HZ.offer.mins + ' minutes. Say switch to take it.' : 'Có đường nhanh hơn ' + HZ.offer.mins + ' phút. Nói đổi để đổi đường.'); redraw(); }).catch(() => {});
   };
   NAV.hzAccept = () => { const o = HZ.offer, S = NAV.st; HZ.offer = null; if (!o || !S.active) return redraw();
-    if (o.type === 'faster' && o.route) { S.route = o.route; S.alts = [o.route]; S.wps = o.wps; S.idx = 0; S.along = null; S.said = {}; S.next = 1; fittedSig = ''; lastSig = ''; say(EN() ? 'Route changed' : 'Dạ, đã đổi đường'); }
+    if (o.type === 'faster' && o.route) { S.route = o.route; S.alts = [o.route]; S.wps = o.wps; S.idx = 0; S.along = null; S.said = {}; S.next = 1; fittedSig = ''; lastSig = ''; say(VEN() ? 'Route changed' : 'Dạ, đã đổi đường'); }
     else if (o.type === 'avoid' && o.area) { NAV.cfg.avoidArea = o.area; const p = carLL(); if (p) reroute(p, null); setTimeout(() => { NAV.cfg.avoidArea = null; }, 60000); }
     redraw(); };
   NAV.hzDismiss = () => { HZ.offer = null; redraw(); };
@@ -940,7 +952,7 @@
   // timers: traffic every 4 min while driving / navigating; hazards every 5 min; faster-route check every 5 min
   const due = (k, ms) => { const now = Date.now(); if (now - (HZ.at[k] || 0) < ms) return false; HZ.at[k] = now; return true; };
   setInterval(() => { try { if (document.hidden) return; const S = NAV.st, moving = S.active || Car.drive;
-    if (moving && due('here', 240000)) pollHere(); if (moving && due('vic', 180000)) pollVic(); if (due('fire', 300000)) pollFire(); if (S.active && due('faster', 300000) && HZ.at.here) pollFaster();
+    if (moving && due('here', 240000)) pollHere(); if (due('vic', moving ? 180000 : 900000)) pollVic(); if (due('fire', 300000)) pollFire(); if (S.active && due('faster', 300000) && HZ.at.here) pollFaster();
     if (HZ.banner && Date.now() - HZ.banner.at > (HZ.banner.lvl === 'emergency' ? 60000 : 12000)) { HZ.banner = null; redraw(); }
   } catch (e) {} }, 15000);
   setTimeout(() => { try { pollFire(); } catch (e) {} }, 8000);

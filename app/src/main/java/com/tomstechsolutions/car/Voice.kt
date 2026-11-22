@@ -66,9 +66,20 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
 
     /** "vi" or "en" (0.9.10 #83: English mode speaks and listens in en-AU) */
     var lang = "vi"
+    /** 0.9.17 (#173): language the voice speaks (can differ from the screen), English voice "android" or "piper", chosen en voice */
+    var slang = "vi"; var enVoice = "android"; var enName = ""
+    private val viMarks = Regex("[ăâđêôơưàáạảãèéẹẻẽìíịỉĩòóọỏõùúụủũỳýỵỷỹ]", RegexOption.IGNORE_CASE)
+    /** English voices in the phone, Australian first (Cài Đặt › Giọng Nói lets Tom pick one) */
+    private fun enVoices() = try { tts?.voices?.filter { it.locale.language == "en" && !it.isNetworkConnectionRequired }
+        ?.sortedWith(compareBy({ if (it.locale.country == "AU") 0 else if (it.locale.country == "GB") 1 else 2 }, { it.name })) ?: emptyList() } catch (_: Exception) { emptyList() }
+    private fun setEn(t: TextToSpeech) {
+        t.setLanguage(Locale("en", "AU"))
+        val v = enVoices(); val pick = v.firstOrNull { it.name == enName } ?: v.firstOrNull { it.locale.country == "AU" }
+        if (pick != null) try { t.voice = pick } catch (_: Exception) {}
+    }
     private fun applyVoice() {
         val t = tts ?: return
-        if (lang == "en") { t.setLanguage(Locale("en", "AU")); viReady = true; t.setSpeechRate(rate); t.setPitch(pitch); return }
+        if (slang == "en") { setEn(t); viReady = true; t.setSpeechRate(rate); t.setPitch(pitch); return }
         val vi = Locale("vi", "VN")
         val r = t.setLanguage(vi)
         viReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
@@ -81,7 +92,8 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         val list = org.json.JSONArray()
         try { tts?.voices?.filter { it.locale.language == "vi" }?.sortedBy { it.name }?.forEach { v ->
             list.put(JSONObject().put("name", v.name).put("offline", !v.isNetworkConnectionRequired)) } } catch (_: Exception) {}
-        emit(JSONObject().put("state", "tts").put("ok", ttsOk).put("vi", viReady).put("google", hasGoogleTts()).put("voices", list).put("voice", voiceName))
+        val en = org.json.JSONArray(); enVoices().take(12).forEach { v -> en.put(JSONObject().put("name", v.name).put("cc", v.locale.country)) }
+        emit(JSONObject().put("state", "tts").put("ok", ttsOk).put("vi", viReady).put("google", hasGoogleTts()).put("voices", list).put("voice", voiceName).put("enVoices", en))
     }
 
     /** Settings from the screen: {"rate":1,"pitch":1,"voice":"vi-vn-x-gft-local","sens":1,"muteMusic":false,"hot":true} */
@@ -91,6 +103,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         muteWhenMusic = o.optBoolean("muteMusic", muteWhenMusic)
         navVol = o.optInt("navVol", navVol).coerceIn(30, 100)
         lang = o.optString("lang", lang)
+        slang = o.optString("slang", slang); enVoice = o.optString("enVoice", enVoice); enName = o.optString("enName", enName)
         clipVoice = o.optString("clip", clipVoice).let { if (it == "doan" || it == "son") it else "" }
         val hw = o.optBoolean("hot", hotwordWanted)
         if (hw != hotwordWanted) { hotwordWanted = hw; if (hw) startHotword() else stopHotword() }
@@ -336,6 +349,11 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     }
 
     fun say(text0: String) {
+        // 0.9.17 (#173/#171): English sentences (no Vietnamese marks, voice set to English) use the English voice —
+        // Piper when chosen and downloaded, otherwise the phone's en-AU voice; Vietnamese stays as before
+        val isEn = !viMarks.containsMatchIn(text0) && (slang == "en" || lang == "en") && text0.indexOf('§') < 0
+        if (isEn) { sayEn(text0.replace("§", " ")); return }
+        if (slang == "en") try { tts?.setLanguage(Locale("vi", "VN")) } catch (_: Exception) {}
         val cut = text0.indexOf('§')
         tail = if (cut >= 0) text0.substring(cut + 1).trim().ifBlank { null } else null
         val text = if (cut >= 0) text0.substring(0, cut).trim() else text0
@@ -350,6 +368,22 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tc")
     }
 
+    private fun sayEn(text: String) {
+        tts?.stop(); clipPlayer?.release(); clipPlayer = null; tail = null
+        if (enVoice == "piper" && Piper.ready()) {
+            floorOn()
+            Piper.speak(text, rate) { ok -> if (ok) floorOff() else speakEnTts(text) }
+            return
+        }
+        speakEnTts(text)
+    }
+    private fun speakEnTts(text: String) {
+        val t = tts ?: return; if (!ttsOk) return
+        try { setEn(t) } catch (_: Exception) {}
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+        ensureCb(); floorOn(); t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tcEn")
+    }
+
     private fun ensureCb() {
         if (!ttsCbSet) { ttsCbSet = true; tts?.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
             override fun onStart(id: String?) {}
@@ -358,7 +392,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
             override fun onStop(id: String?, interrupted: Boolean) { if (id == "tc" || id == "tcEn") { if (id == "tcEn") backToVi(); floorOff() } }
         }) }
     }
-    private fun backToVi() { if (lang != "en") try { tts?.setLanguage(Locale("vi", "VN")) } catch (_: Exception) {} }
+    private fun backToVi() { if (slang != "en") try { tts?.setLanguage(Locale("vi", "VN")) } catch (_: Exception) {} }
 
     fun pause(p: Boolean) { paused = p; if (p) { stopHotword(); cancel() } else startHotword() }
 

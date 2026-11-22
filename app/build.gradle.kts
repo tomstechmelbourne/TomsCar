@@ -17,8 +17,8 @@ android {
         applicationId = "com.tomstechsolutions.car"
         minSdk = 26
         targetSdk = tcSdk
-        versionCode = 9160
-        versionName = "0.9.16-beta"
+        versionCode = 9170
+        versionName = "0.9.17-beta"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
@@ -47,6 +47,16 @@ android {
     kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     buildFeatures { buildConfig = true }
     lint { abortOnError = false; checkReleaseBuilds = false }
+    // 0.9.17 (#171): the Piper engine only for real phones (arm64) — the emulators and old 32-bit phones fall back
+    // to the Android voice; native libraries are stored compressed so the app grows by ~10 MB, not ~26 MB
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += listOf("lib/x86_64/libonnxruntime.so", "lib/x86_64/libsherpa-onnx-*.so", "lib/x86/**",
+                "lib/armeabi-v7a/libonnxruntime.so", "lib/armeabi-v7a/libsherpa-onnx-*.so",
+                "lib/*/libsherpa-onnx-c-api.so", "lib/*/libsherpa-onnx-cxx-api.so")
+        }
+    }
 }
 
 dependencies {
@@ -59,4 +69,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-session:$media3")
+    // 0.9.17 (#171): Piper English voice — sherpa-onnx engine (Apache-2.0; the .aar is fetched by CI into app/libs)
+    // and bzip2/tar to unpack the downloaded voice
+    implementation(files("libs/sherpa-onnx.aar"))
+    implementation("org.apache.commons:commons-compress:1.27.1")
 }

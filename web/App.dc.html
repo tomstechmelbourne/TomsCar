@@ -361,7 +361,7 @@ input[type=range]{accent-color:#FBB040}
         <div data-hzcover="1" class="pnl glb" style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
           <div style="flex: 1; min-width: 0"><div class="tnum" style="font-size: 24px; font-weight: 800; color: #7BD88F; line-height: 1.1">{{nv.eta}} <span style="font-size: 13px; font-weight: 600; color: #CFE6EE">tới nơi</span></div><div style="font-size: 13px; color: #CFE6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.left}} · {{nv.km}} · {{nv.dest}}</div></div>
           <button onClick="{{nv.etaTap}}" aria-label="Thu gọn" class="btn" style="width: 40px; height: 48px; padding: 0">▾</button>
-          <button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="btn" style="width: 48px; height: 48px; padding: 0; font-size: 20px">{{nv.voiceIc}}</button>
+          <button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="btn" style="width: 48px; height: 48px; padding: 0; font-size: 20px">{{nv.voiceIc}}</button><button onClick="{{nv.vlTap}}" aria-label="Đổi giọng chỉ đường Việt / English" class="btn" style="width: 46px; height: 48px; padding: 0; font-size: 14px; font-weight: 800; color: #FFD08A">{{nv.vlT}}</button>
           <button onClick="{{nv.share}}" aria-label="Gửi giờ tới bằng tin nhắn" class="btn" style="height: 48px; font-size: 13px">Gửi ETA</button>
           <button onClick="{{nv.stop}}" class="btn" style="height: 48px; font-size: 15px; color: #FFFFFF; background: #C8343A">Dừng</button>
         </div>
@@ -736,13 +736,14 @@ input[type=range]{accent-color:#FBB040}
     <!-- ========== 2. CÀI ĐẶT TOÀN TRANG ========== -->
     <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; inset: 0; display: flex; background: radial-gradient(ellipse at 70% 0%,rgba(95,212,240,0.12),transparent 60%),#03111C">
-        <aside style="width: 300px; flex-shrink: 0; padding: 18px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; border-right: 1px solid rgba(95,212,240,0.3)">
-          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px">
+        <aside class="scrl" style="width: 300px; flex-shrink: 0; padding: 14px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid rgba(95,212,240,0.3)">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px">
             <button onClick="{{goHome}}" aria-label="Về Hành Trình" class="btn" style="width: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
             <span style="font-size: 24px; font-weight: 700; color: #FBB040">Cài Đặt</span>
           </div>
+          <div style="position: relative; margin-bottom: 6px; flex-shrink: 0"><input type="text" aria-label="Tìm trong Cài Đặt" value="{{setQ}}" placeholder="🔍 Tìm trong Cài Đặt" onInput="{{setFind}}" style="width: 100%; box-sizing: border-box; height: 42px; border: 0; border-radius: 10px; padding: 0 40px 0 12px; font-family: inherit; font-size: 15px; background: rgba(13,44,64,0.92); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(95,212,240,0.45); outline: none"><sc-if value="{{setQOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{setQX}}" aria-label="Xoá chữ tìm" class="btn" style="position: absolute; right: 3px; top: 3px; width: 36px; height: 36px; padding: 0">✕</button></sc-if></div>
           <sc-for list="{{groups}}" as="g" hint-placeholder-count="8">
-            <button onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="border: 0; cursor: pointer; font-family: inherit; height: 54px; padding: 0 12px; display: flex; align-items: center; gap: 12px; text-align: left; background: {{g.bg}}; color: {{g.fg}}; box-shadow: {{g.ring}}; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">
+            <button onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="border: 0; cursor: pointer; font-family: inherit; height: 42px; flex-shrink: 0; padding: 0 12px; display: flex; align-items: center; gap: 12px; text-align: left; background: {{g.bg}}; color: {{g.fg}}; box-shadow: {{g.ring}}; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"></path></svg>
               <span style="flex: 1; font-size: 15px; font-weight: 700">{{g.label}}</span>
               <span style="font-size: 14px; font-weight: 700; color: {{g.markC}}">{{g.mark}}</span>
@@ -1614,7 +1615,7 @@ const GLASS = Array.from({ length: 12 }, (_, i) => { const s = Math.round(6 + rn
 const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
 const DEFAULTS = { vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
   privacy: false, autoPrivacy: true, autoSms: true, msgKeep: 30, spStyle: 'neon', spSize: 'M', spRing: true, spAuto: false, spSrc: 'gps', kmUnder: true, kmSeg: true, kmPost: true, limitEst: true, placePhotos: true, clkStyle: 'neon', clkDate: true, clkLunar: true, clkVN: false, clkDual: true, clkBlink: true, clkAuto: false, mapApp2: 'waze',
-  musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, spPanel: 'a', parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', spTol: 0, callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100 };
+  musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, spPanel: 'a', parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', spTol: 0, callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
 // app mẫu trong máy (ô chữ cái chỉ là hình mẫu, không phải logo)
 const APPS = [
   ['waze', 'Waze', 'map', '#2D8FD6', 'W'], ['gmaps', 'Google Maps', 'map', '#3C8F5A', 'GM'], ['here', 'HERE WeGo', 'map', '#2A6F8F', 'H'],
@@ -1709,7 +1710,7 @@ class Component extends DCLogic {
     if (!APP) return;
     tcn('media', 'app:' + (C.musicApp || 'jukebox'));
     tcn('bubble', C.bubbleOn === false ? 'off' : 'on');
-    tcn('voice', 'cfg:' + JSON.stringify({ lang: C.lang === 'en' ? 'en' : 'vi', clip: C.vnVoice || '', rate: +C.ttsRate || 1, pitch: +C.ttsPitch || 1, voice: C.ttsVoice || '', sens: C.hotSens == null ? 1 : +C.hotSens, muteMusic: !!C.hotMuteMusic, hot: C.hotOn !== false, navVol: +C.navVol || 80 }));
+    tcn('voice', 'cfg:' + JSON.stringify({ lang: C.lang === 'en' ? 'en' : 'vi', clip: C.vnVoice || '', rate: +C.ttsRate || 1, pitch: +C.ttsPitch || 1, voice: C.ttsVoice || '', sens: C.hotSens == null ? 1 : +C.hotSens, muteMusic: !!C.hotMuteMusic, hot: C.hotOn !== false, navVol: +C.navVol || 80, slang: (C.voiceLang && C.voiceLang !== 'auto') ? C.voiceLang : (C.lang === 'en' ? 'en' : 'vi'), enVoice: C.enVoice || 'android', enName: C.enVoiceName || '' }));
   }
   componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.b1); clearTimeout(this.b2); }
   // 0.9.12 (#111): which screen opens after the splash, and how long the splash stays
@@ -1737,12 +1738,13 @@ class Component extends DCLogic {
     try { window.localStorage.setItem(STORE, JSON.stringify({ set: st.set, goList: st.goList, backList: st.backList, skip: st.skip, wsList: st.wsList, custom: st.custom, photos: st.photos, savedPl: st.savedPl, trips: st.trips, tripId: st.tripId, melStore: st.melStore })); } catch (e) {}
     this.setState(patch);
   }
-  setS(k, v) { const n = Object.assign({}, this.state.set, { [k]: v }); this.save({ set: n }); if (/^(musicApp|tts|hot|bubbleOn|vnVoice)/.test(k)) this.syncNative(n); if (k === 'jbFollow' && v) tcn('media', 'jbquery'); }
+  setS(k, v) { const n = Object.assign({}, this.state.set, { [k]: v }); this.save({ set: n }); if (/^(musicApp|tts|hot|bubbleOn|vnVoice|voiceLang|enVoice|lang|navVol)/.test(k)) this.syncNative(n); if (k === 'jbFollow' && v) tcn('media', 'jbquery'); }
   toast(t) { this.setState({ toast: t, toastAt: Date.now() }); }
   // 0.9.13 (#125): the HERE key is pasted from the clipboard (Tom copies it in the HERE website)
   onClip(t) {
-    const kind = this.__clipFor; if (kind !== 'here' && kind !== 'vic') return; this.__clipFor = '';
+    const kind = this.__clipFor; if (kind !== 'here' && kind !== 'vic' && kind !== 'fuel') return; this.__clipFor = '';
     const k = String(t || '').trim();
+    if (kind === 'fuel') { if (/^[A-Za-z0-9_\-.]{16,120}$/.test(k)) { this.setS('fuelKey', k); if (window.NAV && window.NAV.fuelPollNow) window.NAV.fuelPollNow(); this.toast('Đã lưu khóa Servo Saver'); } else this.toast(k ? 'Chữ vừa chép không giống khóa Servo Saver — chép lại rồi bấm Dán Khóa' : 'Bộ nhớ tạm đang trống — chép khóa Servo Saver trước'); return; }
     if (kind === 'vic') { if (/^[A-Za-z0-9_-]{16,80}$/.test(k)) { this.setS('vicKey', k); if (window.NAV) window.NAV.hzPollNow(); this.toast('Đã lưu khóa VicTraffic'); } else this.toast(k ? 'Chữ vừa chép không giống khóa VicTraffic — chép lại rồi bấm Dán Khóa' : 'Bộ nhớ tạm đang trống — chép khóa VicTraffic trước'); return; }
     if (/^[A-Za-z0-9_-]{30,64}$/.test(k)) { this.setS('hereKey', k); this.toast('Đã lưu khóa HERE — chuyến sau tìm đường bằng HERE'); }
     else this.toast(k ? 'Chữ vừa chép không giống khóa HERE — chép lại khóa rồi bấm Dán Khóa' : 'Bộ nhớ tạm đang trống — chép khóa HERE trước');
@@ -1854,6 +1856,7 @@ class Component extends DCLogic {
       if (PEEK[k]) { self.setState({ scr: 'home', peek: Date.now() }); self.__pvT = setTimeout(() => { if (self.state.peek) self.setState({ scr: 'settings', peek: 0 }); }, 4000); return; }
       if (k === 'chimeVol') tcn('chime', JSON.stringify({ name: 'chime_' + (C.chime || 'soft'), vol: v, test: true }));
       else if (/^(vnVoice|ttsRate|ttsPitch|ttsVoice)$/.test(k)) setTimeout(() => tcn('voice', 'test'), 450);
+      else if (/^(enVoice|enVoiceName|voiceLang)$/.test(k)) setTimeout(() => tcn('voice', 'test'), 450);
     };
     if (!self.__peekOut && typeof document !== 'undefined') { self.__peekOut = 1; document.addEventListener('pointerdown', (e) => { const st = self.state;
       if (st.peek) { e.stopPropagation(); e.preventDefault(); clearTimeout(self.__pvT); self.setState({ scr: 'settings', peek: 0 }); }
@@ -1864,68 +1867,113 @@ class Component extends DCLogic {
     const dimOpts = [[100, '100%'], [85, '85%'], [70, '70%'], [55, '55%']];
     const PM = LV.perms || {};
     const GRP = {
-      chung: { label: 'Chung', icon: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 12h2M18 12h2M12 4v2M12 18v2', desc: 'Ngôn ngữ, giờ, cách mở app, riêng tư, cuộc gọi', rows: [
+      chung: { label: 'Chung', icon: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 12h2M18 12h2M12 4v2M12 18v2', desc: 'Ngôn ngữ, giờ, đơn vị, mở app, nhạc chào, sao lưu, báo lỗi', rows: [
         ch('lang', 'Ngôn ngữ', 'Chữ trên mọi màn hình', [['vi', 'Tiếng Việt'], ['en', 'English']]),
         ch('clock', 'Kiểu giờ', 'Mặc định 24h', [['24', '24h'], ['12', '12h']]),
         ch('unit', 'Đơn vị tốc độ', 'Mặc định km/g', [['kmg', 'km/g'], ['mph', 'mph']]),
-        tg('chimeOn', 'Nhạc chào khi mở app', 'Khoảng 2 giây · kêu khi mở app sau Thoát Hẳn (Chạy Nền rồi quay lại thì không kêu) · đang có nhạc thì nhạc nhỏ xuống một chút'),
-        tg('chimeSilent', 'Kêu cả khi máy để Rung / Im Lặng', 'Tắt thì máy để Rung hoặc Im Lặng sẽ không kêu'),
-        Object.assign(ch('chime', 'Kiểu nhạc chào', 'Bấm là nghe thử', [['soft', 'Nhẹ Nhàng'], ['modern', 'Hiện Đại'], ['engine', 'Nổ Máy']]), { opts: [['soft', 'Nhẹ Nhàng'], ['modern', 'Hiện Đại'], ['engine', 'Nổ Máy']].map(([v, l]) => { const on = (C.chime || 'soft') === v; return { label: l, on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => { self.setS('chime', v); tcn('chime', JSON.stringify({ name: 'chime_' + v, vol: C.chimeVol == null ? 60 : C.chimeVol, test: true })); } }; }) }),
-        ch('chimeVol', 'Âm lượng nhạc chào', 'So với âm lượng nhạc của máy', [[30, 'Nhỏ'], [60, 'Vừa'], [100, 'Lớn']]),
         ch('startScr', 'Mở app thì vào', 'Sau màn hình chào · app tự mở lại sau sự cố thì về đúng màn hình đang xem', [['home', 'Hành Trình'], ['rt', 'Road Trip'], ['search', 'Tìm Chỗ'], ['ws', 'Workspace gần nhất'], ['last', 'Màn hình lúc tắt app']]),
         ch('splashSec', 'Màn hình chào', 'Logo + phiên bản · chạm để vào sớm', [[0, 'Tắt'], [1, '1 giây'], [3, '3 giây'], [5, '5 giây']]),
         info('Mở app vào thẳng', 'Luôn vào tab này sau màn hình chào', 'Hành Trình'),
         stt('Nhớ mọi lựa chọn khi thoát', 'Giao diện, tính năng, Workspace, chặng Road Trip…', true, 'Luôn nhớ', '', '', null),
-        tg('privacy', 'Chế Độ Riêng Tư', 'Băng gọi chỉ ghi "Cuộc gọi đến", tin nhắn chỉ ghi "Tin nhắn mới" — không hiện tên'),
-        ch('callSty', 'Kiểu băng cuộc gọi tới', 'Tin nhắn mới dùng cùng kiểu', [['big', 'Nút Lớn'], ['oneui', 'One UI 9'], ['tom', "Tom's Car"], ['island', 'Đảo Nhỏ'], ['ios6', 'iOS 6']]),
-        tg('awayHide', 'Ra khỏi xe là giấu hết', 'Không nối Bluetooth xe, không cắm DeX → không hiện cuộc gọi, tin nhắn'),
-        stt('Trả lời nhanh', 'Các câu có sẵn khi bấm ↩ Trả Lời trên băng tin nhắn', false, '', (C.quickReplies || []).length + ' câu', 'Sửa', () => self.setState({ dlg: 'qr', qrEdit: (C.quickReplies || []).concat(['', '', '', '']).slice(0, 4) })),
-        tg('autoSms', 'Từ chối thì tự nhắn lại', '"Mình đang lái xe, lát gọi lại nha"'),
-        ch('msgKeep', 'Tự xoá tin nhắn đã lưu (WhatsApp, Messenger…)', 'Tin bắt từ thông báo', [[7, '7 ngày'], [30, '30 ngày'], [0, 'Không xoá']])] },
-      gd: { label: 'Giao Diện', icon: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01', desc: 'Kiểu màn hình, số tốc độ, mưa, làm mờ, dịu mắt', rows: [
-        (() => { const tn = (TGROUPS0.reduce((a, g) => a.concat(g[1]), []).find(([k]) => k === (C.lpTheme || 'lp_au')) || [0, 'Đang dùng'])[1]; return { isStatus: true, label: 'Kiểu giao diện', hint: '23 kiểu + kiểu đồng hồ buồng lái', stL: '✓ ' + tn, stC: '#7BD88F', hasAct: true, actL: 'Mở Giao Diện', act: () => openTheme() }; })(),
+        tg('chimeOn', 'Nhạc chào khi mở app', 'Khoảng 2 giây · kêu khi mở app sau Thoát Hẳn (Chạy Nền rồi quay lại thì không kêu) · đang có nhạc thì nhạc nhỏ xuống một chút'),
+        tg('chimeSilent', 'Kêu cả khi máy để Rung / Im Lặng', 'Tắt thì máy để Rung hoặc Im Lặng sẽ không kêu'),
+        Object.assign(ch('chime', 'Kiểu nhạc chào', 'Bấm là nghe thử', [['soft', 'Nhẹ Nhàng'], ['modern', 'Hiện Đại'], ['engine', 'Nổ Máy']]), { opts: [['soft', 'Nhẹ Nhàng'], ['modern', 'Hiện Đại'], ['engine', 'Nổ Máy']].map(([v, l]) => { const on = (C.chime || 'soft') === v; return { label: l, on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => { self.setS('chime', v); tcn('chime', JSON.stringify({ name: 'chime_' + v, vol: C.chimeVol == null ? 60 : C.chimeVol, test: true })); } }; }) }),
+        ch('chimeVol', 'Âm lượng nhạc chào', 'So với âm lượng nhạc của máy', [[30, 'Nhỏ'], [60, 'Vừa'], [100, 'Lớn']]),
+        Object.assign(stt('Sao lưu cài đặt', 'Mọi lựa chọn, chỗ quen, lịch sử chuyến đi, các khóa → 1 file trong Tải Về (Download)', false, '', S.bkAt ? 'Lần trước ' + S.bkAt : 'Chưa sao lưu', 'Sao Lưu', () => self.backup()), { stC: S.bkAt ? '#7BD88F' : '#8FC3D3' }),
+        Object.assign(stt('Khôi phục từ file', 'Chọn file sao lưu Tom’s Car (máy cũ hoặc máy mới đều được)', false, '', 'Chọn file', 'Khôi Phục', () => self.restore()), { stC: '#8FC3D3' }),
+        Object.assign(stt('Báo lỗi nhanh', 'Gom ảnh màn hình + nhật ký lỗi + GPS 5 phút gần nhất thành 1 file để gửi Claude', false, '', 'Sẵn sàng', 'Báo Lỗi', () => self.bugReport()), { stC: '#8FC3D3' }),
+        Object.assign(stt('Chạy thử tại nhà', 'Giả lập xe chạy theo tuyến có sẵn (Deanside → M80) để coi chỉ làn, cảnh báo, giọng đọc', !!(window.NAV && window.NAV.demoOn && window.NAV.demoOn()), 'Đang chạy thử', 'Tắt', (window.NAV && window.NAV.demoOn && window.NAV.demoOn()) ? 'Dừng' : 'Chạy Thử', () => self.demoDrive()), { hasAct: true })] },
+      cho: { label: 'Màn Hình Chờ', icon: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', desc: 'Kiểu đồng hồ, âm lịch, lịch Công giáo, Tết, giờ VN', rows: [
         tg('idleOn', 'Màn hình chờ', 'Khi đậu xe và lâu không đụng màn hình'),
         ch('idleLayout', 'Kiểu đồng hồ màn hình chờ', 'HTC là kiểu gợi ý', [['htc', 'HTC lật số'], ['mini', 'Lật số mini + 5 ngày'], ['flap', 'Bảng sân bay'], ['analog', 'Kim mặt kính'], ['minimal', 'Số lớn tối giản'], ['ios', 'iOS 6'], ['xiaomi', 'Xiaomi'], ['samsung', 'Samsung'], ['sony', 'Sony']]),
-        tg('idleEdge', 'Viền sáng trên màn hình chờ', 'Viền mảnh đều 4 cạnh; tắt = không viền (mặc định)'),
+        ch('idleMin', 'Hiện màn hình chờ sau', 'Không bao giờ hiện khi đang chỉ đường hoặc xe đang chạy', [[0, 'Tắt'], [1, '1 phút'], [3, '3 phút'], [5, '5 phút'], [10, '10 phút']]),
+        tg('tetAuto', 'Tự đổi sang kiểu Tết', 'Khoảng 2 tuần trước và sau Tết: màn hình chờ dùng kiểu Tết miền Nam'),
+        tg('clkLunar', 'Ngày âm lịch', 'Hiện ngày âm lịch, Rằm, mùng 1, Tết — cả tiếng Việt lẫn tiếng Anh'),
+        tg('cathOn', 'Lịch Công giáo', 'Lễ hôm nay · mùa phụng vụ · màu áo lễ — hiện dưới đồng hồ màn hình chờ'),
+        Object.assign(tg('clkVN', 'Giờ Việt Nam', 'Giờ Sài Gòn trên thanh trên cùng và màn hình chờ'), { toggle: () => { const v = !C.clkVN; self.setS('clkVN', v); self.setS('idleVN', v); } }),
         tg('idlePlace', 'Tên địa danh to', 'Hiện tên nơi đang đậu xe thật to, như app thời tiết Yahoo'),
         tg('idlePhoto', 'Hình địa danh làm nền', 'Lấy hình của nơi đó từ Wikipedia / Wikimedia Commons (cần mạng)'),
-        tg('clkLunar', 'Ngày âm lịch', 'Hiện ngày âm lịch, Rằm, mùng 1, Tết — cả tiếng Việt lẫn tiếng Anh'),
-        ch('idleMin', 'Hiện màn hình chờ sau', 'Không bao giờ hiện khi đang chỉ đường hoặc xe đang chạy', [[0, 'Tắt'], [1, '1 phút'], [3, '3 phút'], [5, '5 phút'], [10, '10 phút']]),
         tg('idleWxBg', 'Nền trời động', 'Mây trôi mượt khi đậu xe, đứng yên khi xe chạy'),
-        tg('idleVN', 'Giờ Việt Nam', 'Hiện giờ Sài Gòn dưới ngày tháng'),
         tg('idleAppt', 'Lịch hẹn', 'Từ Google Calendar'),
-        ch('spStyle', 'Kiểu số tốc độ', 'Chọn là đổi ngay trên màn hình Hành Trình', Object.keys(STY).map((k) => [k, STY[k].label])),
-        ch('spSize', 'Cỡ số tốc độ', '', [['S', 'Nhỏ'], ['M', 'Vừa'], ['L', 'To']]),
-        tg('spRing', 'Vòng cung giới hạn quanh số', 'Gần chạm giới hạn thì vòng gần kín'),
-        tg('spAuto', 'Kiểu số tự đổi theo giao diện', 'Giao diện Úc → Biển Báo Úc, Synthwave → Neon…'),
-        tg('sunAuto', 'Tự đổi khi nắng gắt', 'Cảm biến ánh sáng của điện thoại thấy nắng chiếu thẳng → tương phản cao, chữ đậm, bảng đặc; hết nắng 30 giây mới trở lại'),
-        tg('sunOn', 'Chế Độ Nắng (bật tay)', 'Bật luôn, không chờ cảm biến — dùng khi điện thoại nằm trong hộc mà màn hình bị nắng'),
-        tg('calm', 'Dịu Mắt', 'Xe chạy thì nền đứng yên, mờ và tối hơn'),
-        tg('rainFx', 'Hiệu ứng mưa', 'Hạt mưa li ti + giọt đọng trên kính; xe chạy tự tắt'),
-        ch('dimBottom', 'Độ rõ thanh dưới cùng', 'Trợ lý, nhiệt máy, bình điện, ô Sắp Tới', dimOpts),
-        ch('dimMusic', 'Độ rõ thanh nhạc', 'Chỉnh riêng với thanh dưới', dimOpts),
-        tg('autoDim', 'Tự mờ sau 5 giây', 'Chạm là sáng lại; cảnh báo quan trọng tự sáng'),
-        tg('edge', 'Ánh sáng chạy viền', 'Tắt cho đỡ nhức mắt khi lái'),
+        tg('idleEdge', 'Viền sáng trên màn hình chờ', 'Viền mảnh đều 4 cạnh; tắt = không viền (mặc định)')] },
+      gd: { label: 'Giao Diện', icon: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01', desc: 'Kiểu giao diện, đồng hồ thanh trên, độ trong suốt, nắng, dịu mắt', rows: [
+        (() => { const tn = (TGROUPS0.reduce((a, g) => a.concat(g[1]), []).find(([k]) => k === (C.lpTheme || 'lp_au')) || [0, 'Đang dùng'])[1]; return { isStatus: true, label: 'Kiểu giao diện', hint: '23 kiểu + kiểu đồng hồ buồng lái', stL: '✓ ' + tn, stC: '#7BD88F', hasAct: true, actL: 'Mở Giao Diện', act: () => openTheme() }; })(),
         ch('clkStyle', 'Kiểu đồng hồ (thanh trên cùng)', 'Chạm đồng hồ để phóng to kiểu Lật', Object.keys(CLK).map((k) => [k, CLK[k].label])),
         tg('clkAuto', 'Đồng hồ tự đổi theo giao diện', ''),
         tg('clkDate', 'Hiện thứ, ngày', 'vd T7 14/11'),
         tg('clkDual', 'Hai múi giờ SA / VIC', 'Khi gần hoặc qua biên giới SA'),
-        tg('clkVN', 'Thêm giờ Việt Nam', ''),
-        tg('clkBlink', 'Dấu ":" nhấp nháy', 'Xe chạy thì tự đứng yên')] },
-      nhac: { label: 'Nhạc', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', desc: 'App nhạc mặc định, thanh nhạc kiểu Tom’s Jukebox', rows: [
-        ch('musicApp', 'Nguồn nhạc', 'Tom’s Car: nhạc trong máy, radio, podcast có sẵn trong app · hoặc điều khiển app nhạc khác', [['builtin', "Tom's Car (có sẵn)"], ['jukebox', "Tom's Jukebox"], ['com.spotify.music', 'Spotify'], ['com.google.android.apps.youtube.music', 'YouTube Music']]),
-        tg('autoPlay', 'Tự phát tiếp khi lên xe', 'Mở Tom’s Car là phát tiếp bài / đài / tập podcast đang nghe dở (mặc định tắt)'),
-        tg('jbFollow', 'Theo Tom’s Jukebox', 'Màu thanh thời gian, sóng nhạc, nút… lấy theo giao diện đang chọn bên Tom’s Jukebox'),
-        tg('vizOn', 'Sóng nhạc trên viên thuốc', 'Xe chạy thì sóng tự dịu lại · màu sóng theo hình bìa album'),
+        tg('clkBlink', 'Dấu ":" nhấp nháy', 'Xe chạy thì tự đứng yên'),
+        ch('dimBottom', 'Độ rõ thanh dưới cùng', 'Trợ lý, nhiệt máy, bình điện, ô Sắp Tới', dimOpts),
+        ch('dimMusic', 'Độ rõ thanh nhạc', 'Chỉnh riêng với thanh dưới', dimOpts),
         sld('barAlpha', 'Độ trong suốt thanh nhạc', 'Kéo qua trái cho thanh nhạc trong hơn, thấy bản đồ phía sau', 30, 100, 90, '%'),
-        sld('waveOp', 'Độ đậm sóng nhạc', 'Sóng ở mép dưới thanh nhạc', 20, 100, 90, '%'),
-        sld('waveH', 'Độ cao sóng nhạc', 'Sóng thấp hay cao lên trong thanh nhạc', 12, 70, 34, ' px'),
-        info("Tom's Jukebox", 'Cần bản 0.9.5 trở lên để Tom’s Car phát ngầm và xem thư viện', window.__jbLook ? 'Đã nối ✓' : (APP ? 'Chưa thấy' : 'Bản mẫu')),
-        stt('Quyền đọc bài đang phát', 'Để hiện tên bài, thời gian', APP ? !!PM.notif : S.perm, 'Đã cấp', 'Chưa cấp', 'Cấp Quyền', () => { if (APP) tcn('perm', 'notif'); else self.setState({ perm: true }); })] },
-      tl: { label: 'Trợ Lý', icon: 'M9 3h6v11a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3', desc: 'Giọng nói tiếng Việt, "Hey Tom", độ nhạy', rows: [
+        tg('autoDim', 'Tự mờ sau 5 giây', 'Chạm là sáng lại; cảnh báo quan trọng tự sáng'),
+        tg('sunAuto', 'Tự đổi khi nắng gắt', 'Cảm biến ánh sáng của điện thoại thấy nắng chiếu thẳng → tương phản cao, chữ đậm, bảng đặc; hết nắng 30 giây mới trở lại'),
+        tg('sunOn', 'Chế Độ Nắng (bật tay)', 'Bật luôn, không chờ cảm biến — dùng khi điện thoại nằm trong hộc mà màn hình bị nắng'),
+        tg('calm', 'Dịu Mắt', 'Xe chạy thì nền đứng yên, mờ và tối hơn'),
+        tg('rainFx', 'Hiệu ứng mưa', 'Hạt mưa li ti + giọt đọng trên kính; xe chạy tự tắt'),
+        tg('edge', 'Viền sáng chạy (màn hình chính)', 'Tắt cho đỡ nhức mắt khi lái')] },
+      toc: { label: 'Tốc Độ', icon: 'M4 17a8 8 0 1 1 16 0M12 17l4.5-5.5', desc: 'Số tốc độ, bảng tốc độ, nhắc quá tốc độ', rows: [
+        ch('spPanel', 'Bảng tốc độ (dưới La Bàn)', 'Chạm vào bảng trên bản đồ cũng đổi kiểu', [['a', 'A · 2 ô'], ['b', 'B · Vòng cung'], ['c', 'C · Số trong biển'], ['off', 'Tắt']]),
+        ch('spStyle', 'Kiểu số tốc độ', 'Chọn là đổi ngay trên màn hình Hành Trình', Object.keys(STY).map((k) => [k, STY[k].label])),
+        ch('spSize', 'Cỡ số tốc độ', '', [['S', 'Nhỏ'], ['M', 'Vừa'], ['L', 'To']]),
+        tg('spRing', 'Vòng cung giới hạn quanh số', 'Gần chạm giới hạn thì vòng gần kín'),
+        tg('spAuto', 'Kiểu số tự đổi theo giao diện', 'Giao diện Úc → Biển Báo Úc, Synthwave → Neon…'),
+        ch('spSrc', 'Nguồn tốc độ', 'Đồng hồ taplô thường chỉ cao hơn thực tế vài km/g', [['gps', 'GPS (mặc định)'], ['obd', 'OBD-II']]),
+        tg('spWarn', 'Nhắc khi chạy quá tốc độ', 'Chỉ nhắc khi biết chắc số giới hạn, quá 3 km/g, mỗi đoạn đường 1 lần'),
+        ch('spTol', 'Vượt bao nhiêu mới báo', 'Bảng đỏ + tiếng ting khi vượt quá mức này', [[0, '0 km/g'], [3, '3 km/g'], [5, '5 km/g']]),
+        tg('limitEst', 'Giới hạn ước tính khi thiếu dữ liệu', '50 khu dân cư / 100 ngoài thị trấn — có chữ "ước tính" dưới biển')] },
+      map: { label: 'Bản Đồ', icon: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', desc: 'App bản đồ, kiểu bản đồ, Nhà, Chỗ Làm, 3D', rows: [
+        ch('mapApp', 'App bản đồ chính', 'Dùng khi chỉ đường và chia màn hình', [['waze', 'Waze'], ['gmaps', 'Google Maps'], ['here', 'HERE']]),
+        ch('mapSide', 'Bản đồ nằm bên', 'Road Trip + Bản Đồ', [['left', 'Trái'], ['right', 'Phải']]),
+        (() => { const hm0 = APP && window.tcHome ? window.tcHome() : null; return { isStatus: true, label: 'Nhà (điểm xuất phát Road Trip)', hint: hm0 ? 'Đã lưu: ' + hm0.name + ' — chuyến đi bắt đầu và chuyến về kết thúc ở đây' : 'Chưa lưu — gõ địa chỉ, dùng vị trí hiện tại hoặc chọn trên bản đồ', stL: hm0 ? '✓ ' + hm0.name : 'Chưa lưu', stC: hm0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: hm0 ? 'Sửa' : 'Đặt Nhà', act: () => self.setState({ dlg: 'pe', peKind: 'home', peQ: '', peRes: [] }) }; })(),
+        (() => { const wk0 = window.NAV && window.NAV.getWork ? window.NAV.getWork() : null; return { isStatus: true, label: 'Chỗ Làm', hint: wk0 ? 'Đã lưu: ' + wk0.name : 'Chưa lưu', stL: wk0 ? '✓ ' + wk0.name : 'Chưa lưu', stC: wk0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: wk0 ? 'Sửa' : 'Đặt Chỗ Làm', act: () => self.setState({ dlg: 'pe', peKind: 'work', peQ: '', peRes: [] }) }; })(),
+        ch('mapEngine', 'Kiểu vẽ bản đồ', 'Vector: chữ luôn đứng thẳng, xoay mượt, nghiêng 3D · Kiểu cũ: dùng được bản đồ offline đã tải · đổi xong mở lại app', [['gl', 'Vector (mới)'], ['old', 'Kiểu cũ']]),
+        ch('mapStyle', 'Màu bản đồ (Sáng / Tối)', 'Tự Động = Sáng ban ngày, Tối ban đêm (theo giờ mặt trời mọc/lặn)', [['auto', 'Tự Động'], ['dark', 'Tối'], ['light', 'Sáng'], ['topo', 'Địa Hình'], ['sat', 'Vệ Tinh']]),
+        ch('mapBright', 'Độ sáng bản đồ', 'Bật Dịu Mắt thì tự giảm', [[70, '70%'], [85, '85%'], [100, '100%'], [115, '115%']]),
+        ch('mapIcons', 'Kiểu icon bản đồ', 'Mũi tên xe, điểm xuất phát, chặng ghé, điểm đến', [['blue', 'Xanh dương'], ['orange', 'Cam · điểm đến đỏ']]),
+        tg('placePhotos', 'Hình đại diện địa điểm', 'Hình bạn chụp → Wikimedia Commons → biển báo'),
+        tg('homeMap', 'Màn hình Hành Trình là bản đồ', 'Tắt thì nền là cảnh low-poly như cũ (đổi trong Giao Diện)'),
+        tg('autoMap', 'Tự hiện bản đồ khi xe chạy', 'Trên 10 km/g: nền low-poly đổi sang bản đồ, Tìm Chỗ / Liên Lạc tự về bản đồ'),
+        { isChoice: true, label: 'Nút tìm nhanh (Hành Trình)', hint: 'Chạm để bật/tắt từng nút — kết quả hiện ngay trên bản đồ, đang chỉ đường thì tìm dọc đường', opts: Object.keys(QC).map((k) => { const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF; const on = cur.indexOf(k) >= 0; return { label: QC[k][0] + ' ' + QC[k][1], on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS('qcList', on ? cur.filter((x) => x !== k) : cur.concat([k])) }; }) },
+        tg('mapTilt', 'Nghiêng 3D khi chạy', 'Chỉ với bản đồ Vector · máy yếu thì app tự tắt cho mượt'),
+        tg('autoPitch', 'Góc nghiêng tự động', 'Trong phố nghiêng ít, lên freeway nghiêng nhiều, gần chỗ rẽ tự phóng to'),
+        tg('map3dBld', 'Nhà 3D', 'Tòa nhà nổi khối · nhà gần xe hoặc che đường tự mờ đi'),
+        tg('map3dTerrain', 'Đồi núi 3D', 'Địa hình nổi + bóng đồi · xài thêm chút dữ liệu mạng'),
+        tg('map3dSky', 'Bầu trời và chân trời', 'Trời đổi màu theo giờ, sương mờ phía xa khi nghiêng bản đồ'),
+        tg('routeGlow', 'Đường đi nổi', 'Dải sáng có mũi tên chạy theo hướng đi'),
+        tg('perfGuard', 'Tự giảm 3D khi máy yếu', 'Máy nóng hoặc hình giựt thì tạm tắt nhà 3D và đồi núi'),
+        tg('satFast', 'Vệ Tinh nhẹ khi chạy nhanh', 'Đang dùng Vệ Tinh mà chạy trên 80 km/g hoặc xem cả tuyến thì tạm dùng bản đồ thường cho nhẹ máy')] },
+      dd: { label: 'Dẫn Đường & Cảnh Báo', icon: 'M12 2l7 19-7-4-7 4 7-19z', desc: 'Băng chỉ đường, chỉ làn, camera, kẹt xe, thiên tai, giá xăng', rows: [
+        ch('navHeading', 'Hướng bản đồ khi chỉ đường', 'Theo hướng xe: hướng chạy luôn ở phía trên, như Google Maps · nút la bàn cũng đổi được', [[true, 'Theo hướng xe'], [false, 'Hướng Bắc']]),
+        ch('navBanner', 'Băng chỉ đường', 'Chạm vào băng khi đang chạy cũng đổi được', [['auto', 'Gọn, tự to khi gần chỗ rẽ'], ['big', 'Luôn lớn'], ['hide', 'Ẩn, chỉ đọc giọng']]),
+        tg('laneOn', 'Bảng chỉ làn (kiểu freeway Úc)', 'Mũi tên từng làn, làn nên đi sáng lên · đường thiếu dữ liệu làn thì chỉ hiện bảng xanh'),
+        tg('navCams', 'Nhắc camera tốc độ + vùng trường học', 'Dữ liệu OpenStreetMap — có thể thiếu chỗ'),
+        tg('railOn', 'Báo trước đường ray xe lửa', 'Chỗ đường ray cắt ngang đường (level crossing) — dữ liệu OpenStreetMap'),
+        tg('trafficOn', 'Kẹt xe, tai nạn trên bản đồ', 'Đường đổi màu cam/đỏ khi chậm/kẹt · biểu tượng tai nạn, làm đường, chặn đường · giọng báo trước · có đường nhanh hơn thì hỏi'),
+        tg('hazardOn', 'Cảnh báo thiên tai (VIC + Nam Úc)', 'Cháy, lũ, bão từ CFA, CFS và Sở Khí Tượng · báo khi gần hoặc trên đường đi · Khẩn cấp trên đường thì hỏi tìm đường tránh'),
+        tg('fuelOn', 'Giá xăng ở cây xăng', 'Từ Servo Saver (Victoria) · giá trễ 24 tiếng · cần Khóa Servo Saver'),
+        ch('fuelType', 'Loại xăng', 'Giá hiện theo loại này', [['U91', 'ULP 91'], ['P95', 'PULP 95'], ['P98', 'PULP 98'], ['E10', 'E10'], ['DSL', 'Dầu (Diesel)'], ['LPG', 'LPG']]),
+        tg('destWx', 'Thời tiết nơi đến', 'Trên ô giờ tới: trời lúc Tom tới nơi'),
+        ch('rest', 'Nhắc nghỉ chân mỗi', 'Theo giờ lái liên tục', [[1.5, '1,5 giờ'], [2, '2 giờ'], [3, '3 giờ']]),
+        tg('stateRules', 'Nhắc luật khi qua tiểu bang khác', 'Đọc to + hiện trên màn hình')] },
+      trip: { label: 'Chuyến Đi & Đậu Xe', icon: 'M5 21V4h9l1 2h4v9h-8l-1-2H5', desc: 'Ghi chuyến, nhật ký, chỗ đậu xe, đồng hồ km', rows: [
+        ch('parkMode', 'Ghi chỗ đậu xe', 'Tự động: chạy rồi dừng hơn 3 phút là ghi · Chỉ khi bấm: menu ⋯ › 🅿 Đậu Xe Ở Đây', [['auto', 'Tự động'], ['manual', 'Chỉ khi bấm nút P'], ['off', 'Tắt']]),
+        tg('tripLog', 'Nhật ký Hành Trình', 'Tự ghi chỗ đậu hơn 3 phút — chỉ lưu trong máy này, không gửi đi đâu'),
+        tg('odoOn', 'Đồng hồ km kiểu cuộn', 'Trip A, Trip B, km tới chặng kế, vòng % chuyến'),
+        tg('driveRec', 'Ghi chuyến đi', 'Ghi vị trí GPS, hướng bản đồ, câu chỉ đường… để gửi Claude sửa lỗi bản đồ · chỉ lưu trong máy'),
+        Object.assign(stt('Gửi chuyến đi', window.NAV ? 'Chuyến này: ' + window.NAV.recInfo().min + ' phút · kèm chuyến trước' : '', false, '', C.driveRec ? 'Chưa gửi' : 'Bật "Ghi chuyến đi" trước', C.driveRec ? 'Gửi Chuyến Đi' : '', () => {
+          const NV1 = window.NAV; if (!NV1) return; const v = window.TC_VERSION || ''; const d = new Date(); const nm = 'TomsCar-chuyen-di-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + '.json';
+          tcn('sharefile', JSON.stringify({ name: nm, subject: "Chuyến đi Tom's Car " + v, text: NV1.recExport({ app: v, device: LV.device || '' }) })); }), { stC: '#8FC3D3' })] },
+      tl: { label: 'Giọng Nói & Trợ Lý', icon: 'M9 3h6v11a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3', desc: 'Giọng Việt, giọng Anh, đọc chỉ đường, "Hey Tom"', rows: [
         stt('Giọng Tiếng Việt', VS.google ? 'Dùng bộ đọc Google (có tiếng Việt, chạy offline)' : 'Máy chưa có bộ đọc Google — tải "Speech Services by Google"', !!VS.vi, 'Đã có', 'Chưa có', 'Tải Giọng Việt', () => tcn('voice', 'installvi')),
+        ch('voiceLang', 'Ngôn ngữ giọng chỉ đường', 'Theo app = đổi app sang English thì giọng cũng nói tiếng Anh · có nút đổi nhanh trên màn hình chỉ đường', [['auto', 'Theo App'], ['vi', 'Tiếng Việt'], ['en', 'English']]),
+        tg('navVoice', 'Đọc chỉ đường', 'Quẹo trái, quẹo phải, bùng binh… bằng giọng Việt · tắt nhanh bằng nút 🔊 cạnh giờ tới'),
+        ch('navVol', 'Âm lượng giọng chỉ đường', 'Nhạc tự nhỏ lại trong lúc giọng chỉ đường nói', [[60, 'Vừa'], [80, 'To'], [100, 'Rất to']]),
         ch('vnVoice', 'Giọng miền Nam (thu sẵn)', 'Câu cố định (chỉ đường, cảnh báo, trả lời ngắn) đọc bằng giọng thu sẵn; câu có tên riêng vẫn dùng giọng Google', [['', 'Giọng Google'], ['doan', 'Thục Đoan (nữ)'], ['son', 'Thái Sơn (nam)']]),
-        ch('ttsVoice', 'Giọng đọc', 'Giọng có sẵn trong máy', [['', 'Mặc định']].concat((VS.voices || []).slice(0, 6).map((v, i) => [v.name, 'Giọng ' + (i + 1) + (v.offline ? '' : ' (cần mạng)')]))),
+        ch('enVoice', 'Giọng tiếng Anh', 'Android = giọng Anh-Úc có sẵn trong máy · Piper = giọng tải về, giống nhau trên mọi máy', [['android', 'Android (Anh-Úc)'], ['piper', 'Piper']]),
+        (() => { const pv = LV.piper || {}; return Object.assign(stt('Giọng Piper (tiếng Anh, chạy không cần mạng)', pv.ok ? 'Đã tải · ' + (pv.mb || '?') + ' MB · ' + (pv.name || '') : pv.dl ? 'Đang tải… ' + (pv.pct || 0) + '%' : 'Tải 1 lần (khoảng ' + (pv.size || 60) + ' MB) qua Wi-Fi rồi chạy offline', !!pv.ok, 'Đã tải', pv.dl ? 'Đang tải' : 'Chưa tải', pv.dl ? '' : 'Tải Giọng Piper', () => tcn('piper', 'dl')), pv.ok ? { hasAct: true, actL: 'Xoá', act: () => tcn('piper', 'del') } : {}); })(),
+        ch('enVoiceName', 'Giọng tiếng Anh trong máy', 'Giọng Úc (AU) đứng đầu · bấm là nghe thử', [['', 'Tự chọn (Úc)']].concat((VS.enVoices || []).slice(0, 6).map((v, i) => [v.name, (v.cc || '') + ' ' + (i + 1)]))),
+        ch('ttsVoice', 'Giọng tiếng Việt trong máy', 'Giọng có sẵn trong máy', [['', 'Mặc định']].concat((VS.voices || []).slice(0, 6).map((v, i) => [v.name, 'Giọng ' + (i + 1) + (v.offline ? '' : ' (cần mạng)')]))),
         ch('ttsRate', 'Tốc độ đọc', '', [[0.85, 'Chậm'], [1, 'Vừa'], [1.15, 'Nhanh']]),
         ch('ttsPitch', 'Độ cao giọng', '', [[0.9, 'Trầm'], [1, 'Vừa'], [1.1, 'Cao']]),
         { isStatus: true, label: 'Nghe thử', hint: 'Trợ lý nói một câu mẫu', stL: '✓ ' + (C.vnVoice === 'son' ? 'Thái Sơn' : C.vnVoice === 'doan' ? 'Thục Đoan' : (C.ttsVoice ? 'Giọng đã chọn' : 'Giọng mặc định')), stC: '#7BD88F', hasAct: true, actL: 'Nghe Thử', act: () => tcn('voice', 'test') },
@@ -1933,53 +1981,29 @@ class Component extends DCLogic {
         ch('hotSens', 'Độ nhạy "Hey Tom"', 'Thấp = ít gọi nhầm nhất', [[0, 'Thấp'], [1, 'Vừa'], [2, 'Cao']]),
         tg('hotMuteMusic', 'Tạm tắt "Hey Tom" khi nhạc to', 'Đỡ bị gọi nhầm vì tiếng nhạc từ loa'),
         info('Lần gọi gần đây', 'Giờ · câu trợ lý nghe · độ chắc', (VS.log && VS.log.length) ? VS.log.slice(0, 3).join('   |   ') : 'Chưa có')] },
-      xe: { label: 'Xe & OBD-II', icon: 'M5 17h14M6 17V9l2-4h8l2 4v8M7 17v2M17 17v2M8 12h.01M16 12h.01', desc: 'Cục OBD-II, hồ sơ xe, nguồn tốc độ, nhắc bảo dưỡng', rows: [
+      nhac: { label: 'Nhạc', icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', desc: 'Nguồn nhạc, thanh nhạc, sóng nhạc', rows: [
+        ch('musicApp', 'Nguồn nhạc', 'Tom’s Car: nhạc trong máy, radio, podcast có sẵn trong app · hoặc điều khiển app nhạc khác', [['builtin', "Tom's Car (có sẵn)"], ['jukebox', "Tom's Jukebox"], ['com.spotify.music', 'Spotify'], ['com.google.android.apps.youtube.music', 'YouTube Music']]),
+        tg('autoPlay', 'Tự phát tiếp khi lên xe', 'Mở Tom’s Car là phát tiếp bài / đài / tập podcast đang nghe dở (mặc định tắt)'),
+        tg('jbFollow', 'Theo Tom’s Jukebox', 'Màu thanh thời gian, sóng nhạc, nút… lấy theo giao diện đang chọn bên Tom’s Jukebox'),
+        tg('vizOn', 'Sóng nhạc trên viên thuốc', 'Xe chạy thì sóng tự dịu lại · màu sóng theo hình bìa album'),
+        sld('waveOp', 'Độ đậm sóng nhạc', 'Sóng ở mép dưới thanh nhạc', 20, 100, 90, '%'),
+        sld('waveH', 'Độ cao sóng nhạc', 'Sóng thấp hay cao lên trong thanh nhạc', 12, 70, 34, ' px'),
+        info("Tom's Jukebox", 'Cần bản 0.9.5 trở lên để Tom’s Car phát ngầm và xem thư viện', window.__jbLook ? 'Đã nối ✓' : (APP ? 'Chưa thấy' : 'Bản mẫu')),
+        stt('Quyền đọc bài đang phát', 'Để hiện tên bài, thời gian', APP ? !!PM.notif : S.perm, 'Đã cấp', 'Chưa cấp', 'Cấp Quyền', () => { if (APP) tcn('perm', 'notif'); else self.setState({ perm: true }); })] },
+      goi: { label: 'Cuộc Gọi & Tin Nhắn', icon: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', desc: 'Kiểu băng gọi, riêng tư, tự nhắn lại', rows: [
+        ch('callSty', 'Kiểu băng cuộc gọi tới', 'Tin nhắn mới dùng cùng kiểu', [['big', 'Nút Lớn'], ['oneui', 'One UI 9'], ['tom', "Tom's Car"], ['island', 'Đảo Nhỏ'], ['ios6', 'iOS 6']]),
+        tg('privacy', 'Chế Độ Riêng Tư', 'Băng gọi chỉ ghi "Cuộc gọi đến", tin nhắn chỉ ghi "Tin nhắn mới" — không hiện tên'),
+        tg('awayHide', 'Ra khỏi xe là giấu hết', 'Không nối Bluetooth xe, không cắm DeX → không hiện cuộc gọi, tin nhắn'),
+        tg('autoSms', 'Từ chối thì tự nhắn lại', '"Mình đang lái xe, lát gọi lại nha"'),
+        stt('Trả lời nhanh', 'Các câu có sẵn khi bấm ↩ Trả Lời trên băng tin nhắn', false, '', (C.quickReplies || []).length + ' câu', 'Sửa', () => self.setState({ dlg: 'qr', qrEdit: (C.quickReplies || []).concat(['', '', '', '']).slice(0, 4) })),
+        ch('msgKeep', 'Tự xoá tin nhắn đã lưu (WhatsApp, Messenger…)', 'Tin bắt từ thông báo', [[7, '7 ngày'], [30, '30 ngày'], [0, 'Không xoá']])] },
+      xe: { label: 'Xe & OBD-II', icon: 'M5 17h14M6 17V9l2-4h8l2 4v8M7 17v2M17 17v2M8 12h.01M16 12h.01', desc: 'Cục OBD-II, hồ sơ xe, nhắc bảo dưỡng', rows: [
         stt('Cục OBD-II', LV.obd ? 'Đã nối · ' + (LV.obd.protocol || '') : 'Veepeak OBDCheck BLE (Bluetooth)', !!LV.obd, 'Đã nối', 'Chưa nối', 'Chọn Cục OBD', () => tcn('settings')),
-        tg('kbLock', 'Khoá bàn phím khi xe chạy', 'Tắt = gõ địa chỉ lúc nào cũng được (mặc định)'), tg('spWarn', 'Nhắc khi chạy quá tốc độ', 'Chỉ nhắc khi biết chắc số giới hạn, quá 3 km/g, mỗi đoạn đường 1 lần'),
-        ch('spPanel', 'Bảng tốc độ (dưới La Bàn)', 'Chạm vào bảng trên bản đồ cũng đổi kiểu', [['a', 'A · 2 ô'], ['b', 'B · Vòng cung'], ['c', 'C · Số trong biển'], ['off', 'Tắt']]),
-        ch('spTol', 'Vượt bao nhiêu mới báo', 'Bảng đỏ + tiếng ting khi vượt quá mức này', [[0, '0 km/g'], [3, '3 km/g'], [5, '5 km/g']]),
-        ch('navBanner', 'Băng chỉ đường', 'Chạm vào băng khi đang chạy cũng đổi được', [['auto', 'Gọn, tự to khi gần chỗ rẽ'], ['big', 'Luôn lớn'], ['hide', 'Ẩn, chỉ đọc giọng']]),
-        ch('spSrc', 'Nguồn tốc độ', 'Đồng hồ taplô thường chỉ cao hơn thực tế vài km/g', [['gps', 'GPS (mặc định)'], ['obd', 'OBD-II']]),
         info('Hồ sơ xe', 'Máy dầu · cổng OBD 16 chân', 'Toyota HiAce 200 · 04/2006'),
         info('Áp suất vỏ (bơm nguội)', '195R15C', '350 kPa trước / sau'),
         tg('tyre', 'Nhắc bơm vỏ', 'Mỗi 2 tuần'),
-        tg('oil', 'Nhắc thay nhớt', 'Theo km đã chạy')] },
-      map: { label: 'Bản Đồ & Road Trip', icon: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', desc: 'App bản đồ, chia màn hình, quãng đường, km, hình, giới hạn', rows: [
-        ch('mapApp', 'Bản đồ chính', 'Dùng khi chỉ đường và chia màn hình', [['waze', 'Waze'], ['gmaps', 'Google Maps'], ['here', 'HERE']]),
-        (() => { const hm0 = APP && window.tcHome ? window.tcHome() : null; return { isStatus: true, label: 'Nhà (điểm xuất phát Road Trip)', hint: hm0 ? 'Đã lưu: ' + hm0.name + ' — chuyến đi bắt đầu và chuyến về kết thúc ở đây' : 'Chưa lưu — gõ địa chỉ, dùng vị trí hiện tại hoặc chọn trên bản đồ', stL: hm0 ? '✓ ' + hm0.name : 'Chưa lưu', stC: hm0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: hm0 ? 'Sửa' : 'Đặt Nhà', act: () => self.setState({ dlg: 'pe', peKind: 'home', peQ: '', peRes: [] }) }; })(),
-        (() => { const wk0 = window.NAV && window.NAV.getWork ? window.NAV.getWork() : null; return { isStatus: true, label: 'Chỗ Làm', hint: wk0 ? 'Đã lưu: ' + wk0.name : 'Chưa lưu', stL: wk0 ? '✓ ' + wk0.name : 'Chưa lưu', stC: wk0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: wk0 ? 'Sửa' : 'Đặt Chỗ Làm', act: () => self.setState({ dlg: 'pe', peKind: 'work', peQ: '', peRes: [] }) }; })(),
-        ch('mapSide', 'Bản đồ nằm bên', 'Road Trip + Bản Đồ', [['left', 'Trái'], ['right', 'Phải']]),
-        tg('placePhotos', 'Hình đại diện địa điểm', 'Hình bạn chụp → Wikimedia Commons → biển báo'),
-        tg('limitEst', 'Giới hạn ước tính khi thiếu dữ liệu', '50 khu dân cư / 100 ngoài thị trấn — có chữ "ước tính" dưới biển'),
-        ch('rest', 'Nhắc nghỉ chân mỗi', 'Theo giờ lái liên tục', [[1.5, '1,5 giờ'], [2, '2 giờ'], [3, '3 giờ']]),
-        tg('homeMap', 'Màn hình Hành Trình là bản đồ', 'Tắt thì nền là cảnh low-poly như cũ (đổi trong Giao Diện)'),
-        tg('autoMap', 'Tự hiện bản đồ khi xe chạy', 'Trên 10 km/g: nền low-poly đổi sang bản đồ, Tìm Chỗ / Liên Lạc tự về bản đồ'),
-        tg('navVoice', 'Đọc chỉ đường', 'Quẹo trái, quẹo phải, bùng binh… bằng giọng Việt · tắt nhanh bằng nút 🔊 cạnh giờ tới'),
-        ch('navVol', 'Âm lượng giọng chỉ đường', 'Nhạc tự nhỏ lại trong lúc giọng chỉ đường nói', [[60, 'Vừa'], [80, 'To'], [100, 'Rất to']]),
-        tg('navCams', 'Nhắc camera tốc độ + vùng trường học', 'Dữ liệu OpenStreetMap — có thể thiếu chỗ'),
-        ch('navHeading', 'Hướng bản đồ khi chỉ đường', 'Theo hướng xe: hướng chạy luôn ở phía trên, như Google Maps · nút la bàn cũng đổi được', [[true, 'Theo hướng xe'], [false, 'Hướng Bắc']]),
-        ch('mapEngine', 'Loại bản đồ', 'Vector: chữ luôn đứng thẳng, xoay mượt, nghiêng 3D · Kiểu cũ: dùng được bản đồ offline đã tải · đổi xong mở lại app', [['gl', 'Vector (mới)'], ['old', 'Kiểu cũ']]),
-        tg('mapTilt', 'Nghiêng 3D khi chạy', 'Chỉ với bản đồ Vector · máy yếu thì app tự tắt cho mượt'),
-        Object.assign(stt('Khóa HERE — tìm đường có kẹt xe', C.hereKey ? 'Khóa ' + C.hereKey.slice(0, 4) + '…' + C.hereKey.slice(-3) + ' · hôm nay ' + (window.NAV ? window.NAV.hereToday() : 0) + '/300 lượt · lỗi hay hết lượt thì tự dùng máy chủ miễn phí' : 'Chép khóa API của HERE rồi bấm Dán Khóa · chưa có thì dùng máy chủ miễn phí', !!C.hereKey, 'Đang dùng HERE', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'here'; tcn('clip', ''); }),
-          C.hereKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('hereKey', ''); self.toast('Đã xoá khóa HERE'); } } : {}),
-        tg('trafficOn', 'Kẹt xe, tai nạn trên bản đồ', 'Đường đổi màu cam/đỏ khi chậm/kẹt · biểu tượng tai nạn, làm đường, chặn đường · giọng báo trước · có đường nhanh hơn thì hỏi'),
-        info('Lượt HERE Traffic tháng này', 'Miễn phí 5.000 lượt/tháng — app chỉ hỏi khi đang chạy, 4 phút/lần, tới 4.800 thì tự ngưng', (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + ' / 5.000'),
-        Object.assign(stt('Khóa VicTraffic (Sở Giao Thông Victoria)', C.vicKey ? 'Khóa ' + C.vicKey.slice(0, 4) + '…' + C.vicKey.slice(-3) + ' · tai nạn, chặn đường, ngập… trên đường Victoria' : 'Đăng ký miễn phí ở Data Exchange của Sở Giao Thông Victoria, chép khóa rồi bấm Dán Khóa', !!C.vicKey, 'Đang dùng', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'vic'; tcn('clip', ''); }),
-          C.vicKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('vicKey', ''); self.toast('Đã xoá khóa VicTraffic'); } } : {}),
-        tg('hazardOn', 'Cảnh báo thiên tai (VIC + Nam Úc)', 'Cháy, lũ, bão từ CFA, CFS và Sở Khí Tượng · báo khi gần hoặc trên đường đi · Khẩn cấp trên đường thì hỏi tìm đường tránh'),
-        tg('driveRec', 'Ghi chuyến đi', 'Ghi vị trí GPS, hướng bản đồ, câu chỉ đường… để gửi Claude sửa lỗi bản đồ · chỉ lưu trong máy'),
-        Object.assign(stt('Gửi chuyến đi', window.NAV ? 'Chuyến này: ' + window.NAV.recInfo().min + ' phút · kèm chuyến trước' : '', false, '', C.driveRec ? 'Chưa gửi' : 'Bật "Ghi chuyến đi" trước', C.driveRec ? 'Gửi Chuyến Đi' : '', () => {
-          const NV1 = window.NAV; if (!NV1) return; const v = window.TC_VERSION || ''; const d = new Date(); const nm = 'TomsCar-chuyen-di-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2) + '.json';
-          tcn('sharefile', JSON.stringify({ name: nm, subject: "Chuyến đi Tom's Car " + v, text: NV1.recExport({ app: v, device: LV.device || '' }) })); }), { stC: '#8FC3D3' }),
-        ch('parkMode', 'Ghi chỗ đậu xe', 'Tự động: chạy rồi dừng hơn 3 phút là ghi · Chỉ khi bấm: menu ⋯ › 🅿 Đậu Xe Ở Đây', [['auto', 'Tự động'], ['manual', 'Chỉ khi bấm nút P'], ['off', 'Tắt']]),
-        tg('tripLog', 'Nhật ký Hành Trình', 'Tự ghi chỗ đậu hơn 3 phút — chỉ lưu trong máy này, không gửi đi đâu'),
-        { isChoice: true, label: 'Nút tìm nhanh (Hành Trình)', hint: 'Chạm để bật/tắt từng nút — kết quả hiện ngay trên bản đồ, đang chỉ đường thì tìm dọc đường', opts: Object.keys(QC).map((k) => { const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF; const on = cur.indexOf(k) >= 0; return { label: QC[k][0] + ' ' + QC[k][1], on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS('qcList', on ? cur.filter((x) => x !== k) : cur.concat([k])) }; }) },
-        tg('satFast', 'Vệ Tinh nhẹ khi chạy nhanh', 'Đang dùng Vệ Tinh mà chạy trên 80 km/g hoặc xem cả tuyến thì tạm dùng bản đồ thường cho nhẹ máy'),
-        ch('mapIcons', 'Kiểu icon bản đồ', 'Mũi tên xe, điểm xuất phát, chặng ghé, điểm đến', [['blue', 'Xanh dương'], ['orange', 'Cam · điểm đến đỏ']]),
-        ch('mapStyle', 'Kiểu bản đồ', 'Tự Động = Sáng ban ngày, Tối ban đêm (theo giờ mặt trời mọc/lặn)', [['auto', 'Tự Động'], ['dark', 'Tối'], ['light', 'Sáng'], ['topo', 'Địa Hình'], ['sat', 'Vệ Tinh']]),
-        ch('mapBright', 'Độ sáng bản đồ', 'Bật Dịu Mắt thì tự giảm', [[70, '70%'], [85, '85%'], [100, '100%'], [115, '115%']]),
-        tg('odoOn', 'Đồng hồ km kiểu cuộn', 'Trip A, Trip B, km tới chặng kế, vòng % chuyến'),
-        tg('stateRules', 'Nhắc luật khi qua tiểu bang khác', 'Đọc to + hiện trên màn hình')] },
+        tg('oil', 'Nhắc thay nhớt', 'Theo km đã chạy'),
+        tg('kbLock', 'Khoá bàn phím khi xe chạy', 'Tắt = gõ địa chỉ lúc nào cũng được (mặc định)')] },
       ws: { label: 'Workspace', icon: 'M3 4h8v7H3zM13 4h8v4h-8zM13 10h8v10h-8zM3 13h8v7H3z', desc: 'Cách mở app trên DeX và điện thoại', rows: [
         tg('dexFull', 'Phóng to theo màn hình DeX', 'Trừ thanh tác vụ; 1 app thì phóng to hết'),
         tg('bubbleOn', 'Nút nổi Tom’s Car', 'Mờ 50% trên app khác — bấm là về Tom’s Car, kéo để dời, bấm giữ để ẩn'),
@@ -1987,6 +2011,13 @@ class Component extends DCLogic {
         tg('hideTask', 'Ẩn thanh tác vụ DeX', 'Khi dùng Workspace (nếu máy cho phép)'),
         stt('DeX Labs: Buộc app thay đổi kích thước', 'Cần cho app không chịu phóng to', C.forceRes, 'Đã bật', 'Chưa bật', 'Hướng Dẫn', () => { self.setS('forceRes', true); self.toast('Trên DeX: mở Cài đặt → Samsung DeX → DeX Labs → bật "Buộc app thay đổi kích thước"'); }),
         tg('reopen', 'Tự mở lại app bị tắt/văng', '')] },
+      khoa: { label: 'Khóa Dịch Vụ', icon: 'M14 8a4 4 0 1 1-3.5 6H3v3h3v-2h2v2h3l-.5-3', desc: 'HERE, VicTraffic, Servo Saver — mỗi khóa có trạng thái', rows: [
+        Object.assign(stt('Khóa HERE — tìm đường có kẹt xe', C.hereKey ? 'Khóa ' + C.hereKey.slice(0, 4) + '…' + C.hereKey.slice(-3) + ' · hôm nay ' + (window.NAV ? window.NAV.hereToday() : 0) + '/300 lượt · lỗi hay hết lượt thì tự dùng máy chủ miễn phí' : 'Chép khóa API của HERE rồi bấm Dán Khóa · chưa có thì dùng máy chủ miễn phí', !!C.hereKey, 'Đang dùng HERE', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'here'; tcn('clip', ''); }),
+          C.hereKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('hereKey', ''); self.toast('Đã xoá khóa HERE'); } } : {}),
+        info('Lượt HERE Traffic tháng này', 'Miễn phí 5.000 lượt/tháng — app chỉ hỏi khi đang chạy, 4 phút/lần, tới 4.800 thì tự ngưng', (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + ' / 5.000'),
+        Object.assign(stt('Khóa VicTraffic (Sở Giao Thông Victoria)', C.vicKey ? 'Khóa ' + C.vicKey.slice(0, 4) + '…' + C.vicKey.slice(-3) + ' · ' + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : '') : 'Đăng ký miễn phí ở Data Exchange của Sở Giao Thông Victoria, chép khóa rồi bấm Dán Khóa', !!C.vicKey, 'Đang dùng', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'vic'; tcn('clip', ''); }),
+          C.vicKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('vicKey', ''); self.toast('Đã xoá khóa VicTraffic'); } } : {}),
+        Object.assign(stt('Khóa Servo Saver (giá xăng Victoria)', C.fuelKey ? 'Khóa ' + C.fuelKey.slice(0, 4) + '…' + ' · ' + (window.NAV && window.NAV.fuelStatus ? window.NAV.fuelStatus() : '') : 'Đăng ký ở Service Victoria → Dán Khóa', !!C.fuelKey, 'Đang dùng', 'Chưa có', 'Dán Khóa', () => { self.__clipFor = 'fuel'; tcn('clip', ''); }), C.fuelKey ? { hasAct: true, actL: 'Xoá', act: () => self.setS('fuelKey', '') } : {})] },
       quyen: { label: 'Quyền & Kết Nối', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', desc: '✓ là đã cấp, ⚠ là còn thiếu — bấm Cấp Quyền để mở chỗ cấp', rows: [
         stt('Vị trí (GPS)', 'Tốc độ, tên đường, Road Trip', PM.loc !== false, 'Đã cấp', 'Chưa cấp', 'Cấp Quyền', () => tcn('perm', 'loc')),
         stt('Bluetooth', 'Pin tai nghe, OBD-II', PM.bt !== false, 'Đã cấp', 'Chưa cấp', 'Cấp Quyền', () => tcn('perm', 'bt')),
@@ -2002,14 +2033,21 @@ class Component extends DCLogic {
         info('Máy đang chạy', 'Gửi kèm khi báo lỗi', LV.device || (APP ? '—' : 'Trình duyệt')),
         info('Khẩu hiệu', '', 'Focus On One Thing And Do It Well'),
         info('Biểu tượng dịch vụ', 'Theo AS 1742.6 (nền xanh, hình trắng)', 'Dựa theo bộ biển của QLD TMR — CC BY 4.0'),
-        info('Hình địa điểm', '', 'Wikimedia Commons · Wikidata'), info('Logo hãng', 'Đóng sẵn trong app lúc build', 'Trang web chính thức của từng hãng'),
+        info('Hình địa điểm', '', 'Wikimedia Commons · Wikidata'),
+        info('Logo hãng', 'Đóng sẵn trong app lúc build', 'Trang web chính thức của từng hãng'),
         info('Thời tiết', '', 'Open-Meteo'),
         info('Bản đồ', 'Vector © OpenFreeMap · kiểu cũ © Esri · Địa Hình © OpenTopoMap · Vệ Tinh © Esri', '© OpenStreetMap contributors · MapLibre'),
         info('Tìm đường', 'HERE (khi có khóa) · OSRM', '© HERE · OpenStreetMap')] }
     };
     const warnOf = (g) => GRP[g].rows.some((r) => r.isStatus && r.stL.charAt(0) === '⚠');
-    const groups = Object.keys(GRP).map((k) => { const on = S.grp === k, w = warnOf(k); return { label: GRP[k].label, icon: GRP[k].icon, on: on ? 'true' : 'false', bg: on ? 'rgba(251,176,64,0.16)' : 'transparent', fg: on ? '#FFE2A8' : '#CFE6EE', ring: on ? 'inset 0 0 0 1px #FBB040' : 'none', mark: w ? '⚠' : '✓', markC: w ? '#FFD08A' : '#7BD88F', pick: () => self.setState({ grp: k }) }; });
-    const G = GRP[S.grp];
+    const groups = Object.keys(GRP).map((k) => { const on = S.grp === k, w = warnOf(k); return { label: GRP[k].label, icon: GRP[k].icon, on: on ? 'true' : 'false', bg: on ? 'rgba(251,176,64,0.16)' : 'transparent', fg: on ? '#FFE2A8' : '#CFE6EE', ring: on ? 'inset 0 0 0 1px #FBB040' : 'none', mark: w ? '⚠' : '✓', markC: w ? '#FFD08A' : '#7BD88F', pick: () => self.setState({ grp: k, setQ: '' }) }; });
+    // 0.9.17 (#172): search across every group (accents and capitals ignored); a group name match lists that group's rows
+    const sfold = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    const sq = sfold((S.setQ || '').trim());
+    const G = sq ? { label: 'Tìm: "' + S.setQ.trim() + '"', desc: '', rows: [] } : (GRP[S.grp] || GRP.chung);
+    if (sq) { Object.keys(GRP).forEach((k) => { const g = GRP[k], gm = sfold(g.label).indexOf(sq) >= 0; g.rows.forEach((r) => { const t = window.tcTr ? window.tcTr : (x) => x;
+      if (gm || sfold(r.label + ' ' + (r.hint || '')).indexOf(sq) >= 0 || sfold(t(r.label) + ' ' + t(r.hint || '')).indexOf(sq) >= 0) G.rows.push(Object.assign({}, r, { hint: g.label + (r.hint ? ' · ' + r.hint : '') })); }); });
+      G.desc = G.rows.length ? G.rows.length + ' kết quả' : 'Không thấy — thử chữ khác'; }
     const rows = G.rows.map((r) => Object.assign({ isToggle: false, isChoice: false, isSlider: false, min: 0, max: 100, valL: '', slide: () => {}, isStatus: false, isInfo: false, hint: '', opts: [], hasAct: false, on: 'false', trackBg: '', knobX: 0, stateL: '', stateC: '', toggle: () => {}, stL: '', stC: '', actL: '', val: '' }, r, { act: r.act || (() => {}) }));
 
     // ---- Road Trip ----
@@ -2906,7 +2944,7 @@ class Component extends DCLogic {
     if (S.scr === 'trip' || S.scr === 'contacts') S.scr = 'home';   // 0.9.14 (#131), 0.9.15 (#149)
     const shell = !nar && (S.scr === 'home' || S.scr === 'rt');
     if (window.tcLangSync) window.tcLangSync(C.lang === 'en' ? 'en' : 'vi');
-    if (NV) { NV.cfg.engine = C.mapEngine || 'gl'; NV.cfg.tilt = C.mapTilt !== false; NV.cfg.hereKey = C.hereKey || ''; NV.cfg.rec = !!C.driveRec; NV.cfg.rotate = C.navHeading !== false; NV.cfg.cams = C.navCams !== false; NV.cfg.histOff = C.tripLog === false; NV.cfg.parkMode = C.parkMode || 'auto'; NV.cfg.icons = C.mapIcons || 'blue'; NV.cfg.trafficOn = C.trafficOn !== false; NV.cfg.hazardOn = C.hazardOn !== false; NV.cfg.vicKey = C.vicKey || ''; NV.cfg.mute = C.navVoice === false; NV.cfg.clip = C.vnVoice === 'doan' || C.vnVoice === 'son'; }
+    if (NV) { NV.cfg.engine = C.mapEngine || 'gl'; NV.cfg.tilt = C.mapTilt !== false; NV.cfg.hereKey = C.hereKey || ''; NV.cfg.rec = !!C.driveRec; NV.cfg.rotate = C.navHeading !== false; NV.cfg.cams = C.navCams !== false; NV.cfg.histOff = C.tripLog === false; NV.cfg.parkMode = C.parkMode || 'auto'; NV.cfg.icons = C.mapIcons || 'blue'; NV.cfg.trafficOn = C.trafficOn !== false; NV.cfg.hazardOn = C.hazardOn !== false; NV.cfg.vicKey = C.vicKey || ''; NV.cfg.mute = C.navVoice === false; NV.cfg.clip = C.vnVoice === 'doan' || C.vnVoice === 'son'; NV.cfg.voiceLang = C.voiceLang || 'auto'; NV.cfg.lanes = C.laneOn !== false; NV.cfg.rail = C.railOn !== false; NV.cfg.fuel = C.fuelOn !== false; NV.cfg.fuelKey = C.fuelKey || ''; NV.cfg.fuelType = C.fuelType || 'U91'; NV.cfg.destWx = C.destWx !== false; NV.cfg.bld3d = C.map3dBld !== false; NV.cfg.terrain = C.map3dTerrain !== false; NV.cfg.sky = C.map3dSky !== false; NV.cfg.autoPitch = C.autoPitch !== false; NV.cfg.glow = C.routeGlow !== false; NV.cfg.perf = C.perfGuard !== false; NV.cfg.restH = +C.rest || 2; }
     const navV = NV && NV.st.route ? NV.navView() : null;
     const navAct = !!(navV && navV.active);
     const arrived = !!(NV && NV.st.arrivedAt && !navAct && Date.now() - NV.st.arrivedAt < 45000);
@@ -3005,11 +3043,11 @@ class Component extends DCLogic {
       msg: navV ? (navV.planning ? 'Đang tìm đường…' : navV.err || '') : '', msgOn: !!(navV && (navV.planning || navV.err)),
       start: () => { self.setState({ goOpen: false, goAdd: false }); NV && NV.start(); }, cancel: () => { self.setState({ wp: [], goAdd: false }); NV && NV.cancel(); }, gmaps: extNav('gmaps'), waze: extNav('waze'), here: extNav('here'),
       etaOn: shell && navAct && mapShow && etaOpen, etaMini: shell && navAct && mapShow && !etaOpen, etaTap: () => self.setState({ etaOpen: !etaOpen }), eta: navV ? navV.eta : '', left: navV ? navV.left : '', km: navV ? navV.km : '',
-      voiceIc: C.navVoice === false ? '🔇' : '🔊', voiceA: C.navVoice === false ? 'Bật đọc chỉ đường' : 'Tắt đọc chỉ đường', voice: () => self.setS('navVoice', C.navVoice === false),
+      voiceIc: C.navVoice === false ? '🔇' : '🔊', voiceA: C.navVoice === false ? 'Bật đọc chỉ đường' : 'Tắt đọc chỉ đường', vlT: ((C.voiceLang && C.voiceLang !== 'auto') ? C.voiceLang : (C.lang === 'en' ? 'en' : 'vi')) === 'en' ? 'EN' : 'VI', vlTap: () => { const cur = ((C.voiceLang && C.voiceLang !== 'auto') ? C.voiceLang : (C.lang === 'en' ? 'en' : 'vi')); const nx = cur === 'en' ? 'vi' : 'en'; self.setS('voiceLang', nx); self.toast(nx === 'en' ? 'Giọng chỉ đường: English' : 'Giọng chỉ đường: Tiếng Việt'); setTimeout(() => tcn('voice', 'test'), 400); }, voice: () => self.setS('navVoice', C.navVoice === false),
       share: () => { if (!navV) return; tcn('share', 'Tom đang trên đường tới ' + navV.dest + ', dự kiến tới lúc ' + navV.eta + ' (còn ' + navV.left + ').'); },
       stop: () => { self.setState({ wp: [] }); NV && NV.stop(); },
       arrivedOn: shell && arrived && mapShow, arrivedL: '🏁 Đã tới ' + (NV && NV.st.dest ? NV.st.dest.name : 'nơi'), done: () => { self.setState({ wp: [] }); NV && NV.cancel(); },
-      ctlOn: shell && mapShow, ctlTop, etaL: Math.max(20, (window.__stageW || 1280) - 572), etaW: 400, zin: () => NV && NV.zoomIn(), zout: () => NV && NV.zoomOut(), loc: () => NV && NV.locate(), locC: NV && NV.following() ? '#FBB040' : '#CFF6FF',
+      ctlOn: shell && mapShow, ctlTop, etaL: Math.max(20, (window.__stageW || 1280) - 626), etaW: 452, zin: () => NV && NV.zoomIn(), zout: () => NV && NV.zoomOut(), loc: () => NV && NV.locate(), locC: NV && NV.following() ? '#FBB040' : '#CFF6FF',
       fit: () => NV && NV.fitAll(), fitOn: !!navV || S.scr === 'rt' || !!(NV && NV.st.preview),
       rotOn: navAct, rotL: C.navHeading !== false ? '🧭' : 'N', rotA: C.navHeading !== false ? 'Bản đồ theo hướng xe — bấm để về Hướng Bắc' : 'Bản đồ Hướng Bắc — bấm để theo hướng xe', lyOpen: !!S.lyOpen, lyTap: () => self.setState({ lyOpen: !S.lyOpen }), lyName: ({ auto: 'Tự Động', dark: 'Tối', light: 'Sáng', topo: 'Địa Hình', sat: 'Vệ Tinh' })[C.mapStyle || 'auto'],
       lyOpts: [['auto', '🌗', 'Tự Động'], ['dark', '🌙', 'Tối'], ['light', '☀️', 'Sáng'], ['topo', '⛰️', 'Địa Hình'], ['sat', '🛰️', 'Vệ Tinh']].map(([k, ic, label]) => { const on = (C.mapStyle || 'auto') === k; return { ic, label, on, fg: on ? '#0A1A24' : '#E8F1F5', bg: on ? '#FBB040' : 'rgba(255,255,255,0.06)', pick: () => { self.setS('mapStyle', k); self.setState({ lyOpen: false }); } }; }),
@@ -3307,7 +3345,7 @@ class Component extends DCLogic {
       openCreate: () => { self.setState({ createOpen: true, wsSel: [], wsName: '', wsPct: null, wsEdit: null, rtCheck: false }); if (APP && !S.apps) tcn('apps'); }, closeCreate: () => self.setState({ createOpen: false }), createOpen: S.createOpen,
       toggleRtCheck: () => self.setState({ rtCheck: !S.rtCheck }), rtCheck: S.rtCheck ? 'true' : 'false', rtCheckBg: S.rtCheck ? '#FBB040' : 'transparent', rtCheckMark: S.rtCheck ? '✓' : '',
       ws,
-      groups, grpTitle: G.label, grpDesc: G.desc, rows,
+      groups, grpTitle: G.label, grpDesc: G.desc, rows, setQ: S.setQ || '', setQOn: !!S.setQ, setFind: (e) => self.setState({ setQ: e.target.value }), setQX: () => self.setState({ setQ: '' }),
       rt, pos, setPos: (e) => self.setState({ pos: Number(e.target.value) }),
       openAdd: () => self.setState({ dlg: 'add' }), openPick: () => self.setState({ dlg: 'pick' }), closeDlg: () => self.setState({ dlg: null, delId: null, stopId: null }),
       addOpen: S.dlg === 'add', pickOpen: S.dlg === 'pick', delOpen: S.dlg === 'del', stopOpen: S.dlg === 'stop', replyOpen: S.dlg === 'reply', delName: delP ? delP.name : '', sd, rp,
