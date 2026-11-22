@@ -65,6 +65,7 @@
       ['dragstart', 'rotatestart', 'pitchstart'].forEach((n) => this.gl.on(n, (e) => { if (e.originalEvent) (this._ev.dragstart || []).forEach((fn) => fn(e)); }));
       this.gl.on('zoomstart', (e) => { if (e.originalEvent) (this._ev.dragstart || []).forEach((fn) => fn(e)); });
       this.gl.on('zoomend', () => (this._ev.zoomend || []).forEach((fn) => fn()));
+      this.gl.on('move', () => (this._ev.move || []).forEach((fn) => fn()));
       this.attributionControl = { setPrefix() {} };
       this.dragging = this.touchZoom = this.doubleClickZoom = { enable() {}, disable() {} };
     }

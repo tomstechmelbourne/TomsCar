@@ -20,7 +20,25 @@
   // 0.9.15 (#145): "Quẹo trái vô§Taylors Road" — the part before § is the Southern voice (clips or Vietnamese TTS),
   // the road name after it is read by an English voice (Australian names read badly in Vietnamese)
   const stepSay = (st) => { if (EN()) return st.text; if (st.road && st.pre) return st.pre + '§' + st.road; return (NAV.cfg && NAV.cfg.clip && st.plain) ? st.plain : st.text; };
-  const say = (t) => { if (NAV.logEvt) NAV.logEvt('say', t); try { if (window.TCN && !(NAV.cfg && NAV.cfg.mute)) window.TCN.call('say', t); } catch (e) {} };
+  // 0.9.17 (#163): road names are spoken in full and with capitals ("princes fwy" → "Princes Freeway"),
+  // so the voice does not spell out "f-w-y" or read a lower-case name like an ordinary word
+  const ROADW = { fwy: 'Freeway', frwy: 'Freeway', hwy: 'Highway', rd: 'Road', st: 'Street', ave: 'Avenue', av: 'Avenue', dr: 'Drive', pde: 'Parade', cres: 'Crescent', cr: 'Crescent', ct: 'Court', pl: 'Place', bvd: 'Boulevard', blvd: 'Boulevard', bvde: 'Boulevard', tce: 'Terrace', cct: 'Circuit', gr: 'Grove', gve: 'Grove', esp: 'Esplanade', mwy: 'Motorway', hts: 'Heights', ln: 'Lane', cl: 'Close', sq: 'Square', wy: 'Way', tfwy: 'Tollway', bypass: 'Bypass', rdwy: 'Roadway' };
+  const ROADT = 'Freeway|Highway|Road|Street|Avenue|Drive|Parade|Crescent|Court|Place|Boulevard|Terrace|Circuit|Grove|Esplanade|Motorway|Heights|Lane|Close|Square|Way|Tollway|Bypass|Link|Ring Road|Roadway';
+  const STOPW = /^(theo|vao|ra|len|xuong|qua|di|tren|toi|con|co|la|khi|sau|roi|then|onto|into|the|on|to|at|via|keep|take|exit|left|right|and|turn|continue|and|of|in|metres|mét|phía)$/i;
+  const spk = (t) => { t = String(t || '');
+    t = t.replace(/(?<![\p{L}\p{N}])([A-Za-z]{2,5})(?![\p{L}\p{N}])(?!\.?\s+\p{Lu})/gu, (w, a) => { const k = a.toLowerCase(); return ROADW[k] && (a === k || a[0] === a[0].toUpperCase()) ? ROADW[k] : w; });
+    t = t.replace(new RegExp('((?:(?<![\\p{L}\\p{N}])[a-z][a-z\'-]*\\s+){1,3})(' + ROADT + ')(?![\\p{L}])', 'gu'), (all, words, type) => {
+      const ws = words.trim().split(/\s+/); let i = ws.length; while (i > 0 && !STOPW.test(ws[i - 1])) i--;
+      return ws.slice(0, i).concat(ws.slice(i).map((w) => w[0].toUpperCase() + w.slice(1))).join(' ') + ' ' + type; });
+    return t; };
+  NAV.spk = spk;
+  const destPt = (p, brg, m) => { const R0 = 6371000, b = brg * Math.PI / 180, la = p[0] * Math.PI / 180, lo = p[1] * Math.PI / 180, d = m / R0;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+    return [la2 * 180 / Math.PI, lo2 * 180 / Math.PI]; };
+  // 0.9.17 (#169): lane arrows for a turn — OSRM/HERE give them on the turn's crossing ({indications:[...], valid})
+  const laneInfo = (s) => { const x = (s.intersections || [])[0]; if (!x || !x.lanes || x.lanes.length < 2) return null;
+    return x.lanes.map((l) => ({ ind: (l.indications || ['straight'])[0] || 'straight', ok: !!l.valid })); };
+  const say = (t) => { t = spk(t); if (NAV.logEvt) NAV.logEvt('say', t); try { if (window.TCN && !(NAV.cfg && NAV.cfg.mute)) window.TCN.call('say', t); } catch (e) {} };
   const toast = (t) => { if (window.__ui && window.__ui.toast) window.__ui.toast(t); };
   const redraw = () => { if (window.__ui) window.__ui.setState({ navAt: Date.now() }); };
   NAV.cfg = LS.get('tc-navcfg', { mute: false, rotate: false, avoid: [], histOff: false, cams: true });
@@ -155,7 +173,7 @@
       map.gl.on('error', (e) => { const m = String(e && e.error && (e.error.message || e.error.url) || ''); if (map.styleKey === 'dark' && /styles\/dark/.test(m)) { map.styleKey = ''; map.setStyle('dark2', OFM + 'fiord'); } });
       const off = () => { follow = false; userAt = Date.now(); redraw(); };
       map.on('dragstart', off);
-      let zLab = 0; map.on('zoomend', () => { const zl = map.getZoom() >= 9 ? 1 : 0; if (zl !== zLab) { zLab = zl; lastSig = ''; } });
+      let zLab = 0; map.on('move', () => NAV.hzHide && NAV.hzHide()); map.on('zoomend', () => { const zl = map.getZoom() >= 9 ? 1 : 0; if (zl !== zLab) { zLab = zl; lastSig = ''; } });
       map.on('click', (e) => { if (NAV.onMapClick) NAV.onMapClick(e.latlng); });
       box.addEventListener('pointerdown', () => { try { window.__mapTouched && window.__mapTouched(); } catch (x) {} });
       return true;
@@ -169,7 +187,7 @@
     map.on('dragstart', off);
     wrap.addEventListener('wheel', off, { passive: true });
     wrap.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length > 1) off(); }, { passive: true });
-    let zLab = 0; map.on('zoomend', () => { const zl = map.getZoom() >= 9 ? 1 : 0; if (zl !== zLab) { zLab = zl; lastSig = ''; } });
+    let zLab = 0; map.on('move', () => NAV.hzHide && NAV.hzHide()); map.on('zoomend', () => { const zl = map.getZoom() >= 9 ? 1 : 0; if (zl !== zLab) { zLab = zl; lastSig = ''; } });
     map.on('click', (e) => { if (Date.now() - Rot.movedAt < 400) return; if (NAV.onMapClick) NAV.onMapClick(e.latlng); });
     // 0.9.11 (#95): free rotation like Google Maps — two fingers twist / pinch, one finger pans (also when turned)
     map.dragging.disable(); map.touchZoom.disable(); map.doubleClickZoom.enable();
@@ -268,7 +286,7 @@
       const fs = (R ? 'n' + R.id + ':' + S.altPick : o.rt ? o.rt.sig : '') + (S.preview ? S.preview.t0 : '');
       if (fs && fs !== fittedSig && !S.active) { fittedSig = fs; setTimeout(NAV.fitAll, 80); }
     }
-    try { drawHz(); } catch (e) {}   // 0.9.16 (#157/#158)
+    try { drawHz(); NAV.hzHide(); } catch (e) {}   // 0.9.16 (#157/#158) · 0.9.17 (#167)
     // the car: targets only — the animation loop moves the arrow and the map smoothly (#91)
     lastVan = o.van || null; Car.spd = o.spd || 0; Car.drive = !!o.drive; Car.acc = o.acc || Car.acc || 10;
     if (NAV.cfg.icons !== Car.icSet) { Car.icSet = NAV.cfg.icons; lastSig = ''; lastIcoBrg = null; }
@@ -277,7 +295,13 @@
       // 0.9.13 (#120/#124): like Google Maps / Waze — below 8 km/h the heading is held (a parked phone's GPS heading is noise);
       // on the route it follows the road ~40 m ahead, not each short piece of line; at the start it takes the route's first direction
       const moving = (o.spd || 0) >= 8;
-      if (S.active && !S.offRoute && S.snap && Date.now() - S.snap.t < 4000) { tgt = S.snap.p; if (moving || !Car.headInit) brg = S.snap.brgA != null ? S.snap.brgA : S.snap.brg; }
+      // 0.9.17 (#161): off the route or while a new route is being found, the arrow follows the car's real heading
+      // (GPS heading, or the direction between the last two fixes) instead of the old route's line
+      const offNow = S.active && (S.offRoute || S.rerouting);
+      let mvB = null; if (Car.lastFix && dist(Car.lastFix, o.van) > 8) mvB = bearingOf(Car.lastFix, o.van);
+      if (!Car.lastFix || dist(Car.lastFix, o.van) > 8) Car.lastFix = o.van;
+      if (offNow) { if (moving) brg = o.brg != null ? o.brg : mvB; }
+      else if (S.active && !S.offRoute && S.snap && Date.now() - S.snap.t < 4000) { tgt = S.snap.p; if (moving || !Car.headInit) brg = S.snap.brgA != null ? S.snap.brgA : S.snap.brg; }
       else if (S.active && !S.offRoute && R && R.pts.length > 1 && !S.snap && !Car.headInit) brg = bearingOf(R.pts[0], posAlong(R, 40));
       else if (o.brg != null && moving) brg = o.brg;
       // standing still: the arrow stays put instead of wandering with GPS drift
@@ -479,7 +503,7 @@
       if (/^exit (roundabout|rotary)$/.test(s.maneuver.type) || (rb && prev && prev.rb && (cum[startIdx] || 0) - prev.at < 45)) { legI = li; return; }
       const rd = nm(s), tx0 = viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : ''));
       const cut = rd && !/^(arrive|off ramp)$/.test(s.maneuver.type) ? Math.max(tx0.lastIndexOf(' vô ' + rd), tx0.lastIndexOf(' theo ' + rd)) : -1;
-      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive' });
+      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive', ut: /uturn/.test(s.maneuver.modifier || ''), lanes: laneInfo(s), mtype: s.maneuver.type, mod: s.maneuver.modifier || '', dest: s.destinations || '', exitNo: s.exits || '', ref: s.ref || '' });
       (s.intersections || []).forEach((x) => { if ((x.classes || []).indexOf('toll') >= 0 && s.name && tolls.indexOf(s.name) < 0) tolls.push(s.name); });
       legI = li;
     }));
@@ -608,7 +632,7 @@
     if (!f.still) histTick(f); camTick(f);
     const S = NAV.st, R = S.route; if (!S.active || !R) return;
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
-    const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10;
+    const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if ((spd0 >= 10 && (f.acc || 99) <= 35) || (S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30)) S.moved = true;
     // 0.9.13 (#120): right after "Đi", once GPS is accurate, start the route from the car's real spot (quietly, once)
@@ -620,9 +644,13 @@
     // off the route? only while really driving (parked / crawling GPS drift never counts — #120);
     // wrong way on the line, or 40 m away, two fixes in a row → new route in a few seconds (#113b)
     const wrongWay = f.brg != null && spd0 >= 12 && best > 20 && Math.abs(angDiff(segB(bi), f.brg)) > 70;
-    if (!slow && (best > Math.max(40, (f.acc || 0) * 1.5) || wrongWay)) {
+    const offLim = Math.max(Date.now() - (S.rerouteAt || 0) < 12000 ? 90 : 40, (f.acc || 0) * 1.5);
+    if (!slow && (best > offLim || (wrongWay && Date.now() - (S.rerouteAt || 0) > 12000))) {
       S.off = (S.off || 0) + 1; if (S.off >= 2 && !S.offRoute) { S.offRoute = true; redraw(); }
-      if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 8000 : 4000)) reroute(p, spd0 >= 15 ? f.brg : null);
+      // 0.9.17 (#162): at most one new route every 15 s (6 s after a failed try); the new route starts a little ahead
+      // of the car in its direction (at freeway speed the car has moved on while the route is being found)
+      if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 15000 : 6000)) { const hb = f.brg != null ? f.brg : (Car.lastFix ? null : null);
+        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null); }
       return;
     }
     if (best > Math.max(40, (f.acc || 0) * 1.5)) return;   // slow and away from the line: keep everything as it is
@@ -639,6 +667,8 @@
     // 0.9.15 (#137): after a new route, a turn already announced is not announced again (matched by where the turn is)
     if (!S.said[n]) { const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)], old = at && (S.saidPts || []).find((q) => dist(q.p, at) < 35); S.said[n] = old ? { far: old.far, near: old.near } : {}; }
     const said = S.said[n];
+    // 0.9.17 (#162): never ask for a U-turn at freeway speed — stay quiet and let the next new route pick the next exit
+    if (st.ut && spd >= 50) { said.far = said.near = 1; }
     const markSaid = () => { const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)]; if (at) { S.saidPts = (S.saidPts || []).filter((q) => dist(q.p, at) >= 35).concat([{ p: at, far: said.far, near: said.near }]).slice(-20); } };
     const far = spd > 75 ? 1500 : spd > 45 ? 600 : 350, near = spd > 75 ? 350 : spd > 45 ? 160 : 70;
     if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(EN() ? 'In ' + sayDist(S.toNext) + ', ' + st.text.toLowerCase() : sayDist(S.toNext) + ' nữa, ' + stepSay(st).toLowerCase()); }
@@ -653,7 +683,10 @@
     const R = S.route; const passedLegs = R.steps.slice(0, S.next).filter((s) => s.wp).length;
     const rest = S.wps.slice(1 + passedLegs);
     if (!rest.length) { S.rerouting = false; return; }
-    NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, brg).then((rs) => { if (!S.active) return; S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); redraw(); })
+    NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, brg).then((rs) => { if (!S.active) return; const u0 = rs[0].steps.slice(0, 3).find((x) => x.ut && x.at < 400);
+      if (u0 && (S.lastSpd || 0) >= 50 && !S.utRetry && brg != null) { S.utRetry = 1; S.rerouting = false; NAV.logEvt && NAV.logEvt('reroute', 'u-turn at speed — retry further ahead'); reroute(destPt(p, brg, 600), brg, true); return; }
+      S.utRetry = 0;
+      S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); redraw(); })
       .catch(() => { S.rerouting = false; S.rerouteOk = false; S.rerouteAt = Date.now(); if (Date.now() - (S.netToast || 0) > 30000) { S.netToast = Date.now(); toast(EN() ? 'Slow network — trying again…' : 'Mạng chậm — đang thử lại…'); } redraw(); });
   };
   NAV.limitNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.lim || !R.lim.length) return null; const along = R.dist - (S.remain || R.dist); let v = null, ahead = null; for (let i = 0; i < R.lim.length; i++) { if (R.lim[i].at <= along + 5) v = R.lim[i].v; else { if (R.lim[i].at - along < 300) ahead = R.lim[i].v; break; } } return v ? { v, ahead: ahead && ahead !== v ? ahead : null } : null; };
@@ -866,19 +899,27 @@
       HZ.bom = xmlItems(t, 'item').map((b) => ({ title: xv(b, 'title'), link: xv(b, 'link'), state: st })).filter((x) => x.title).slice(0, 20); HZ.ver++; check(); });
   };
   // ---- tell Tom: banner + Southern voice, once per thing; offers ----
+  // 0.9.17 (#160): one warning at a time — at most one spoken line every 30 s, and the same event reported by two
+  // sources (HERE + VicTraffic) or several reports a few hundred metres apart are spoken once
+  HZ.lastSay = 0; HZ.saidPts = [];
+  const hzDup = (ll) => { const now = Date.now(); HZ.saidPts = HZ.saidPts.filter((q) => now - q.t < 600000); return !!ll && HZ.saidPts.some((q) => dist(q.p, ll) < 400); };
+  const hzBusy = () => Date.now() - HZ.lastSay < 30000;
+  const hzMark = (ll) => { HZ.lastSay = Date.now(); if (ll) HZ.saidPts.push({ p: ll, t: Date.now() }); };
   const check = () => {
     const p = carLL(), S = NAV.st;
     if (NAV.cfg.trafficOn !== false && S.active) HZ.inc.forEach((x) => { const nr = nearRoute([x.lat, x.lon], 40); if (!nr || nr.ahead < 0 || nr.ahead > 2000 || HZ.said[x.id]) return;
-      HZ.said[x.id] = Date.now(); const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + ' ki lô mét').replace('.', ' phẩy ') : Math.round(nr.ahead / 50) * 50 + ' mét';
+      if (hzDup([x.lat, x.lon])) { HZ.said[x.id] = Date.now(); return; } if (hzBusy()) return;
+      HZ.said[x.id] = Date.now(); hzMark([x.lat, x.lon]); const m = nr.ahead > 950 ? (Math.round(nr.ahead / 100) / 10 + ' cây số').replace('.', ' phẩy ') : Math.round(nr.ahead / 50) * 50 + ' mét';
       const nm = KIND[x.kind] ? KIND[x.kind][2].toLowerCase() : 'sự cố'; say(EN() ? 'Ahead ' + Math.round(nr.ahead) + ' metres: ' + x.kind : 'Phía trước ' + m + ' có ' + nm + (x.lanes ? ', chặn ' + x.lanes + ' làn' : ''));
       HZ.banner = { kind: x.kind, text: (KIND[x.kind] || KIND.other)[2] + ' · ' + Math.round(nr.ahead) + ' m phía trước', sub: x.text, at: Date.now(), lvl: x.kind === 'closed' || x.kind === 'crash' ? 'watch' : 'advice' }; });
     if (NAV.cfg.hazardOn !== false && p) HZ.warn.forEach((x) => { if (HZ.said[x.id] || !(x.level === 'watch' || x.level === 'emergency')) return;
       const d = dist(p, [x.lat, x.lon]), nr = nearRoute([x.lat, x.lon], 3000); if (d > 20000 && !nr) return;
-      HZ.said[x.id] = Date.now(); const lv = LEVEL[x.level][0];
-      say(EN() ? 'Warning: ' + x.text : 'Cảnh báo ' + lv + ': ' + (KIND[x.kind] || KIND.other)[2].toLowerCase() + ' cách ' + Math.round(d / 1000) + ' ki lô mét');
+      if (hzDup([x.lat, x.lon])) { HZ.said[x.id] = Date.now(); return; } if (hzBusy()) return;
+      HZ.said[x.id] = Date.now(); hzMark([x.lat, x.lon]); const lv = LEVEL[x.level][0];
+      say(EN() ? 'Warning: ' + x.text : 'Cảnh báo ' + lv + ': ' + (KIND[x.kind] || KIND.other)[2].toLowerCase() + ' cách ' + Math.round(d / 1000) + ' cây số');
       HZ.banner = { kind: x.kind, text: '⚠ ' + lv + ': ' + x.text, sub: x.advice || '', at: Date.now(), lvl: x.level };
       if (x.level === 'emergency' && nr && S.active) HZ.offer = { type: 'avoid', text: 'Cảnh báo Khẩn cấp nằm trên đường đi — tìm đường tránh?', area: [x.lat, x.lon], at: Date.now() }; });
-    if (NAV.cfg.hazardOn !== false) HZ.bom.forEach((b) => { const k = 'bom' + b.title; if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title)) return; HZ.said[k] = Date.now();
+    if (NAV.cfg.hazardOn !== false) HZ.bom.forEach((b) => { const k = 'bom' + b.title; if (HZ.said[k] || !/severe|flood|emergency|fire weather|damaging/i.test(b.title) || hzBusy()) return; HZ.said[k] = Date.now(); HZ.lastSay = Date.now();
       HZ.banner = { kind: kindOf(b.title), text: '⚠ BoM: ' + b.title, sub: '', at: Date.now(), lvl: 'watch' }; });
     redraw();
   };
@@ -907,13 +948,22 @@
   // ---- draw on the map (under every panel: the map has its own layer) ----
   let hzMarks = [], hzLines = [], hzSig = '', hzMap = null;
   const hzIco = (x) => { const k = KIND[x.kind] || KIND.other, lv = x.level && LEVEL[x.level]; const col = lv ? lv[1] : k[1];
-    return '<div style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + '</div>'; };
+    return '<div class="hzm" style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + '</div>'; };
   const drawHz = () => { if (!map) return; const sig = HZ.ver + ':' + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false); if (sig === hzSig && hzMap === map) return; hzSig = sig; hzMap = map;
     hzMarks.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzLines.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzMarks = []; hzLines = [];
     if (NAV.cfg.trafficOn !== false) { HZ.flow.slice(0, 250).forEach((g) => hzLines.push(Lf.polyline(g.pts, { color: g.jf >= 8 ? '#D6202A' : '#F28A1A', weight: 6, opacity: 0.95, lineCap: 'round' }).addTo(map)));
       HZ.inc.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 150).on('click', () => toast((KIND[x.kind] || KIND.other)[2] + (x.text ? ': ' + x.text : '') + ' (' + x.src + ')')).addTo(map))); }
     if (NAV.cfg.hazardOn !== false) HZ.warn.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 160).on('click', () => toast((x.level ? LEVEL[x.level][0] + ' · ' : '') + x.text + ' (' + x.src + ')')).addTo(map)));
   };
+  // 0.9.17 (#167): a warning icon that sits under the speed panel, the music bar or the trip panel is hidden
+  // (those panels are see-through, so the icon used to show through them)
+  let hzHideQ = 0;
+  NAV.hzHide = () => { if (hzHideQ) return; hzHideQ = 1; requestAnimationFrame(() => { hzHideQ = 0; try {
+    const rs = ['#tcspp', '.jbpill', '[data-hzcover]'].map((q) => [...document.querySelectorAll(q)]).flat().map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+    document.querySelectorAll('.hzm').forEach((m) => { const b = m.getBoundingClientRect();
+      const hit = rs.some((r) => b.right > r.left - 4 && b.left < r.right + 4 && b.bottom > r.top - 4 && b.top < r.bottom + 4);
+      const v = hit ? 'hidden' : ''; if (m.style.visibility !== v) m.style.visibility = v; });
+  } catch (e) {} }); };
   NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
 
 })();

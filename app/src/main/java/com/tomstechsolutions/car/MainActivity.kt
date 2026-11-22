@@ -418,13 +418,17 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             dop != null && dopOk && (l.accuracy <= 25f || dop > 20) -> dop
             else -> calcSpd ?: 0.0
         }
-        if (isStill() && raw < 30) raw = 0.0
+        // 0.9.17 (#165): with a sharp fix (≤ 10 m) and a trusted Doppler speed the number moves at once —
+        // no "still" hold and no waiting for a second reading
+        val sharp = dop != null && dopOk && l.accuracy <= 10f && dop >= 5
+        if (!sharp && isStill() && raw < 30) raw = 0.0
         val dt = ((now - spdAt).coerceIn(200, 5000)) / 1000.0
         spdAt = now
-        // a car cannot gain more than ~15 km/h a second; numbers that jump further are thrown away
-        if (raw > shownSpd + 15 * dt) raw = shownSpd + 15 * dt
-        // starting to move must hold for 2 readings before the number leaves 0
-        if (shownSpd < 3 && raw >= 5) { riseCount++; if (riseCount < 2) return 0.0 } else if (raw < 5) riseCount = 0
+        // a car cannot gain more than ~15 km/h a second (25 with a sharp fix); numbers that jump further are thrown away
+        val climb = if (sharp) 25 else 15
+        if (raw > shownSpd + climb * dt) raw = shownSpd + climb * dt
+        // starting to move must hold for 2 readings before the number leaves 0 (not needed with a sharp fix)
+        if (!sharp && shownSpd < 3 && raw >= 5) { riseCount++; if (riseCount < 2) return 0.0 } else if (raw < 5) riseCount = 0
         shownSpd = if (raw < 3) 0.0 else raw
         return shownSpd
     }

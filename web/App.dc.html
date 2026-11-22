@@ -142,7 +142,7 @@ input[type=range]{accent-color:#FBB040}
             <sc-if value="{{clk.line2On}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{clk.line2C}}; white-space: nowrap">{{clk.line2}}</span></sc-if>
           </span>
         </button>
-        <div onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0 auto; height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
+        <div onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0 auto; transform: translateX({{dev.dx}}px); height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
           <span class="lbl">ĐANG CHẠY TRÊN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thiết bị" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
         </div>
@@ -358,7 +358,7 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
       <!-- thẻ giờ tới (đang chạy) -->
       <sc-if value="{{nv.etaOn}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl glb" style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
+        <div data-hzcover="1" class="pnl glb" style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
           <div style="flex: 1; min-width: 0"><div class="tnum" style="font-size: 24px; font-weight: 800; color: #7BD88F; line-height: 1.1">{{nv.eta}} <span style="font-size: 13px; font-weight: 600; color: #CFE6EE">tới nơi</span></div><div style="font-size: 13px; color: #CFE6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.left}} · {{nv.km}} · {{nv.dest}}</div></div>
           <button onClick="{{nv.etaTap}}" aria-label="Thu gọn" class="btn" style="width: 40px; height: 48px; padding: 0">▾</button>
           <button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="btn" style="width: 48px; height: 48px; padding: 0; font-size: 20px">{{nv.voiceIc}}</button>
@@ -388,7 +388,7 @@ input[type=range]{accent-color:#FBB040}
           </sc-if>
           <button onClick="{{nv.compass}}" aria-label="La bàn — về vị trí xe, theo hướng xe chạy" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
           <!-- 0.9.15 (#146): bảng tốc độ dưới La Bàn — 3 kiểu (bấm để đổi kiểu) · 0.9.16 (#151): tự thu nhỏ, không đè thanh nhạc -->
-          <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right">
+          <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right; transform: scale({{spp.k}}); margin-top: {{spp.mt}}px">
           <sc-if value="{{spp.a}}" hint-placeholder-val="{{ false }}">
             <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 116px; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center">
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="padding: 9px 0 7px"><span style="width: 80px; height: 80px; border-radius: 40px; border: 9px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #111111; font-family: Overpass, sans-serif">{{spp.lim}}</span></span></sc-if>
@@ -397,7 +397,7 @@ input[type=range]{accent-color:#FBB040}
           </sc-if>
           <sc-if value="{{spp.b}}" hint-placeholder-val="{{ false }}">
             <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 140px; height: 140px; background: transparent">
-              <svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; inset: 0"><circle cx="60" cy="60" r="52" fill="rgba(8,22,32,0.92)"></circle><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="9" stroke-linecap="round"></path><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="{{spp.arcC}}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="{{spp.arc}} 100"></path></svg>
+              <svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; inset: 0"><circle cx="60" cy="60" r="52" fill="#08161F"></circle><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="9" stroke-linecap="round"></path><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="{{spp.arcC}}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="{{spp.arc}} 100"></path></svg>
               <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: {{spp.numC}}"><span class="tnum" style="font-size: 44px; font-weight: 800; line-height: 1">{{spp.v}}</span><span style="font-size: 12px; color: #CFE6EE">km/g</span></span>
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: -6px; top: -6px; width: 50px; height: 50px; border-radius: 25px; background: #FFFFFF; border: 6px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #111111">{{spp.lim}}</span></sc-if>
             </button>
@@ -603,7 +603,7 @@ input[type=range]{accent-color:#FBB040}
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">BÌNH ĐIỆN</span><span style="font-size: 20px; font-weight: 700">{{voltT}}</span></div>
       </div>
       <sc-if value="{{upCardOn}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl glb dimbox" style="position: absolute; right: 20px; bottom: 102px; width: 300px; height: 56px; padding: 0 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; opacity: {{opBottom}}"><span class="lbl">{{upL}}</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{upMain}}</span></div>
+        <div class="pnl glb dimbox" style="position: absolute; right: {{upR}}px; bottom: 102px; width: 300px; height: 56px; padding: 0 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; opacity: {{opBottom}}"><span class="lbl">{{upL}}</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{upMain}}</span></div>
       </sc-if>
 
 
@@ -1833,7 +1833,7 @@ class Component extends DCLogic {
     const overP = limOk && !lost && spd > lim + tolr, nearP = limOk && !lost && !overP && spd >= lim - 5;
     if (APP && overP && !self.__overWas && C.spWarn !== false && S.now - (self.__tingAt || 0) > 20000) { self.__tingAt = S.now; tcn('ting'); }
     self.__overWas = overP;
-    const spp = { a: sppK === 'a' && shl0, b: sppK === 'b' && shl0, c: sppK === 'c' && shl0, limOn: limOk, lim: limOk ? lim : '', v: lost ? '––' : String(spd),
+    const spp = { k: (self.__sppK || 1).toFixed(3), mt: (self.__sppMT || 0).toFixed(1), a: sppK === 'a' && shl0, b: sppK === 'b' && shl0, c: sppK === 'c' && shl0, limOn: limOk, lim: limOk ? lim : '', v: lost ? '––' : String(spd),
       bg: overP ? '#D6202A' : nearP ? '#B37A00' : '#0E1C24', blink: overP ? 'spblink' : '',
       arc: Math.min(100, Math.round((lost ? 0 : spd) / Math.max(lim < 999 ? lim * 1.5 : 160, 60) * 100)), arcC: overP ? '#FF3B3B' : nearP ? '#F5B301' : '#3ECF8E', numC: overP ? '#FF6B6B' : '#FFFFFF',
       cRing: overP ? '#FFFFFF' : '#D6202A', cBg: overP ? '#D6202A' : '#FFFFFF', cFg: overP ? '#FFFFFF' : '#111111', cTag: overP ? '#D6202A' : '#FFFFFF',
@@ -2500,21 +2500,23 @@ class Component extends DCLogic {
         for (const [k, v] of order) if (st[k]) { self.setState({ [k]: v }); return true; }
         return false; };
     }
-    // 0.9.16 (#151): the speed panel shrinks to the space between the compass and the music bar (never on top of it)
+    // 0.9.17 (#159/#166): the speed panel and the "Đang Chạy Trên" pill are placed by template bindings.
+    // After each draw we only measure; values change (and redraw once) only when the layout really moved,
+    // so a redraw never snaps them back to the default spot (that was the flicker in 0.9.16).
     if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => { try {
-      const el = document.getElementById('tcspp'), bar = document.querySelector('.jbpill'); if (!el) return;
-      const sc = window.__stageScale || 1, top = el.getBoundingClientRect().top / sc, h = el.offsetHeight;
-      const limit = (bar ? bar.getBoundingClientRect().top / sc : (window.__stageH || 720) - 96) - 10;
-      const k = h > 0 ? Math.max(0.4, Math.min(1, (limit - top) / h)) : 1;
-      const v = 'scale(' + k.toFixed(3) + ')'; if (el.style.transform !== v) el.style.transform = v;
-    } catch (e) {} });
-    // 0.9.16 (#153): "Đang Chạy Trên" sits in the middle of the screen, but never closer than 12 px to the clock or the weather
-    if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => { try {
-      const d = document.querySelector('header [aria-label="Thiết bị đang kết nối"]'); if (!d) return; const sc = window.__stageScale || 1;
-      const L = d.previousElementSibling, R = d.nextElementSibling; d.style.transform = ''; const b = d.getBoundingClientRect();
-      const W = (window.__stageW || 1280), cx = (b.left + b.right) / 2 / sc; let dx = W / 2 - cx;
-      if (L) dx = Math.max(dx, (L.getBoundingClientRect().right / sc + 12) - b.left / sc); if (R) dx = Math.min(dx, (R.getBoundingClientRect().left / sc - 12) - b.right / sc);
-      if (Math.abs(dx) > 0.5) d.style.transform = 'translateX(' + dx.toFixed(1) + 'px)';
+      const sc = window.__stageScale || 1; let ch = false;
+      const el = document.getElementById('tcspp'), cp = document.querySelector('[aria-label^="La bàn"]'), bar = document.querySelector('.jbpill');
+      if (el && cp) { const h = el.offsetHeight, cb = cp.getBoundingClientRect().bottom / sc;
+        const bt = bar ? bar.getBoundingClientRect().top / sc : (window.__stageH || 720) - 96, room = bt - cb;
+        const k = h > 0 ? Math.max(0.4, Math.min(1, (room - 24) / h)) : 1, gap = Math.max(12, (room - h * k) / 2), mt = Math.max(0, gap - 6);
+        if (Math.abs(k - (self.__sppK || 1)) > 0.004 || Math.abs(mt - (self.__sppMT || 0)) > 0.5) { self.__sppK = k; self.__sppMT = mt; ch = true; } }
+      const d = document.querySelector('header [aria-label="Thiết bị đang kết nối"]');
+      if (d) { const cur = self.__devDx || 0, L = d.previousElementSibling, R = d.nextElementSibling, b = d.getBoundingClientRect();
+        const l0 = b.left / sc - cur, r0 = b.right / sc - cur, W = (window.__stageW || 1280); let dx = W / 2 - (l0 + r0) / 2;
+        if (L) dx = Math.max(dx, (L.getBoundingClientRect().right / sc + 12) - l0); if (R) dx = Math.min(dx, (R.getBoundingClientRect().left / sc - 12) - r0);
+        if (Math.abs(dx - cur) > 0.5) { self.__devDx = dx; ch = true; } }
+      if (window.NAV && window.NAV.hzHide) window.NAV.hzHide();
+      if (ch && !self.__layBusy) { self.__layBusy = 1; self.setState({ layAt: Date.now() }); self.__layBusy = 0; }
     } catch (e) {} });
     if (!self.__mpOut && typeof document !== 'undefined') { self.__mpOut = 1; document.addEventListener('pointerdown', (e) => { if (self.state.mpOpen && e.target && e.target.closest && !e.target.closest('section[aria-label="Chọn bài và đài"], .jbpill')) self.setState({ mpOpen: false }); }, true); }   // #141: tap outside closes the list
     const mp = {
@@ -2536,7 +2538,7 @@ class Component extends DCLogic {
     const CMDS = [
       { t: 'Tìm trạm xăng gần nhất', re: /(tr[aạ]m x[aă]ng|đổ x[aă]ng|petrol|fuel|servo|gas station)/, run: () => { self.setState({ va: false, scr: 'search', cat: 'fuel' }); if (APP && window.tcFindPlaces) window.tcFindPlaces('fuel'); self.say('Dạ, đang tìm trạm xăng gần nhất'); } },
       { t: "McDonald's gần nhất", re: /(mc ?donald|mác đô|macca)/, run: () => { self.setState({ va: false, scr: 'search', cat: 'mcd' }); if (APP && window.tcFindPlaces) window.tcFindPlaces('mcd'); self.say("Dạ, đang tìm McDonald's"); } },
-      { t: 'Còn bao xa', re: /(bao xa|còn bao nhiêu|how far|bao lâu|how long)/, run: () => sayV('Dạ, còn ' + (TOTAL - pos) + ' ki lô mét, tới ' + (isGo ? TO : FROM) + ' khoảng ' + fmt(endMin, inSA(TOTAL))) },
+      { t: 'Còn bao xa', re: /(bao xa|còn bao nhiêu|how far|bao lâu|how long)/, run: () => sayV('Dạ, còn ' + (TOTAL - pos) + ' cây số, tới ' + (isGo ? TO : FROM) + ' khoảng ' + fmt(endMin, inSA(TOTAL))) },
       { t: 'Bài kế', re: /(bài kế|bài tiếp|bài sau|next|qua bài|chuyển bài)/, run: () => { tcn('media', 'next'); sayV('Dạ'); } },
       { t: 'Bài trước', re: /(bài trước|lùi bài|quay lại bài|previous)/, run: () => { tcn('media', 'prev'); sayV('Dạ'); } },
       { t: 'Lớn tiếng', re: /(lớn tiếng|to lên|lớn lên|tăng âm|vặn to|volume up|louder|turn it up)/, run: () => { tcn('media', 'volup'); tcn('media', 'volup'); sayV('Dạ'); } },
@@ -3238,13 +3240,13 @@ class Component extends DCLogic {
       .concat((LV.usb || []).map((u) => ({ ic: '🔌', name: u.name || 'Thiết bị USB', sub: 'USB' + (u.maker ? ' · ' + u.maker : ''), lvOn: false, tap: () => {} })));
     const qr = { on: S.dlg === 'qr', rows: (S.qrEdit || []).map((v, i) => ({ n: i + 1, v, set: (e) => { const a = (self.state.qrEdit || []).slice(); a[i] = e.target.value; self.setState({ qrEdit: a }); } })),
       cancel: () => self.setState({ dlg: null }), save: () => { self.setS('quickReplies', (S.qrEdit || []).map((x) => x.trim()).filter(Boolean)); self.setState({ dlg: null }); } };
-    const dev = { on: !!S.devOpen, open: () => self.setState({ devOpen: true, last: Date.now() }), close: () => self.setState({ devOpen: false }), stop: () => {}, rows: devRows };
+    const dev = { dx: (self.__devDx || 0).toFixed(1), on: !!S.devOpen, open: () => self.setState({ devOpen: true, last: Date.now() }), close: () => self.setState({ devOpen: false }), stop: () => {}, rows: devRows };
     const wsHid = (navAct || spd > 15) ? !S.wsOpen : !!C.wsCol;
     window.__mapTouched = () => { if (shell && self.state.scr === 'home' && !self.state.qc && !wsHid) { if (navAct || spd > 15) self.setState({ wsOpen: false }); else self.setS('wsCol', true); } };
     return {
       crashOn: !!S.crash, crashClose: () => self.setState({ crash: '' }), crashSend: () => { const v = window.TC_VERSION || '0.9.x-beta'; tcn('mail', JSON.stringify({ subject: "Góp Ý Tom's Car " + v, body: 'App vừa bị tắt bất ngờ.\n\n' + S.crash })); self.setState({ crash: '' }); },
       cal, fc, dev, nm, qr, spp,
-      rootW: nar || APP ? '100%' : '1280px', rootH: nar || APP ? '100%' : '720px', verL: window.TC_VERSION || '0.9.x-beta', ph, rootBg: APP ? 'transparent' : '#03111C', opaqueBg: APP && (nar || !shell), nv, tabs, hj, rtp, lf, pe, wsShow: shell && S.scr === 'home' && !S.qc && !wsHid, wsGuide: !C.wsGuideOff, wsLater: () => self.setS('wsGuideOff', true), wsHide: () => (navAct || spd > 15) ? self.setState({ wsOpen: false }) : self.setS('wsCol', true), upCardOn: drive && !navAct, wsPill: shell && S.scr === 'home' && !S.qc && wsHid, wsTog: () => (navAct || spd > 15) ? self.setState({ wsOpen: true }) : (self.setS('wsCol', false), self.setState({ wsOpen: false })), rtDlgOn: shell, kbLk, clock, scrBtns, zones, sb, mp, va, clk, idl, openTheme, street, devList, wxi, wxc, wxT, wxL1, wxL2, engT, voltT, obdHint, obdHintOn: !!obdHint, upL, upMain, cp, searchNote, searchRetry, doRetry, searchQ: S.searchQ || '', setSearchQ: (e) => self.setState({ searchQ: e.target.value }), doSearchQ: () => { const q = (S.searchQ || '').trim(); if (!q) return; self.setState({ cat: 'q:' + q }); if (APP && window.tcFindPlaces) window.tcFindPlaces('q:' + q); }, fuelNote,
+      rootW: nar || APP ? '100%' : '1280px', rootH: nar || APP ? '100%' : '720px', verL: window.TC_VERSION || '0.9.x-beta', ph, rootBg: APP ? 'transparent' : '#03111C', opaqueBg: APP && (nar || !shell), nv, tabs, hj, rtp, lf, pe, wsShow: shell && S.scr === 'home' && !S.qc && !wsHid, wsGuide: !C.wsGuideOff, wsLater: () => self.setS('wsGuideOff', true), wsHide: () => (navAct || spd > 15) ? self.setState({ wsOpen: false }) : self.setS('wsCol', true), upCardOn: drive && !navAct, upR: (C.spPanel || 'a') !== 'off' && !nar && (S.scr === 'home' || S.scr === 'rt') ? 178 : 20, wsPill: shell && S.scr === 'home' && !S.qc && wsHid, wsTog: () => (navAct || spd > 15) ? self.setState({ wsOpen: true }) : (self.setS('wsCol', false), self.setState({ wsOpen: false })), rtDlgOn: shell, kbLk, clock, scrBtns, zones, sb, mp, va, clk, idl, openTheme, street, devList, wxi, wxc, wxT, wxL1, wxL2, engT, voltT, obdHint, obdHintOn: !!obdHint, upL, upMain, cp, searchNote, searchRetry, doRetry, searchQ: S.searchQ || '', setSearchQ: (e) => self.setState({ searchQ: e.target.value }), doSearchQ: () => { const q = (S.searchQ || '').trim(); if (!q) return; self.setState({ cat: 'q:' + q }); if (APP && window.tcFindPlaces) window.tcFindPlaces('q:' + q); }, fuelNote,
       unreadN: APP ? ((S.msgs || []).reduce((a, m) => a + (m[5] || 0), 0) + (LV.missed || 0)) : 3,
       wsTitle: S.wsEdit != null ? 'Sửa Workspace' : 'Tạo Workspace', wsAny: S.wsList.length > 0, wsEmpty: !S.wsList.length, wsCards, wsName: S.wsName, setWsName: (e) => self.setState({ wsName: e.target.value }), saveWs,
       exitHard: () => { self.setState({ exitOpen: false }); tcn('exit', 'hard'); }, exitBg: () => { self.setState({ exitOpen: false }); tcn('exit', 'bg'); },
