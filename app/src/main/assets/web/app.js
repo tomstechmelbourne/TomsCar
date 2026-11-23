@@ -323,7 +323,7 @@ window.__AppComp = function() {
     mpWave: "silk",
     mpDisc: false,
     zoomBtns: false,
-    bootFx: "off",
+    bootFx: "full",
     bootSet: "random",
     bootVoice: false,
     bootSound: true,

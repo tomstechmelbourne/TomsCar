@@ -1,5 +1,7 @@
 (function() {
   "use strict";
+  window.__TEST_NOFLY = true;
+  window.__TEST_NOMAP = true;
   const NS = "http://www.w3.org/2000/svg";
   let cur = null;
   const css = `
@@ -115,6 +117,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
   };
   const fly = () => {
     document.body.classList.remove("tcfly-hold", "tcs-bl", "tcs-br");
+    if (window.__TEST_NOFLY) return;
     document.body.classList.add("tcfly");
     setTimeout(() => document.body.classList.remove("tcfly"), 1300);
   };
@@ -314,7 +317,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
     root.style.transition = "opacity .45s ease";
     root.style.opacity = "0";
     root.style.pointerEvents = "none";
-    if (full && o.mapFly && window.NAV && window.NAV.introFly) {
+    if (full && o.mapFly && !window.__TEST_NOMAP && window.NAV && window.NAV.introFly) {
       try {
         window.NAV.introFly(1300);
       } catch (e) {

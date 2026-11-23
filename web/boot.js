@@ -5,6 +5,7 @@
 // the overlay is a plain <div> on top of the page and is removed when done.
 (function () {
   'use strict';
+  window.__TEST_NOFLY = true; window.__TEST_NOMAP = true;   // TEMP emulator bisect
   const NS = 'http://www.w3.org/2000/svg';
   let cur = null;
 
@@ -62,7 +63,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
       const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1500; fl.Q.value = 2; o.connect(fl); fl.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.12); } };
 
   // ---- shared bits ----
-  const fly = () => { document.body.classList.remove('tcfly-hold', 'tcs-bl', 'tcs-br'); document.body.classList.add('tcfly'); setTimeout(() => document.body.classList.remove('tcfly'), 1300); };
+  const fly = () => { document.body.classList.remove('tcfly-hold', 'tcs-bl', 'tcs-br'); if (window.__TEST_NOFLY) return; document.body.classList.add('tcfly'); setTimeout(() => document.body.classList.remove('tcfly'), 1300); };
   const greetBox = (root, g) => { if (!g || !g.text) return; const b = el('div', 'greet', g.text + (g.sub ? '<small>' + g.sub + '</small>' : '')); root.appendChild(b); };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const rain = (root, n, mk, dur) => { for (let i = 0; i < n; i++) { const p = mk(i); p.style.position = 'absolute'; p.style.left = rnd(-2, 98) + 'vw'; p.style.top = '0';
@@ -170,7 +171,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
   function out(root, o, done, full) {
     if (!cur || cur.root !== root) return;
     const kids = root.querySelectorAll('.bg,.logo,.slogan,.beam,svg,div,span'); root.style.transition = 'opacity .45s ease'; root.style.opacity = '0'; root.style.pointerEvents = 'none';
-    if (full && o.mapFly && window.NAV && window.NAV.introFly) { try { window.NAV.introFly(1300); } catch (e) {} }
+    if (full && o.mapFly && !window.__TEST_NOMAP && window.NAV && window.NAV.introFly) { try { window.NAV.introFly(1300); } catch (e) {} }
     if (!document.body.classList.contains('tcfly')) fly();
     setTimeout(() => { if (typeof o.greet === 'function') { try { o.greet = o.greet(); } catch (e) { o.greet = null; } } if (o.greet && o.greet.text) { const g = el('div', 'tcb', '', 'pointer-events:none;background:transparent'); greetBox(g, o.greet); document.body.appendChild(g); setTimeout(() => g.remove(), 2400); } }, full ? 350 : 100);
     setTimeout(() => finish(root, done), 480);
