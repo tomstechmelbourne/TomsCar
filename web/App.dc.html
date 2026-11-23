@@ -2697,7 +2697,7 @@ class Component extends DCLogic {
       // 0.9.18 (#177): the ▾ sits right after the last whole chip on the first row
       const cr = document.getElementById('tcchiprow');
       if (cr && cr.firstElementChild) { const wr = cr.firstElementChild, ks = wr.children; let w = 0;
-        if (ks.length) { const t0 = ks[0].offsetTop; for (let q = 0; q < ks.length; q++) { if (ks[q].offsetTop !== t0) break; w = ks[q].offsetLeft + ks[q].offsetWidth; } }
+        let acc = 0; for (let q = 0; q < ks.length; q++) { const nw = acc + (q ? 6 : 0) + ks[q].offsetWidth; if (nw > 426) break; acc = nw; w = acc; }   // sum of whole chips that fit in 426 px (never measured from the shrunk row, so it can grow back)
         if (w > 0 && Math.abs(w - (self.__chipRowW || 0)) > 0.5) { self.__chipRowW = w; ch = true; } }
       if (window.NAV && window.NAV.hzHide) window.NAV.hzHide();
       if (ch && !self.__layBusy) { self.__layBusy = 1; self.setState({ layAt: Date.now() }); self.__layBusy = 0; }

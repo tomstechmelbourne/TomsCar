@@ -2575,12 +2575,12 @@ window.__AppComp = function() {
           if (cr && cr.firstElementChild) {
             const wr = cr.firstElementChild, ks = wr.children;
             let w = 0;
-            if (ks.length) {
-              const t0 = ks[0].offsetTop;
-              for (let q2 = 0; q2 < ks.length; q2++) {
-                if (ks[q2].offsetTop !== t0) break;
-                w = ks[q2].offsetLeft + ks[q2].offsetWidth;
-              }
+            let acc = 0;
+            for (let q2 = 0; q2 < ks.length; q2++) {
+              const nw = acc + (q2 ? 6 : 0) + ks[q2].offsetWidth;
+              if (nw > 426) break;
+              acc = nw;
+              w = acc;
             }
             if (w > 0 && Math.abs(w - (self.__chipRowW || 0)) > 0.5) {
               self.__chipRowW = w;
