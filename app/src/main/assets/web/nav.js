@@ -617,7 +617,7 @@
     userAt = Date.now();
     try {
       if (map.gl) {
-        map.gl.jumpTo({ center: [144.9, -37.2], zoom: 6.3 });
+        map.gl.jumpTo({ center: [144.85, -37.55], zoom: 8.6 });
         map.gl.flyTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
       } else {
         map.setView([-37.2, 144.9], 7, { animate: false });

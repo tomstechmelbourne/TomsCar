@@ -2577,10 +2577,10 @@ window.__AppComp = function() {
             let w = 0;
             let acc = 0;
             for (let q2 = 0; q2 < ks.length; q2++) {
-              const nw = acc + (q2 ? 6 : 0) + ks[q2].offsetWidth;
-              if (nw > 426) break;
+              const nw = acc + (q2 ? 6 : 0) + ks[q2].getBoundingClientRect().width / sc;
+              if (nw > 424) break;
               acc = nw;
-              w = acc;
+              w = Math.ceil(acc) + 2;
             }
             if (w > 0 && Math.abs(w - (self.__chipRowW || 0)) > 0.5) {
               self.__chipRowW = w;

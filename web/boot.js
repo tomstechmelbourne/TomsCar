@@ -15,7 +15,7 @@
 .tcb .fade{transition:opacity .45s ease}
 .tcb .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:Bahnschrift,'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:min(12vw,96px);line-height:1;white-space:nowrap;letter-spacing:2px;opacity:0;animation:tcbIn .5s ease forwards}
 .tcb .logo .a{color:#48B0C8}.tcb .logo .b{color:#FBB040}
-.tcb .logo .sw{position:absolute;inset:-20% -10%;background:linear-gradient(100deg,transparent 35%,rgba(255,230,170,.0) 40%,rgba(255,236,190,.95) 50%,rgba(255,230,170,0) 60%,transparent 65%);mix-blend-mode:screen;transform:translateX(-120%);animation:tcbSweep .75s ease-in-out .1s forwards}
+.tcb .logo .sw{position:absolute;inset:-20% -10%;background:linear-gradient(100deg,transparent 35%,rgba(255,230,170,.0) 40%,rgba(255,236,190,.55) 50%,rgba(255,230,170,0) 60%,transparent 65%);transform:translateX(-120%);animation:tcbSweep .75s ease-in-out .1s forwards}
 .tcb .slogan{position:absolute;left:50%;top:calc(44% + min(7vw,58px));transform:translateX(-50%);font-size:min(2.6vw,18px);color:#CFE6EE;opacity:0;animation:tcbIn .4s ease .3s forwards;white-space:nowrap}
 .tcb .beam{position:absolute;left:50%;top:44%;width:140vw;height:60vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at 50% 50%,rgba(255,220,150,.22),transparent 60%);opacity:0;animation:tcbBeam .8s ease forwards}
 .tcb .greet{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:12px 26px;border-radius:999px;background:rgba(3,17,28,.72);box-shadow:inset 0 0 0 1.5px rgba(251,176,64,.7),0 10px 30px rgba(0,0,0,.35);font-size:min(3.2vw,24px);font-weight:700;white-space:nowrap;opacity:0;animation:tcbGreet 2.2s ease forwards}
