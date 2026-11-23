@@ -326,7 +326,7 @@ window.__AppComp = function() {
     bootFx: "full",
     bootSet: "random",
     bootVoice: false,
-    bootSound: true,
+    bootSound: false,
     vnVoice: "doan",
     navVol: 80,
     mapEngine: "gl",
