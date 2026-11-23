@@ -1,6 +1,6 @@
 (function() {
   "use strict";
-  window.__TEST_NOFLY = true;
+  window.__TEST_NOFLY = false;
   window.__TEST_NOMAP = true;
   const NS = "http://www.w3.org/2000/svg";
   let cur = null;

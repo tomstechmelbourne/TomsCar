@@ -5,7 +5,7 @@
 // the overlay is a plain <div> on top of the page and is removed when done.
 (function () {
   'use strict';
-  window.__TEST_NOFLY = true; window.__TEST_NOMAP = true;   // TEMP emulator bisect
+  window.__TEST_NOFLY = false; window.__TEST_NOMAP = true;   // TEMP emulator bisect
   const NS = 'http://www.w3.org/2000/svg';
   let cur = null;
 
