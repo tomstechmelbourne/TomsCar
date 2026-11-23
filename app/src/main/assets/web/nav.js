@@ -617,10 +617,10 @@
     userAt = Date.now();
     try {
       if (map.gl) {
-        map.gl.jumpTo({ center: [144.85, -37.55], zoom: 8.6 });
-        map.gl.flyTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
+        map.gl.jumpTo({ center: [c[1], c[0] + 0.02], zoom: 12.2, pitch: 0 });
+        map.gl.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
       } else {
-        map.setView([-37.2, 144.9], 7, { animate: false });
+        map.setView([c[0] + 0.02, c[1]], 12, { animate: false });
         setTimeout(() => map.setView(c, 15, { animate: true }), 60);
       }
     } catch (e) {

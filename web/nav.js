@@ -216,8 +216,8 @@
   NAV.zoomOut = () => { if (map) { map.zoomOut(1); follow = false; userAt = Date.now(); } };
   // 0.9.18 (#180): opening effect — the map starts over Victoria and flies down to the car
   NAV.introFly = (ms) => { if (!map) return; const c = lastVan || [-37.75, 144.73]; ms = ms || 1300; follow = false; userAt = Date.now();
-    try { if (map.gl) { map.gl.jumpTo({ center: [144.85, -37.55], zoom: 8.6 }); map.gl.flyTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); }
-      else { map.setView([-37.2, 144.9], 7, { animate: false }); setTimeout(() => map.setView(c, 15, { animate: true }), 60); } } catch (e) {}
+    try { if (map.gl) { map.gl.jumpTo({ center: [c[1], c[0] + 0.02], zoom: 12.2, pitch: 0 }); map.gl.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); }
+      else { map.setView([c[0] + 0.02, c[1]], 12, { animate: false }); setTimeout(() => map.setView(c, 15, { animate: true }), 60); } } catch (e) {}
     setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
   NAV.locate = () => { follow = true; userAt = 0; if (map && lastVan) map.setView(lastVan, NAV.st.active ? map.getZoom() : 15, { animate: true }); redraw(); };
   NAV.following = () => follow;
