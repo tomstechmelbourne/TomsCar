@@ -215,9 +215,11 @@
   NAV.zoomIn = () => { if (map) { map.zoomIn(1); follow = false; userAt = Date.now(); } };
   NAV.zoomOut = () => { if (map) { map.zoomOut(1); follow = false; userAt = Date.now(); } };
   // 0.9.18 (#180): opening effect — the map starts over Victoria and flies down to the car
-  NAV.introFly = (ms) => { if (!map) return; const c = lastVan || [-37.75, 144.73]; ms = ms || 1300; follow = false; userAt = Date.now();
-    try { if (map.gl) { map.gl.jumpTo({ center: [c[1], c[0] + 0.02], zoom: 12.2, pitch: 0 }); map.gl.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); }
-      else { map.setView([c[0] + 0.02, c[1]], 12, { animate: false }); setTimeout(() => map.setView(c, 15, { animate: true }), 60); } } catch (e) {}
+  // 0.9.18 (#180): opening effect — a short glide down to the car, only once the map has finished loading (never while it is still busy)
+  NAV.introFly = (ms) => { if (!map || !map.gl) return; const g = map.gl; ms = ms || 1100;
+    try { if (!g.loaded() || !g.isStyleLoaded() || (g.areTilesLoaded && !g.areTilesLoaded())) return; } catch (e) { return; }
+    const c = lastVan || [-37.75, 144.73]; follow = false; userAt = Date.now();
+    try { g.jumpTo({ center: [c[1], c[0] + 0.006], zoom: 13.4 }); g.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); } catch (e) {}
     setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
   NAV.locate = () => { follow = true; userAt = 0; if (map && lastVan) map.setView(lastVan, NAV.st.active ? map.getZoom() : 15, { animate: true }); redraw(); };
   NAV.following = () => follow;

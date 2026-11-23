@@ -5,7 +5,6 @@
 // the overlay is a plain <div> on top of the page and is removed when done.
 (function () {
   'use strict';
-  window.__TEST_NOFLY = false; window.__TEST_NOMAP = true;   // TEMP emulator bisect
   const NS = 'http://www.w3.org/2000/svg';
   let cur = null;
 
@@ -54,9 +53,11 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
 
   // ---- sounds (made on the fly, no files): a soft "tách" relay click and a short kookaburra-ish laugh ----
   let AC = null; const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; } catch (e) { return null; } };
-  const click = (vol) => { const a = ac(); if (!a) return; const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate), d = b.getChannelData(0);
+  // on the phone the sounds play through Android (same path as the opening chime) — never Web Audio inside the WebView
+  const nat = (name, vol) => { try { if (window.TCN && window.TCN.call) { window.TCN.call('chime', JSON.stringify({ name, vol: Math.round(70 * (vol || 1)), test: true })); return true; } } catch (e) {} return false; };
+  const click = (vol) => { if (nat('boot_click', vol)) return; const a = ac(); if (!a) return; const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6); n.buffer = b; const g = a.createGain(); g.gain.value = 0.5 * (vol || 1); const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; n.connect(f); f.connect(g); g.connect(a.destination); n.start(t); };
-  const laugh = (vol) => { const a = ac(); if (!a) return; const t0 = a.currentTime;
+  const laugh = (vol) => { if (nat('boot_kooka', vol)) return; const a = ac(); if (!a) return; const t0 = a.currentTime;
     for (let i = 0; i < 14; i++) { const t = t0 + i * 0.11 + (i > 6 ? 0.15 : 0), o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth';
       const f = i % 2 ? 900 : 1350; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.62, t + 0.09);
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08 * (vol || 1), t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
@@ -96,7 +97,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
       const nd = g.querySelector('#nd'), arc = g.querySelector('#arc'), lamps = g.querySelector('#lamps'), L = 420, t0 = performance.now(), D = 760;
       const step = (t) => { const k = Math.min(1, (t - t0) / D), v = k < 0.5 ? Math.sin(k * Math.PI) : Math.sin(k * Math.PI); const ang = 225 - v * 270;
         nd.setAttribute('transform', 'rotate(' + (-(ang - 90)) + ' 150 120)'); arc.setAttribute('stroke-dasharray', (v * L).toFixed(1) + ' 600'); lamps.setAttribute('opacity', k < 0.7 ? String(Math.round(k * 10) % 2) : '0');
-        if (k < 1 && cur && cur.root === root) requestAnimationFrame(step); else { if (o.sound) click(0.5); out(root, o, done, 1); } };
+        if (k < 1 && cur && cur.root === root) requestAnimationFrame(step); else { out(root, o, done, 1); } };
       requestAnimationFrame(step);
     }, 800);
   }

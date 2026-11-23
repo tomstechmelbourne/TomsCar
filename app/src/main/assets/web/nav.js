@@ -610,19 +610,20 @@
     }
   };
   NAV.introFly = (ms) => {
-    if (!map) return;
+    if (!map || !map.gl) return;
+    const g = map.gl;
+    ms = ms || 1100;
+    try {
+      if (!g.loaded() || !g.isStyleLoaded() || g.areTilesLoaded && !g.areTilesLoaded()) return;
+    } catch (e) {
+      return;
+    }
     const c = lastVan || [-37.75, 144.73];
-    ms = ms || 1300;
     follow = false;
     userAt = Date.now();
     try {
-      if (map.gl) {
-        map.gl.jumpTo({ center: [c[1], c[0] + 0.02], zoom: 12.2, pitch: 0 });
-        map.gl.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
-      } else {
-        map.setView([c[0] + 0.02, c[1]], 12, { animate: false });
-        setTimeout(() => map.setView(c, 15, { animate: true }), 60);
-      }
+      g.jumpTo({ center: [c[1], c[0] + 6e-3], zoom: 13.4 });
+      g.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
     } catch (e) {
     }
     setTimeout(() => {

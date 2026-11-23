@@ -1,7 +1,5 @@
 (function() {
   "use strict";
-  window.__TEST_NOFLY = false;
-  window.__TEST_NOMAP = true;
   const NS = "http://www.w3.org/2000/svg";
   let cur = null;
   const css = `
@@ -75,7 +73,18 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
       return null;
     }
   };
+  const nat = (name, vol) => {
+    try {
+      if (window.TCN && window.TCN.call) {
+        window.TCN.call("chime", JSON.stringify({ name, vol: Math.round(70 * (vol || 1)), test: true }));
+        return true;
+      }
+    } catch (e) {
+    }
+    return false;
+  };
   const click = (vol) => {
+    if (nat("boot_click", vol)) return;
     const a = ac();
     if (!a) return;
     const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate), d = b.getChannelData(0);
@@ -92,6 +101,7 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
     n.start(t);
   };
   const laugh = (vol) => {
+    if (nat("boot_kooka", vol)) return;
     const a = ac();
     if (!a) return;
     const t0 = a.currentTime;
@@ -188,7 +198,6 @@ body.tcfly [data-fly="r"]{animation:tcbFlyR .6s cubic-bezier(.2,.8,.2,1) .12s bo
         lamps.setAttribute("opacity", k < 0.7 ? String(Math.round(k * 10) % 2) : "0");
         if (k < 1 && cur && cur.root === root) requestAnimationFrame(step);
         else {
-          if (o.sound) click(0.5);
           out(root, o, done, 1);
         }
       };
