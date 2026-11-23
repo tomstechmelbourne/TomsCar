@@ -840,7 +840,77 @@ Xem trước|Preview
 Đi qua thành phố, ngoại ô, đồng quê, rừng, biển… cảnh tự đổi (cảnh Low-Poly)|Through city, suburbs, country, forest, coast… the scene changes by itself (Low-Poly scenes)
 Đóng lịch|Close calendar
 Đóng sẵn trong app lúc build|Packed into the app at build time
-Đăng ký miễn phí ở Data Exchange của Sở Giao Thông Victoria, chép khóa rồi bấm Dán Khóa|Register free at the Victorian Department of Transport Data Exchange, copy the key, then tap Paste Key
+Đăng ký miễn phí ở opendata.transport.vic.gov.au (mục API tokens), chép khóa rồi bấm Dán Khóa|Register free at opendata.transport.vic.gov.au (API tokens), copy the key, then tap Paste Key
+Bấm giữ thanh nhạc (hoặc đĩa) nửa giây rồi kéo đi đâu cũng được · thả gần mép tự hít vô|Hold the music bar (or disc) for half a second, then drag it anywhere · drop near an edge and it snaps in
+Chưa cấp quyền đọc bài đang phát — bấm để cấp|No permission to read what is playing — tap to allow
+Chạy thử ngay, không cần mở lại app|Try it now without reopening the app
+Chọn là thấy liền ở khung xem trước|Shows right away in the preview
+Dưới 3 giây · chạm bất cứ đâu để bỏ qua · mở lại trong 5 phút thì chạy bản ngắn · Tắt = màn hình chào kiểu cũ|Under 3 seconds · tap anywhere to skip · reopened within 5 minutes plays the short one · Off = the old logo screen
+Dải cực quang|Aurora
+Giao diện thanh nhạc|Music bar style
+Gỗ & đồng|Wood & copper
+Hiện tất cả nút tìm nhanh|Show all quick-search buttons
+Hiệu ứng sóng|Wave effect
+Hoặc chạm 2 lần vào chỗ trống trên thanh nhạc · chạm 2 lần vào đĩa để mở lại · đang chỉ đường thì tự thu|Or double-tap an empty spot on the music bar · double-tap the disc to open it again · folds by itself while navigating
+Hạt sáng|Glowing dots
+Kính mờ|Frosted glass
+Ngẫu nhiên|Random
+Nói lời chào khi mở app|Say a greeting when the app opens
+Nút phóng to / thu nhỏ (+ −)|Zoom buttons (+ −)
+bấm giữ để đổi giao diện|hold to change the theme
+bấm giữ để bật/tắt Hey Tom|hold to turn Hey Tom on/off
+Sóng biển|Sea waves
+Sóng chạy đều, không theo nhịp nhạc · xe chạy thì sóng chậm lại|Waves move evenly, not to the beat · they slow down while driving
+Sóng lụa|Silk waves
+Theo màu bìa|Album colour
+Thu gọn nút tìm nhanh|Fold the quick-search buttons
+Thu thanh nhạc thành đĩa|Fold the music bar into a disc
+Tiếng "tách" đề máy, tiếng chim kookaburra cười|Engine-start click, kookaburra laugh
+Tiếng của hiệu ứng mở app|Opening effect sounds
+Tom's Car: logo đèn pha, đồng hồ đề máy, bản đồ bay xuống · Úc: kangaroo, koala, kookaburra, biển vàng, hoa wattle, hoàng hôn · ngày Tết, Noel, ANZAC tự đổi|Tom's Car: headlight logo, engine-start gauge, map flies down · Australia: kangaroo, koala, kookaburra, yellow sign, wattle, sunset · Tết, Christmas and ANZAC Day switch by themselves
+chạm phát/dừng, chạm 2 lần mở thanh nhạc, vuốt đổi bài, bấm giữ để dời|tap play/pause, double-tap opens the music bar, swipe changes song, hold to move
+Tất cả nút tìm nhanh|All quick-search buttons
+Tắt sóng|No waves
+Tắt sẵn cho gọn — phóng to/thu nhỏ bằng 2 ngón tay hoặc chạm 2 lần trên bản đồ|Off by default to keep it tidy — zoom with two fingers or double-tap the map
+Tối đặc|Solid dark
+Ví dụ "Chào buổi sáng Tom, 22 độ" — mặc định tắt|For example "Good morning Tom, 22 degrees" — off by default
+Vạch equalizer|Equalizer bars
+Vị trí thanh nhạc và đĩa|Music bar and disc position
+Đầy đủ|Full
+Chỗ mặc định|Default spot
+Đã dời chỗ|Moved
+Đặt Lại Vị Trí|Reset Position
+Đặt lại vị trí thanh nhạc|Reset music bar position
+Xem Thử|Preview
+Xem thử hiệu ứng mở app|Preview the opening effect
+Hiệu ứng mở app|Opening effect
+Kiểu mở app|Opening style
+Theo giao diện app|App theme
+Giao diện thanh nhạc|Music bar style
+Đã đưa thanh nhạc và đĩa về chỗ cũ|Music bar and disc are back in their usual spots
+Chỗ đó bị che — thả chỗ khác nha|That spot is covered — drop it somewhere else
+Bài kế ⏭|Next song ⏭
+⏮ Bài trước|⏮ Previous song
+Đang nghe đài nào thì mới lưu được|Play a station first, then save it
+6 nút nhớ đài — bấm để nghe, bấm giữ để lưu đài đang nghe|6 station buttons — tap to listen, hold to save the station playing now
+Đổi giao diện|Change theme
+Dạ, mở bảng giao diện nè|OK, opening themes
+▦ Workspace|▦ Workspace
+Đã bật nghe "Hey Tom"|"Hey Tom" listening is on
+Lịch bloc|Tear-off calendar
+Đèn Nixie|Nixie tubes
+Táp-lô xe|Dashboard
+Thổ dân Úc|Aboriginal art
+Cờ Úc|Australian flag
+Áo vàng (nam)|Gold jersey (men)
+Áo vàng (nữ)|Gold jersey (women)
+Thái Sơn (nam)|Thái Sơn (male)
+Thái Sơn (male)|Thái Sơn (male)
+nhạc|music
+BẤM MỘT NÚT ĐỂ TÌM|TAP A BUTTON TO SEARCH
+Khóa lỗi|Key error
+chờ chút sẽ hỏi lại|will retry shortly
+Hỏi nhiều quá|Too many requests
 Đăng ký ở Service Victoria → Dán Khóa|Register at Service Victoria → Paste Key
 Đường đi nổi|Raised route line
 Đường đổi màu cam/đỏ khi chậm/kẹt · biểu tượng tai nạn, làm đường, chặn đường · giọng báo trước · có đường nhanh hơn thì hỏi|Roads turn orange/red when slow/jammed · icons for crashes, roadworks, closures · spoken warnings · offers a faster route
@@ -1211,6 +1281,7 @@ Khóa bị từ chối|Key refused
 `;
   const D = {}; RAW.split('\n').forEach((l) => { const i = l.indexOf('|'); if (i > 0) D[l.slice(0, i)] = l.slice(i + 1); });
   const PRE = [
+    ['Tạm dừng: ', 'Paused: '], ['Đang phát: ', 'Playing: '], ['Đã lưu ', 'Saved '], ['Bấm giữ nút ', 'Hold button '], ['Nút ', 'Button '], ['Chào buổi sáng ', 'Good morning '], ['Chào buổi trưa ', 'Good afternoon '], ['Chào buổi chiều ', 'Good afternoon '], ['Chào buổi tối ', 'Good evening '],
     ['Dạ, đang chỉ đường tới ', 'OK, directions to '], ['Dạ, đang gọi ', 'OK, calling '], ['Dạ, đang mở ', 'OK, opening '], ['Dạ, đang tìm ', 'OK, searching for '], ['Dạ, mình không tìm thấy ', "Sorry, I couldn't find "], ['Dạ, xe đậu ở ', 'Your car is parked at '], ['Dạ, còn ', 'OK, '], ['Đã lưu Nhà: ', 'Home saved: '], ['Đã lưu Chỗ Làm: ', 'Work saved: '], ['Đã lưu: ', 'Saved: '], ['Đang lưu: ', 'Saved: '], ['Đã thêm điểm dừng: ', 'Stop added: '], ['Đã thêm vào chặng ghé: ', 'Added to stops: '], ['Đã thêm ', 'Added '],
     ['Đã nối · ', 'Connected · '], ['🏁 Đã tới ', '🏁 Arrived at '], ['Đang tìm trong ', 'Searching within '], ['Đang tìm ', 'Searching for '], ['Tới ', 'To '], ['Hẹn ', 'Appt '], ['Gió ', 'Wind '], ['Mưa ', 'Rain '],
     ['Mọc ', 'Rise '], ['Lặn ', 'Set '], ['Kiểu bản đồ: ', 'Map style: '], ['Đã chuyển sang ', 'Switched to '], ['Xe đậu ở ', 'Parked at '], ['Đang nối ', 'Connecting '], ['Nguồn: ', 'Source: '], ['Vùng hiện tại: ', 'Current region: '], ['Đã gửi qua ', 'Sent via '],
@@ -1221,6 +1292,7 @@ Khóa bị từ chối|Key refused
     [/^Nghỉ chân sau (.+)$/, 'Rest break in $1'], [/\b(\d+)g(\d\d)\b/g, '$1h$2'], [/^Tải 1 lần \(khoảng (\d+) MB\) qua Wi-Fi rồi chạy offline$/, 'Download once (about $1 MB) over Wi-Fi, then it works offline'], [/(\d+) câu\b/g, '$1 replies'], [/^(\d+) bài$/, '$1 songs'], [/^(\d+) sự cố gần đây \((\d+) toàn VIC\)$/, '$1 incidents nearby ($2 across VIC)'], [/^cập nhật (.+)$/, 'updated $1'], [/^(\d+) mét có (.+)$/, (m, a, b) => a + ' m: ' + tr(b)], [/^(\d+) mét$/, '$1 m'], [/^Khóa (.+)…(.+)$/, 'Key $1…$2'], [/^Lần trước (.+)$/, 'Last time $1'], [/^Đang tải… (\d+)%$/, 'Downloading… $1%'], [/^Đã tải · (\d+) MB$/, 'Downloaded · $1 MB'], [/^(\d+) kết quả$/, '$1 results'], [/^Gọi đi · (.+)$/, 'Outgoing · $1'], [/^Gọi đến · (.+)$/, 'Incoming · $1'], [/^Hôm qua (\d+:\d+)$/, 'Yesterday $1'], [/^Âm lượng nhạc (\d+)%$/, 'Music volume $1%'], [/\bcòn (\d+)g(\d+)/g, '$1h$2 left'], [/(^|\s)còn (\d+)h(\d+)/g, '$1$2h$3 left'], [/\bcòn (\d+) km/g, '$1 km left'], [/dự kiến (\d+:\d+)/g, 'due $1'], [/, giới hạn (\d+)/g, ', limit $1'],
     [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ 'Chủ Nhật': 'Sunday', 'Thứ Hai': 'Monday', 'Thứ Ba': 'Tuesday', 'Thứ Tư': 'Wednesday', 'Thứ Năm': 'Thursday', 'Thứ Sáu': 'Friday', 'Thứ Bảy': 'Saturday' })[w] + ', ' + d + ' ' + ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] + ' ' + y],
     [/^Tháng (\d+)$/, (m, mo) => ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] || m],
+    [/^còn (\d+:\d\d)$/, '$1 left'],
     [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, 'Lunar: day $1, month $2, year $3'], [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, 'Lunar: months $1 – $2, year $3'],
     [/km\/g/g, 'km/h'], [/^Chúa Nhật$/, 'Sunday'], [/^Thứ Hai$/, 'Monday'], [/^Thứ Ba$/, 'Tuesday'], [/^Thứ Tư$/, 'Wednesday'], [/^Thứ Năm$/, 'Thursday'], [/^Thứ Sáu$/, 'Friday'], [/^Thứ Bảy$/, 'Saturday'],
     [/\bCN\b/g, 'Sun'], [/\bT2\b/g, 'Mon'], [/\bT3\b/g, 'Tue'], [/\bT4\b/g, 'Wed'], [/\bT5\b/g, 'Thu'], [/\bT6\b/g, 'Fri'], [/\bT7\b/g, 'Sat'], [/\bTh (\d)\b/g, (m, d) => ['', '', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][+d]],

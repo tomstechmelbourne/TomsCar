@@ -214,6 +214,11 @@
   };
   NAV.zoomIn = () => { if (map) { map.zoomIn(1); follow = false; userAt = Date.now(); } };
   NAV.zoomOut = () => { if (map) { map.zoomOut(1); follow = false; userAt = Date.now(); } };
+  // 0.9.18 (#180): opening effect — the map starts over Victoria and flies down to the car
+  NAV.introFly = (ms) => { if (!map) return; const c = lastVan || [-37.75, 144.73]; ms = ms || 1300; follow = false; userAt = Date.now();
+    try { if (map.gl) { map.gl.jumpTo({ center: [144.9, -37.2], zoom: 6.3 }); map.gl.flyTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); }
+      else { map.setView([-37.2, 144.9], 7, { animate: false }); setTimeout(() => map.setView(c, 15, { animate: true }), 60); } } catch (e) {}
+    setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
   NAV.locate = () => { follow = true; userAt = 0; if (map && lastVan) map.setView(lastVan, NAV.st.active ? map.getZoom() : 15, { animate: true }); redraw(); };
   NAV.following = () => follow;
   NAV.fitAll = () => { if (!map) return; const ls = [routeL, trailL].concat(altL).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, 130], maxZoom: 15 }); } };
@@ -956,18 +961,33 @@
   // 0.9.17: VicTraffic shows how it is going in Settings › Khóa Dịch Vụ ("12 sự cố gần đây · cập nhật 10:52" or what went wrong)
   HZ.vic = { n: 0, all: 0, at: 0, err: '' };
   NAV.vicStatus = () => { const v = HZ.vic; if (v.err) return v.err; if (!v.at) return NAV.cfg.vicKey ? 'Đang chờ lần hỏi đầu…' : ''; return v.n + ' sự cố gần đây (' + v.all + ' toàn VIC) · cập nhật ' + hhmm(v.at); };
+  // 0.9.18 (#175): the new Transport Victoria portal key works on v3 (/api/opendata/...); v2 is only a fallback
+  const VIC_URLS = ['https://api.opendata.transport.vic.gov.au/api/opendata/roads/disruptions/unplanned/v3/?page=1&limit=500',
+    'https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500'];
+  const vicFeats = (j) => { if (Array.isArray(j)) return j; if (!j || typeof j !== 'object') return null;
+    for (const k of ['features', 'data', 'items', 'results', 'disruptions']) { const v = j[k]; if (Array.isArray(v)) return v; if (v && Array.isArray(v.features)) return v.features; }
+    return null; };
+  NAV.vicErr = () => !!HZ.vic.err;
   const pollVic = () => { const key = NAV.cfg.vicKey; const p = carLL(); if (!key || NAV.cfg.trafficOn === false || (p && stateOf(p) !== 'VIC')) return;
-    http('https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500', { KeyID: key }, true).then((r) => {
-      if (!r.code) { HZ.vic.err = 'Chưa hỏi được — không có mạng?'; return; } if (r.code === 401 || r.code === 403) { HZ.vic.err = 'Khóa bị từ chối (' + r.code + ') — kiểm tra lại khóa'; return; }
-      if (r.code < 200 || r.code >= 300) { HZ.vic.err = 'VicTraffic trả lỗi ' + r.code; return; } const t = r.body; let j; try { j = JSON.parse(t); } catch (e) { HZ.vic.err = 'Dữ liệu VicTraffic lạ — báo Claude'; return; }
+    const tryAt = (i, firstCode) => http(VIC_URLS[i], { KeyID: key, Accept: 'application/json' }, true).then((r) => {
+      const code = r && r.code;
+      if (code && (code < 200 || code >= 300) && i + 1 < VIC_URLS.length && (code === 401 || code === 403 || code === 404)) return tryAt(i + 1, firstCode || code);
+      if (!code) { HZ.vic.err = 'Chưa hỏi được — không có mạng?'; HZ.ver++; return; }
+      if (code === 401 || code === 403) { HZ.vic.err = 'Khóa bị từ chối (' + (firstCode || code) + ') — kiểm tra lại khóa'; HZ.ver++; return; }
+      if (code === 429) { HZ.vic.err = 'Hỏi nhiều quá (429) — chờ chút sẽ hỏi lại'; HZ.ver++; return; }
+      if (code < 200 || code >= 300) { HZ.vic.err = 'VicTraffic trả lỗi ' + code; HZ.ver++; return; }
+      let j; try { j = JSON.parse(r.body); } catch (e) { HZ.vic.err = 'Dữ liệu VicTraffic lạ — báo Claude'; HZ.ver++; return; }
+      const feats = vicFeats(j); if (!feats) { HZ.vic.err = 'Dữ liệu VicTraffic lạ — báo Claude'; HZ.ver++; return; }
       const b = area(), out = [];
-      (j.features || []).forEach((f) => { const g = f.geometry || {}, pr = f.properties || {}; let c = g.coordinates; if (!c) return;
-        while (Array.isArray(c[0])) c = c[Math.floor(c.length / 2)]; const q = [c[1], c[0]]; if (b && !inBox(q, b, 0.05)) return;
+      feats.forEach((f) => { const g = f.geometry || {}, pr = f.properties || f; let c = g.coordinates; if (!c || !Array.isArray(c)) return;
+        while (Array.isArray(c[0])) c = c[Math.floor(c.length / 2)]; if (typeof c[0] !== 'number' || typeof c[1] !== 'number') return; const q = [c[1], c[0]]; if (b && !inBox(q, b, 0.05)) return;
+        if (pr.status && /inactive|closed|cleared/i.test(pr.status)) return;
         const what = [pr.eventType, pr.eventSubType].filter(Boolean).join(' · ');
         out.push({ id: 'v' + (pr.id || q.join(',')), src: 'VicTraffic', kind: kindOf(what + ' ' + (pr.impact && pr.impact.impactType || '')), lat: q[0], lon: q[1],
           text: [what, pr.closedRoadName || pr.declaredRoadName, pr.description || (pr.impact && pr.impact.direction)].filter(Boolean).join(' — '), lanes: pr.numberLanesImpacted || '' }); });
-      HZ.vic = { n: out.length, all: (j.features || []).length, at: Date.now(), err: '' };
+      HZ.vic = { n: out.length, all: feats.length, at: Date.now(), err: '', ver: i ? 'v2' : 'v3' };
       HZ.inc = HZ.inc.filter((x) => x.src !== 'VicTraffic').concat(out); HZ.ver++; check(); });
+    tryAt(0, 0);
   };
   const pollFire = () => { if (NAV.cfg.hazardOn === false) return;
     http('https://cfs.geohub.sa.gov.au/server/rest/services/CFS_Incident_Read/CFS_Incidents/MapServer/0/query?where=1%3D1&outFields=*&f=geojson&outSR=4326').then((t) => { if (!t) return; let j; try { j = JSON.parse(t); } catch (e) { return; }
@@ -1038,7 +1058,7 @@
     if (HZ.banner && Date.now() - HZ.banner.at > (HZ.banner.lvl === 'emergency' ? 60000 : 12000)) { HZ.banner = null; redraw(); }
   } catch (e) {} }, 15000);
   setTimeout(() => { try { pollFire(); } catch (e) {} }, 8000);
-  NAV.hzPollNow = () => { HZ.at = {}; };
+  NAV.hzPollNow = () => { HZ.at = {}; HZ.vic = { n: 0, all: 0, at: 0, err: '' }; HZ.ver++; setTimeout(() => { try { HZ.at.vic = Date.now(); pollVic(); } catch (e) {} }, 1200); };
   // ---- draw on the map (under every panel: the map has its own layer) ----
   let hzMarks = [], hzLines = [], hzSig = '', hzMap = null;
   const hzIco = (x) => { const k = KIND[x.kind] || KIND.other, lv = x.level && LEVEL[x.level]; const col = lv ? lv[1] : k[1];
@@ -1063,7 +1083,7 @@
   const uuid4 = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
   const pollFuel = (force) => { const key = NAV.cfg.fuelKey; if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
     if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 3600000) return; FUEL.busy = true;
-    http('https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices', { 'x-consumer-id': key, 'x-transactionid': uuid4(), 'User-Agent': 'TomsCar/0.9.17' }, true).then((r) => { FUEL.busy = false;
+    http('https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices', { 'x-consumer-id': key, 'x-transactionid': uuid4(), 'User-Agent': 'TomsCar/0.9.18' }, true).then((r) => { FUEL.busy = false;
       if (!r.code) { FUEL.err = EN() ? 'No network?' : 'Chưa hỏi được — không có mạng?'; return; } if (r.code === 403) { FUEL.err = EN() ? 'Key refused (403)' : 'Khóa bị từ chối (403) — kiểm tra lại khóa'; return; }
       if (r.code === 429) { FUEL.err = EN() ? 'Too many requests — try later' : 'Hỏi nhiều quá — lát nữa app hỏi lại'; return; } if (r.code < 200 || r.code >= 300) { FUEL.err = 'Servo Saver ' + r.code; return; }
       let j; try { j = JSON.parse(r.body); } catch (e) { FUEL.err = EN() ? 'Unexpected data' : 'Dữ liệu lạ — báo Claude'; return; }

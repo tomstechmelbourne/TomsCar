@@ -609,6 +609,27 @@
       userAt = Date.now();
     }
   };
+  NAV.introFly = (ms) => {
+    if (!map) return;
+    const c = lastVan || [-37.75, 144.73];
+    ms = ms || 1300;
+    follow = false;
+    userAt = Date.now();
+    try {
+      if (map.gl) {
+        map.gl.jumpTo({ center: [144.9, -37.2], zoom: 6.3 });
+        map.gl.flyTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true });
+      } else {
+        map.setView([-37.2, 144.9], 7, { animate: false });
+        setTimeout(() => map.setView(c, 15, { animate: true }), 60);
+      }
+    } catch (e) {
+    }
+    setTimeout(() => {
+      follow = true;
+      userAt = 0;
+    }, ms + 150);
+  };
   NAV.locate = () => {
     follow = true;
     userAt = 0;
@@ -2370,39 +2391,72 @@
     if (!v.at) return NAV.cfg.vicKey ? "\u0110ang ch\u1EDD l\u1EA7n h\u1ECFi \u0111\u1EA7u\u2026" : "";
     return v.n + " s\u1EF1 c\u1ED1 g\u1EA7n \u0111\xE2y (" + v.all + " to\xE0n VIC) \xB7 c\u1EADp nh\u1EADt " + hhmm(v.at);
   };
+  const VIC_URLS = [
+    "https://api.opendata.transport.vic.gov.au/api/opendata/roads/disruptions/unplanned/v3/?page=1&limit=500",
+    "https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500"
+  ];
+  const vicFeats = (j) => {
+    if (Array.isArray(j)) return j;
+    if (!j || typeof j !== "object") return null;
+    for (const k of ["features", "data", "items", "results", "disruptions"]) {
+      const v = j[k];
+      if (Array.isArray(v)) return v;
+      if (v && Array.isArray(v.features)) return v.features;
+    }
+    return null;
+  };
+  NAV.vicErr = () => !!HZ.vic.err;
   const pollVic = () => {
     const key = NAV.cfg.vicKey;
     const p = carLL();
     if (!key || NAV.cfg.trafficOn === false || p && stateOf(p) !== "VIC") return;
-    http("https://api.opendata.transport.vic.gov.au/opendata/roads/disruptions/unplanned/v2?page=1&limit=500", { KeyID: key }, true).then((r) => {
-      if (!r.code) {
+    const tryAt = (i, firstCode) => http(VIC_URLS[i], { KeyID: key, Accept: "application/json" }, true).then((r) => {
+      const code = r && r.code;
+      if (code && (code < 200 || code >= 300) && i + 1 < VIC_URLS.length && (code === 401 || code === 403 || code === 404)) return tryAt(i + 1, firstCode || code);
+      if (!code) {
         HZ.vic.err = "Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?";
+        HZ.ver++;
         return;
       }
-      if (r.code === 401 || r.code === 403) {
-        HZ.vic.err = "Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i (" + r.code + ") \u2014 ki\u1EC3m tra l\u1EA1i kh\xF3a";
+      if (code === 401 || code === 403) {
+        HZ.vic.err = "Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i (" + (firstCode || code) + ") \u2014 ki\u1EC3m tra l\u1EA1i kh\xF3a";
+        HZ.ver++;
         return;
       }
-      if (r.code < 200 || r.code >= 300) {
-        HZ.vic.err = "VicTraffic tr\u1EA3 l\u1ED7i " + r.code;
+      if (code === 429) {
+        HZ.vic.err = "H\u1ECFi nhi\u1EC1u qu\xE1 (429) \u2014 ch\u1EDD ch\xFAt s\u1EBD h\u1ECFi l\u1EA1i";
+        HZ.ver++;
         return;
       }
-      const t = r.body;
+      if (code < 200 || code >= 300) {
+        HZ.vic.err = "VicTraffic tr\u1EA3 l\u1ED7i " + code;
+        HZ.ver++;
+        return;
+      }
       let j;
       try {
-        j = JSON.parse(t);
+        j = JSON.parse(r.body);
       } catch (e) {
         HZ.vic.err = "D\u1EEF li\u1EC7u VicTraffic l\u1EA1 \u2014 b\xE1o Claude";
+        HZ.ver++;
+        return;
+      }
+      const feats = vicFeats(j);
+      if (!feats) {
+        HZ.vic.err = "D\u1EEF li\u1EC7u VicTraffic l\u1EA1 \u2014 b\xE1o Claude";
+        HZ.ver++;
         return;
       }
       const b = area(), out = [];
-      (j.features || []).forEach((f) => {
-        const g = f.geometry || {}, pr = f.properties || {};
+      feats.forEach((f) => {
+        const g = f.geometry || {}, pr = f.properties || f;
         let c = g.coordinates;
-        if (!c) return;
+        if (!c || !Array.isArray(c)) return;
         while (Array.isArray(c[0])) c = c[Math.floor(c.length / 2)];
+        if (typeof c[0] !== "number" || typeof c[1] !== "number") return;
         const q = [c[1], c[0]];
         if (b && !inBox(q, b, 0.05)) return;
+        if (pr.status && /inactive|closed|cleared/i.test(pr.status)) return;
         const what = [pr.eventType, pr.eventSubType].filter(Boolean).join(" \xB7 ");
         out.push({
           id: "v" + (pr.id || q.join(",")),
@@ -2414,11 +2468,12 @@
           lanes: pr.numberLanesImpacted || ""
         });
       });
-      HZ.vic = { n: out.length, all: (j.features || []).length, at: Date.now(), err: "" };
+      HZ.vic = { n: out.length, all: feats.length, at: Date.now(), err: "", ver: i ? "v2" : "v3" };
       HZ.inc = HZ.inc.filter((x) => x.src !== "VicTraffic").concat(out);
       HZ.ver++;
       check();
     });
+    tryAt(0, 0);
   };
   const pollFire = () => {
     if (NAV.cfg.hazardOn === false) return;
@@ -2634,6 +2689,15 @@
   }, 8e3);
   NAV.hzPollNow = () => {
     HZ.at = {};
+    HZ.vic = { n: 0, all: 0, at: 0, err: "" };
+    HZ.ver++;
+    setTimeout(() => {
+      try {
+        HZ.at.vic = Date.now();
+        pollVic();
+      } catch (e) {
+      }
+    }, 1200);
   };
   let hzMarks = [], hzLines = [], hzSig = "", hzMap = null;
   const hzIco = (x) => {
@@ -2695,7 +2759,7 @@
     if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
     if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 36e5) return;
     FUEL.busy = true;
-    http("https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices", { "x-consumer-id": key, "x-transactionid": uuid4(), "User-Agent": "TomsCar/0.9.17" }, true).then((r) => {
+    http("https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices", { "x-consumer-id": key, "x-transactionid": uuid4(), "User-Agent": "TomsCar/0.9.18" }, true).then((r) => {
       FUEL.busy = false;
       if (!r.code) {
         FUEL.err = EN() ? "No network?" : "Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?";

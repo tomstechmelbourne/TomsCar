@@ -836,7 +836,77 @@ Xem tr\u01B0\u1EDBc|Preview
 \u0110i qua th\xE0nh ph\u1ED1, ngo\u1EA1i \xF4, \u0111\u1ED3ng qu\xEA, r\u1EEBng, bi\u1EC3n\u2026 c\u1EA3nh t\u1EF1 \u0111\u1ED5i (c\u1EA3nh Low-Poly)|Through city, suburbs, country, forest, coast\u2026 the scene changes by itself (Low-Poly scenes)
 \u0110\xF3ng l\u1ECBch|Close calendar
 \u0110\xF3ng s\u1EB5n trong app l\xFAc build|Packed into the app at build time
-\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF Data Exchange c\u1EE7a S\u1EDF Giao Th\xF4ng Victoria, ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|Register free at the Victorian Department of Transport Data Exchange, copy the key, then tap Paste Key
+\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF opendata.transport.vic.gov.au (m\u1EE5c API tokens), ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a|Register free at opendata.transport.vic.gov.au (API tokens), copy the key, then tap Paste Key
+B\u1EA5m gi\u1EEF thanh nh\u1EA1c (ho\u1EB7c \u0111\u0129a) n\u1EEDa gi\xE2y r\u1ED3i k\xE9o \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c \xB7 th\u1EA3 g\u1EA7n m\xE9p t\u1EF1 h\xEDt v\xF4|Hold the music bar (or disc) for half a second, then drag it anywhere \xB7 drop near an edge and it snaps in
+Ch\u01B0a c\u1EA5p quy\u1EC1n \u0111\u1ECDc b\xE0i \u0111ang ph\xE1t \u2014 b\u1EA5m \u0111\u1EC3 c\u1EA5p|No permission to read what is playing \u2014 tap to allow
+Ch\u1EA1y th\u1EED ngay, kh\xF4ng c\u1EA7n m\u1EDF l\u1EA1i app|Try it now without reopening the app
+Ch\u1ECDn l\xE0 th\u1EA5y li\u1EC1n \u1EDF khung xem tr\u01B0\u1EDBc|Shows right away in the preview
+D\u01B0\u1EDBi 3 gi\xE2y \xB7 ch\u1EA1m b\u1EA5t c\u1EE9 \u0111\xE2u \u0111\u1EC3 b\u1ECF qua \xB7 m\u1EDF l\u1EA1i trong 5 ph\xFAt th\xEC ch\u1EA1y b\u1EA3n ng\u1EAFn \xB7 T\u1EAFt = m\xE0n h\xECnh ch\xE0o ki\u1EC3u c\u0169|Under 3 seconds \xB7 tap anywhere to skip \xB7 reopened within 5 minutes plays the short one \xB7 Off = the old logo screen
+D\u1EA3i c\u1EF1c quang|Aurora
+Giao di\u1EC7n thanh nh\u1EA1c|Music bar style
+G\u1ED7 & \u0111\u1ED3ng|Wood & copper
+Hi\u1EC7n t\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh|Show all quick-search buttons
+Hi\u1EC7u \u1EE9ng s\xF3ng|Wave effect
+Ho\u1EB7c ch\u1EA1m 2 l\u1EA7n v\xE0o ch\u1ED7 tr\u1ED1ng tr\xEAn thanh nh\u1EA1c \xB7 ch\u1EA1m 2 l\u1EA7n v\xE0o \u0111\u0129a \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\u1EF1 thu|Or double-tap an empty spot on the music bar \xB7 double-tap the disc to open it again \xB7 folds by itself while navigating
+H\u1EA1t s\xE1ng|Glowing dots
+K\xEDnh m\u1EDD|Frosted glass
+Ng\u1EABu nhi\xEAn|Random
+N\xF3i l\u1EDDi ch\xE0o khi m\u1EDF app|Say a greeting when the app opens
+N\xFAt ph\xF3ng to / thu nh\u1ECF (+ \u2212)|Zoom buttons (+ \u2212)
+b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i giao di\u1EC7n|hold to change the theme
+b\u1EA5m gi\u1EEF \u0111\u1EC3 b\u1EADt/t\u1EAFt Hey Tom|hold to turn Hey Tom on/off
+S\xF3ng bi\u1EC3n|Sea waves
+S\xF3ng ch\u1EA1y \u0111\u1EC1u, kh\xF4ng theo nh\u1ECBp nh\u1EA1c \xB7 xe ch\u1EA1y th\xEC s\xF3ng ch\u1EADm l\u1EA1i|Waves move evenly, not to the beat \xB7 they slow down while driving
+S\xF3ng l\u1EE5a|Silk waves
+Theo m\xE0u b\xECa|Album colour
+Thu g\u1ECDn n\xFAt t\xECm nhanh|Fold the quick-search buttons
+Thu thanh nh\u1EA1c th\xE0nh \u0111\u0129a|Fold the music bar into a disc
+Ti\u1EBFng "t\xE1ch" \u0111\u1EC1 m\xE1y, ti\u1EBFng chim kookaburra c\u01B0\u1EDDi|Engine-start click, kookaburra laugh
+Ti\u1EBFng c\u1EE7a hi\u1EC7u \u1EE9ng m\u1EDF app|Opening effect sounds
+Tom's Car: logo \u0111\xE8n pha, \u0111\u1ED3ng h\u1ED3 \u0111\u1EC1 m\xE1y, b\u1EA3n \u0111\u1ED3 bay xu\u1ED1ng \xB7 \xDAc: kangaroo, koala, kookaburra, bi\u1EC3n v\xE0ng, hoa wattle, ho\xE0ng h\xF4n \xB7 ng\xE0y T\u1EBFt, Noel, ANZAC t\u1EF1 \u0111\u1ED5i|Tom's Car: headlight logo, engine-start gauge, map flies down \xB7 Australia: kangaroo, koala, kookaburra, yellow sign, wattle, sunset \xB7 T\u1EBFt, Christmas and ANZAC Day switch by themselves
+ch\u1EA1m ph\xE1t/d\u1EEBng, ch\u1EA1m 2 l\u1EA7n m\u1EDF thanh nh\u1EA1c, vu\u1ED1t \u0111\u1ED5i b\xE0i, b\u1EA5m gi\u1EEF \u0111\u1EC3 d\u1EDDi|tap play/pause, double-tap opens the music bar, swipe changes song, hold to move
+T\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh|All quick-search buttons
+T\u1EAFt s\xF3ng|No waves
+T\u1EAFt s\u1EB5n cho g\u1ECDn \u2014 ph\xF3ng to/thu nh\u1ECF b\u1EB1ng 2 ng\xF3n tay ho\u1EB7c ch\u1EA1m 2 l\u1EA7n tr\xEAn b\u1EA3n \u0111\u1ED3|Off by default to keep it tidy \u2014 zoom with two fingers or double-tap the map
+T\u1ED1i \u0111\u1EB7c|Solid dark
+V\xED d\u1EE5 "Ch\xE0o bu\u1ED5i s\xE1ng Tom, 22 \u0111\u1ED9" \u2014 m\u1EB7c \u0111\u1ECBnh t\u1EAFt|For example "Good morning Tom, 22 degrees" \u2014 off by default
+V\u1EA1ch equalizer|Equalizer bars
+V\u1ECB tr\xED thanh nh\u1EA1c v\xE0 \u0111\u0129a|Music bar and disc position
+\u0110\u1EA7y \u0111\u1EE7|Full
+Ch\u1ED7 m\u1EB7c \u0111\u1ECBnh|Default spot
+\u0110\xE3 d\u1EDDi ch\u1ED7|Moved
+\u0110\u1EB7t L\u1EA1i V\u1ECB Tr\xED|Reset Position
+\u0110\u1EB7t l\u1EA1i v\u1ECB tr\xED thanh nh\u1EA1c|Reset music bar position
+Xem Th\u1EED|Preview
+Xem th\u1EED hi\u1EC7u \u1EE9ng m\u1EDF app|Preview the opening effect
+Hi\u1EC7u \u1EE9ng m\u1EDF app|Opening effect
+Ki\u1EC3u m\u1EDF app|Opening style
+Theo giao di\u1EC7n app|App theme
+Giao di\u1EC7n thanh nh\u1EA1c|Music bar style
+\u0110\xE3 \u0111\u01B0a thanh nh\u1EA1c v\xE0 \u0111\u0129a v\u1EC1 ch\u1ED7 c\u0169|Music bar and disc are back in their usual spots
+Ch\u1ED7 \u0111\xF3 b\u1ECB che \u2014 th\u1EA3 ch\u1ED7 kh\xE1c nha|That spot is covered \u2014 drop it somewhere else
+B\xE0i k\u1EBF \u23ED|Next song \u23ED
+\u23EE B\xE0i tr\u01B0\u1EDBc|\u23EE Previous song
+\u0110ang nghe \u0111\xE0i n\xE0o th\xEC m\u1EDBi l\u01B0u \u0111\u01B0\u1EE3c|Play a station first, then save it
+6 n\xFAt nh\u1EDB \u0111\xE0i \u2014 b\u1EA5m \u0111\u1EC3 nghe, b\u1EA5m gi\u1EEF \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe|6 station buttons \u2014 tap to listen, hold to save the station playing now
+\u0110\u1ED5i giao di\u1EC7n|Change theme
+D\u1EA1, m\u1EDF b\u1EA3ng giao di\u1EC7n n\xE8|OK, opening themes
+\u25A6 Workspace|\u25A6 Workspace
+\u0110\xE3 b\u1EADt nghe "Hey Tom"|"Hey Tom" listening is on
+L\u1ECBch bloc|Tear-off calendar
+\u0110\xE8n Nixie|Nixie tubes
+T\xE1p-l\xF4 xe|Dashboard
+Th\u1ED5 d\xE2n \xDAc|Aboriginal art
+C\u1EDD \xDAc|Australian flag
+\xC1o v\xE0ng (nam)|Gold jersey (men)
+\xC1o v\xE0ng (n\u1EEF)|Gold jersey (women)
+Th\xE1i S\u01A1n (nam)|Th\xE1i S\u01A1n (male)
+Th\xE1i S\u01A1n (male)|Th\xE1i S\u01A1n (male)
+nh\u1EA1c|music
+B\u1EA4M M\u1ED8T N\xDAT \u0110\u1EC2 T\xCCM|TAP A BUTTON TO SEARCH
+Kh\xF3a l\u1ED7i|Key error
+ch\u1EDD ch\xFAt s\u1EBD h\u1ECFi l\u1EA1i|will retry shortly
+H\u1ECFi nhi\u1EC1u qu\xE1|Too many requests
 \u0110\u0103ng k\xFD \u1EDF Service Victoria \u2192 D\xE1n Kh\xF3a|Register at Service Victoria \u2192 Paste Key
 \u0110\u01B0\u1EDDng \u0111i n\u1ED5i|Raised route line
 \u0110\u01B0\u1EDDng \u0111\u1ED5i m\xE0u cam/\u0111\u1ECF khi ch\u1EADm/k\u1EB9t \xB7 bi\u1EC3u t\u01B0\u1EE3ng tai n\u1EA1n, l\xE0m \u0111\u01B0\u1EDDng, ch\u1EB7n \u0111\u01B0\u1EDDng \xB7 gi\u1ECDng b\xE1o tr\u01B0\u1EDBc \xB7 c\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n th\xEC h\u1ECFi|Roads turn orange/red when slow/jammed \xB7 icons for crashes, roadworks, closures \xB7 spoken warnings \xB7 offers a faster route
@@ -1211,6 +1281,15 @@ Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i|Key refused
     if (i > 0) D[l.slice(0, i)] = l.slice(i + 1);
   });
   const PRE = [
+    ["T\u1EA1m d\u1EEBng: ", "Paused: "],
+    ["\u0110ang ph\xE1t: ", "Playing: "],
+    ["\u0110\xE3 l\u01B0u ", "Saved "],
+    ["B\u1EA5m gi\u1EEF n\xFAt ", "Hold button "],
+    ["N\xFAt ", "Button "],
+    ["Ch\xE0o bu\u1ED5i s\xE1ng ", "Good morning "],
+    ["Ch\xE0o bu\u1ED5i tr\u01B0a ", "Good afternoon "],
+    ["Ch\xE0o bu\u1ED5i chi\u1EC1u ", "Good afternoon "],
+    ["Ch\xE0o bu\u1ED5i t\u1ED1i ", "Good evening "],
     ["D\u1EA1, \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi ", "OK, directions to "],
     ["D\u1EA1, \u0111ang g\u1ECDi ", "OK, calling "],
     ["D\u1EA1, \u0111ang m\u1EDF ", "OK, opening "],
@@ -1322,6 +1401,7 @@ Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i|Key refused
     [/, giới hạn (\d+)/g, ", limit $1"],
     [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ "Ch\u1EE7 Nh\u1EADt": "Sunday", "Th\u1EE9 Hai": "Monday", "Th\u1EE9 Ba": "Tuesday", "Th\u1EE9 T\u01B0": "Wednesday", "Th\u1EE9 N\u0103m": "Thursday", "Th\u1EE9 S\xE1u": "Friday", "Th\u1EE9 B\u1EA3y": "Saturday" })[w] + ", " + d + " " + ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] + " " + y],
     [/^Tháng (\d+)$/, (m, mo) => ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] || m],
+    [/^còn (\d+:\d\d)$/, "$1 left"],
     [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, "Lunar: day $1, month $2, year $3"],
     [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, "Lunar: months $1 \u2013 $2, year $3"],
     [/km\/g/g, "km/h"],

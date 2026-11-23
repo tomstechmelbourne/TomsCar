@@ -319,6 +319,14 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
+    mpSkin: "cover",
+    mpWave: "silk",
+    mpDisc: false,
+    zoomBtns: false,
+    bootFx: "full",
+    bootSet: "random",
+    bootVoice: false,
+    bootSound: true,
     vnVoice: "doan",
     navVol: 80,
     mapEngine: "gl",
@@ -714,9 +722,61 @@ window.__AppComp = function() {
       if (k === "trip" || k === "contacts") k = "home";
       return ["home", "rt", "contacts", "search", "split", "dex"].indexOf(k) >= 0 ? k : "home";
     }
+    // 0.9.18 (#180): opening effects (boot.js). "Tắt" keeps the old logo screen (Màn hình chào).
+    bootFx() {
+      const C = this.state.set || {}, self = this;
+      if (!window.TCBoot || (C.bootFx || "full") === "off") return false;
+      let closeAt = 0;
+      try {
+        closeAt = +(localStorage.getItem("tc-closeAt") || 0);
+      } catch (e) {
+      }
+      const lite = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 || navigator.deviceMemory && navigator.deviceMemory <= 3;
+      const mode = C.bootFx === "short" || closeAt && Date.now() - closeAt < 3e5 || lite ? "short" : "full";
+      const d = /* @__PURE__ */ new Date(), m = d.getMonth() + 1, dd = d.getDate();
+      let holiday = "";
+      try {
+        const t = tetInfo(d);
+        if (t && t.days <= 0 && t.days >= -2) holiday = "tet";
+      } catch (e) {
+      }
+      if (!holiday && m === 12 && dd >= 24 && dd <= 26) holiday = "xmas";
+      if (!holiday && m === 4 && dd === 25) holiday = "anzac";
+      let set = C.bootSet || "random";
+      if (set === "random") set = Math.random() < 0.5 ? "car" : "au";
+      const en = C.lang === "en", h = d.getHours(), name = "Tom";
+      const part = en ? h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening" : h < 5 ? "Ch\xE0o bu\u1ED5i t\u1ED1i" : h < 11 ? "Ch\xE0o bu\u1ED5i s\xE1ng" : h < 13 ? "Ch\xE0o bu\u1ED5i tr\u01B0a" : h < 18 ? "Ch\xE0o bu\u1ED5i chi\u1EC1u" : "Ch\xE0o bu\u1ED5i t\u1ED1i";
+      const greet = () => {
+        const w = self.__wxNow;
+        const sub = w && w.t && w.t !== "--\xB0" ? w.t + (w.d ? " \xB7 " + w.d.split(" \xB7 ")[0] : "") : "";
+        return { text: part + " " + name, sub };
+      };
+      this.setState({ boot: null, scr: this.startScr(), last: Date.now() });
+      setTimeout(() => window.TCBoot.play({ set, mode, holiday, greet, sound: C.bootSound !== false, mapFly: mode === "full", name, lang: en ? "en" : "vi" }, () => {
+        if (C.bootVoice) {
+          const g = greet();
+          self.say(g.text + (g.sub ? ", " + g.sub.replace("\xB0", " \u0111\u1ED9") : ""));
+        }
+      }), 30);
+      return true;
+    }
     startBoot() {
       clearTimeout(this.b1);
       clearTimeout(this.b2);
+      if (!this.__closeHook && typeof document !== "undefined") {
+        this.__closeHook = 1;
+        const mark = () => {
+          try {
+            localStorage.setItem("tc-closeAt", String(Date.now()));
+          } catch (e) {
+          }
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) mark();
+        });
+        window.addEventListener("pagehide", mark);
+      }
+      if (this.bootFx()) return;
       const C = this.state.set || {}, sec = C.splashSec == null ? 3 : +C.splashSec;
       if (!sec) {
         this.setState({ boot: null, scr: this.startScr(), last: Date.now() });
@@ -924,6 +984,35 @@ window.__AppComp = function() {
     renderVals() {
       const self = this, S = this.state, C = S.set;
       const LV = S.live || {};
+      const holdDown = (key, hold, ms) => (e) => {
+        clearTimeout(self.__hbT);
+        self.__hbEat = null;
+        self.__hb = { key, x: e.clientX, y: e.clientY, done: false };
+        self.__hbT = setTimeout(() => {
+          const h = self.__hb;
+          if (h && h.key === key) {
+            h.done = true;
+            self.__hbEat = key;
+            self.__hbEatAt = Date.now();
+            try {
+              if (navigator.vibrate) navigator.vibrate(25);
+            } catch (er) {
+            }
+            hold();
+          }
+        }, ms || 550);
+      };
+      const holdUp = () => {
+        clearTimeout(self.__hbT);
+        self.__hb = null;
+      };
+      const tapNoHold = (key, fn) => () => {
+        if (self.__hbEat === key && Date.now() - (self.__hbEatAt || 0) < 1500) {
+          self.__hbEat = null;
+          return;
+        }
+        fn();
+      };
       const drive = APP ? (LV.speed || 0) >= 8 : S.drive;
       const kbLk = drive && C.kbLock === true;
       const p2 = (n) => String(n).padStart(2, "0");
@@ -1070,7 +1159,7 @@ window.__AppComp = function() {
         const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
         return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
       };
-      const PEEK = { spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+      const PEEK = { mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
       self.preview = (k, v) => {
         clearTimeout(self.__pvT);
         if (k === "callSty" || k === "navBanner") {
@@ -1129,6 +1218,17 @@ window.__AppComp = function() {
           ch("clock", "Ki\u1EC3u gi\u1EDD", "M\u1EB7c \u0111\u1ECBnh 24h", [["24", "24h"], ["12", "12h"]]),
           ch("unit", "\u0110\u01A1n v\u1ECB t\u1ED1c \u0111\u1ED9", "M\u1EB7c \u0111\u1ECBnh km/g", [["kmg", "km/g"], ["mph", "mph"]]),
           ch("startScr", "M\u1EDF app th\xEC v\xE0o", "Sau m\xE0n h\xECnh ch\xE0o \xB7 app t\u1EF1 m\u1EDF l\u1EA1i sau s\u1EF1 c\u1ED1 th\xEC v\u1EC1 \u0111\xFAng m\xE0n h\xECnh \u0111ang xem", [["home", "H\xE0nh Tr\xECnh"], ["rt", "Road Trip"], ["search", "T\xECm Ch\u1ED7"], ["ws", "Workspace g\u1EA7n nh\u1EA5t"], ["last", "M\xE0n h\xECnh l\xFAc t\u1EAFt app"]]),
+          ch("bootFx", "Hi\u1EC7u \u1EE9ng m\u1EDF app", "D\u01B0\u1EDBi 3 gi\xE2y \xB7 ch\u1EA1m b\u1EA5t c\u1EE9 \u0111\xE2u \u0111\u1EC3 b\u1ECF qua \xB7 m\u1EDF l\u1EA1i trong 5 ph\xFAt th\xEC ch\u1EA1y b\u1EA3n ng\u1EAFn \xB7 T\u1EAFt = m\xE0n h\xECnh ch\xE0o ki\u1EC3u c\u0169", [["full", "\u0110\u1EA7y \u0111\u1EE7"], ["short", "Ng\u1EAFn"], ["off", "T\u1EAFt"]]),
+          ch("bootSet", "Ki\u1EC3u m\u1EDF app", "Tom's Car: logo \u0111\xE8n pha, \u0111\u1ED3ng h\u1ED3 \u0111\u1EC1 m\xE1y, b\u1EA3n \u0111\u1ED3 bay xu\u1ED1ng \xB7 \xDAc: kangaroo, koala, kookaburra, bi\u1EC3n v\xE0ng, hoa wattle, ho\xE0ng h\xF4n \xB7 ng\xE0y T\u1EBFt, Noel, ANZAC t\u1EF1 \u0111\u1ED5i", [["car", "Tom's Car"], ["au", "\xDAc"], ["random", "Ng\u1EABu nhi\xEAn"]]),
+          tg("bootSound", "Ti\u1EBFng c\u1EE7a hi\u1EC7u \u1EE9ng m\u1EDF app", 'Ti\u1EBFng "t\xE1ch" \u0111\u1EC1 m\xE1y, ti\u1EBFng chim kookaburra c\u01B0\u1EDDi'),
+          tg("bootVoice", "N\xF3i l\u1EDDi ch\xE0o khi m\u1EDF app", 'V\xED d\u1EE5 "Ch\xE0o bu\u1ED5i s\xE1ng Tom, 22 \u0111\u1ED9" \u2014 m\u1EB7c \u0111\u1ECBnh t\u1EAFt'),
+          Object.assign(stt("Xem th\u1EED hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1y th\u1EED ngay, kh\xF4ng c\u1EA7n m\u1EDF l\u1EA1i app", false, "", "", "Xem Th\u1EED", () => {
+            if (window.TCBoot) {
+              const C2 = self.state.set;
+              const set = C2.bootSet === "random" || !C2.bootSet ? Math.random() < 0.5 ? "car" : "au" : C2.bootSet;
+              window.TCBoot.play({ set, mode: "full", sound: C2.bootSound !== false, mapFly: false, name: "Tom", lang: C2.lang === "en" ? "en" : "vi", greet: { text: (C2.lang === "en" ? "Hello " : "Ch\xE0o ") + "Tom", sub: "" } });
+            }
+          }), { stL: "" }),
           ch("splashSec", "M\xE0n h\xECnh ch\xE0o", "Logo + phi\xEAn b\u1EA3n \xB7 ch\u1EA1m \u0111\u1EC3 v\xE0o s\u1EDBm", [[0, "T\u1EAFt"], [1, "1 gi\xE2y"], [3, "3 gi\xE2y"], [5, "5 gi\xE2y"]]),
           info("M\u1EDF app v\xE0o th\u1EB3ng", "Lu\xF4n v\xE0o tab n\xE0y sau m\xE0n h\xECnh ch\xE0o", "H\xE0nh Tr\xECnh"),
           stt("Nh\u1EDB m\u1ECDi l\u1EF1a ch\u1ECDn khi tho\xE1t", "Giao di\u1EC7n, t\xEDnh n\u0103ng, Workspace, ch\u1EB7ng Road Trip\u2026", true, "Lu\xF4n nh\u1EDB", "", "", null),
@@ -1219,6 +1319,7 @@ window.__AppComp = function() {
             const on = cur.indexOf(k) >= 0;
             return { label: QC[k][0] + " " + QC[k][1], on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS("qcList", on ? cur.filter((x) => x !== k) : cur.concat([k])) };
           }) },
+          tg("zoomBtns", "N\xFAt ph\xF3ng to / thu nh\u1ECF (+ \u2212)", "T\u1EAFt s\u1EB5n cho g\u1ECDn \u2014 ph\xF3ng to/thu nh\u1ECF b\u1EB1ng 2 ng\xF3n tay ho\u1EB7c ch\u1EA1m 2 l\u1EA7n tr\xEAn b\u1EA3n \u0111\u1ED3"),
           tg("mapTilt", "Nghi\xEAng 3D khi ch\u1EA1y", "Ch\u1EC9 v\u1EDBi b\u1EA3n \u0111\u1ED3 Vector \xB7 m\xE1y y\u1EBFu th\xEC app t\u1EF1 t\u1EAFt cho m\u01B0\u1EE3t"),
           tg("autoPitch", "G\xF3c nghi\xEAng t\u1EF1 \u0111\u1ED9ng", "Trong ph\u1ED1 nghi\xEAng \xEDt, l\xEAn freeway nghi\xEAng nhi\u1EC1u, g\u1EA7n ch\u1ED7 r\u1EBD t\u1EF1 ph\xF3ng to"),
           tg("map3dBld", "Nh\xE0 3D", "T\xF2a nh\xE0 n\u1ED5i kh\u1ED1i \xB7 nh\xE0 g\u1EA7n xe ho\u1EB7c che \u0111\u01B0\u1EDDng t\u1EF1 m\u1EDD \u0111i"),
@@ -1281,6 +1382,18 @@ window.__AppComp = function() {
           ch("musicApp", "Ngu\u1ED3n nh\u1EA1c", "Tom\u2019s Car: nh\u1EA1c trong m\xE1y, radio, podcast c\xF3 s\u1EB5n trong app \xB7 ho\u1EB7c \u0111i\u1EC1u khi\u1EC3n app nh\u1EA1c kh\xE1c", [["builtin", "Tom's Car (c\xF3 s\u1EB5n)"], ["jukebox", "Tom's Jukebox"], ["com.spotify.music", "Spotify"], ["com.google.android.apps.youtube.music", "YouTube Music"]]),
           tg("autoPlay", "T\u1EF1 ph\xE1t ti\u1EBFp khi l\xEAn xe", "M\u1EDF Tom\u2019s Car l\xE0 ph\xE1t ti\u1EBFp b\xE0i / \u0111\xE0i / t\u1EADp podcast \u0111ang nghe d\u1EDF (m\u1EB7c \u0111\u1ECBnh t\u1EAFt)"),
           tg("jbFollow", "Theo Tom\u2019s Jukebox", "M\xE0u thanh th\u1EDDi gian, s\xF3ng nh\u1EA1c, n\xFAt\u2026 l\u1EA5y theo giao di\u1EC7n \u0111ang ch\u1ECDn b\xEAn Tom\u2019s Jukebox"),
+          ch("mpSkin", "Giao di\u1EC7n thanh nh\u1EA1c", "Ch\u1ECDn l\xE0 th\u1EA5y li\u1EC1n \u1EDF khung xem tr\u01B0\u1EDBc", [["glass", "K\xEDnh m\u1EDD"], ["cover", "Theo m\xE0u b\xECa"], ["dark", "T\u1ED1i \u0111\u1EB7c"], ["wood", "G\u1ED7 & \u0111\u1ED3ng"], ["neon", "Neon"], ["theme", "Theo giao di\u1EC7n app"]]),
+          ch("mpWave", "Hi\u1EC7u \u1EE9ng s\xF3ng", "S\xF3ng ch\u1EA1y \u0111\u1EC1u, kh\xF4ng theo nh\u1ECBp nh\u1EA1c \xB7 xe ch\u1EA1y th\xEC s\xF3ng ch\u1EADm l\u1EA1i", [["silk", "S\xF3ng l\u1EE5a"], ["sea", "S\xF3ng bi\u1EC3n"], ["eq", "V\u1EA1ch equalizer"], ["aurora", "D\u1EA3i c\u1EF1c quang"], ["dots", "H\u1EA1t s\xE1ng"], ["off", "T\u1EAFt s\xF3ng"]]),
+          tg("mpDisc", "Thu thanh nh\u1EA1c th\xE0nh \u0111\u0129a", "Ho\u1EB7c ch\u1EA1m 2 l\u1EA7n v\xE0o ch\u1ED7 tr\u1ED1ng tr\xEAn thanh nh\u1EA1c \xB7 ch\u1EA1m 2 l\u1EA7n v\xE0o \u0111\u0129a \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\u1EF1 thu"),
+          stt("V\u1ECB tr\xED thanh nh\u1EA1c v\xE0 \u0111\u0129a", "B\u1EA5m gi\u1EEF thanh nh\u1EA1c (ho\u1EB7c \u0111\u0129a) n\u1EEDa gi\xE2y r\u1ED3i k\xE9o \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c \xB7 th\u1EA3 g\u1EA7n m\xE9p t\u1EF1 h\xEDt v\xF4", !(C.mpXY && C.mpXY[LV.dex || !APP ? "d" : "p"]) && !(C.discXY && C.discXY[LV.dex || !APP ? "d" : "p"]), "Ch\u1ED7 m\u1EB7c \u0111\u1ECBnh", "\u0110\xE3 d\u1EDDi ch\u1ED7", "\u0110\u1EB7t L\u1EA1i V\u1ECB Tr\xED", () => {
+            const k = LV.dex || !APP ? "d" : "p";
+            const a = Object.assign({}, C.mpXY || {}), b = Object.assign({}, C.discXY || {});
+            delete a[k];
+            delete b[k];
+            self.setS("mpXY", a);
+            self.setS("discXY", b);
+            self.toast("\u0110\xE3 \u0111\u01B0a thanh nh\u1EA1c v\xE0 \u0111\u0129a v\u1EC1 ch\u1ED7 c\u0169");
+          }),
           tg("vizOn", "S\xF3ng nh\u1EA1c tr\xEAn vi\xEAn thu\u1ED1c", "Xe ch\u1EA1y th\xEC s\xF3ng t\u1EF1 d\u1ECBu l\u1EA1i \xB7 m\xE0u s\xF3ng theo h\xECnh b\xECa album"),
           sld("waveOp", "\u0110\u1ED9 \u0111\u1EADm s\xF3ng nh\u1EA1c", "S\xF3ng \u1EDF m\xE9p d\u01B0\u1EDBi thanh nh\u1EA1c", 20, 100, 90, "%"),
           sld("waveH", "\u0110\u1ED9 cao s\xF3ng nh\u1EA1c", "S\xF3ng th\u1EA5p hay cao l\xEAn trong thanh nh\u1EA1c", 12, 70, 34, " px"),
@@ -1330,7 +1443,7 @@ window.__AppComp = function() {
           ),
           info("L\u01B0\u1EE3t HERE Traffic th\xE1ng n\xE0y", "Mi\u1EC5n ph\xED 5.000 l\u01B0\u1EE3t/th\xE1ng \u2014 app ch\u1EC9 h\u1ECFi khi \u0111ang ch\u1EA1y, 4 ph\xFAt/l\u1EA7n, t\u1EDBi 4.800 th\xEC t\u1EF1 ng\u01B0ng", (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + " / 5.000"),
           Object.assign(
-            stt("Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)", C.vicKey ? "Kh\xF3a " + C.vicKey.slice(0, 4) + "\u2026" + C.vicKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : "") : "\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF Data Exchange c\u1EE7a S\u1EDF Giao Th\xF4ng Victoria, ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a", !!C.vicKey, "\u0110ang d\xF9ng", "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
+            stt("Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)", C.vicKey ? "Kh\xF3a " + C.vicKey.slice(0, 4) + "\u2026" + C.vicKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : "") : "\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF opendata.transport.vic.gov.au (m\u1EE5c API tokens), ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a", !!C.vicKey && !(window.NAV && window.NAV.vicErr && window.NAV.vicErr()), "\u0110ang d\xF9ng", C.vicKey ? "Kh\xF3a l\u1ED7i" : "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
               self.__clipFor = "vic";
               tcn("clip", "");
             }),
@@ -2337,7 +2450,7 @@ window.__AppComp = function() {
         } else if (S.src === "radio") {
           const o = q2 ? { cmd: "radioList", tab: "search", q: q2 } : { cmd: "radioList", tab: biTab, state: auSt };
           const L = musReq(o);
-          const curSt = MD && MD.builtin && MD.kind === "radio" ? MD.station : "";
+          const curSt2 = MD && MD.builtin && MD.kind === "radio" ? MD.station : "";
           rowsRaw = wait(L, biTab === "fav" ? "Ch\u01B0a c\xF3 \u0111\xE0i y\xEAu th\xEDch \u2014 b\u1EA5m \u2605" : "Kh\xF4ng th\u1EA5y \u0111\xE0i") || L.map((r) => ({
             id: "r:" + r.n,
             t: r.t,
@@ -2345,7 +2458,7 @@ window.__AppComp = function() {
             letter: (r.t || "?").charAt(0),
             tile: "#2B2B2B",
             rad: "50%",
-            cur: r.n === curSt,
+            cur: r.n === curSt2,
             run: () => tcn("mus", JSON.stringify({ cmd: "radioPlay", name: r.n })),
             a2L: r.fav ? "\u2605" : "\u2606",
             a2C: r.fav ? "#FBB040" : "#5E8496",
@@ -2451,22 +2564,26 @@ window.__AppComp = function() {
           let ch2 = false;
           const el = document.getElementById("tcspp"), bar = document.querySelector(".jbpill");
           if (el) {
-            const h = el.offsetHeight, bt = bar ? Math.round(bar.getBoundingClientRect().top / sc) : 0;
-            if (h > 0 && (h !== self.__sppH || bt && bt !== self.__barTop)) {
+            const h = el.offsetHeight, bt = self.__sppBt || (bar && !self.__barCustom && !self.__drag ? Math.round(bar.getBoundingClientRect().top / sc) : 0);
+            if (h > 0 && (h !== self.__sppH || bt !== (self.__barTop || 0))) {
               self.__sppH = h;
-              if (bt) self.__barTop = bt;
+              self.__barTop = bt;
               ch2 = true;
             }
           }
-          const d2 = document.getElementById("tcdevpill");
-          if (d2) {
-            const cur = self.__devDx || 0, L = d2.previousElementSibling, R = d2.nextElementSibling, b = d2.getBoundingClientRect();
-            const l0 = b.left / sc - cur, r0 = b.right / sc - cur, W2 = window.__stageW || 1280;
-            let dx2 = W2 / 2 - (l0 + r0) / 2;
-            if (L) dx2 = Math.max(dx2, L.getBoundingClientRect().right / sc + 12 - l0);
-            if (R) dx2 = Math.min(dx2, R.getBoundingClientRect().left / sc - 12 - r0);
-            if (Math.abs(dx2 - cur) > 0.5) {
-              self.__devDx = dx2;
+          const cr = document.getElementById("tcchiprow");
+          if (cr && cr.firstElementChild) {
+            const wr = cr.firstElementChild, ks = wr.children;
+            let w = 0;
+            if (ks.length) {
+              const t0 = ks[0].offsetTop;
+              for (let q2 = 0; q2 < ks.length; q2++) {
+                if (ks[q2].offsetTop !== t0) break;
+                w = ks[q2].offsetLeft + ks[q2].offsetWidth;
+              }
+            }
+            if (w > 0 && Math.abs(w - (self.__chipRowW || 0)) > 0.5) {
+              self.__chipRowW = w;
               ch2 = true;
             }
           }
@@ -2594,6 +2711,11 @@ window.__AppComp = function() {
           tcn("media", "voldown");
           tcn("media", "voldown");
           sayV("D\u1EA1");
+        } },
+        { t: "\u0110\u1ED5i giao di\u1EC7n", re: /((đổi|mở|chọn|thay) (kiểu )?giao diện|change (the )?theme|open themes?)/, run: () => {
+          self.setState({ va: false });
+          openTheme();
+          self.say("D\u1EA1, m\u1EDF b\u1EA3ng giao di\u1EC7n n\xE8");
         } },
         { t: "T\u1EAFt nh\u1EA1c", re: /((tắt|dừng|ngưng|ngừng|thôi) ?(nhạc|bài|hát|đài|radio|phát)|^(tắt|dừng|ngưng|ngừng|pause|stop)$|stop (the )?music|pause music)/, run: () => {
           if (BI) tcn("media", "pause");
@@ -2833,6 +2955,7 @@ window.__AppComp = function() {
       const wi = WXI[wk] || WXI.cloudy;
       const wxi = { d1: wi[0], c1: wi[1], d2: wi[2], f2: wi[3], s2: wi[4] };
       const wxT = WX && WX.temp != null ? Math.round(WX.temp) + "\xB0" : "--\xB0";
+      self.__wxNow = { t: WX && WX.temp != null ? Math.round(WX.temp) + "\xB0" : "", d: WX ? WXVI[wk] || "" : "" };
       const wxL1 = WX ? (WXVI[wk] || "") + (WX.rain != null ? " " + Math.round(WX.rain) + "%" : "") + (WX.hi != null ? " \xB7 \u2191" + Math.round(WX.hi) + "\xB0 \u2193" + Math.round(WX.lo) + "\xB0" : "") : "\u0110ang l\u1EA5y th\u1EDDi ti\u1EBFt\u2026";
       const wxL2 = WX && WX.wind != null ? "Gi\xF3 " + Math.round(WX.wind) + " km/g" : "";
       const hrNow = d.getHours();
@@ -2956,7 +3079,8 @@ window.__AppComp = function() {
         }
       })();
       dk = {
-        on: !nar,
+        on: !nar && (C.spPanel || "a") === "off",
+        // 0.9.18 (#178): the centre gauge only when the right speed panel is off
         arc: (348 * spF).toFixed(1) + " 465",
         arcC: overC || "#5FD4F0",
         arc2: (292 * spF).toFixed(1) + " 390",
@@ -3519,6 +3643,22 @@ window.__AppComp = function() {
         window.tcFindPlaces(k, false, { along: navAct && NV ? NV.ahead(40) : null });
       };
       qcKeys.forEach((k) => chips.push({ l: QC[k][0] + " " + QC[k][1], go: qcGo(k), on: S.qc === k }));
+      const chipClose = () => {
+        clearTimeout(self.__chipT);
+        if (self.state.chipAll) self.setState({ chipAll: false });
+      };
+      chips.forEach((c) => {
+        const g = c.go;
+        c.go = () => {
+          chipClose();
+          g();
+        };
+      });
+      const chipMore = () => {
+        clearTimeout(self.__chipT);
+        self.setState({ chipAll: true });
+        self.__chipT = setTimeout(chipClose, 8e3);
+      };
       const qcItems = S.qc ? (S.places || {})[S.qc] || [] : [];
       const qcPick = (p) => {
         const w = { name: p.name, lat: p.lat, lon: p.lon, logo: p.logo || "" };
@@ -3542,10 +3682,10 @@ window.__AppComp = function() {
       const pnlMin = !!(S.pnlMin || {})[S.scr];
       const ctlTop = navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
       {
-        const spOn = (C.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !navAct || !spOn, fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
+        const spOn = (C.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
         const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
         if (h > 0) {
-          const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, (room - h * k) / 2);
+          const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14);
           spp.k = k.toFixed(3);
           spp.mt = Math.max(0, gap - cbG0).toFixed(1);
         }
@@ -3626,6 +3766,13 @@ window.__AppComp = function() {
         navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + " d\u1ECDc \u0111\u01B0\u1EDDng", go: qcGo(k), on: S.qc === k })),
         navChipsOn: shell && navAct && mapShow,
         chips,
+        chipRow: !S.chipAll,
+        chipAll: !!S.chipAll,
+        chipMore,
+        chipLess: chipClose,
+        chipAllR: 82,
+        chipAllW: 408,
+        chipRowW: self.__chipRowW || 426,
         chipsOn: shell && S.scr === "home" && !navAct && !navV && !arrived && mapShow && !dropOpen && !S.goMenu && !(S.nField === "go" && S.nRes && S.nRes.length),
         bannerOn: shell && navAct && mapShow && bnSize === "big",
         ...(() => {
@@ -3641,7 +3788,7 @@ window.__AppComp = function() {
         gpsR: navAct ? 470 : 20,
         cbS: (C.spPanel || "a") !== "off" ? 48 : 54,
         cbG: (C.spPanel || "a") !== "off" ? 6 : 8,
-        zoomOn: !navAct || (C.spPanel || "a") === "off",
+        zoomOn: !!C.zoomBtns && (!navAct || (C.spPanel || "a") === "off"),
         gpsL: S.now - (self.__gpsWait || S.now) > 3e4 ? "GPS y\u1EBFu \u2014 ra ch\u1ED7 tho\xE1ng tr\u1EDDi" : "\u0110ang ch\u1EDD GPS\u2026",
         stopAsk: () => self.setState({ stopAsk: true }),
         stopOn: !!S.stopAsk && navAct,
@@ -3751,9 +3898,9 @@ window.__AppComp = function() {
       };
       const unread0 = APP ? (S.msgs || []).reduce((a, m) => a + (m[5] || 0), 0) + (LV.missed || 0) : 3;
       const tabGo = (scr) => () => S.scr === scr && scr === "rt" ? self.setState({ pnlMin: Object.assign({}, S.pnlMin || {}, { rt: !(S.pnlMin || {}).rt }) }) : self.setState({ scr, dlg: null, nq: "", nRes: null, nField: "", goOpen: false, goAdd: false, ntOpen: scr === "rt" ? S.ntOpen : false });
-      const tabs = [["home", "\u27A4 H\xE0nh Tr\xECnh"], ["rt", "\u{1F5FA} Road Trip"], ["search", "T\xECm Ch\u1ED7"]].map(([k, l]) => {
-        const on = S.scr === k;
-        return { label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: on ? "" : "glt", badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "contacts" ? () => {
+      const tabs = [["home", "\u27A4 H\xE0nh Tr\xECnh"], ["ws", "\u25A6 Workspace"], ["rt", "\u{1F5FA} Road Trip"], ["search", "T\xECm Ch\u1ED7"]].map(([k, l]) => {
+        const on = k === "ws" ? S.scr === "home" && !!S.wsOpen && !S.qc : S.scr === k;
+        return { label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: on ? "" : "glt", badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "ws" ? () => S.scr === "home" ? self.setState({ wsOpen: !S.wsOpen, qc: null }) : self.setState({ scr: "home", wsOpen: true, dlg: null, qc: null }) : k === "contacts" ? () => {
           tabGo("contacts")();
           if (APP) {
             tcn("calllog");
@@ -4441,14 +4588,349 @@ window.__AppComp = function() {
       };
       const dev = { dx: (self.__devDx || 0).toFixed(1), on: !!S.devOpen, open: () => self.setState({ devOpen: true, last: Date.now() }), close: () => self.setState({ devOpen: false }), stop: () => {
       }, rows: devRows };
-      const wsHid = navAct || spd > 15 ? !S.wsOpen : !!C.wsCol;
+      if (navAct && !self.__wsNav) {
+        self.__wsNav = true;
+        if (S.wsOpen) setTimeout(() => self.setState({ wsOpen: false }), 0);
+      }
+      if (!navAct) self.__wsNav = false;
+      const wsHid = !S.wsOpen;
       window.__mapTouched = () => {
-        if (shell && self.state.scr === "home" && !self.state.qc && !wsHid) {
-          if (navAct || spd > 15) self.setState({ wsOpen: false });
-          else self.setS("wsCol", true);
-        }
+        if (shell && self.state.scr === "home" && !self.state.qc && self.state.wsOpen) self.setState({ wsOpen: false });
       };
-      return {
+      const fk = LV.dex || !APP ? "d" : "p", mSW = window.__stageW || 1280, mSH = window.__stageH || 720;
+      const clampXY = (x, y, w, h) => ({ x: Math.max(8, Math.min(mSW - w - 8, x)), y: Math.max(8, Math.min(mSH - h - 8, y)) });
+      if (!navAct && S.mpNavBar) setTimeout(() => self.setState({ mpNavBar: false }), 0);
+      const discOn = shell && (!!C.mpDisc || navAct && !S.mpNavBar);
+      const dragB = self.__drag && self.__drag.kind === "bar" ? self.__drag : null, dragD = self.__drag && self.__drag.kind === "disc" ? self.__drag : null;
+      const barW = mpPos ? mpPos.W : drive ? 600 : 660, barH = mpPos ? 72 : 80;
+      const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : null;
+      const barXY = dragB ? { x: dragB.x, y: dragB.y } : barXY0;
+      const discXY0 = C.discXY && C.discXY[fk] ? clampXY(C.discXY[fk].x, C.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
+      const discXY = dragD ? { x: dragD.x, y: dragD.y } : discXY0;
+      self.__barCustom = !!barXY0 || discOn;
+      self.__sppBt = discOn && !(C.discXY && C.discXY[fk]) ? discXY0.y : 0;
+      const skin = C.mpSkin || "cover", wave = C.vizOn === false ? "off" : C.mpWave || "silk";
+      const art = APP ? MD && MD.art || "" : window.__demoArt || "";
+      if (!window.__artCol) window.__artCol = {};
+      const artCol = (u) => {
+        if (!u) return "";
+        const c = window.__artCol[u];
+        if (c !== void 0) return c;
+        window.__artCol[u] = "";
+        try {
+          const im = new Image();
+          im.onload = () => {
+            try {
+              const cv = document.createElement("canvas");
+              cv.width = cv.height = 8;
+              const g = cv.getContext("2d");
+              g.drawImage(im, 0, 0, 8, 8);
+              const d2 = g.getImageData(0, 0, 8, 8).data;
+              let r = 0, gg = 0, b = 0;
+              for (let q2 = 0; q2 < d2.length; q2 += 4) {
+                r += d2[q2];
+                gg += d2[q2 + 1];
+                b += d2[q2 + 2];
+              }
+              const n = d2.length / 4;
+              const hx2 = (v) => ("0" + Math.round(v / n).toString(16)).slice(-2);
+              window.__artCol[u] = "#" + hx2(r) + hx2(gg) + hx2(b);
+              self.setState({ artAt: Date.now() });
+            } catch (e) {
+            }
+          };
+          im.src = u;
+        } catch (e) {
+        }
+        return "";
+      };
+      const covC = artC || artCol(art);
+      const rgbOf = (h) => {
+        const n = parseInt(h.slice(1), 16);
+        return [n >> 16, n >> 8 & 255, n & 255];
+      };
+      const shade = (h, k, a) => {
+        const [r, g, b] = rgbOf(h);
+        return "rgba(" + Math.round(r * k) + "," + Math.round(g * k) + "," + Math.round(b * k) + "," + a + ")";
+      };
+      const themeBg = jb.bg;
+      const SK = {
+        theme: [themeBg, "#FBB040"],
+        glass: ["rgba(14,34,48,0.42)", "rgba(255,255,255,0.45)"],
+        dark: ["rgba(7,9,11,0.96)", "#3A4148"],
+        wood: ["#5A3820", "#C98A4B"],
+        neon: ["rgba(6,8,22,0.9)", "#7CF3FF"],
+        cover: [covC ? "linear-gradient(90deg, " + shade(covC, 0.62, barA.toFixed(2)) + ", " + shade(covC, 0.32, Math.min(1, barA + 0.04).toFixed(2)) + " 70%, rgba(12,20,30," + Math.min(1, barA + 0.04).toFixed(2) + "))" : themeBg, "#FBB040"]
+      };
+      const skn = SK[skin] || SK.cover;
+      const lite = (h, m) => {
+        const [r, g, b] = rgbOf(h);
+        const f = (v) => Math.round(v + (255 - v) * m);
+        return "rgb(" + f(r) + "," + f(g) + "," + f(b) + ")";
+      };
+      const wc1 = skin === "neon" ? "#7CF3FF" : covC && !artC ? lite(covC, 0.15) : jb.wc1, wc2 = skin === "neon" ? "#B07CFF" : skin === "wood" ? "#E0A060" : covC && !artC ? lite(covC, 0.5) : jb.wc2;
+      const sea = (amp, ph2, base) => {
+        let d2 = "M0 40 L0 " + (base - amp * Math.sin(ph2)).toFixed(1);
+        for (let x = 0; x <= 600; x += 20) d2 += " L" + x + " " + (base - amp * Math.sin(ph2 + x / 200 * 6.2832)).toFixed(1);
+        return d2 + " L600 40 Z";
+      };
+      const crest = (amp, ph2, base) => {
+        let d2 = "M0 " + (base - amp * Math.sin(ph2)).toFixed(1);
+        for (let x = 20; x <= 600; x += 20) d2 += " L" + x + " " + (base - amp * Math.sin(ph2 + x / 200 * 6.2832)).toFixed(1);
+        return d2;
+      };
+      const preList = (Array.isArray(C.radioPre) ? C.radioPre : []).slice(0, 6);
+      while (preList.length < 6) preList.push(null);
+      const curSt = MD && MD.station || "";
+      const preOn = APP ? !!(BI && MD && MD.builtin && MD.kind === "radio") : S.src === "radio";
+      const durMs = MD && MD.dur || 0, posMs = MD && MD.pos || 0;
+      const needP = APP ? S.src === "music" && !PM.notif : !S.perm && !S.playing;
+      const voFloat = !!barXY || discOn;
+      const anchorXY = discOn ? discXY : barXY, anchorW = discOn ? 88 : barW;
+      Object.assign(jb, {
+        skin: "sk-" + skin,
+        calm: drive ? "calm" : "",
+        dragC: self.__drag ? "drag" : "",
+        bg: skn[0],
+        ring: skn[1],
+        wc1,
+        wc2,
+        wSilk: wave === "silk",
+        wSea: wave === "sea",
+        wEq: wave === "eq",
+        wAur: wave === "aurora",
+        wDots: wave === "dots",
+        s1: sea(13, 0.6, 22),
+        s2: sea(10, 2.4, 25),
+        s1c: crest(13, 0.6, 22),
+        waveH2: C.waveH != null ? C.waveH : 34,
+        eq: Array.from({ length: 40 }, (_, q2) => {
+          const h = 6 + Math.round(16 * Math.abs(Math.sin(q2 * 1.7) * Math.cos(q2 * 0.37)));
+          return { x: q2 * 10 + 0.5, y: 40 - h, h, c: q2 % 2 ? wc2 : wc1, d: (q2 * 0.13 % 1.6).toFixed(2) };
+        }),
+        dots: Array.from({ length: 14 }, (_, q2) => ({ x: (q2 * 7.3 + 3) % 100, c: q2 % 2 ? wc2 : wc1, d: (q2 * 0.71 % 5).toFixed(2) })),
+        artOn: !!art,
+        artOff: !art,
+        art,
+        lbl: covC || "#FBB040",
+        covRing: skin === "neon" ? "#7CF3FF" : "rgba(255,255,255,0.22)",
+        covTap: () => needP ? self.__rv.grantPerm() : self.__rv.togglePanel(),
+        covA: needP ? "Ch\u01B0a c\u1EA5p quy\u1EC1n \u0111\u1ECDc b\xE0i \u0111ang ph\xE1t \u2014 b\u1EA5m \u0111\u1EC3 c\u1EA5p" : "Danh s\xE1ch b\xE0i v\xE0 \u0111\xE0i",
+        srcOn: APP && !!(MD && MD.icon && !MD.builtin && MD.pkg),
+        icon: MD && MD.icon || "",
+        srcTap: () => MD && MD.pkg && tcn("openApp", MD.pkg),
+        srcA: "M\u1EDF " + (MD && MD.app || "app nh\u1EA1c"),
+        preOn,
+        subOn: !preOn,
+        pre: preList.map((r, q2) => {
+          const on = !!(r && r.n && r.n === curSt);
+          return {
+            n: String(q2 + 1),
+            cls: on ? "on" : r ? "" : "empty",
+            a: r ? "N\xFAt " + (q2 + 1) + ": " + r.n + " \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe" : "N\xFAt " + (q2 + 1) + " tr\u1ED1ng \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe",
+            tap: tapNoHold("pre" + q2, () => {
+              if (!r) {
+                self.toast("B\u1EA5m gi\u1EEF n\xFAt " + (q2 + 1) + " \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe");
+                return;
+              }
+              if (APP) tcn("mus", JSON.stringify({ cmd: "radioPlay", name: r.n }));
+              else self.toast("B\u1EA3n m\u1EABu: nghe " + r.n);
+            }),
+            down: holdDown("pre" + q2, () => {
+              const n = curSt || (!APP ? "ABC Melbourne" : "");
+              if (!n) {
+                self.toast("\u0110ang nghe \u0111\xE0i n\xE0o th\xEC m\u1EDBi l\u01B0u \u0111\u01B0\u1EE3c");
+                return;
+              }
+              const L = preList.slice();
+              L[q2] = { n };
+              self.setS("radioPre", L);
+              self.toast("\u0110\xE3 l\u01B0u " + n + " v\xE0o n\xFAt " + (q2 + 1));
+            }),
+            up: holdUp
+          };
+        }),
+        seekOn: !drive && !preOn,
+        leftOn: drive && !preOn && durMs > 0,
+        leftL: "c\xF2n " + fmtT(Math.max(0, durMs - posMs)),
+        listOn: !drive,
+        bS: drive ? 46 : 42,
+        bP: drive ? 58 : 54,
+        volTap: tapNoHold("vol", () => self.__rv.vo.tap()),
+        volDown: holdDown("vol", () => self.setState({ volOpen: true, volTouch: Date.now() })),
+        volUp: holdUp,
+        voL: voFloat ? Math.round(Math.max(8, Math.min(mSW - 420, anchorXY.x + anchorW - 412))) + "px" : "auto",
+        voR: voFloat ? "auto" : "20px",
+        voT: voFloat ? Math.round(anchorXY.y > 90 ? anchorXY.y - 62 : anchorXY.y + (discOn ? 96 : barH + 8)) + "px" : "auto",
+        voB: voFloat ? "auto" : "96px",
+        discOn,
+        dL: Math.round(discXY.x),
+        dT: Math.round(discXY.y),
+        discA: (playing ? "\u0110ang ph\xE1t: " : "T\u1EA1m d\u1EEBng: ") + (MD && MD.title || "nh\u1EA1c") + " \u2014 ch\u1EA1m ph\xE1t/d\u1EEBng, ch\u1EA1m 2 l\u1EA7n m\u1EDF thanh nh\u1EA1c, vu\u1ED1t \u0111\u1ED5i b\xE0i, b\u1EA5m gi\u1EEF \u0111\u1EC3 d\u1EDDi",
+        discCls2: playing ? "disc-on" : "",
+        slowC: drive || C.perfGuard && window.__perfLow ? "slow" : "",
+        haloC: playing ? "" : "off",
+        discPaused: !playing,
+        halo: covC ? shade(covC, 1, 0.85) : "rgba(251,176,64,0.75)",
+        halo2: covC ? shade(covC, 1, 0.25) : "rgba(251,176,64,0.2)",
+        ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
+      });
+      const mpLay = barXY ? { L: Math.round(barXY.x) + "px", R: "auto", T: Math.round(barXY.y) + "px", B: "auto" } : { L: mpPos ? mpPos.L : "auto", R: mpPos ? mpPos.R : "20px", T: "auto", B: (mpPos ? 16 : 10) + "px" };
+      if (!self.__mpGest && typeof document !== "undefined") {
+        self.__mpGest = 1;
+        const eatClick = () => {
+          const f = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+          };
+          document.addEventListener("click", f, true);
+          setTimeout(() => document.removeEventListener("click", f, true), 450);
+        };
+        const sc = () => window.__stageScale || 1;
+        const zonesOf = (skip) => Array.prototype.slice.call(document.querySelectorAll("[data-zone]")).map((z2) => {
+          const r = z2.getBoundingClientRect(), k = sc();
+          return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k };
+        }).filter((z2) => z2.r - z2.l > 4 && z2.b - z2.t > 4);
+        const hit = (a, z2, m) => a.x < z2.r + m && a.x + a.w > z2.l - m && a.y < z2.b + m && a.y + a.h > z2.t - m;
+        const place = (x, y, w, h) => {
+          const W2 = window.__stageW || 1280, H2 = window.__stageH || 720;
+          if (x < 70) x = 20;
+          if (W2 - (x + w) < 70) x = W2 - w - 20;
+          if (y < 70) y = 16;
+          if (H2 - (y + h) < 70) y = H2 - h - 16;
+          x = Math.max(8, Math.min(W2 - w - 8, x));
+          y = Math.max(8, Math.min(H2 - h - 8, y));
+          const Z = zonesOf();
+          const ok = (p) => p.x >= 8 && p.y >= 8 && p.x + w <= W2 - 8 && p.y + h <= H2 - 8 && !Z.some((z2) => hit({ x: p.x, y: p.y, w, h }, z2, 6));
+          if (ok({ x, y })) return { x, y };
+          const cand = [];
+          Z.forEach((z2) => {
+            cand.push({ x: z2.l - w - 10, y }, { x: z2.r + 10, y }, { x, y: z2.t - h - 10 }, { x, y: z2.b + 10 });
+          });
+          cand.push({ x: W2 - w - 20, y: H2 - h - 16 }, { x: 20, y: H2 - h - 16 }, { x: (W2 - w) / 2, y: H2 - h - 16 });
+          let best = null, bd = 1e9;
+          cand.forEach((p) => {
+            p = { x: Math.max(8, Math.min(W2 - w - 8, p.x)), y: Math.max(8, Math.min(H2 - h - 8, p.y)) };
+            if (!ok(p)) return;
+            const d2 = Math.hypot(p.x - x, p.y - y);
+            if (d2 < bd) {
+              bd = d2;
+              best = p;
+            }
+          });
+          return best;
+        };
+        let G2 = null;
+        document.addEventListener("pointerdown", (e) => {
+          const t = e.target && e.target.closest ? e.target.closest("[data-tcbar],[data-tcdisc]") : null;
+          if (!t) return;
+          const kind = t.hasAttribute("data-tcdisc") ? "disc" : "bar";
+          const r = t.getBoundingClientRect(), k = sc();
+          G2 = { kind, el: t, x0: e.clientX, y0: e.clientY, bx: r.left / k, by: r.top / k, w: r.width / k, h: r.height / k, moved: false, drag: false, onBtn: !!(e.target.closest && e.target.closest("button") && kind === "bar"), id: e.pointerId };
+          clearTimeout(self.__gT);
+          if (e.target.closest && e.target.closest("[data-ownhold]")) return;
+          self.__gT = setTimeout(() => {
+            if (!G2 || G2.moved) return;
+            G2.drag = true;
+            clearTimeout(self.__hbT);
+            self.__hb = null;
+            self.__drag = { kind: G2.kind, x: G2.bx, y: G2.by };
+            try {
+              if (navigator.vibrate) navigator.vibrate(30);
+            } catch (er) {
+            }
+            self.setState({ dragAt: Date.now() });
+          }, 500);
+        }, true);
+        document.addEventListener("pointermove", (e) => {
+          if (!G2 || e.pointerId !== G2.id) return;
+          const k = sc(), dx2 = (e.clientX - G2.x0) / k, dy = (e.clientY - G2.y0) / k;
+          if (G2.drag) {
+            const W2 = window.__stageW || 1280, H2 = window.__stageH || 720;
+            const x = Math.max(0, Math.min(W2 - G2.w, G2.bx + dx2)), y = Math.max(0, Math.min(H2 - G2.h, G2.by + dy));
+            self.__drag = { kind: G2.kind, x, y };
+            const el = document.getElementById(G2.kind === "disc" ? "tcdisc" : "tcbar");
+            if (el) {
+              el.style.left = x + "px";
+              el.style.top = y + "px";
+              el.style.right = "auto";
+              el.style.bottom = "auto";
+            }
+            e.preventDefault();
+            return;
+          }
+          if (!G2.moved && Math.hypot(dx2, dy) > 12) {
+            G2.moved = true;
+            clearTimeout(self.__gT);
+            clearTimeout(self.__hbT);
+            self.__hb = null;
+          }
+        }, { capture: true, passive: false });
+        const end = (e, cancel) => {
+          if (!G2 || e && e.pointerId !== G2.id) return;
+          const g = G2;
+          G2 = null;
+          clearTimeout(self.__gT);
+          const k = sc();
+          const fkk = self.state.live && self.state.live.dex || !APP ? "d" : "p";
+          if (g.drag) {
+            eatClick();
+            const d2 = self.__drag || { x: g.bx, y: g.by };
+            self.__drag = null;
+            const p = place(d2.x, d2.y, g.w, g.h);
+            const key = g.kind === "disc" ? "discXY" : "mpXY", cur = Object.assign({}, self.state.set[key] || {});
+            if (p) {
+              cur[fkk] = { x: Math.round(p.x), y: Math.round(p.y) };
+              self.setS(key, cur);
+            } else {
+              self.setState({ dragAt: Date.now() });
+              self.toast("Ch\u1ED7 \u0111\xF3 b\u1ECB che \u2014 th\u1EA3 ch\u1ED7 kh\xE1c nha");
+            }
+            return;
+          }
+          if (cancel || !e) return;
+          const dx2 = (e.clientX - g.x0) / k, dy = (e.clientY - g.y0) / k, R = self.__rv;
+          if (g.moved) {
+            eatClick();
+            if (Math.abs(dx2) > 50 && Math.abs(dx2) > Math.abs(dy) * 1.3) {
+              if (dx2 < 0) R.nextF();
+              else R.prevF();
+              self.toast(dx2 < 0 ? "B\xE0i k\u1EBF \u23ED" : "\u23EE B\xE0i tr\u01B0\u1EDBc");
+            } else if (g.kind === "bar" && dy < -45 && Math.abs(dy) > Math.abs(dx2)) {
+              if (!self.state.mpOpen) R.togglePanel();
+            }
+            return;
+          }
+          const now = Date.now();
+          if (g.kind === "bar") {
+            if (g.onBtn) return;
+            if (now - (self.__barTapAt || 0) < 350) {
+              self.__barTapAt = 0;
+              eatClick();
+              self.setS("mpDisc", true);
+              self.setState({ mpNavBar: false });
+            } else self.__barTapAt = now;
+            return;
+          }
+          eatClick();
+          if (now - (self.__discTapAt || 0) < 320) {
+            clearTimeout(self.__discT);
+            self.__discTapAt = 0;
+            self.setS("mpDisc", false);
+            self.setState({ mpNavBar: true });
+            return;
+          }
+          self.__discTapAt = now;
+          clearTimeout(self.__discT);
+          self.__discT = setTimeout(() => {
+            self.__discTapAt = 0;
+            R.togglePlay();
+          }, 330);
+        };
+        document.addEventListener("pointerup", (e) => end(e, false), true);
+        document.addEventListener("pointercancel", (e) => end(e, true), true);
+      }
+      const RV = self.__rv = {
         crashOn: !!S.crash,
         crashClose: () => self.setState({ crash: "" }),
         crashSend: () => {
@@ -4477,11 +4959,9 @@ window.__AppComp = function() {
         wsShow: shell && S.scr === "home" && !S.qc && !wsHid,
         wsGuide: !C.wsGuideOff,
         wsLater: () => self.setS("wsGuideOff", true),
-        wsHide: () => navAct || spd > 15 ? self.setState({ wsOpen: false }) : self.setS("wsCol", true),
+        wsHide: () => self.setState({ wsOpen: false }),
         upCardOn: drive && !navAct,
         upR: (C.spPanel || "a") !== "off" && !nar && (S.scr === "home" || S.scr === "rt") ? 178 : 20,
-        wsPill: shell && S.scr === "home" && !S.qc && wsHid,
-        wsTog: () => navAct || spd > 15 ? self.setState({ wsOpen: true }) : (self.setS("wsCol", false), self.setState({ wsOpen: false })),
         rtDlgOn: shell,
         kbLk,
         clock,
@@ -4638,6 +5118,14 @@ window.__AppComp = function() {
           self.setS("hotOn", on);
           self.toast(on ? '\u0110\xE3 b\u1EADt nghe "Hey Tom"' : '\u0110\xE3 t\u1EAFt nghe "Hey Tom" \u2014 b\u1EA5m n\xFAt mic \u0111\u1EC3 g\u1ECDi tr\u1EE3 l\xFD');
         },
+        gearTap: tapNoHold("gear", () => self.__rv.goSettings()),
+        gearDown: holdDown("gear", () => openTheme()),
+        gearUp: holdUp,
+        micTap: tapNoHold("mic", () => self.__rv.startListen()),
+        micDown: holdDown("mic", () => self.__rv.earTap()),
+        micUp: holdUp,
+        earDot: C.hotOn === false ? "#6B7A84" : "#3CD07A",
+        obdOn: !APP || !!(OB && (OB.coolant != null || OB.volt != null)),
         micBg: APP && PM.mic === false ? "#5E6B73" : "#FBB040",
         micW: APP && PM.mic === false ? "#5E6B73" : S.va ? "#FBB040" : "#5FD4F0",
         micA: APP && PM.mic === false ? "ch\u01B0a c\u1EA5p quy\u1EC1n micro" : S.va ? "\u0111ang nghe" : "s\u1EB5n s\xE0ng",
@@ -4673,12 +5161,14 @@ window.__AppComp = function() {
         od,
         dk,
         spdDisp: "none",
-        mpL: mpPos ? mpPos.L : "auto",
-        mpR: mpPos ? mpPos.R : "20px",
-        mpW: mpPos ? mpPos.W : drive ? 600 : 660,
-        mpH: mpPos ? 72 : 80,
-        mpB: mpPos ? 16 : 10,
-        mpCls: mpPos ? "gl" : "",
+        mpL: mpLay.L,
+        mpR: mpLay.R,
+        mpT: mpLay.T,
+        mpB: mpLay.B,
+        mpW: barW,
+        mpH: barH,
+        mpCls: mpPos && ["theme", "glass"].indexOf(C.mpSkin || "cover") >= 0 ? "gl" : "",
+        mpBarOn: !discOn,
         srcMenuOn: !!S.srcMenu,
         srcMenuX: 760,
         srcMenuTap: () => self.setState({ srcMenu: !S.srcMenu }),
@@ -4724,10 +5214,11 @@ window.__AppComp = function() {
         dimHint: idle && (() => {
           try {
             if (!window.__dimHintUntil) {
-              if (localStorage.getItem("tc-dimhint")) {
+              const n = +(localStorage.getItem("tc-dimhint") || 0);
+              if (n >= 3) {
                 window.__dimHintUntil = 1;
               } else {
-                localStorage.setItem("tc-dimhint", "1");
+                localStorage.setItem("tc-dimhint", String(n + 1));
                 window.__dimHintUntil = Date.now() + 6e3;
               }
             }
@@ -4890,6 +5381,7 @@ window.__AppComp = function() {
         closeList: () => self.setState({ listOpen: false }),
         items
       };
+      return RV;
     }
   }
   return Component;
@@ -4904,6 +5396,42 @@ window.__APP_TPL = `
 @keyframes tf-silk{from{transform:translateX(0)}to{transform:translateX(-200px)}}
 .jbwave .w1{animation:tf-silk 9s linear infinite}.jbwave .w2{animation:tf-silk 13s linear infinite reverse}
 .jbpill.calm .jbwave path{animation-duration:40s}
+/* 0.9.18 (#179/#182): music bar skins, waves, drag, mini disc */
+.jbpill.drag,.tcdisc.drag{box-shadow:inset 0 0 0 2.5px #FBB040,0 10px 28px rgba(0,0,0,.45)!important;transition:none!important}
+.jbpill{clip-path:none!important}
+.jbpill.sk-glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.jbpill.sk-glass.gl{background:rgba(20,44,60,.28)!important}
+.jbpill.sk-wood{background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),linear-gradient(180deg,#6B4426,#3E2614)!important}
+.jbpill.sk-neon{box-shadow:inset 0 0 0 1.5px #7CF3FF,0 0 14px rgba(124,243,255,.55),0 0 28px rgba(160,90,255,.35)!important}
+.jbpill.sk-neon .jbbtn{box-shadow:inset 0 0 0 2px #7CF3FF,0 0 10px rgba(124,243,255,.5)}
+.jbpill.sk-wood .jbbtn{box-shadow:inset 0 0 0 2px #C98A4B,inset 0 0 0 3px rgba(255,214,150,.5)}
+.jbpill.sk-dark .jbbtn{box-shadow:inset 0 0 0 2px #FBB040}
+.jbcov{position:relative;width:58px;height:58px;border-radius:50%;flex-shrink:0;border:0;padding:0;cursor:pointer;background:transparent}
+.jbcov img,.tcdisc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.jbdot{position:absolute;right:0;top:0;width:14px;height:14px;border-radius:7px;background:#FBB040;box-shadow:0 0 0 2px #0B1E2C}
+.jbsrc{width:28px;height:28px;border-radius:8px;flex-shrink:0;border:0;padding:0;cursor:pointer;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jbsrc img{width:22px;height:22px;border-radius:5px}
+.jbpre{min-width:0;flex:1;height:22px;border:0;padding:0;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:800;color:#CFF6FF;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(88,211,184,.65)}
+.jbpre.on{color:#2A1A00;background:#FBB040;box-shadow:none}
+.jbpre.empty{color:#7FA3B3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+@keyframes tf-eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.jbeq rect{transform-box:fill-box;transform-origin:50% 100%;animation:tf-eq 1.6s ease-in-out infinite}
+.jbpill.calm .jbeq rect{animation-duration:4.5s}
+@keyframes tf-aur{0%{transform:translateX(-12%) scaleY(.9)}50%{transform:translateX(10%) scaleY(1.15)}100%{transform:translateX(-12%) scaleY(.9)}}
+.jbaur{position:absolute;left:-10%;right:-10%;bottom:-8px;height:52px;filter:blur(8px);pointer-events:none;animation:tf-aur 14s ease-in-out infinite}
+.jbpill.calm .jbaur{animation-duration:40s}
+@keyframes tf-dot{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-58px);opacity:0}}
+.jbdots i{position:absolute;bottom:2px;width:5px;height:5px;border-radius:3px;box-shadow:0 0 6px currentColor;animation:tf-dot 5s linear infinite;pointer-events:none}
+.jbpill.calm .jbdots i{animation-duration:12s}
+.jbsea .crest{animation:tf-silk 9s linear infinite}
+.tcdisc{position:absolute;width:88px;height:88px;border-radius:50%;z-index:7;touch-action:none;cursor:pointer;pointer-events:auto}
+@keyframes tf-halo{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.22);opacity:.85}}
+.tcdisc .halo{position:absolute;inset:-14px;border-radius:50%;pointer-events:none;animation:tf-halo 3.6s ease-in-out infinite}
+.tcdisc .halo.off{animation:none;opacity:0;transition:opacity 1.2s}
+.tcdisc .rec{position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:50%;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.12)}
+.tcdisc .sheen{position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.22) 40deg,rgba(255,255,255,0) 80deg,rgba(255,255,255,0) 180deg,rgba(255,255,255,.14) 220deg,rgba(255,255,255,0) 260deg);pointer-events:none}
+.tcdisc .ctr{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tcdisc.slow .disc-on{animation-duration:14s}
 @keyframes tf-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes tf-jump{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
 .gl{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
@@ -5013,13 +5541,13 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
 
       <!-- thanh tr\xEAn c\xF9ng -->
-      <header style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
+      <header data-zone="1" style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
         <div style="display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
           <div style="font-size: 28px; font-weight: 700; line-height: 1; font-family: Bahnschrift, 'Barlow Semi Condensed', sans-serif; text-shadow: 0 0 12px rgba(95,212,240,0.6)"><span style="color: #48B0C8">TOM'S</span> <span style="position: relative; display: inline-block; color: #FBB040">CAR<svg aria-hidden="true" viewBox="0 10 300 90" style="position: absolute; left: -0.5em; top: -0.56em; width: 2.7em; height: 1.1em; overflow: visible; pointer-events: none"><path d="M12 74 C60 46 104 22 160 20 C204 18 232 30 262 54 C236 36 206 28 162 30 C110 32 66 52 12 74 Z" fill="#FBB040"></path><path d="M96 58 C120 40 150 34 178 34 C204 34 222 42 236 54 C214 48 190 46 166 46 C140 46 118 50 96 58 Z" fill="#FBB040"></path><path d="M176 58 C214 54 256 56 290 64 C296 66 296 71 290 71 C254 63 216 60 176 58 Z" fill="#FBB040"></path><path d="M296 76 C292 82 286 86 276 88 C282 84 288 80 296 76 Z M200 86 C176 90 150 90 128 87 C150 87 176 87 200 86 Z M54 86 C40 86 26 82 16 76 C28 80 40 83 54 86 Z" fill="#FBB040"></path><path d="M58 86 C62 70 76 62 92 62 C108 62 120 72 124 86 C116 76 106 70 92 70 C78 70 66 76 58 86 Z" fill="#FBB040"></path><path d="M206 86 C210 70 224 62 240 62 C256 62 268 72 272 86 C264 76 254 70 240 70 C226 70 214 76 206 86 Z" fill="#FBB040"></path><path d="M281 63 L291 66 L282 67 Z" fill="#FFE9A8"></path></svg></span></div>
           <div style="font-size: 11px; color: #CFE6EE">Focus On One Thing And Do It Well</div>
         </div>
         <!-- 0.9.16 (#153): \u0110\u1ED3ng h\u1ED3 k\u1EBF logo, \u0110ang Ch\u1EA1y Tr\xEAn \u1EDF gi\u1EEFa -->
-        <button onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
+        <button data-fly="tl" onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
           <sc-if value="{{clk.flip}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 2px"><sc-for list="{{clk.cards}}" as="cd" hint-placeholder-count="4"><span class="fcard {{cd.cls}}" style="margin-left: {{cd.gap}}px">{{cd.d}}</span></sc-for></span></sc-if>
           <sc-if value="{{clk.analog}}" hint-placeholder-val="{{ false }}"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0B141B" stroke="#A9C7D4" stroke-width="1.5"></circle><line x1="20" y1="20" x2="{{clk.hx}}" y2="{{clk.hy}}" stroke="#E8F1F5" stroke-width="2.6" stroke-linecap="round"></line><line x1="20" y1="20" x2="{{clk.mx}}" y2="{{clk.my}}" stroke="#FBB040" stroke-width="1.8" stroke-linecap="round"></line><circle cx="20" cy="20" r="2" fill="#FBB040"></circle></svg></sc-if>
           <sc-if value="{{clk.text}}" hint-placeholder-val="{{ true }}"><span class="tnum" style="font-size: 24px; font-weight: {{clk.fw}}; font-family: {{clk.font}}; font-style: {{clk.fst}}; color: {{clk.c}}; text-shadow: {{clk.glow}}; letter-spacing: {{clk.ls}}">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 3px">{{clk.ap}}</span></span></sc-if>
@@ -5028,11 +5556,11 @@ input[type=range]{accent-color:#FBB040}
             <sc-if value="{{clk.line2On}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{clk.line2C}}; white-space: nowrap">{{clk.line2}}</span></sc-if>
           </span>
         </button>
-        <div id="tcdevpill" onClick="{{dev.open}}" role="button" aria-label="Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i" class="pnl gl" style="margin: 0 auto; transform: translateX({{dev.dx}}px); height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
+        <div id="tcdevpill" data-fly="tl" onClick="{{dev.open}}" role="button" aria-label="Thi\u1EBFt b\u1ECB \u0111ang k\u1EBFt n\u1ED1i" class="pnl gl" style="margin: 0; height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
           <span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thi\u1EBFt b\u1ECB" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
         </div>
-        <button onClick="{{wxc.open}}" aria-label="Th\u1EDDi ti\u1EBFt: {{wxc.aria}}" class="pnl gl {{wxc.cls}}" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: 230px; min-width: 150px; flex-shrink: 1; padding: 0 18px; overflow: hidden; display: flex; align-items: center; gap: 10px; flex-shrink: 1; background: {{wxc.sky}}">
+        <button data-fly="tr" onClick="{{wxc.open}}" aria-label="Th\u1EDDi ti\u1EBFt: {{wxc.aria}}" class="pnl gl {{wxc.cls}}" style="margin-left: auto; position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: 230px; min-width: 150px; flex-shrink: 1; padding: 0 18px; overflow: hidden; display: flex; align-items: center; gap: 10px; flex-shrink: 1; background: {{wxc.sky}}">
           <canvas id="wxmini" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas><span aria-hidden="true" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(10,30,50,0.3); pointer-events: none"></span>
           <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" style="position: relative; flex-shrink: 0"><sc-for list="{{wxc.parts}}" as="pp" hint-placeholder-count="3"><path class="{{pp.cls}}" d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg>
           <span style="position: relative; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0">
@@ -5043,20 +5571,19 @@ input[type=range]{accent-color:#FBB040}
           <span style="position: relative; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; max-width: 96px"><span style="font-size: 11px">{{wxc.desc}}</span><sc-if value="{{wxc.moonOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; color: #F3EFDC; opacity: 0.85">{{wxc.moonL}}</span></sc-if></span>
         </button>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
-        <button onClick="{{togglePrivacy}}" aria-pressed="{{privPressed}}" aria-label="Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0" title="Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: {{privC}}; box-shadow: {{privRing}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="{{privIcon}}"></path></svg></button>
-        <button onClick="{{openTheme}}" aria-label="Giao Di\u1EC7n" title="Giao Di\u1EC7n" class="btn glr" style="width: 54px; height: 54px; padding: 0"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.7 1.7-1.7h2.1a5.4 5.4 0 0 0 5.4-5.4C22 6.3 17.6 2.5 12 2.5z" fill="#F3EBD2" stroke="#8a6b3a" stroke-width="0.8"></path><circle cx="6.8" cy="11.6" r="1.9" fill="#E5484D"></circle><circle cx="9.6" cy="6.9" r="1.9" fill="#FBB040"></circle><circle cx="14.8" cy="6.6" r="1.9" fill="#7BD88F"></circle><circle cx="18.2" cy="10.4" r="1.9" fill="#2FD0F5"></circle><circle cx="8.6" cy="16.2" r="1.7" fill="#B07CF0"></circle></svg></button>
-        <button onClick="{{goSettings}}" aria-label="C\xE0i \u0110\u1EB7t" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
-        <button onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        <button data-fly="tr" onClick="{{togglePrivacy}}" aria-pressed="{{privPressed}}" aria-label="Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0" title="Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: {{privC}}; box-shadow: {{privRing}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="{{privIcon}}"></path></svg></button>
+        <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i giao di\u1EC7n" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        <button data-fly="tr" onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
       </header>
 
       <!-- tab: H\xE0nh Tr\xECnh \xB7 Road Trip \xB7 Li\xEAn L\u1EA1c \xB7 T\xECm Ch\u1ED7 -->
-      <div style="position: absolute; left: 20px; top: 90px; display: flex; gap: 8px; z-index: 6">
+      <div data-zone="1" data-fly="tl" style="position: absolute; left: 20px; top: 90px; display: flex; gap: 8px; z-index: 6">
         <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button onClick="{{tb.go}}" aria-pressed="{{tb.on}}" class="pill {{tb.cls}}" style="background: {{tb.bg}}; color: {{tb.fg}}; box-shadow: {{tb.ring}}; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{tb.label}}<sc-if value="{{tb.badgeOn}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; background: #FBB040; color: #2A1A00; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">{{tb.badge}}</span></sc-if></button></sc-for>
       </div>
 
       <!-- c\u1ED9t Workspace: tr\u1ED1ng l\u1EA7n \u0111\u1EA7u -->
       <sc-if value="{{wsShow}}" hint-placeholder-val="{{ true }}">
-      <section aria-label="Workspace" style="position: absolute; left: 20px; top: 138px; width: 330px; bottom: 100px; display: flex; flex-direction: column; gap: 8px">
+      <section data-zone="1" aria-label="Workspace" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 6; overflow: hidden">
         <div style="display: flex; align-items: center; gap: 8px"><span class="lbl" style="flex: 1">WORKSPACE</span><button onClick="{{wsHide}}" aria-label="Thu g\u1ECDn Workspace" class="btn" style="width: 40px; height: 34px; padding: 0">\u25C2</button><sc-if value="{{wsAny}}" hint-placeholder-val="{{ false }}"><button onClick="{{openCreate}}" class="btn" style="height: 34px; font-size: 12px">+ T\u1EA1o</button></sc-if></div>
         <sc-if value="{{wsEmpty}}" hint-placeholder-val="{{ true }}">
         <div class="pnl glb" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
@@ -5084,13 +5611,10 @@ input[type=range]{accent-color:#FBB040}
         </sc-if>
       </section>
       </sc-if>
-      <sc-if value="{{wsPill}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{wsTog}}" aria-label="Hi\u1EC7n Workspace" class="pill glb" style="position: absolute; left: 20px; top: 138px; height: 40px; padding: 0 14px; z-index: 6; font-size: 13px; color: #FFD08A">WORKSPACE \u25B8</button>
-      </sc-if>
       <!-- ===== 0.9.9: l\u1EDBp tr\xEAn b\u1EA3n \u0111\u1ED3 ===== -->
       <!-- \xF4 "\u0110i \u0111\xE2u?" (M\xE0n H\xECnh Ch\xEDnh) -->
       <sc-if value="{{nv.boxOn}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl glb" style="position: absolute; right: 20px; top: 88px; width: 470px; height: 54px; box-sizing: border-box; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; z-index: 7">
+        <div data-zone="1" data-fly="tr" class="pnl glb" style="position: absolute; right: 20px; top: 88px; width: 470px; height: 54px; box-sizing: border-box; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; z-index: 7">
           <span aria-hidden="true" style="font-size: 20px; color: #FBB040">\u27A4</span>
           <input type="text" aria-label="\u0110i \u0111\xE2u?" value="{{nv.q}}" placeholder="{{nv.ph}}" disabled="{{nv.lock}}" onClick="{{nv.boxTap}}" onInput="{{nv.typeGo}}" style="flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 18px; outline: none">
           <button onClick="{{nv.micGo}}" aria-label="N\xF3i \u0111\u1ECBa ch\u1EC9" class="btn" style="width: 42px; height: 42px; padding: 0; background: transparent; font-size: 20px">\u{1F3A4}</button><sc-if value="{{nv.qOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{nv.clearQ}}" aria-label="Xo\xE1 ch\u1EEF" class="btn" style="width: 40px; height: 40px; padding: 0; background: transparent">\u2715</button></sc-if>
@@ -5161,9 +5685,21 @@ input[type=range]{accent-color:#FBB040}
         </div>
       </sc-if>
       <sc-if value="{{nv.chipsOn}}" hint-placeholder-val="{{ false }}">
-        <div class="scrl" style="position: absolute; right: 20px; top: 150px; width: 470px; display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; z-index: 6">
-          <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 38px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 14px; white-space: nowrap">{{c.l}}</button></sc-for>
+        <!-- 0.9.18 (#177): one row of small chips (only whole chips) + \u25BE; \u25BE opens all chips on light frosted glass, closes after a pick or 8 s -->
+        <sc-if value="{{nv.chipRow}}" hint-placeholder-val="{{ true }}">
+        <div id="tcchiprow" data-zone="1" data-fly="tr" style="position: absolute; right: 20px; top: 148px; width: 470px; height: 30px; display: flex; gap: 6px; z-index: 6; pointer-events: none">
+          <div style="flex: 0 1 {{nv.chipRowW}}px; max-width: 426px; min-width: 0; height: 30px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; position: relative; pointer-events: auto">
+            <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap">{{c.l}}</button></sc-for>
+          </div>
+          <button onClick="{{nv.chipMore}}" aria-label="Hi\u1EC7n t\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" class="pill" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">\u25BE</button>
         </div>
+        </sc-if>
+        <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
+        <div id="tcchipall" data-zone="1" role="group" aria-label="T\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
+          <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap">{{c.l}}</button></sc-for>
+          <button onClick="{{nv.chipLess}}" aria-label="Thu g\u1ECDn n\xFAt t\xECm nhanh" class="pill" style="flex-shrink: 0; width: 38px; height: 30px; padding: 0; margin-left: auto; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">\u25B4</button>
+        </div>
+        </sc-if>
       </sc-if>
       <sc-if value="{{nv.navChipsOn}}" hint-placeholder-val="{{ false }}">
         <div style="position: absolute; left: 20px; top: 186px; display: flex; gap: 6px; z-index: 6">
@@ -5196,7 +5732,7 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
       <!-- b\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng: G\u1ECDn / L\u1EDBn / \u1EA8n (#94) \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i -->
       <sc-if value="{{nv.bannerOn}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl fadein" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl fadein" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
           <span style="display: flex; align-items: center; gap: 12px; width: 100%">
             <svg width="58" height="58" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="tnum" style="font-size: 32px; font-weight: 800; line-height: 1">{{nv.dist}}</span><span style="font-size: 18px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.shortText}}</span></span>
@@ -5206,7 +5742,7 @@ input[type=range]{accent-color:#FBB040}
         </button>
       </sc-if>
       <sc-if value="{{nv.bnMini}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng g\u1ECDn \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng g\u1ECDn \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
           <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           <span class="tnum" style="font-size: 22px; font-weight: 800; white-space: nowrap">{{nv.dist}}</span>
           <span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.95">{{nv.shortText}}</span>
@@ -5275,7 +5811,7 @@ input[type=range]{accent-color:#FBB040}
 
       <!-- n\xFAt b\u1EA3n \u0111\u1ED3: + \u2212 v\u1ECB tr\xED, c\u1EA3 chuy\u1EBFn, h\u01B0\u1EDBng -->
       <sc-if value="{{nv.ctlOn}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
+        <div data-zone="1" data-fly="r" style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
           <sc-if value="{{nv.zoomOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.zin}}" aria-label="Ph\xF3ng to" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">+</button>
           <button onClick="{{nv.zout}}" aria-label="Thu nh\u1ECF" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">\u2212</button></sc-if>
           <button onClick="{{nv.loc}}" aria-label="V\u1EC1 v\u1ECB tr\xED xe" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: {{nv.locC}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg></button>
@@ -5381,7 +5917,7 @@ input[type=range]{accent-color:#FBB040}
       <!-- ===== ROAD TRIP tr\xEAn b\u1EA3n \u0111\u1ED3 (#59) ===== -->
       <sc-if value="{{rtp.min}}" hint-placeholder-val="{{ false }}"><button onClick="{{rtp.toggle}}" class="pill glb" style="position: absolute; left: 20px; top: 140px; height: 44px; z-index: 6; background: rgba(4,18,30,0.8); color: #FFD08A">\u{1F5FA} Road Trip \u25B8</button></sc-if>
       <sc-if value="{{rtp.on}}" hint-placeholder-val="{{ false }}">
-        <section aria-label="Road Trip" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 6; overflow: hidden">
+        <section data-zone="1" aria-label="Road Trip" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 6; overflow: hidden">
           <div style="display: flex; gap: 5px; flex-wrap: nowrap; flex-shrink: 0">
             <sc-for list="{{rtp.legs}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="pill" style="height: 36px; padding: 0 9px; font-size: 13px; white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button></sc-for>
             <button onClick="{{rtp.openTrips}}" class="btn" style="height: 36px; font-size: 13px; padding: 0 8px; white-space: nowrap; flex-shrink: 1; min-width: 0">Chuy\u1EBFn \u25BE</button>
@@ -5496,11 +6032,12 @@ input[type=range]{accent-color:#FBB040}
       </div>
 
       <!-- thanh d\u01B0\u1EDBi c\xF9ng (l\xE0m m\u1EDD) -->
-      <div class="dimbox" style="position: absolute; left: 20px; bottom: 16px; display: flex; gap: 8px; opacity: {{opBottom}}">
-        <button onClick="{{startListen}}" aria-label="Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i ({{micA}})" class="{{micCls}}" style="width: 128px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg><span style="width: 60px; height: 60px; border-radius: 50%; background: {{micBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FFFFFF" stroke-width="2.6"></path></sc-if></svg></span><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg></button>
-        <button onClick="{{earTap}}" aria-label="{{earA}}" aria-pressed="{{earOn}}" class="pnl glb" style="width: 52px; height: 64px; padding: 0; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{earC}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3 4.5-3 7.5a3.5 3.5 0 0 1-6.2 2.2"></path><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"></path><path d="M3 3l18 18" stroke-opacity="{{earSlash}}"></path></svg><span style="font-size: 9px; font-weight: 700; color: {{earC}}; letter-spacing: 0.04em">{{earL}}</span></button>
+      <div data-zone="1" data-fly="bl" class="dimbox" style="position: absolute; left: 20px; bottom: 16px; display: flex; gap: 8px; opacity: {{opBottom}}">
+        <button onClick="{{micTap}}" onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" aria-label="Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i ({{micA}}) \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 b\u1EADt/t\u1EAFt Hey Tom" class="{{micCls}}" style="position: relative; width: 128px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; touch-action: none"><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg><span style="width: 60px; height: 60px; border-radius: 50%; background: {{micBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FFFFFF" stroke-width="2.6"></path></sc-if></svg></span><span aria-hidden="true" style="position: absolute; left: 82px; top: 4px; width: 13px; height: 13px; border-radius: 7px; background: {{earDot}}; box-shadow: 0 0 0 2px #0B1E2C"></span><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg></button>
+        <sc-if value="{{obdOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">NHI\u1EC6T M\xC1Y</span><span style="font-size: 20px; font-weight: 700">{{engT}}</span><sc-if value="{{obdHintOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FBB040; white-space: nowrap">{{obdHint}}</span></sc-if></div>
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">B\xCCNH \u0110I\u1EC6N</span><span style="font-size: 20px; font-weight: 700">{{voltT}}</span></div>
+        </sc-if>
       </div>
       <sc-if value="{{upCardOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb dimbox" style="position: absolute; right: {{upR}}px; bottom: 102px; width: 300px; height: 56px; padding: 0 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; opacity: {{opBottom}}"><span class="lbl">{{upL}}</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{upMain}}</span></div>
@@ -5521,40 +6058,65 @@ input[type=range]{accent-color:#FBB040}
         </div>
       </sc-if>
       <!-- thanh nh\u1EA1c: vi\xEAn thu\u1ED1c ki\u1EC3u Tom's Jukebox (\u0111\u0129a than tr\xE1i, t\xEAn gi\u1EEFa, \u23EE \u25B6 \u23ED b\xEAn ph\u1EA3i, thanh th\u1EDDi gian trong vi\xEAn thu\u1ED1c, s\xF3ng l\u1EE5a \u1EDF m\xE9p d\u01B0\u1EDBi) -->
-      <div class="pnl dimbox jbpill {{mpCls}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; bottom: {{mpB}}px; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 8px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 12px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}">
-        <svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg>
-        <button onClick="{{togglePanel}}" aria-label="Danh s\xE1ch b\xE0i v\xE0 \u0111\xE0i" style="position: relative; width: 60px; height: 60px; border: 0; padding: 0; border-radius: 50%; flex-shrink: 0; cursor: pointer; background: transparent">
-          <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true" class="{{jb.discCls}}"><circle cx="30" cy="30" r="29" fill="#1A1A1A"></circle><circle cx="30" cy="30" r="22" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="17" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="11" fill="#FBB040"></circle><circle cx="30" cy="30" r="3" fill="#2A1A00"></circle></svg>
+      <sc-if value="{{mpBarOn}}" hint-placeholder-val="{{ true }}">
+      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; touch-action: none; z-index: 7">
+        <sc-if value="{{jb.wSilk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg></sc-if>
+        <sc-if value="{{jb.wSea}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbwave jbsea" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH2}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w2" d="{{jb.s2}}" fill="{{jb.wc2}}" opacity="0.55"></path><path class="w1" d="{{jb.s1}}" fill="{{jb.wc1}}" opacity="0.8"></path><path class="crest" d="{{jb.s1c}}" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.7"></path></svg></sc-if>
+        <sc-if value="{{jb.wEq}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbeq" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><sc-for list="{{jb.eq}}" as="e" hint-placeholder-count="3"><rect x="{{e.x}}" y="{{e.y}}" width="9" height="{{e.h}}" rx="2" fill="{{e.c}}" style="animation-delay: {{e.d}}s"></rect></sc-for></svg></sc-if>
+        <sc-if value="{{jb.wAur}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" class="jbaur" style="opacity: {{jb.waveOp}}; background: radial-gradient(40% 70% at 25% 100%, {{jb.wc1}}, transparent 70%), radial-gradient(45% 80% at 70% 100%, {{jb.wc2}}, transparent 70%), radial-gradient(30% 60% at 50% 100%, #9B6BFF, transparent 70%)"></div></sc-if>
+        <sc-if value="{{jb.wDots}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" class="jbdots" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; opacity: {{jb.waveOp}}"><sc-for list="{{jb.dots}}" as="o" hint-placeholder-count="3"><i style="left: {{o.x}}%; background: {{o.c}}; animation-delay: {{o.d}}s"></i></sc-for></div></sc-if>
+        <button onClick="{{jb.covTap}}" aria-label="{{jb.covA}}" class="jbcov" style="box-shadow: 0 0 0 2px {{jb.covRing}}">
+          <sc-if value="{{jb.artOn}}" hint-placeholder-val="{{ false }}"><span class="{{jb.discCls}}" style="display: block; width: 58px; height: 58px; border-radius: 50%; overflow: hidden"><img src="{{jb.art}}" alt=""></span></sc-if>
+          <sc-if value="{{jb.artOff}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 60" width="58" height="58" aria-hidden="true" class="{{jb.discCls}}"><circle cx="30" cy="30" r="29" fill="#1A1A1A"></circle><circle cx="30" cy="30" r="22" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="17" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="11" fill="{{jb.lbl}}"></circle><circle cx="30" cy="30" r="3" fill="#2A1A00"></circle></svg></sc-if>
+          <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true"></span></sc-if>
         </button>
         <div style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: center">
           <span style="max-width: 100%; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songTitle}}</span>
           <span role="group" aria-label="Ch\u1ECDn ngu\u1ED3n nghe" style="display: flex; gap: 8px; font-size: 10px; letter-spacing: 0.5px"><sc-for list="{{srcMenu}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; padding: 0 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 10px; font-weight: {{o.fw}}; color: {{o.tc}}; text-decoration: {{o.ul}}">{{o.label}}</button></sc-for></span>
-          <span style="max-width: 100%; font-size: 11px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songSub}}</span>
+          <sc-if value="{{jb.preOn}}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="6 n\xFAt nh\u1EDB \u0111\xE0i \u2014 b\u1EA5m \u0111\u1EC3 nghe, b\u1EA5m gi\u1EEF \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe" style="width: 100%; display: flex; gap: 3px; margin-top: 2px"><sc-for list="{{jb.pre}}" as="r" hint-placeholder-count="6"><button data-ownhold="1" onClick="{{r.tap}}" onPointerDown="{{r.down}}" onPointerUp="{{r.up}}" aria-label="{{r.a}}" class="jbpre {{r.cls}}">{{r.n}}</button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{jb.subOn}}" hint-placeholder-val="{{ true }}"><span style="max-width: 100%; font-size: 11px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songSub}}</span></sc-if>
+          <sc-if value="{{jb.seekOn}}" hint-placeholder-val="{{ true }}">
           <div style="width: 100%; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #CFE6EE" class="tnum">
             <span>{{jb.posL}}</span>
             <span style="position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.45)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{prog}}%; border-radius: 2px; background: {{jb.bar}}"></span><span style="position: absolute; top: -4px; left: calc({{prog}}% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF"></span></span>
             <span>{{jb.durL}}</span>
           </div>
+          </sc-if>
+          <sc-if value="{{jb.leftOn}}" hint-placeholder-val="{{ false }}"><span class="tnum" style="font-size: 12px; font-weight: 700; color: #FFD08A">{{jb.leftL}}</span></sc-if>
         </div>
-        
-        <button onClick="{{vo.tap}}" aria-label="{{vo.aria}}" aria-expanded="{{vo.onA}}" class="jbbtn" style="position: relative; width: 30px; height: 30px; flex-shrink: 0; font-size: 13px; line-height: 1">{{vo.icon}}</button>
-        <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}">
-          <button onClick="{{grantPerm}}" class="btn" style="position: relative; height: 34px; font-size: 11px; color: #FFD08A; box-shadow: inset 0 0 0 1px #FBB040; flex-shrink: 0">\u26A0 C\u1EA5p quy\u1EC1n</button>
-        </sc-if>
+        <sc-if value="{{jb.srcOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{jb.srcTap}}" aria-label="{{jb.srcA}}" class="jbsrc"><img src="{{jb.icon}}" alt=""></button></sc-if>
+        <button data-ownhold="1" onClick="{{jb.volTap}}" onPointerDown="{{jb.volDown}}" onPointerUp="{{jb.volUp}}" aria-label="{{vo.aria}}" aria-expanded="{{vo.onA}}" class="jbbtn" style="position: relative; width: 30px; height: 30px; flex-shrink: 0; font-size: 13px; line-height: 1">{{vo.icon}}</button>
         <sc-if value="{{jb.rec}}" hint-placeholder-val="{{ false }}">
           <button onClick="{{jb.recTap}}" aria-label="Th\xE2u \u0111\xE0i \u0111ang nghe" class="jbbtn" style="width: 40px; height: 40px; border-color: #E5484D"><span style="width: 14px; height: 14px; border-radius: 50%; background: #E5484D; display: block"></span></button>
         </sc-if>
         <div style="position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0">
-          <button onClick="{{togglePanel}}" aria-label="Danh s\xE1ch ph\xE1t" aria-expanded="{{panelExp}}" class="jbbtn" style="width: 40px; height: 40px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z" fill="#FBB040"></path></svg></button>
-          <button onClick="{{prevF}}" aria-label="{{prevLabel}}" class="jbbtn" style="width: 42px; height: 42px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect><path d="M19 5v14L9 12z" fill="#FBB040"></path></svg></button>
-          <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" class="jbbtn" style="width: 54px; height: 54px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIcon}}" fill="#FBB040"></path></svg></button>
-          <button onClick="{{nextF}}" aria-label="{{nextLabel}}" class="jbbtn" style="width: 42px; height: 42px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="#FBB040"></path><rect x="16" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect></svg></button>
+          <sc-if value="{{jb.listOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{togglePanel}}" aria-label="Danh s\xE1ch ph\xE1t" aria-expanded="{{panelExp}}" class="jbbtn" style="width: 40px; height: 40px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z" fill="#FBB040"></path></svg></button></sc-if>
+          <button onClick="{{prevF}}" aria-label="{{prevLabel}}" class="jbbtn" style="width: {{jb.bS}}px; height: {{jb.bS}}px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect><path d="M19 5v14L9 12z" fill="#FBB040"></path></svg></button>
+          <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" class="jbbtn" style="width: {{jb.bP}}px; height: {{jb.bP}}px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIcon}}" fill="#FBB040"></path></svg></button>
+          <button onClick="{{nextF}}" aria-label="{{nextLabel}}" class="jbbtn" style="width: {{jb.bS}}px; height: {{jb.bS}}px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="#FBB040"></path><rect x="16" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect></svg></button>
         </div>
       </div>
+      </sc-if>
+      <!-- 0.9.18 (#182): the bar folded into a spinning disc \u2014 tap play/pause, double tap opens the bar, swipe = next/previous, hold + drag moves it -->
+      <sc-if value="{{jb.discOn}}" hint-placeholder-val="{{ false }}">
+      <div id="tcdisc" data-tcdisc="1" data-fly="br" role="button" aria-label="{{jb.discA}}" class="tcdisc dimbox {{jb.dragC}} {{jb.slowC}}" style="left: {{jb.dL}}px; top: {{jb.dT}}px; opacity: {{opMusic}}">
+        <span class="halo {{jb.haloC}}" style="background: radial-gradient(circle, {{jb.halo}} 0%, {{jb.halo2}} 45%, transparent 70%)"></span>
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" style="position: absolute; left: -4px; top: -4px; pointer-events: none"><circle cx="48" cy="48" r="46" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3"></circle><circle cx="48" cy="48" r="46" fill="none" stroke="#FBB040" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{jb.ringDash}} 289" transform="rotate(-90 48 48)"></circle></svg>
+        <span class="rec"><span class="{{jb.discCls2}}" style="display: block; width: 88px; height: 88px; border-radius: 50%; overflow: hidden">
+          <sc-if value="{{jb.artOn}}" hint-placeholder-val="{{ false }}"><img src="{{jb.art}}" alt=""></sc-if>
+          <sc-if value="{{jb.artOff}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 60" width="88" height="88" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#141414"></circle><circle cx="30" cy="30" r="24" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="19" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="14" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="10" fill="{{jb.lbl}}"></circle><circle cx="30" cy="30" r="2.4" fill="#2A1A00"></circle></svg></sc-if>
+          <span class="sheen"></span>
+        </span></span>
+        <sc-if value="{{jb.discPaused}}" hint-placeholder-val="{{ false }}"><span class="ctr"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="#FFFFFF"></path></svg></span></sc-if>
+        <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true" style="right: 4px; top: 4px"></span></sc-if>
+      </div>
+      </sc-if>
 
 
       <sc-if value="{{vo.on}}" hint-placeholder-val="{{ false }}">
-        <div class="glc fadein" role="group" aria-label="\xC2m l\u01B0\u1EE3ng nh\u1EA1c" onPointerDown="{{vo.touch}}" style="pointer-events: auto; position: absolute; right: 20px; bottom: 96px; z-index: 9; padding: 6px 10px; display: flex; align-items: center; gap: 8px">
+        <div class="glc fadein" role="group" aria-label="\xC2m l\u01B0\u1EE3ng nh\u1EA1c" onPointerDown="{{vo.touch}}" style="pointer-events: auto; position: absolute; left: {{jb.voL}}; right: {{jb.voR}}; top: {{jb.voT}}; bottom: {{jb.voB}}; z-index: 9; padding: 6px 10px; display: flex; align-items: center; gap: 8px">
           <button onClick="{{vo.mute}}" aria-label="{{vo.muteA}}" class="jbbtn" style="width: 38px; height: 38px; font-size: 17px; line-height: 1">{{vo.icon}}</button>
           <button onClick="{{vo.down}}" aria-label="Nh\u1ECF l\u1EA1i 10%" class="pill" style="width: 40px; height: 38px; font-size: 22px; font-weight: 700; background: #0D2C40; color: #FBB040">\u2212</button>
           <div onPointerDown="{{vo.drag}}" role="slider" aria-label="K\xE9o \u0111\u1EC3 ch\u1EC9nh \xE2m l\u01B0\u1EE3ng" aria-valuenow="{{vo.p}}" aria-valuemin="0" aria-valuemax="100" style="pointer-events: auto; position: relative; width: 220px; height: 44px; touch-action: none; cursor: pointer">

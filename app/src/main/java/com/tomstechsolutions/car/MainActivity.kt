@@ -430,7 +430,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.17")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.18")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -641,7 +641,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
 
     private fun media(): JSONObject? {
         // 0.9.15 (#138): the built-in player first (when chosen, or when it is the one playing)
-        Music.state()?.let { st -> if (musicApp == "builtin" || st.optBoolean("playing")) return st }
+        Music.state()?.let { st -> if (musicApp == "builtin" || st.optBoolean("playing")) return st.put("icon", Art.appIcon(this, packageName)) }
         val c = controller()?.takeUnless { it.packageName == packageName } ?: return null
         val md = c.metadata ?: return null
         val title = md.getString(MediaMetadata.METADATA_KEY_TITLE) ?: return null
@@ -650,6 +650,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             .put("artist", md.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: "")
             .put("playing", c.playbackState?.state == PlaybackState.STATE_PLAYING)
             .put("app", app).put("pkg", c.packageName)
+            .put("art", Art.cover(c.packageName + "|" + title, md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: md.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)))
+            .put("icon", Art.appIcon(this, c.packageName))
             .put("dur", md.getLong(MediaMetadata.METADATA_KEY_DURATION)).put("pos", c.playbackState?.position ?: 0)
             .put("queue", JSONArray().apply { c.queue?.take(30)?.forEach { q -> put(JSONObject().put("id", q.queueId).put("title", q.description.title?.toString() ?: "").put("sub", q.description.subtitle?.toString() ?: "")) } })
     }

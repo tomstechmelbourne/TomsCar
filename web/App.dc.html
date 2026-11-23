@@ -18,6 +18,42 @@
 @keyframes tf-silk{from{transform:translateX(0)}to{transform:translateX(-200px)}}
 .jbwave .w1{animation:tf-silk 9s linear infinite}.jbwave .w2{animation:tf-silk 13s linear infinite reverse}
 .jbpill.calm .jbwave path{animation-duration:40s}
+/* 0.9.18 (#179/#182): music bar skins, waves, drag, mini disc */
+.jbpill.drag,.tcdisc.drag{box-shadow:inset 0 0 0 2.5px #FBB040,0 10px 28px rgba(0,0,0,.45)!important;transition:none!important}
+.jbpill{clip-path:none!important}
+.jbpill.sk-glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.jbpill.sk-glass.gl{background:rgba(20,44,60,.28)!important}
+.jbpill.sk-wood{background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),linear-gradient(180deg,#6B4426,#3E2614)!important}
+.jbpill.sk-neon{box-shadow:inset 0 0 0 1.5px #7CF3FF,0 0 14px rgba(124,243,255,.55),0 0 28px rgba(160,90,255,.35)!important}
+.jbpill.sk-neon .jbbtn{box-shadow:inset 0 0 0 2px #7CF3FF,0 0 10px rgba(124,243,255,.5)}
+.jbpill.sk-wood .jbbtn{box-shadow:inset 0 0 0 2px #C98A4B,inset 0 0 0 3px rgba(255,214,150,.5)}
+.jbpill.sk-dark .jbbtn{box-shadow:inset 0 0 0 2px #FBB040}
+.jbcov{position:relative;width:58px;height:58px;border-radius:50%;flex-shrink:0;border:0;padding:0;cursor:pointer;background:transparent}
+.jbcov img,.tcdisc img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.jbdot{position:absolute;right:0;top:0;width:14px;height:14px;border-radius:7px;background:#FBB040;box-shadow:0 0 0 2px #0B1E2C}
+.jbsrc{width:28px;height:28px;border-radius:8px;flex-shrink:0;border:0;padding:0;cursor:pointer;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jbsrc img{width:22px;height:22px;border-radius:5px}
+.jbpre{min-width:0;flex:1;height:22px;border:0;padding:0;border-radius:6px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:800;color:#CFF6FF;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(88,211,184,.65)}
+.jbpre.on{color:#2A1A00;background:#FBB040;box-shadow:none}
+.jbpre.empty{color:#7FA3B3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+@keyframes tf-eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.jbeq rect{transform-box:fill-box;transform-origin:50% 100%;animation:tf-eq 1.6s ease-in-out infinite}
+.jbpill.calm .jbeq rect{animation-duration:4.5s}
+@keyframes tf-aur{0%{transform:translateX(-12%) scaleY(.9)}50%{transform:translateX(10%) scaleY(1.15)}100%{transform:translateX(-12%) scaleY(.9)}}
+.jbaur{position:absolute;left:-10%;right:-10%;bottom:-8px;height:52px;filter:blur(8px);pointer-events:none;animation:tf-aur 14s ease-in-out infinite}
+.jbpill.calm .jbaur{animation-duration:40s}
+@keyframes tf-dot{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-58px);opacity:0}}
+.jbdots i{position:absolute;bottom:2px;width:5px;height:5px;border-radius:3px;box-shadow:0 0 6px currentColor;animation:tf-dot 5s linear infinite;pointer-events:none}
+.jbpill.calm .jbdots i{animation-duration:12s}
+.jbsea .crest{animation:tf-silk 9s linear infinite}
+.tcdisc{position:absolute;width:88px;height:88px;border-radius:50%;z-index:7;touch-action:none;cursor:pointer;pointer-events:auto}
+@keyframes tf-halo{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.22);opacity:.85}}
+.tcdisc .halo{position:absolute;inset:-14px;border-radius:50%;pointer-events:none;animation:tf-halo 3.6s ease-in-out infinite}
+.tcdisc .halo.off{animation:none;opacity:0;transition:opacity 1.2s}
+.tcdisc .rec{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.12)}
+.tcdisc .sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.22) 40deg,rgba(255,255,255,0) 80deg,rgba(255,255,255,0) 180deg,rgba(255,255,255,.14) 220deg,rgba(255,255,255,0) 260deg);pointer-events:none}
+.tcdisc .ctr{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tcdisc.slow .disc-on{animation-duration:14s}
 @keyframes tf-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes tf-jump{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
 .gl{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
@@ -127,13 +163,13 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
 
       <!-- thanh trên cùng -->
-      <header style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
+      <header data-zone="1" style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
         <div style="display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
           <div style="font-size: 28px; font-weight: 700; line-height: 1; font-family: Bahnschrift, 'Barlow Semi Condensed', sans-serif; text-shadow: 0 0 12px rgba(95,212,240,0.6)"><span style="color: #48B0C8">TOM'S</span> <span style="position: relative; display: inline-block; color: #FBB040">CAR<svg aria-hidden="true" viewBox="0 10 300 90" style="position: absolute; left: -0.5em; top: -0.56em; width: 2.7em; height: 1.1em; overflow: visible; pointer-events: none"><path d="M12 74 C60 46 104 22 160 20 C204 18 232 30 262 54 C236 36 206 28 162 30 C110 32 66 52 12 74 Z" fill="#FBB040"></path><path d="M96 58 C120 40 150 34 178 34 C204 34 222 42 236 54 C214 48 190 46 166 46 C140 46 118 50 96 58 Z" fill="#FBB040"></path><path d="M176 58 C214 54 256 56 290 64 C296 66 296 71 290 71 C254 63 216 60 176 58 Z" fill="#FBB040"></path><path d="M296 76 C292 82 286 86 276 88 C282 84 288 80 296 76 Z M200 86 C176 90 150 90 128 87 C150 87 176 87 200 86 Z M54 86 C40 86 26 82 16 76 C28 80 40 83 54 86 Z" fill="#FBB040"></path><path d="M58 86 C62 70 76 62 92 62 C108 62 120 72 124 86 C116 76 106 70 92 70 C78 70 66 76 58 86 Z" fill="#FBB040"></path><path d="M206 86 C210 70 224 62 240 62 C256 62 268 72 272 86 C264 76 254 70 240 70 C226 70 214 76 206 86 Z" fill="#FBB040"></path><path d="M281 63 L291 66 L282 67 Z" fill="#FFE9A8"></path></svg></span></div>
           <div style="font-size: 11px; color: #CFE6EE">Focus On One Thing And Do It Well</div>
         </div>
         <!-- 0.9.16 (#153): Đồng hồ kế logo, Đang Chạy Trên ở giữa -->
-        <button onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
+        <button data-fly="tl" onClick="{{clk.tap}}" aria-label="{{clk.aria}}" class="pnl gl" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: rgba(3,17,28,0.82); opacity: {{clk.op}}">
           <sc-if value="{{clk.flip}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 2px"><sc-for list="{{clk.cards}}" as="cd" hint-placeholder-count="4"><span class="fcard {{cd.cls}}" style="margin-left: {{cd.gap}}px">{{cd.d}}</span></sc-for></span></sc-if>
           <sc-if value="{{clk.analog}}" hint-placeholder-val="{{ false }}"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0B141B" stroke="#A9C7D4" stroke-width="1.5"></circle><line x1="20" y1="20" x2="{{clk.hx}}" y2="{{clk.hy}}" stroke="#E8F1F5" stroke-width="2.6" stroke-linecap="round"></line><line x1="20" y1="20" x2="{{clk.mx}}" y2="{{clk.my}}" stroke="#FBB040" stroke-width="1.8" stroke-linecap="round"></line><circle cx="20" cy="20" r="2" fill="#FBB040"></circle></svg></sc-if>
           <sc-if value="{{clk.text}}" hint-placeholder-val="{{ true }}"><span class="tnum" style="font-size: 24px; font-weight: {{clk.fw}}; font-family: {{clk.font}}; font-style: {{clk.fst}}; color: {{clk.c}}; text-shadow: {{clk.glow}}; letter-spacing: {{clk.ls}}">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 3px">{{clk.ap}}</span></span></sc-if>
@@ -142,11 +178,11 @@ input[type=range]{accent-color:#FBB040}
             <sc-if value="{{clk.line2On}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{clk.line2C}}; white-space: nowrap">{{clk.line2}}</span></sc-if>
           </span>
         </button>
-        <div id="tcdevpill" onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0 auto; transform: translateX({{dev.dx}}px); height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
+        <div id="tcdevpill" data-fly="tl" onClick="{{dev.open}}" role="button" aria-label="Thiết bị đang kết nối" class="pnl gl" style="margin: 0; height: 58px; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 260px; cursor: pointer">
           <span class="lbl">ĐANG CHẠY TRÊN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thiết bị" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span>
         </div>
-        <button onClick="{{wxc.open}}" aria-label="Thời tiết: {{wxc.aria}}" class="pnl gl {{wxc.cls}}" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: 230px; min-width: 150px; flex-shrink: 1; padding: 0 18px; overflow: hidden; display: flex; align-items: center; gap: 10px; flex-shrink: 1; background: {{wxc.sky}}">
+        <button data-fly="tr" onClick="{{wxc.open}}" aria-label="Thời tiết: {{wxc.aria}}" class="pnl gl {{wxc.cls}}" style="margin-left: auto; position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: 230px; min-width: 150px; flex-shrink: 1; padding: 0 18px; overflow: hidden; display: flex; align-items: center; gap: 10px; flex-shrink: 1; background: {{wxc.sky}}">
           <canvas id="wxmini" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas><span aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,30,50,0.3); pointer-events: none"></span>
           <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true" style="position: relative; flex-shrink: 0"><sc-for list="{{wxc.parts}}" as="pp" hint-placeholder-count="3"><path class="{{pp.cls}}" d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg>
           <span style="position: relative; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0">
@@ -157,20 +193,19 @@ input[type=range]{accent-color:#FBB040}
           <span style="position: relative; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; max-width: 96px"><span style="font-size: 11px">{{wxc.desc}}</span><sc-if value="{{wxc.moonOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; color: #F3EFDC; opacity: 0.85">{{wxc.moonL}}</span></sc-if></span>
         </button>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
-        <button onClick="{{togglePrivacy}}" aria-pressed="{{privPressed}}" aria-label="Chế Độ Riêng Tư" title="Chế Độ Riêng Tư" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: {{privC}}; box-shadow: {{privRing}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="{{privIcon}}"></path></svg></button>
-        <button onClick="{{openTheme}}" aria-label="Giao Diện" title="Giao Diện" class="btn glr" style="width: 54px; height: 54px; padding: 0"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-.9.8-1.7 1.7-1.7h2.1a5.4 5.4 0 0 0 5.4-5.4C22 6.3 17.6 2.5 12 2.5z" fill="#F3EBD2" stroke="#8a6b3a" stroke-width="0.8"></path><circle cx="6.8" cy="11.6" r="1.9" fill="#E5484D"></circle><circle cx="9.6" cy="6.9" r="1.9" fill="#FBB040"></circle><circle cx="14.8" cy="6.6" r="1.9" fill="#7BD88F"></circle><circle cx="18.2" cy="10.4" r="1.9" fill="#2FD0F5"></circle><circle cx="8.6" cy="16.2" r="1.7" fill="#B07CF0"></circle></svg></button>
-        <button onClick="{{goSettings}}" aria-label="Cài Đặt" title="Cài Đặt" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
-        <button onClick="{{openExit}}" aria-label="Thoát chương trình" title="Thoát" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        <button data-fly="tr" onClick="{{togglePrivacy}}" aria-pressed="{{privPressed}}" aria-label="Chế Độ Riêng Tư" title="Chế Độ Riêng Tư" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: {{privC}}; box-shadow: {{privRing}}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="{{privIcon}}"></path></svg></button>
+        <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="Cài Đặt — bấm giữ để đổi giao diện" title="Cài Đặt" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        <button data-fly="tr" onClick="{{openExit}}" aria-label="Thoát chương trình" title="Thoát" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
       </header>
 
       <!-- tab: Hành Trình · Road Trip · Liên Lạc · Tìm Chỗ -->
-      <div style="position: absolute; left: 20px; top: 90px; display: flex; gap: 8px; z-index: 6">
+      <div data-zone="1" data-fly="tl" style="position: absolute; left: 20px; top: 90px; display: flex; gap: 8px; z-index: 6">
         <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button onClick="{{tb.go}}" aria-pressed="{{tb.on}}" class="pill {{tb.cls}}" style="background: {{tb.bg}}; color: {{tb.fg}}; box-shadow: {{tb.ring}}; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{tb.label}}<sc-if value="{{tb.badgeOn}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; background: #FBB040; color: #2A1A00; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">{{tb.badge}}</span></sc-if></button></sc-for>
       </div>
 
       <!-- cột Workspace: trống lần đầu -->
       <sc-if value="{{wsShow}}" hint-placeholder-val="{{ true }}">
-      <section aria-label="Workspace" style="position: absolute; left: 20px; top: 138px; width: 330px; bottom: 100px; display: flex; flex-direction: column; gap: 8px">
+      <section data-zone="1" aria-label="Workspace" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 6; overflow: hidden">
         <div style="display: flex; align-items: center; gap: 8px"><span class="lbl" style="flex: 1">WORKSPACE</span><button onClick="{{wsHide}}" aria-label="Thu gọn Workspace" class="btn" style="width: 40px; height: 34px; padding: 0">◂</button><sc-if value="{{wsAny}}" hint-placeholder-val="{{ false }}"><button onClick="{{openCreate}}" class="btn" style="height: 34px; font-size: 12px">+ Tạo</button></sc-if></div>
         <sc-if value="{{wsEmpty}}" hint-placeholder-val="{{ true }}">
         <div class="pnl glb" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
@@ -198,13 +233,10 @@ input[type=range]{accent-color:#FBB040}
         </sc-if>
       </section>
       </sc-if>
-      <sc-if value="{{wsPill}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{wsTog}}" aria-label="Hiện Workspace" class="pill glb" style="position: absolute; left: 20px; top: 138px; height: 40px; padding: 0 14px; z-index: 6; font-size: 13px; color: #FFD08A">WORKSPACE ▸</button>
-      </sc-if>
       <!-- ===== 0.9.9: lớp trên bản đồ ===== -->
       <!-- ô "Đi đâu?" (Màn Hình Chính) -->
       <sc-if value="{{nv.boxOn}}" hint-placeholder-val="{{ false }}">
-        <div class="pnl glb" style="position: absolute; right: 20px; top: 88px; width: 470px; height: 54px; box-sizing: border-box; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; z-index: 7">
+        <div data-zone="1" data-fly="tr" class="pnl glb" style="position: absolute; right: 20px; top: 88px; width: 470px; height: 54px; box-sizing: border-box; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; z-index: 7">
           <span aria-hidden="true" style="font-size: 20px; color: #FBB040">➤</span>
           <input type="text" aria-label="Đi đâu?" value="{{nv.q}}" placeholder="{{nv.ph}}" disabled="{{nv.lock}}" onClick="{{nv.boxTap}}" onInput="{{nv.typeGo}}" style="flex: 1; min-width: 0; height: 42px; border: 0; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 18px; outline: none">
           <button onClick="{{nv.micGo}}" aria-label="Nói địa chỉ" class="btn" style="width: 42px; height: 42px; padding: 0; background: transparent; font-size: 20px">🎤</button><sc-if value="{{nv.qOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{nv.clearQ}}" aria-label="Xoá chữ" class="btn" style="width: 40px; height: 40px; padding: 0; background: transparent">✕</button></sc-if>
@@ -275,9 +307,21 @@ input[type=range]{accent-color:#FBB040}
         </div>
       </sc-if>
       <sc-if value="{{nv.chipsOn}}" hint-placeholder-val="{{ false }}">
-        <div class="scrl" style="position: absolute; right: 20px; top: 150px; width: 470px; display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; z-index: 6">
-          <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 38px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 14px; white-space: nowrap">{{c.l}}</button></sc-for>
+        <!-- 0.9.18 (#177): one row of small chips (only whole chips) + ▾; ▾ opens all chips on light frosted glass, closes after a pick or 8 s -->
+        <sc-if value="{{nv.chipRow}}" hint-placeholder-val="{{ true }}">
+        <div id="tcchiprow" data-zone="1" data-fly="tr" style="position: absolute; right: 20px; top: 148px; width: 470px; height: 30px; display: flex; gap: 6px; z-index: 6; pointer-events: none">
+          <div style="flex: 0 1 {{nv.chipRowW}}px; max-width: 426px; min-width: 0; height: 30px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; position: relative; pointer-events: auto">
+            <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap">{{c.l}}</button></sc-for>
+          </div>
+          <button onClick="{{nv.chipMore}}" aria-label="Hiện tất cả nút tìm nhanh" class="pill" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">▾</button>
         </div>
+        </sc-if>
+        <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
+        <div id="tcchipall" data-zone="1" role="group" aria-label="Tất cả nút tìm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
+          <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap">{{c.l}}</button></sc-for>
+          <button onClick="{{nv.chipLess}}" aria-label="Thu gọn nút tìm nhanh" class="pill" style="flex-shrink: 0; width: 38px; height: 30px; padding: 0; margin-left: auto; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">▴</button>
+        </div>
+        </sc-if>
       </sc-if>
       <sc-if value="{{nv.navChipsOn}}" hint-placeholder-val="{{ false }}">
         <div style="position: absolute; left: 20px; top: 186px; display: flex; gap: 6px; z-index: 6">
@@ -310,7 +354,7 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
       <!-- băng chỉ đường: Gọn / Lớn / Ẩn (#94) — chạm để đổi -->
       <sc-if value="{{nv.bannerOn}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{nv.bnTap}}" aria-label="Băng chỉ đường — chạm để đổi cỡ" class="pnl fadein" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="Băng chỉ đường — chạm để đổi cỡ" class="pnl fadein" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
           <span style="display: flex; align-items: center; gap: 12px; width: 100%">
             <svg width="58" height="58" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="tnum" style="font-size: 32px; font-weight: 800; line-height: 1">{{nv.dist}}</span><span style="font-size: 18px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.shortText}}</span></span>
@@ -320,7 +364,7 @@ input[type=range]{accent-color:#FBB040}
         </button>
       </sc-if>
       <sc-if value="{{nv.bnMini}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{nv.bnTap}}" aria-label="Băng chỉ đường gọn — chạm để đổi cỡ" class="pnl" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="Băng chỉ đường gọn — chạm để đổi cỡ" class="pnl" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
           <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           <span class="tnum" style="font-size: 22px; font-weight: 800; white-space: nowrap">{{nv.dist}}</span>
           <span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.95">{{nv.shortText}}</span>
@@ -389,7 +433,7 @@ input[type=range]{accent-color:#FBB040}
 
       <!-- nút bản đồ: + − vị trí, cả chuyến, hướng -->
       <sc-if value="{{nv.ctlOn}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
+        <div data-zone="1" data-fly="r" style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
           <sc-if value="{{nv.zoomOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.zin}}" aria-label="Phóng to" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">+</button>
           <button onClick="{{nv.zout}}" aria-label="Thu nhỏ" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">−</button></sc-if>
           <button onClick="{{nv.loc}}" aria-label="Về vị trí xe" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: {{nv.locC}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg></button>
@@ -495,7 +539,7 @@ input[type=range]{accent-color:#FBB040}
       <!-- ===== ROAD TRIP trên bản đồ (#59) ===== -->
       <sc-if value="{{rtp.min}}" hint-placeholder-val="{{ false }}"><button onClick="{{rtp.toggle}}" class="pill glb" style="position: absolute; left: 20px; top: 140px; height: 44px; z-index: 6; background: rgba(4,18,30,0.8); color: #FFD08A">🗺 Road Trip ▸</button></sc-if>
       <sc-if value="{{rtp.on}}" hint-placeholder-val="{{ false }}">
-        <section aria-label="Road Trip" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 6; overflow: hidden">
+        <section data-zone="1" aria-label="Road Trip" class="pnl glb" style="position: absolute; left: 20px; top: 138px; width: 392px; bottom: 92px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 6; overflow: hidden">
           <div style="display: flex; gap: 5px; flex-wrap: nowrap; flex-shrink: 0">
             <sc-for list="{{rtp.legs}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="pill" style="height: 36px; padding: 0 9px; font-size: 13px; white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button></sc-for>
             <button onClick="{{rtp.openTrips}}" class="btn" style="height: 36px; font-size: 13px; padding: 0 8px; white-space: nowrap; flex-shrink: 1; min-width: 0">Chuyến ▾</button>
@@ -610,11 +654,12 @@ input[type=range]{accent-color:#FBB040}
       </div>
 
       <!-- thanh dưới cùng (làm mờ) -->
-      <div class="dimbox" style="position: absolute; left: 20px; bottom: 16px; display: flex; gap: 8px; opacity: {{opBottom}}">
-        <button onClick="{{startListen}}" aria-label="Trợ lý giọng nói ({{micA}})" class="{{micCls}}" style="width: 128px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer"><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg><span style="width: 60px; height: 60px; border-radius: 50%; background: {{micBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FFFFFF" stroke-width="2.6"></path></sc-if></svg></span><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg></button>
-        <button onClick="{{earTap}}" aria-label="{{earA}}" aria-pressed="{{earOn}}" class="pnl glb" style="width: 52px; height: 64px; padding: 0; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{earC}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3 4.5-3 7.5a3.5 3.5 0 0 1-6.2 2.2"></path><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-1.5 2-1.5 3.5"></path><path d="M3 3l18 18" stroke-opacity="{{earSlash}}"></path></svg><span style="font-size: 9px; font-weight: 700; color: {{earC}}; letter-spacing: 0.04em">{{earL}}</span></button>
+      <div data-zone="1" data-fly="bl" class="dimbox" style="position: absolute; left: 20px; bottom: 16px; display: flex; gap: 8px; opacity: {{opBottom}}">
+        <button onClick="{{micTap}}" onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" aria-label="Trợ lý giọng nói ({{micA}}) — bấm giữ để bật/tắt Hey Tom" class="{{micCls}}" style="position: relative; width: 128px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; touch-action: none"><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg><span style="width: 60px; height: 60px; border-radius: 50%; background: {{micBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FFFFFF" stroke-width="2.6"></path></sc-if></svg></span><span aria-hidden="true" style="position: absolute; left: 82px; top: 4px; width: 13px; height: 13px; border-radius: 7px; background: {{earDot}}; box-shadow: 0 0 0 2px #0B1E2C"></span><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg></button>
+        <sc-if value="{{obdOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">NHIỆT MÁY</span><span style="font-size: 20px; font-weight: 700">{{engT}}</span><sc-if value="{{obdHintOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FBB040; white-space: nowrap">{{obdHint}}</span></sc-if></div>
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">BÌNH ĐIỆN</span><span style="font-size: 20px; font-weight: 700">{{voltT}}</span></div>
+        </sc-if>
       </div>
       <sc-if value="{{upCardOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb dimbox" style="position: absolute; right: {{upR}}px; bottom: 102px; width: 300px; height: 56px; padding: 0 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; opacity: {{opBottom}}"><span class="lbl">{{upL}}</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{upMain}}</span></div>
@@ -635,40 +680,65 @@ input[type=range]{accent-color:#FBB040}
         </div>
       </sc-if>
       <!-- thanh nhạc: viên thuốc kiểu Tom's Jukebox (đĩa than trái, tên giữa, ⏮ ▶ ⏭ bên phải, thanh thời gian trong viên thuốc, sóng lụa ở mép dưới) -->
-      <div class="pnl dimbox jbpill {{mpCls}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; bottom: {{mpB}}px; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 8px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 12px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}">
-        <svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg>
-        <button onClick="{{togglePanel}}" aria-label="Danh sách bài và đài" style="position: relative; width: 60px; height: 60px; border: 0; padding: 0; border-radius: 50%; flex-shrink: 0; cursor: pointer; background: transparent">
-          <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true" class="{{jb.discCls}}"><circle cx="30" cy="30" r="29" fill="#1A1A1A"></circle><circle cx="30" cy="30" r="22" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="17" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="11" fill="#FBB040"></circle><circle cx="30" cy="30" r="3" fill="#2A1A00"></circle></svg>
+      <sc-if value="{{mpBarOn}}" hint-placeholder-val="{{ true }}">
+      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; touch-action: none; z-index: 7">
+        <sc-if value="{{jb.wSilk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg></sc-if>
+        <sc-if value="{{jb.wSea}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbwave jbsea" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH2}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w2" d="{{jb.s2}}" fill="{{jb.wc2}}" opacity="0.55"></path><path class="w1" d="{{jb.s1}}" fill="{{jb.wc1}}" opacity="0.8"></path><path class="crest" d="{{jb.s1c}}" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.7"></path></svg></sc-if>
+        <sc-if value="{{jb.wEq}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbeq" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><sc-for list="{{jb.eq}}" as="e" hint-placeholder-count="3"><rect x="{{e.x}}" y="{{e.y}}" width="9" height="{{e.h}}" rx="2" fill="{{e.c}}" style="animation-delay: {{e.d}}s"></rect></sc-for></svg></sc-if>
+        <sc-if value="{{jb.wAur}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" class="jbaur" style="opacity: {{jb.waveOp}}; background: radial-gradient(40% 70% at 25% 100%, {{jb.wc1}}, transparent 70%), radial-gradient(45% 80% at 70% 100%, {{jb.wc2}}, transparent 70%), radial-gradient(30% 60% at 50% 100%, #9B6BFF, transparent 70%)"></div></sc-if>
+        <sc-if value="{{jb.wDots}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" class="jbdots" style="position: absolute; inset: 0; pointer-events: none; opacity: {{jb.waveOp}}"><sc-for list="{{jb.dots}}" as="o" hint-placeholder-count="3"><i style="left: {{o.x}}%; background: {{o.c}}; animation-delay: {{o.d}}s"></i></sc-for></div></sc-if>
+        <button onClick="{{jb.covTap}}" aria-label="{{jb.covA}}" class="jbcov" style="box-shadow: 0 0 0 2px {{jb.covRing}}">
+          <sc-if value="{{jb.artOn}}" hint-placeholder-val="{{ false }}"><span class="{{jb.discCls}}" style="display: block; width: 58px; height: 58px; border-radius: 50%; overflow: hidden"><img src="{{jb.art}}" alt=""></span></sc-if>
+          <sc-if value="{{jb.artOff}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 60" width="58" height="58" aria-hidden="true" class="{{jb.discCls}}"><circle cx="30" cy="30" r="29" fill="#1A1A1A"></circle><circle cx="30" cy="30" r="22" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="17" fill="none" stroke="#2C2C2C" stroke-width="1"></circle><circle cx="30" cy="30" r="11" fill="{{jb.lbl}}"></circle><circle cx="30" cy="30" r="3" fill="#2A1A00"></circle></svg></sc-if>
+          <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true"></span></sc-if>
         </button>
         <div style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: center">
           <span style="max-width: 100%; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songTitle}}</span>
           <span role="group" aria-label="Chọn nguồn nghe" style="display: flex; gap: 8px; font-size: 10px; letter-spacing: 0.5px"><sc-for list="{{srcMenu}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; padding: 0 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 10px; font-weight: {{o.fw}}; color: {{o.tc}}; text-decoration: {{o.ul}}">{{o.label}}</button></sc-for></span>
-          <span style="max-width: 100%; font-size: 11px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songSub}}</span>
+          <sc-if value="{{jb.preOn}}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="6 nút nhớ đài — bấm để nghe, bấm giữ để lưu đài đang nghe" style="width: 100%; display: flex; gap: 3px; margin-top: 2px"><sc-for list="{{jb.pre}}" as="r" hint-placeholder-count="6"><button data-ownhold="1" onClick="{{r.tap}}" onPointerDown="{{r.down}}" onPointerUp="{{r.up}}" aria-label="{{r.a}}" class="jbpre {{r.cls}}">{{r.n}}</button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{jb.subOn}}" hint-placeholder-val="{{ true }}"><span style="max-width: 100%; font-size: 11px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songSub}}</span></sc-if>
+          <sc-if value="{{jb.seekOn}}" hint-placeholder-val="{{ true }}">
           <div style="width: 100%; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #CFE6EE" class="tnum">
             <span>{{jb.posL}}</span>
             <span style="position: relative; flex: 1; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.45)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{prog}}%; border-radius: 2px; background: {{jb.bar}}"></span><span style="position: absolute; top: -4px; left: calc({{prog}}% - 6px); width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF"></span></span>
             <span>{{jb.durL}}</span>
           </div>
+          </sc-if>
+          <sc-if value="{{jb.leftOn}}" hint-placeholder-val="{{ false }}"><span class="tnum" style="font-size: 12px; font-weight: 700; color: #FFD08A">{{jb.leftL}}</span></sc-if>
         </div>
-        
-        <button onClick="{{vo.tap}}" aria-label="{{vo.aria}}" aria-expanded="{{vo.onA}}" class="jbbtn" style="position: relative; width: 30px; height: 30px; flex-shrink: 0; font-size: 13px; line-height: 1">{{vo.icon}}</button>
-        <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}">
-          <button onClick="{{grantPerm}}" class="btn" style="position: relative; height: 34px; font-size: 11px; color: #FFD08A; box-shadow: inset 0 0 0 1px #FBB040; flex-shrink: 0">⚠ Cấp quyền</button>
-        </sc-if>
+        <sc-if value="{{jb.srcOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{jb.srcTap}}" aria-label="{{jb.srcA}}" class="jbsrc"><img src="{{jb.icon}}" alt=""></button></sc-if>
+        <button data-ownhold="1" onClick="{{jb.volTap}}" onPointerDown="{{jb.volDown}}" onPointerUp="{{jb.volUp}}" aria-label="{{vo.aria}}" aria-expanded="{{vo.onA}}" class="jbbtn" style="position: relative; width: 30px; height: 30px; flex-shrink: 0; font-size: 13px; line-height: 1">{{vo.icon}}</button>
         <sc-if value="{{jb.rec}}" hint-placeholder-val="{{ false }}">
           <button onClick="{{jb.recTap}}" aria-label="Thâu đài đang nghe" class="jbbtn" style="width: 40px; height: 40px; border-color: #E5484D"><span style="width: 14px; height: 14px; border-radius: 50%; background: #E5484D; display: block"></span></button>
         </sc-if>
         <div style="position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0">
-          <button onClick="{{togglePanel}}" aria-label="Danh sách phát" aria-expanded="{{panelExp}}" class="jbbtn" style="width: 40px; height: 40px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z" fill="#FBB040"></path></svg></button>
-          <button onClick="{{prevF}}" aria-label="{{prevLabel}}" class="jbbtn" style="width: 42px; height: 42px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect><path d="M19 5v14L9 12z" fill="#FBB040"></path></svg></button>
-          <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" class="jbbtn" style="width: 54px; height: 54px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIcon}}" fill="#FBB040"></path></svg></button>
-          <button onClick="{{nextF}}" aria-label="{{nextLabel}}" class="jbbtn" style="width: 42px; height: 42px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="#FBB040"></path><rect x="16" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect></svg></button>
+          <sc-if value="{{jb.listOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{togglePanel}}" aria-label="Danh sách phát" aria-expanded="{{panelExp}}" class="jbbtn" style="width: 40px; height: 40px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z" fill="#FBB040"></path></svg></button></sc-if>
+          <button onClick="{{prevF}}" aria-label="{{prevLabel}}" class="jbbtn" style="width: {{jb.bS}}px; height: {{jb.bS}}px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect><path d="M19 5v14L9 12z" fill="#FBB040"></path></svg></button>
+          <button onClick="{{togglePlay}}" aria-label="{{playLabel}}" class="jbbtn" style="width: {{jb.bP}}px; height: {{jb.bP}}px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{playIcon}}" fill="#FBB040"></path></svg></button>
+          <button onClick="{{nextF}}" aria-label="{{nextLabel}}" class="jbbtn" style="width: {{jb.bS}}px; height: {{jb.bS}}px"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l10-7z" fill="#FBB040"></path><rect x="16" y="5" width="3" height="14" rx="1" fill="#FBB040"></rect></svg></button>
         </div>
       </div>
+      </sc-if>
+      <!-- 0.9.18 (#182): the bar folded into a spinning disc — tap play/pause, double tap opens the bar, swipe = next/previous, hold + drag moves it -->
+      <sc-if value="{{jb.discOn}}" hint-placeholder-val="{{ false }}">
+      <div id="tcdisc" data-tcdisc="1" data-fly="br" role="button" aria-label="{{jb.discA}}" class="tcdisc dimbox {{jb.dragC}} {{jb.slowC}}" style="left: {{jb.dL}}px; top: {{jb.dT}}px; opacity: {{opMusic}}">
+        <span class="halo {{jb.haloC}}" style="background: radial-gradient(circle, {{jb.halo}} 0%, {{jb.halo2}} 45%, transparent 70%)"></span>
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true" style="position: absolute; left: -4px; top: -4px; pointer-events: none"><circle cx="48" cy="48" r="46" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="3"></circle><circle cx="48" cy="48" r="46" fill="none" stroke="#FBB040" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{jb.ringDash}} 289" transform="rotate(-90 48 48)"></circle></svg>
+        <span class="rec"><span class="{{jb.discCls2}}" style="display: block; width: 88px; height: 88px; border-radius: 50%; overflow: hidden">
+          <sc-if value="{{jb.artOn}}" hint-placeholder-val="{{ false }}"><img src="{{jb.art}}" alt=""></sc-if>
+          <sc-if value="{{jb.artOff}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 60 60" width="88" height="88" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#141414"></circle><circle cx="30" cy="30" r="24" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="19" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="14" fill="none" stroke="#2C2C2C" stroke-width="0.8"></circle><circle cx="30" cy="30" r="10" fill="{{jb.lbl}}"></circle><circle cx="30" cy="30" r="2.4" fill="#2A1A00"></circle></svg></sc-if>
+          <span class="sheen"></span>
+        </span></span>
+        <sc-if value="{{jb.discPaused}}" hint-placeholder-val="{{ false }}"><span class="ctr"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="#FFFFFF"></path></svg></span></sc-if>
+        <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true" style="right: 4px; top: 4px"></span></sc-if>
+      </div>
+      </sc-if>
 
 
       <sc-if value="{{vo.on}}" hint-placeholder-val="{{ false }}">
-        <div class="glc fadein" role="group" aria-label="Âm lượng nhạc" onPointerDown="{{vo.touch}}" style="pointer-events: auto; position: absolute; right: 20px; bottom: 96px; z-index: 9; padding: 6px 10px; display: flex; align-items: center; gap: 8px">
+        <div class="glc fadein" role="group" aria-label="Âm lượng nhạc" onPointerDown="{{vo.touch}}" style="pointer-events: auto; position: absolute; left: {{jb.voL}}; right: {{jb.voR}}; top: {{jb.voT}}; bottom: {{jb.voB}}; z-index: 9; padding: 6px 10px; display: flex; align-items: center; gap: 8px">
           <button onClick="{{vo.mute}}" aria-label="{{vo.muteA}}" class="jbbtn" style="width: 38px; height: 38px; font-size: 17px; line-height: 1">{{vo.icon}}</button>
           <button onClick="{{vo.down}}" aria-label="Nhỏ lại 10%" class="pill" style="width: 40px; height: 38px; font-size: 22px; font-weight: 700; background: #0D2C40; color: #FBB040">−</button>
           <div onPointerDown="{{vo.drag}}" role="slider" aria-label="Kéo để chỉnh âm lượng" aria-valuenow="{{vo.p}}" aria-valuemin="0" aria-valuemax="100" style="pointer-events: auto; position: relative; width: 220px; height: 44px; touch-action: none; cursor: pointer">
@@ -1636,7 +1706,7 @@ function rnd(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.
 const DROPS = Array.from({ length: 46 }, (_, i) => ({ x: Math.round(rnd(i + 1) * 1270), dur: (5 + rnd(i + 50) * 4).toFixed(2), del: (-rnd(i + 99) * 9).toFixed(2), op: (0.3 + rnd(i + 7) * 0.5).toFixed(2) }));
 const GLASS = Array.from({ length: 12 }, (_, i) => { const s = Math.round(6 + rnd(i + 200) * 9); return { x: Math.round(rnd(i + 300) * 1260), y: Math.round(60 + rnd(i + 400) * 420), s, dur: (9 + rnd(i + 500) * 8).toFixed(1), del: (-rnd(i + 600) * 16).toFixed(1) }; });
 const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
-const DEFAULTS = { vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
+const DEFAULTS = { mpSkin: 'cover', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'full', bootSet: 'random', bootVoice: false, bootSound: true, vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
   privacy: false, autoPrivacy: true, autoSms: true, msgKeep: 30, spStyle: 'neon', spSize: 'M', spRing: true, spAuto: false, spSrc: 'gps', kmUnder: true, kmSeg: true, kmPost: true, limitEst: true, placePhotos: true, clkStyle: 'neon', clkDate: true, clkLunar: true, clkVN: false, clkDual: true, clkBlink: true, clkAuto: false, mapApp2: 'waze',
   musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, spPanel: 'a', parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', spTol: 0, callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
 // app mẫu trong máy (ô chữ cái chỉ là hình mẫu, không phải logo)
@@ -1744,8 +1814,29 @@ class Component extends DCLogic {
     if (k === 'trip' || k === 'contacts') k = 'home';   // 0.9.14 (#131) / 0.9.15 (#149: no Liên Lạc tab)
     return ['home', 'rt', 'contacts', 'search', 'split', 'dex'].indexOf(k) >= 0 ? k : 'home';
   }
+  // 0.9.18 (#180): opening effects (boot.js). "Tắt" keeps the old logo screen (Màn hình chào).
+  bootFx() {
+    const C = this.state.set || {}, self = this; if (!window.TCBoot || (C.bootFx || 'full') === 'off') return false;
+    let closeAt = 0; try { closeAt = +(localStorage.getItem('tc-closeAt') || 0); } catch (e) {}
+    const lite = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3);
+    const mode = (C.bootFx === 'short' || (closeAt && Date.now() - closeAt < 300000) || lite) ? 'short' : 'full';
+    const d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    let holiday = ''; try { const t = tetInfo(d); if (t && t.days <= 0 && t.days >= -2) holiday = 'tet'; } catch (e) {}
+    if (!holiday && m === 12 && dd >= 24 && dd <= 26) holiday = 'xmas'; if (!holiday && m === 4 && dd === 25) holiday = 'anzac';
+    let set = C.bootSet || 'random'; if (set === 'random') set = Math.random() < 0.5 ? 'car' : 'au';
+    const en = C.lang === 'en', h = d.getHours(), name = 'Tom';
+    const part = en ? (h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') : (h < 5 ? 'Chào buổi tối' : h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối');
+    const greet = () => { const w = self.__wxNow; const sub = w && w.t && w.t !== '--°' ? w.t + (w.d ? ' · ' + w.d.split(' · ')[0] : '') : ''; return { text: part + ' ' + name, sub }; };
+    this.setState({ boot: null, scr: this.startScr(), last: Date.now() });
+    setTimeout(() => window.TCBoot.play({ set, mode, holiday, greet, sound: C.bootSound !== false, mapFly: mode === 'full', name, lang: en ? 'en' : 'vi' }, () => {
+      if (C.bootVoice) { const g = greet(); self.say(g.text + (g.sub ? ', ' + g.sub.replace('°', ' độ') : '')); } }), 30);
+    return true;
+  }
   startBoot() {
     clearTimeout(this.b1); clearTimeout(this.b2);
+    if (!this.__closeHook && typeof document !== 'undefined') { this.__closeHook = 1; const mark = () => { try { localStorage.setItem('tc-closeAt', String(Date.now())); } catch (e) {} };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) mark(); }); window.addEventListener('pagehide', mark); }
+    if (this.bootFx()) return;
     const C = this.state.set || {}, sec = C.splashSec == null ? 3 : +C.splashSec;
     if (!sec) { this.setState({ boot: null, scr: this.startScr(), last: Date.now() }); return; }
     this.setState({ boot: 'splash', scr: 'home', last: Date.now() });
@@ -1803,6 +1894,11 @@ class Component extends DCLogic {
   renderVals() {
     const self = this, S = this.state, C = S.set;
     const LV = S.live || {};
+    // 0.9.18: press-and-hold helper — hold ~0.55 s runs `hold`, and the click that follows a hold is swallowed
+    const holdDown = (key, hold, ms) => (e) => { clearTimeout(self.__hbT); self.__hbEat = null; self.__hb = { key, x: e.clientX, y: e.clientY, done: false };
+      self.__hbT = setTimeout(() => { const h = self.__hb; if (h && h.key === key) { h.done = true; self.__hbEat = key; self.__hbEatAt = Date.now(); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} hold(); } }, ms || 550); };
+    const holdUp = () => { clearTimeout(self.__hbT); self.__hb = null; };
+    const tapNoHold = (key, fn) => () => { if (self.__hbEat === key && Date.now() - (self.__hbEatAt || 0) < 1500) { self.__hbEat = null; return; } fn(); };
     const drive = APP ? (LV.speed || 0) >= 8 : S.drive;
     const kbLk = drive && C.kbLock === true;   // #93: keyboard works while driving unless Tom turns the lock on
     const p2 = (n) => String(n).padStart(2, '0');
@@ -1888,7 +1984,7 @@ class Component extends DCLogic {
     const sld = (k, label, hint, min, max, def, unit) => { const v = C[k] != null ? C[k] : def; const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
       return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) }; };
     // 0.9.16 (#150): choosing a look shows it — the screen behind for 4 s, the idle screen, a sample call, or a voice line
-    const PEEK = { spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+    const PEEK = { mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
     self.preview = (k, v) => {
       clearTimeout(self.__pvT);
       if (k === 'callSty' || k === 'navBanner') { self.setState({ pv: { k, at: Date.now() } }); self.__pvT = setTimeout(() => self.setState({ pv: null }), 4500); return; }
@@ -1912,6 +2008,11 @@ class Component extends DCLogic {
         ch('clock', 'Kiểu giờ', 'Mặc định 24h', [['24', '24h'], ['12', '12h']]),
         ch('unit', 'Đơn vị tốc độ', 'Mặc định km/g', [['kmg', 'km/g'], ['mph', 'mph']]),
         ch('startScr', 'Mở app thì vào', 'Sau màn hình chào · app tự mở lại sau sự cố thì về đúng màn hình đang xem', [['home', 'Hành Trình'], ['rt', 'Road Trip'], ['search', 'Tìm Chỗ'], ['ws', 'Workspace gần nhất'], ['last', 'Màn hình lúc tắt app']]),
+        ch('bootFx', 'Hiệu ứng mở app', 'Dưới 3 giây · chạm bất cứ đâu để bỏ qua · mở lại trong 5 phút thì chạy bản ngắn · Tắt = màn hình chào kiểu cũ', [['full', 'Đầy đủ'], ['short', 'Ngắn'], ['off', 'Tắt']]),
+        ch('bootSet', 'Kiểu mở app', "Tom's Car: logo đèn pha, đồng hồ đề máy, bản đồ bay xuống · Úc: kangaroo, koala, kookaburra, biển vàng, hoa wattle, hoàng hôn · ngày Tết, Noel, ANZAC tự đổi", [['car', "Tom's Car"], ['au', 'Úc'], ['random', 'Ngẫu nhiên']]),
+        tg('bootSound', 'Tiếng của hiệu ứng mở app', 'Tiếng "tách" đề máy, tiếng chim kookaburra cười'),
+        tg('bootVoice', 'Nói lời chào khi mở app', 'Ví dụ "Chào buổi sáng Tom, 22 độ" — mặc định tắt'),
+        Object.assign(stt('Xem thử hiệu ứng mở app', 'Chạy thử ngay, không cần mở lại app', false, '', '', 'Xem Thử', () => { if (window.TCBoot) { const C2 = self.state.set; const set = C2.bootSet === 'random' || !C2.bootSet ? (Math.random() < 0.5 ? 'car' : 'au') : C2.bootSet; window.TCBoot.play({ set, mode: 'full', sound: C2.bootSound !== false, mapFly: false, name: 'Tom', lang: C2.lang === 'en' ? 'en' : 'vi', greet: { text: (C2.lang === 'en' ? 'Hello ' : 'Chào ') + 'Tom', sub: '' } }); } }), { stL: '' }),
         ch('splashSec', 'Màn hình chào', 'Logo + phiên bản · chạm để vào sớm', [[0, 'Tắt'], [1, '1 giây'], [3, '3 giây'], [5, '5 giây']]),
         info('Mở app vào thẳng', 'Luôn vào tab này sau màn hình chào', 'Hành Trình'),
         stt('Nhớ mọi lựa chọn khi thoát', 'Giao diện, tính năng, Workspace, chặng Road Trip…', true, 'Luôn nhớ', '', '', null),
@@ -1975,6 +2076,7 @@ class Component extends DCLogic {
         tg('homeMap', 'Màn hình Hành Trình là bản đồ', 'Tắt thì nền là cảnh low-poly như cũ (đổi trong Giao Diện)'),
         tg('autoMap', 'Tự hiện bản đồ khi xe chạy', 'Trên 10 km/g: nền low-poly đổi sang bản đồ, Tìm Chỗ / Liên Lạc tự về bản đồ'),
         { isChoice: true, label: 'Nút tìm nhanh (Hành Trình)', hint: 'Chạm để bật/tắt từng nút — kết quả hiện ngay trên bản đồ, đang chỉ đường thì tìm dọc đường', opts: Object.keys(QC).map((k) => { const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF; const on = cur.indexOf(k) >= 0; return { label: QC[k][0] + ' ' + QC[k][1], on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS('qcList', on ? cur.filter((x) => x !== k) : cur.concat([k])) }; }) },
+        tg('zoomBtns', 'Nút phóng to / thu nhỏ (+ −)', 'Tắt sẵn cho gọn — phóng to/thu nhỏ bằng 2 ngón tay hoặc chạm 2 lần trên bản đồ'),
         tg('mapTilt', 'Nghiêng 3D khi chạy', 'Chỉ với bản đồ Vector · máy yếu thì app tự tắt cho mượt'),
         tg('autoPitch', 'Góc nghiêng tự động', 'Trong phố nghiêng ít, lên freeway nghiêng nhiều, gần chỗ rẽ tự phóng to'),
         tg('map3dBld', 'Nhà 3D', 'Tòa nhà nổi khối · nhà gần xe hoặc che đường tự mờ đi'),
@@ -2025,6 +2127,10 @@ class Component extends DCLogic {
         ch('musicApp', 'Nguồn nhạc', 'Tom’s Car: nhạc trong máy, radio, podcast có sẵn trong app · hoặc điều khiển app nhạc khác', [['builtin', "Tom's Car (có sẵn)"], ['jukebox', "Tom's Jukebox"], ['com.spotify.music', 'Spotify'], ['com.google.android.apps.youtube.music', 'YouTube Music']]),
         tg('autoPlay', 'Tự phát tiếp khi lên xe', 'Mở Tom’s Car là phát tiếp bài / đài / tập podcast đang nghe dở (mặc định tắt)'),
         tg('jbFollow', 'Theo Tom’s Jukebox', 'Màu thanh thời gian, sóng nhạc, nút… lấy theo giao diện đang chọn bên Tom’s Jukebox'),
+        ch('mpSkin', 'Giao diện thanh nhạc', 'Chọn là thấy liền ở khung xem trước', [['glass', 'Kính mờ'], ['cover', 'Theo màu bìa'], ['dark', 'Tối đặc'], ['wood', 'Gỗ & đồng'], ['neon', 'Neon'], ['theme', 'Theo giao diện app']]),
+        ch('mpWave', 'Hiệu ứng sóng', 'Sóng chạy đều, không theo nhịp nhạc · xe chạy thì sóng chậm lại', [['silk', 'Sóng lụa'], ['sea', 'Sóng biển'], ['eq', 'Vạch equalizer'], ['aurora', 'Dải cực quang'], ['dots', 'Hạt sáng'], ['off', 'Tắt sóng']]),
+        tg('mpDisc', 'Thu thanh nhạc thành đĩa', 'Hoặc chạm 2 lần vào chỗ trống trên thanh nhạc · chạm 2 lần vào đĩa để mở lại · đang chỉ đường thì tự thu'),
+        stt('Vị trí thanh nhạc và đĩa', 'Bấm giữ thanh nhạc (hoặc đĩa) nửa giây rồi kéo đi đâu cũng được · thả gần mép tự hít vô', !(C.mpXY && C.mpXY[LV.dex || !APP ? 'd' : 'p']) && !(C.discXY && C.discXY[LV.dex || !APP ? 'd' : 'p']), 'Chỗ mặc định', 'Đã dời chỗ', 'Đặt Lại Vị Trí', () => { const k = LV.dex || !APP ? 'd' : 'p'; const a = Object.assign({}, C.mpXY || {}), b = Object.assign({}, C.discXY || {}); delete a[k]; delete b[k]; self.setS('mpXY', a); self.setS('discXY', b); self.toast('Đã đưa thanh nhạc và đĩa về chỗ cũ'); }),
         tg('vizOn', 'Sóng nhạc trên viên thuốc', 'Xe chạy thì sóng tự dịu lại · màu sóng theo hình bìa album'),
         sld('waveOp', 'Độ đậm sóng nhạc', 'Sóng ở mép dưới thanh nhạc', 20, 100, 90, '%'),
         sld('waveH', 'Độ cao sóng nhạc', 'Sóng thấp hay cao lên trong thanh nhạc', 12, 70, 34, ' px'),
@@ -2055,7 +2161,7 @@ class Component extends DCLogic {
         Object.assign(stt('Khóa HERE — tìm đường có kẹt xe', C.hereKey ? 'Khóa ' + C.hereKey.slice(0, 4) + '…' + C.hereKey.slice(-3) + ' · hôm nay ' + (window.NAV ? window.NAV.hereToday() : 0) + '/300 lượt · lỗi hay hết lượt thì tự dùng máy chủ miễn phí' : 'Chép khóa API của HERE rồi bấm Dán Khóa · chưa có thì dùng máy chủ miễn phí', !!C.hereKey, 'Đang dùng HERE', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'here'; tcn('clip', ''); }),
           C.hereKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('hereKey', ''); self.toast('Đã xoá khóa HERE'); } } : {}),
         info('Lượt HERE Traffic tháng này', 'Miễn phí 5.000 lượt/tháng — app chỉ hỏi khi đang chạy, 4 phút/lần, tới 4.800 thì tự ngưng', (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + ' / 5.000'),
-        Object.assign(stt('Khóa VicTraffic (Sở Giao Thông Victoria)', C.vicKey ? 'Khóa ' + C.vicKey.slice(0, 4) + '…' + C.vicKey.slice(-3) + ' · ' + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : '') : 'Đăng ký miễn phí ở Data Exchange của Sở Giao Thông Victoria, chép khóa rồi bấm Dán Khóa', !!C.vicKey, 'Đang dùng', 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'vic'; tcn('clip', ''); }),
+        Object.assign(stt('Khóa VicTraffic (Sở Giao Thông Victoria)', C.vicKey ? 'Khóa ' + C.vicKey.slice(0, 4) + '…' + C.vicKey.slice(-3) + ' · ' + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : '') : 'Đăng ký miễn phí ở opendata.transport.vic.gov.au (mục API tokens), chép khóa rồi bấm Dán Khóa', !!C.vicKey && !(window.NAV && window.NAV.vicErr && window.NAV.vicErr()), 'Đang dùng', C.vicKey ? 'Khóa lỗi' : 'Chưa có khóa', 'Dán Khóa', () => { self.__clipFor = 'vic'; tcn('clip', ''); }),
           C.vicKey ? { hasAct: true, actL: 'Xoá Khóa', act: () => { self.setS('vicKey', ''); self.toast('Đã xoá khóa VicTraffic'); } } : {}),
         Object.assign(stt('Khóa Servo Saver (giá xăng Victoria)', C.fuelKey ? 'Khóa ' + C.fuelKey.slice(0, 4) + '…' + C.fuelKey.slice(-3) + ' · ' + (window.NAV && window.NAV.fuelStatus ? window.NAV.fuelStatus() : '') : 'Đăng ký ở Service Victoria → Dán Khóa', !!C.fuelKey, 'Đang dùng', 'Chưa có', 'Dán Khóa', () => { self.__clipFor = 'fuel'; tcn('clip', ''); }), C.fuelKey ? { hasAct: true, actL: 'Xoá', act: () => self.setS('fuelKey', '') } : {})] },
       quyen: { label: 'Quyền & Kết Nối', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', desc: '✓ là đã cấp, ⚠ là còn thiếu — bấm Cấp Quyền để mở chỗ cấp', rows: [
@@ -2586,13 +2692,13 @@ class Component extends DCLogic {
       // the speed panel's own height and the music bar's top are measured (they never slide); where the panel sits is
       // worked out in the same draw as the map buttons above it, so it never jumps when those buttons move
       const el = document.getElementById('tcspp'), bar = document.querySelector('.jbpill');
-      if (el) { const h = el.offsetHeight, bt = bar ? Math.round(bar.getBoundingClientRect().top / sc) : 0;
-        if (h > 0 && (h !== self.__sppH || (bt && bt !== self.__barTop))) { self.__sppH = h; if (bt) self.__barTop = bt; ch = true; } }
-      const d = document.getElementById('tcdevpill');
-      if (d) { const cur = self.__devDx || 0, L = d.previousElementSibling, R = d.nextElementSibling, b = d.getBoundingClientRect();
-        const l0 = b.left / sc - cur, r0 = b.right / sc - cur, W = (window.__stageW || 1280); let dx = W / 2 - (l0 + r0) / 2;
-        if (L) dx = Math.max(dx, (L.getBoundingClientRect().right / sc + 12) - l0); if (R) dx = Math.min(dx, (R.getBoundingClientRect().left / sc - 12) - r0);
-        if (Math.abs(dx - cur) > 0.5) { self.__devDx = dx; ch = true; } }
+      if (el) { const h = el.offsetHeight, bt = self.__sppBt || (bar && !self.__barCustom && !self.__drag ? Math.round(bar.getBoundingClientRect().top / sc) : 0);
+        if (h > 0 && (h !== self.__sppH || bt !== (self.__barTop || 0))) { self.__sppH = h; self.__barTop = bt; ch = true; } }
+      // 0.9.18 (#177): the ▾ sits right after the last whole chip on the first row
+      const cr = document.getElementById('tcchiprow');
+      if (cr && cr.firstElementChild) { const wr = cr.firstElementChild, ks = wr.children; let w = 0;
+        if (ks.length) { const t0 = ks[0].offsetTop; for (let q = 0; q < ks.length; q++) { if (ks[q].offsetTop !== t0) break; w = ks[q].offsetLeft + ks[q].offsetWidth; } }
+        if (w > 0 && Math.abs(w - (self.__chipRowW || 0)) > 0.5) { self.__chipRowW = w; ch = true; } }
       if (window.NAV && window.NAV.hzHide) window.NAV.hzHide();
       if (ch && !self.__layBusy) { self.__layBusy = 1; self.setState({ layAt: Date.now() }); self.__layBusy = 0; }
     } catch (e) {} };
@@ -2623,6 +2729,7 @@ class Component extends DCLogic {
       { t: 'Bài trước', re: /(bài trước|lùi bài|quay lại bài|previous)/, run: () => { tcn('media', 'prev'); sayV('Dạ'); } },
       { t: 'Lớn tiếng', re: /(lớn tiếng|to lên|lớn lên|tăng âm|vặn to|volume up|louder|turn it up)/, run: () => { tcn('media', 'volup'); tcn('media', 'volup'); sayV('Dạ'); } },
       { t: 'Nhỏ tiếng', re: /(nhỏ tiếng|nhỏ lại|nhỏ xuống|giảm âm|vặn nhỏ|volume down|quieter|turn it down)/, run: () => { tcn('media', 'voldown'); tcn('media', 'voldown'); sayV('Dạ'); } },
+      { t: 'Đổi giao diện', re: /((đổi|mở|chọn|thay) (kiểu )?giao diện|change (the )?theme|open themes?)/, run: () => { self.setState({ va: false }); openTheme(); self.say('Dạ, mở bảng giao diện nè'); } },
       { t: 'Tắt nhạc', re: /((tắt|dừng|ngưng|ngừng|thôi) ?(nhạc|bài|hát|đài|radio|phát)|^(tắt|dừng|ngưng|ngừng|pause|stop)$|stop (the )?music|pause music)/, run: () => { if (BI) tcn('media', 'pause'); else if (S.src === 'radio') tcn('radio', 'stop'); else tcn('media', 'pause'); sayV('Dạ, đã tắt'); } },
       { t: 'Bật playlist …', re: /(bật|mở|phát|cho (?:mình |tui |tôi |em )?nghe|nghe|chơi) (playlist|danh sách|album|ca sĩ|nghệ sĩ|nhạc của|bài hát|bài) (.+)$/, run: (m) => { if (BI) { self.setState({ va: false, src: 'music' }); tcn('mus', JSON.stringify({ cmd: 'voice', kind: 'music', q: /^(hát|nhạc|nhạc đi|đi|lên)$/.test(m[3].trim()) ? '' : m[3].trim(), req: 'v' })); return; } if (/^(hát|nhạc|nhạc đi|đi|lên)$/.test(m[3].trim())) { self.setState({ src: 'music' }); tcn('media', 'play'); return sayV('Dạ, phát nhạc nè'); } const k = /playlist|danh sách/.test(m[2]) ? 'playlist' : /album/.test(m[2]) ? 'album' : /ca sĩ|nghệ sĩ|nhạc của/.test(m[2]) ? 'artist' : 'search'; self.setState({ src: 'music' }); tcn('media', 'jb:' + JSON.stringify({ kind: k, name: m[3] })); sayV('Dạ, đang mở ' + m[3]); } },
       { t: 'Trộn bài', re: /(trộn bài|ngẫu nhiên|shuffle)/, run: () => { self.setState({ src: 'music' }); if (BI) tcn('mus', JSON.stringify({ cmd: 'playLib', view: 'songs', shuffle: true })); else tcn('media', 'jb:' + JSON.stringify({ kind: 'shuffle', name: '' })); sayV('Dạ, phát ngẫu nhiên'); } },
@@ -2712,6 +2819,7 @@ class Component extends DCLogic {
     const wi = WXI[wk] || WXI.cloudy;
     const wxi = { d1: wi[0], c1: wi[1], d2: wi[2], f2: wi[3], s2: wi[4] };
     const wxT = WX && WX.temp != null ? Math.round(WX.temp) + '°' : '--°';
+    self.__wxNow = { t: WX && WX.temp != null ? Math.round(WX.temp) + '°' : '', d: WX ? (WXVI[wk] || '') : '' };
     const wxL1 = WX ? (WXVI[wk] || '') + (WX.rain != null ? ' ' + Math.round(WX.rain) + '%' : '') + (WX.hi != null ? ' · ↑' + Math.round(WX.hi) + '° ↓' + Math.round(WX.lo) + '°' : '') : 'Đang lấy thời tiết…';
     const wxL2 = WX && WX.wind != null ? 'Gió ' + Math.round(WX.wind) + ' km/g' : '';
 
@@ -2802,7 +2910,8 @@ class Component extends DCLogic {
     const spF = Math.min(1, (APP ? (LV.speed || 0) : (drive ? S.speed : 0)) / 160);
     const overC = sb.c === '#FF7A7A' || sb.c === '#FFC46B' ? sb.c : null;
     const nxtStop = (() => { try { return rt && rt.stops ? rt.stops.find((x) => x.cls === 'nxt') : null; } catch (e) { return null; } })();
-    dk = { on: !nar,
+    dk = { on: !nar && (C.spPanel || 'a') === 'off',   // 0.9.18 (#178): the centre gauge only when the right speed panel is off
+
       arc: (348 * spF).toFixed(1) + ' 465', arcC: overC || '#5FD4F0', arc2: (292 * spF).toFixed(1) + ' 390', arcC2: overC || '#FBB040', numC: overC || '#FFFFFF',
       unit: C.unit === 'mph' ? 'MPH' : 'KM/G', note: nxtStop ? nxtStop.dist + ' · ' + nxtStop.name.split(' (')[0].slice(0, 14) : (sb.limNote || ''), gx: 846, sx: 950 };
     mpPos = { L: 'auto', R: '20px', W: 552 };   // #46: music bar always on the right, gauge fixed in the centre
@@ -3048,15 +3157,19 @@ class Component extends DCLogic {
     const qcKeys = (Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF).filter((k) => QC[k]);
     const qcGo = (k) => () => { if (S.qc === k) { self.setState({ qc: null }); return; } self.setState({ qc: k }); if (!APP || !window.tcFindPlaces) { self.toast('Bản mẫu: cần app thật có GPS'); return; } window.tcFindPlaces(k, false, { along: navAct && NV ? NV.ahead(40) : null }); };
     qcKeys.forEach((k) => chips.push({ l: QC[k][0] + ' ' + QC[k][1], go: qcGo(k), on: S.qc === k }));
+    // 0.9.18 (#177): picking a chip from the open ▾ panel closes it; the panel also closes by itself after 8 s
+    const chipClose = () => { clearTimeout(self.__chipT); if (self.state.chipAll) self.setState({ chipAll: false }); };
+    chips.forEach((c) => { const g = c.go; c.go = () => { chipClose(); g(); }; });
+    const chipMore = () => { clearTimeout(self.__chipT); self.setState({ chipAll: true }); self.__chipT = setTimeout(chipClose, 8000); };
     const qcItems = S.qc ? ((S.places || {})[S.qc] || []) : [];
     const qcPick = (p) => { const w = { name: p.name, lat: p.lat, lon: p.lon, logo: p.logo || '' }; self.setState({ qc: null }); if (navAct && NV.st.dest) { const d0 = NV.st.dest; NV.plan([{ name: 'Vị trí của Tom', lat: hereLL[0], lon: hereLL[1] }, w, { name: d0.name, lat: d0.lat, lon: d0.lon, logo: d0.logo || '' }], { name: d0.name }).then(() => NV.start()).catch(() => {}); self.toast('Đã thêm điểm dừng: ' + p.name); } else planWp([w], false); };
     const qcRows = qcItems.slice(0, 8).map((p) => { const pg = NV && NV.pict ? NV.pict(p.kind || '', false) : null; const im = p.logo || (pg ? pg.url : ''); return { name: p.name, sub: [p.addr, p.side].filter(Boolean).join(' · '), km: (String(p.km).replace('.', ',')) + ' km', open: p.open === true ? 'Đang mở' : p.open === false ? 'Đã đóng' : '', openC: p.open === false ? '#FF9A9E' : '#7BD88F', img: im, icBg: p.logo ? '#FFFFFF' : (pg ? pg.bg : '#1F5FAE'), pick: () => qcPick(p) }; });
     const qcPins = qcItems.slice(0, 12).map((p) => { const pg = NV && NV.pict ? NV.pict(p.kind || '', false) : null; return { name: p.name, lat: p.lat, lon: p.lon, icon: S.qc ? QC[S.qc][0] : '', logo: p.logo || (pg ? pg.url : ''), raw: p }; });
     const pnlMin = !!(S.pnlMin || {})[S.scr];
     const ctlTop = (navAct && (C.navBanner === 'big' || ((C.navBanner || 'auto') === 'auto' && NV.st.toNext != null && NV.st.toNext < 200))) ? 214 : (navAct ? 160 : (S.scr === 'home' ? 200 : 138));
-    { const spOn = (C.spPanel || 'a') !== 'off', cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !navAct || !spOn, fitOn0 = !!navV || S.scr === 'rt' || !!(NV && NV.st.preview);
+    { const spOn = (C.spPanel || 'a') !== 'off', cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === 'rt' || !!(NV && NV.st.preview);
       const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || ((window.__stageH || 720) - 88);
-      if (h > 0) { const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, (room - h * k) / 2); spp.k = k.toFixed(3); spp.mt = Math.max(0, gap - cbG0).toFixed(1); } }
+      if (h > 0) { const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14); spp.k = k.toFixed(3); spp.mt = Math.max(0, gap - cbG0).toFixed(1); } }   // 0.9.18 (#178): sits just above the music bar (bottom-right corner)
     const shortRd = (t) => (t || '').replace(/\bAvenue\b/g, 'Ave').replace(/\bBoulevard\b/g, 'Blvd').replace(/\bRoad\b/g, 'Rd').replace(/\bDrive\b/g, 'Dr').replace(/\bStreet\b/g, 'St').replace(/\bHighway\b/g, 'Hwy').replace(/\bFreeway\b/g, 'Fwy').replace(/\bCourt\b/g, 'Ct').replace(/\bCrescent\b/g, 'Cres').replace(/\bParade\b/g, 'Pde').replace(/\bService Road\b/g, 'Service Rd');
     const waitGps = !!(APP && navAct && (!LV.fresh || Date.now() - ((NV && NV.st.fixAt) || 0) > 8000));
     if (waitGps && !self.__gpsWait) self.__gpsWait = Date.now(); else if (!waitGps) self.__gpsWait = 0;
@@ -3084,13 +3197,13 @@ class Component extends DCLogic {
       micGo: () => { self.setState({ va: true, vaHeard: '', vaHint: 'Nói tên chỗ hoặc địa chỉ… ví dụ “đi tới Bunnings Sunshine”' }); tcn('voice', 'start'); },
       qcOn: shell && !!S.qc && (S.scr === 'home' || navAct), qcRows, qcEmpty: !!S.qc && !qcRows.length, qcMsg: S.placesBusy ? (S.placesMsg || 'Đang tìm…') : (qcRows.length ? (navAct ? 'Dọc đường đi · chạm để thêm điểm dừng' : (S.placesMsg || '')) : (S.placesMsg || 'Không thấy chỗ nào')), qcTitle: S.qc && QC[S.qc] ? QC[S.qc][0] + ' ' + QC[S.qc][1] : '', qcClose: () => self.setState({ qc: null }),
       navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + ' dọc đường', go: qcGo(k), on: S.qc === k })), navChipsOn: shell && navAct && mapShow,
-      chips, chipsOn: shell && S.scr === 'home' && !navAct && !navV && !arrived && mapShow && !dropOpen && !S.goMenu && !(S.nField === 'go' && S.nRes && S.nRes.length),
+      chips, chipRow: !S.chipAll, chipAll: !!S.chipAll, chipMore, chipLess: chipClose, chipAllR: 82, chipAllW: 408, chipRowW: self.__chipRowW || 426, chipsOn: shell && S.scr === 'home' && !navAct && !navV && !arrived && mapShow && !dropOpen && !S.goMenu && !(S.nField === 'go' && S.nRes && S.nRes.length),
       bannerOn: shell && navAct && mapShow && bnSize === 'big', ...(() => { const L = navV && navV.lane, on = !!(L && shell && navAct && mapShow && !nar);
         // arrow shapes for each lane (white on green, like the overhead signs); lanes to use bright, the rest faded
         const AR = { straight: 'M20 52V10M8 22l12-12 12 12', 'slight right': 'M14 52V30l16-16M18 12h12v12', right: 'M12 52V26h22M26 16l10 10-10 10', 'sharp right': 'M12 52V18l20 20M22 40h12V28', 'slight left': 'M26 52V30L10 14M22 12H10v12', left: 'M28 52V26H6M14 16L4 26l10 10', 'sharp left': 'M28 52V18L8 38M18 40H6V28', uturn: 'M28 52V18a8 8 0 0 0-16 0v12M4 24l8 8 8-8', none: 'M20 52V10M8 22l12-12 12 12' };
         const lanes = on ? L.lanes.map((x) => ({ d: AR[x.ind] || AR.straight, op: x.ok ? 1 : 0.32 })) : [];
         return { laneOn: on, laneArr: lanes, laneArrOn: lanes.length > 0, laneExitOn: !!(on && L.exit), laneExit: on ? L.exit : '', laneRefs: on ? L.refs.map((r) => ({ r })) : [], laneDest: on ? L.dest : '', laneDist: on ? L.dist : '', laneR: 470 }; })(), bnMini: shell && navAct && mapShow && bnSize === 'mini', bnTiny: shell && navAct && mapShow && bnSize === 'tiny', waitGps: shell && navAct && mapShow && waitGps, gpsTop: navAct ? 96 : ctlTop - 44, gpsR: navAct ? 470 : 20,
-      cbS: (C.spPanel || 'a') !== 'off' ? 48 : 54, cbG: (C.spPanel || 'a') !== 'off' ? 6 : 8, zoomOn: !navAct || (C.spPanel || 'a') === 'off', gpsL: (S.now - (self.__gpsWait || S.now)) > 30000 ? 'GPS yếu — ra chỗ thoáng trời' : 'Đang chờ GPS…',
+      cbS: (C.spPanel || 'a') !== 'off' ? 48 : 54, cbG: (C.spPanel || 'a') !== 'off' ? 6 : 8, zoomOn: !!C.zoomBtns && (!navAct || (C.spPanel || 'a') === 'off'), gpsL: (S.now - (self.__gpsWait || S.now)) > 30000 ? 'GPS yếu — ra chỗ thoáng trời' : 'Đang chờ GPS…',
       stopAsk: () => self.setState({ stopAsk: true }), stopOn: !!S.stopAsk && navAct, stopNo: () => self.setState({ stopAsk: false }), stopYes: () => { self.setState({ stopAsk: false, wp: [] }); NV && NV.stop(); },
       bnTap: () => self.setS('navBanner', C.navBanner === 'big' ? 'hide' : C.navBanner === 'hide' ? 'auto' : 'big'), shortText: navV ? shortRd(navV.text) : '', thenShort: navV && navV.then ? shortRd(navV.then).replace(/^(Rẽ|Chếch|Giữ|Đi|Ra|Vô)[^ ]* [^ ]* (vô |theo )?/, '') : '', bar: navV && NV.st.toNext != null ? Math.max(4, Math.min(100, 100 - NV.st.toNext / 2)) : 0, thenIcoD: navV ? (MAN[navV.thenIco] || '') : '', thenIcoOn: !!(navV && navV.then),
       icoD: navV ? (MAN[navV.ico] || MAN.straight) : '', dist: navV ? navV.dist : '', text: navV ? navV.text : '',
@@ -3117,7 +3230,7 @@ class Component extends DCLogic {
     // tab row on the map screens (0.9.14 #131: Màn Hình Chính + Hành Trình merged): ➤ Hành Trình · 🗺 Road Trip · Liên Lạc · Tìm Chỗ
     const unread0 = APP ? ((S.msgs || []).reduce((a, m) => a + (m[5] || 0), 0) + (LV.missed || 0)) : 3;
     const tabGo = (scr) => () => (S.scr === scr && scr === 'rt') ? self.setState({ pnlMin: Object.assign({}, S.pnlMin || {}, { rt: !(S.pnlMin || {}).rt }) }) : self.setState({ scr, dlg: null, nq: '', nRes: null, nField: '', goOpen: false, goAdd: false, ntOpen: scr === 'rt' ? S.ntOpen : false });
-    const tabs = [['home', '➤ Hành Trình'], ['rt', '🗺 Road Trip'], ['search', 'Tìm Chỗ']].map(([k, l]) => { const on = S.scr === k; return { label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : 'rgba(8,22,34,0.62)', fg: on ? '#2A1A00' : '#FFFFFF', ring: on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,0.22)', cls: on ? '' : 'glt', badge: unread0, badgeOn: k === 'contacts' && unread0 > 0, go: k === 'contacts' ? () => { tabGo('contacts')(); if (APP) { tcn('calllog'); tcn('msgs'); } } : tabGo(k) }; });
+    const tabs = [['home', '➤ Hành Trình'], ['ws', '▦ Workspace'], ['rt', '🗺 Road Trip'], ['search', 'Tìm Chỗ']].map(([k, l]) => { const on = k === 'ws' ? (S.scr === 'home' && !!S.wsOpen && !S.qc) : S.scr === k; return { label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : 'rgba(8,22,34,0.62)', fg: on ? '#2A1A00' : '#FFFFFF', ring: on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,0.22)', cls: on ? '' : 'glt', badge: unread0, badgeOn: k === 'contacts' && unread0 > 0, go: k === 'ws' ? () => (S.scr === 'home' ? self.setState({ wsOpen: !S.wsOpen, qc: null }) : self.setState({ scr: 'home', wsOpen: true, dlg: null, qc: null })) : k === 'contacts' ? () => { tabGo('contacts')(); if (APP) { tcn('calllog'); tcn('msgs'); } } : tabGo(k) }; });
     const togglePnl = () => self.setState({ pnlMin: Object.assign({}, S.pnlMin || {}, { [S.scr]: !pnlMin }) });
     // ---- Hành Trình panel (#63, #66) ----
     const dowS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -3339,12 +3452,118 @@ class Component extends DCLogic {
     const qr = { on: S.dlg === 'qr', rows: (S.qrEdit || []).map((v, i) => ({ n: i + 1, v, set: (e) => { const a = (self.state.qrEdit || []).slice(); a[i] = e.target.value; self.setState({ qrEdit: a }); } })),
       cancel: () => self.setState({ dlg: null }), save: () => { self.setS('quickReplies', (S.qrEdit || []).map((x) => x.trim()).filter(Boolean)); self.setState({ dlg: null }); } };
     const dev = { dx: (self.__devDx || 0).toFixed(1), on: !!S.devOpen, open: () => self.setState({ devOpen: true, last: Date.now() }), close: () => self.setState({ devOpen: false }), stop: () => {}, rows: devRows };
-    const wsHid = (navAct || spd > 15) ? !S.wsOpen : !!C.wsCol;
-    window.__mapTouched = () => { if (shell && self.state.scr === 'home' && !self.state.qc && !wsHid) { if (navAct || spd > 15) self.setState({ wsOpen: false }); else self.setS('wsCol', true); } };
-    return {
+    // 0.9.18 (#176/#178): Workspace is a tab after Hành Trình; closed when the app opens, closes when the map is touched or navigation starts
+    if (navAct && !self.__wsNav) { self.__wsNav = true; if (S.wsOpen) setTimeout(() => self.setState({ wsOpen: false }), 0); } if (!navAct) self.__wsNav = false;
+    const wsHid = !S.wsOpen;
+    window.__mapTouched = () => { if (shell && self.state.scr === 'home' && !self.state.qc && self.state.wsOpen) self.setState({ wsOpen: false }); };
+    // ===== 0.9.18 (#179/#182): music bar — move anywhere, fold into a disc, skins + waves, cover art, source icon, radio presets =====
+    const fk = LV.dex || !APP ? 'd' : 'p', mSW = window.__stageW || 1280, mSH = window.__stageH || 720;
+    const clampXY = (x, y, w, h) => ({ x: Math.max(8, Math.min(mSW - w - 8, x)), y: Math.max(8, Math.min(mSH - h - 8, y)) });
+    if (!navAct && S.mpNavBar) setTimeout(() => self.setState({ mpNavBar: false }), 0);
+    const discOn = shell && (!!C.mpDisc || (navAct && !S.mpNavBar));
+    const dragB = self.__drag && self.__drag.kind === 'bar' ? self.__drag : null, dragD = self.__drag && self.__drag.kind === 'disc' ? self.__drag : null;
+    const barW = mpPos ? mpPos.W : (drive ? 600 : 660), barH = mpPos ? 72 : 80;
+    const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : null;
+    const barXY = dragB ? { x: dragB.x, y: dragB.y } : barXY0;
+    const discXY0 = C.discXY && C.discXY[fk] ? clampXY(C.discXY[fk].x, C.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
+    const discXY = dragD ? { x: dragD.x, y: dragD.y } : discXY0;
+    self.__barCustom = !!barXY0 || discOn;   // the speed panel then keeps its own spot above where the bar normally sits
+    self.__sppBt = discOn && !(C.discXY && C.discXY[fk]) ? discXY0.y : 0;   // disc at its home corner: the speed panel sits just above it
+    const skin = C.mpSkin || 'cover', wave = C.vizOn === false ? 'off' : (C.mpWave || 'silk');
+    const art = APP ? (MD && MD.art) || '' : (window.__demoArt || '');
+    if (!window.__artCol) window.__artCol = {};
+    const artCol = (u) => { if (!u) return ''; const c = window.__artCol[u]; if (c !== undefined) return c; window.__artCol[u] = '';
+      try { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 8, 8); const d = g.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0;
+        for (let q = 0; q < d.length; q += 4) { r += d[q]; gg += d[q + 1]; b += d[q + 2]; } const n = d.length / 4; const hx = (v) => ('0' + Math.round(v / n).toString(16)).slice(-2); window.__artCol[u] = '#' + hx(r) + hx(gg) + hx(b); self.setState({ artAt: Date.now() }); } catch (e) {} }; im.src = u; } catch (e) {} return ''; };
+    const covC = artC || artCol(art);
+    const rgbOf = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const shade = (h, k, a) => { const [r, g, b] = rgbOf(h); return 'rgba(' + Math.round(r * k) + ',' + Math.round(g * k) + ',' + Math.round(b * k) + ',' + a + ')'; };
+    const themeBg = jb.bg;
+    const SK = { theme: [themeBg, '#FBB040'], glass: ['rgba(14,34,48,0.42)', 'rgba(255,255,255,0.45)'], dark: ['rgba(7,9,11,0.96)', '#3A4148'], wood: ['#5A3820', '#C98A4B'], neon: ['rgba(6,8,22,0.9)', '#7CF3FF'],
+      cover: [covC ? 'linear-gradient(90deg, ' + shade(covC, 0.62, barA.toFixed(2)) + ', ' + shade(covC, 0.32, Math.min(1, barA + 0.04).toFixed(2)) + ' 70%, rgba(12,20,30,' + Math.min(1, barA + 0.04).toFixed(2) + '))' : themeBg, '#FBB040'] };
+    const skn = SK[skin] || SK.cover;
+    const lite = (h, m) => { const [r, g, b] = rgbOf(h); const f = (v) => Math.round(v + (255 - v) * m); return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')'; };
+    const wc1 = (skin === 'neon') ? '#7CF3FF' : (covC && !artC ? lite(covC, 0.15) : jb.wc1), wc2 = (skin === 'neon') ? '#B07CFF' : (skin === 'wood' ? '#E0A060' : (covC && !artC ? lite(covC, 0.5) : jb.wc2));
+    const sea = (amp, ph, base) => { let d = 'M0 40 L0 ' + (base - amp * Math.sin(ph)).toFixed(1); for (let x = 0; x <= 600; x += 20) d += ' L' + x + ' ' + (base - amp * Math.sin(ph + x / 200 * 6.2832)).toFixed(1); return d + ' L600 40 Z'; };
+    const crest = (amp, ph, base) => { let d = 'M0 ' + (base - amp * Math.sin(ph)).toFixed(1); for (let x = 20; x <= 600; x += 20) d += ' L' + x + ' ' + (base - amp * Math.sin(ph + x / 200 * 6.2832)).toFixed(1); return d; };
+    const preList = (Array.isArray(C.radioPre) ? C.radioPre : []).slice(0, 6); while (preList.length < 6) preList.push(null);
+    const curSt = MD && MD.station || '';
+    const preOn = APP ? !!(BI && MD && MD.builtin && MD.kind === 'radio') : S.src === 'radio';
+    const durMs = MD && MD.dur || 0, posMs = MD && MD.pos || 0;
+    const needP = APP ? (S.src === 'music' && !PM.notif) : (!S.perm && !S.playing);
+    const voFloat = !!barXY || discOn;
+    const anchorXY = discOn ? discXY : barXY, anchorW = discOn ? 88 : barW;
+    Object.assign(jb, {
+      skin: 'sk-' + skin, calm: drive ? 'calm' : '', dragC: self.__drag ? 'drag' : '', bg: skn[0], ring: skn[1], wc1, wc2,
+      wSilk: wave === 'silk', wSea: wave === 'sea', wEq: wave === 'eq', wAur: wave === 'aurora', wDots: wave === 'dots',
+      s1: sea(13, 0.6, 22), s2: sea(10, 2.4, 25), s1c: crest(13, 0.6, 22), waveH2: C.waveH != null ? C.waveH : 34,
+      eq: Array.from({ length: 40 }, (_, q) => { const h = 6 + Math.round(16 * Math.abs(Math.sin(q * 1.7) * Math.cos(q * 0.37))); return { x: q * 10 + 0.5, y: 40 - h, h, c: q % 2 ? wc2 : wc1, d: ((q * 0.13) % 1.6).toFixed(2) }; }),
+      dots: Array.from({ length: 14 }, (_, q) => ({ x: (q * 7.3 + 3) % 100, c: q % 2 ? wc2 : wc1, d: ((q * 0.71) % 5).toFixed(2) })),
+      artOn: !!art, artOff: !art, art, lbl: covC || '#FBB040', covRing: skin === 'neon' ? '#7CF3FF' : 'rgba(255,255,255,0.22)',
+      covTap: () => needP ? self.__rv.grantPerm() : self.__rv.togglePanel(), covA: needP ? 'Chưa cấp quyền đọc bài đang phát — bấm để cấp' : 'Danh sách bài và đài',
+      srcOn: APP && !!(MD && MD.icon && !MD.builtin && MD.pkg), icon: (MD && MD.icon) || '', srcTap: () => MD && MD.pkg && tcn('openApp', MD.pkg), srcA: 'Mở ' + ((MD && MD.app) || 'app nhạc'),
+      preOn, subOn: !preOn, pre: preList.map((r, q) => { const on = !!(r && r.n && r.n === curSt); return { n: String(q + 1), cls: on ? 'on' : (r ? '' : 'empty'), a: r ? 'Nút ' + (q + 1) + ': ' + r.n + ' — bấm giữ để lưu đài đang nghe' : 'Nút ' + (q + 1) + ' trống — bấm giữ để lưu đài đang nghe',
+        tap: tapNoHold('pre' + q, () => { if (!r) { self.toast('Bấm giữ nút ' + (q + 1) + ' để lưu đài đang nghe'); return; } if (APP) tcn('mus', JSON.stringify({ cmd: 'radioPlay', name: r.n })); else self.toast('Bản mẫu: nghe ' + r.n); }),
+        down: holdDown('pre' + q, () => { const n = curSt || (!APP ? 'ABC Melbourne' : ''); if (!n) { self.toast('Đang nghe đài nào thì mới lưu được'); return; } const L = preList.slice(); L[q] = { n }; self.setS('radioPre', L); self.toast('Đã lưu ' + n + ' vào nút ' + (q + 1)); }), up: holdUp }; }),
+      seekOn: !drive && !preOn, leftOn: drive && !preOn && durMs > 0, leftL: 'còn ' + fmtT(Math.max(0, durMs - posMs)),
+      listOn: !drive, bS: drive ? 46 : 42, bP: drive ? 58 : 54,
+      volTap: tapNoHold('vol', () => self.__rv.vo.tap()), volDown: holdDown('vol', () => self.setState({ volOpen: true, volTouch: Date.now() })), volUp: holdUp,
+      voL: voFloat ? Math.round(Math.max(8, Math.min(mSW - 420, anchorXY.x + anchorW - 412))) + 'px' : 'auto', voR: voFloat ? 'auto' : '20px',
+      voT: voFloat ? Math.round(anchorXY.y > 90 ? anchorXY.y - 62 : anchorXY.y + (discOn ? 96 : barH + 8)) + 'px' : 'auto', voB: voFloat ? 'auto' : '96px',
+      discOn, dL: Math.round(discXY.x), dT: Math.round(discXY.y), discA: (playing ? 'Đang phát: ' : 'Tạm dừng: ') + ((MD && MD.title) || 'nhạc') + ' — chạm phát/dừng, chạm 2 lần mở thanh nhạc, vuốt đổi bài, bấm giữ để dời',
+      discCls2: playing ? 'disc-on' : '', slowC: drive || (C.perfGuard && window.__perfLow) ? 'slow' : '', haloC: playing ? '' : 'off', discPaused: !playing,
+      halo: covC ? shade(covC, 1, 0.85) : 'rgba(251,176,64,0.75)', halo2: covC ? shade(covC, 1, 0.25) : 'rgba(251,176,64,0.2)',
+      ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
+    });
+    const mpLay = barXY ? { L: Math.round(barXY.x) + 'px', R: 'auto', T: Math.round(barXY.y) + 'px', B: 'auto' } : { L: mpPos ? mpPos.L : 'auto', R: mpPos ? mpPos.R : '20px', T: 'auto', B: (mpPos ? 16 : 10) + 'px' };
+    // gestures on the bar and the disc (hold to drag, swipe for next/previous, double tap folds/unfolds) — plain DOM listeners, set up once
+    if (!self.__mpGest && typeof document !== 'undefined') { self.__mpGest = 1;
+      const eatClick = () => { const f = (e) => { e.stopPropagation(); e.preventDefault(); }; document.addEventListener('click', f, true); setTimeout(() => document.removeEventListener('click', f, true), 450); };
+      const sc = () => window.__stageScale || 1;
+      const zonesOf = (skip) => Array.prototype.slice.call(document.querySelectorAll('[data-zone]')).map((z) => { const r = z.getBoundingClientRect(), k = sc(); return { l: r.left / k, t: r.top / k, r: r.right / k, b: r.bottom / k }; }).filter((z) => z.r - z.l > 4 && z.b - z.t > 4);
+      const hit = (a, z, m) => a.x < z.r + m && a.x + a.w > z.l - m && a.y < z.b + m && a.y + a.h > z.t - m;
+      const place = (x, y, w, h) => { const W = window.__stageW || 1280, H = window.__stageH || 720;
+        if (x < 70) x = 20; if (W - (x + w) < 70) x = W - w - 20; if (y < 70) y = 16; if (H - (y + h) < 70) y = H - h - 16;
+        x = Math.max(8, Math.min(W - w - 8, x)); y = Math.max(8, Math.min(H - h - 8, y));
+        const Z = zonesOf(); const ok = (p) => p.x >= 8 && p.y >= 8 && p.x + w <= W - 8 && p.y + h <= H - 8 && !Z.some((z) => hit({ x: p.x, y: p.y, w, h }, z, 6));
+        if (ok({ x, y })) return { x, y };
+        const cand = []; Z.forEach((z) => { cand.push({ x: z.l - w - 10, y }, { x: z.r + 10, y }, { x, y: z.t - h - 10 }, { x, y: z.b + 10 }); });
+        cand.push({ x: W - w - 20, y: H - h - 16 }, { x: 20, y: H - h - 16 }, { x: (W - w) / 2, y: H - h - 16 });
+        let best = null, bd = 1e9; cand.forEach((p) => { p = { x: Math.max(8, Math.min(W - w - 8, p.x)), y: Math.max(8, Math.min(H - h - 8, p.y)) }; if (!ok(p)) return; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } });
+        return best; };
+      let G = null;
+      document.addEventListener('pointerdown', (e) => { const t = e.target && e.target.closest ? e.target.closest('[data-tcbar],[data-tcdisc]') : null; if (!t) return;
+        const kind = t.hasAttribute('data-tcdisc') ? 'disc' : 'bar'; const r = t.getBoundingClientRect(), k = sc();
+        G = { kind, el: t, x0: e.clientX, y0: e.clientY, bx: r.left / k, by: r.top / k, w: r.width / k, h: r.height / k, moved: false, drag: false, onBtn: !!(e.target.closest && e.target.closest('button') && kind === 'bar'), id: e.pointerId };
+        clearTimeout(self.__gT); if (e.target.closest && e.target.closest('[data-ownhold]')) return; self.__gT = setTimeout(() => { if (!G || G.moved) return; G.drag = true; clearTimeout(self.__hbT); self.__hb = null; self.__drag = { kind: G.kind, x: G.bx, y: G.by }; try { if (navigator.vibrate) navigator.vibrate(30); } catch (er) {} self.setState({ dragAt: Date.now() }); }, 500); }, true);
+      document.addEventListener('pointermove', (e) => { if (!G || e.pointerId !== G.id) return; const k = sc(), dx = (e.clientX - G.x0) / k, dy = (e.clientY - G.y0) / k;
+        if (G.drag) { const W = window.__stageW || 1280, H = window.__stageH || 720; const x = Math.max(0, Math.min(W - G.w, G.bx + dx)), y = Math.max(0, Math.min(H - G.h, G.by + dy));
+          self.__drag = { kind: G.kind, x, y }; const el = document.getElementById(G.kind === 'disc' ? 'tcdisc' : 'tcbar'); if (el) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; } e.preventDefault(); return; }
+        if (!G.moved && Math.hypot(dx, dy) > 12) { G.moved = true; clearTimeout(self.__gT); clearTimeout(self.__hbT); self.__hb = null; } }, { capture: true, passive: false });
+      const end = (e, cancel) => { if (!G || (e && e.pointerId !== G.id)) return; const g = G; G = null; clearTimeout(self.__gT); const k = sc();
+        const fkk = (self.state.live && self.state.live.dex) || !APP ? 'd' : 'p';
+        if (g.drag) { eatClick(); const d = self.__drag || { x: g.bx, y: g.by }; self.__drag = null; const p = place(d.x, d.y, g.w, g.h);
+          const key = g.kind === 'disc' ? 'discXY' : 'mpXY', cur = Object.assign({}, self.state.set[key] || {});
+          if (p) { cur[fkk] = { x: Math.round(p.x), y: Math.round(p.y) }; self.setS(key, cur); } else { self.setState({ dragAt: Date.now() }); self.toast('Chỗ đó bị che — thả chỗ khác nha'); }
+          return; }
+        if (cancel || !e) return;
+        const dx = (e.clientX - g.x0) / k, dy = (e.clientY - g.y0) / k, R = self.__rv;
+        if (g.moved) { eatClick();
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { if (dx < 0) R.nextF(); else R.prevF(); self.toast(dx < 0 ? 'Bài kế ⏭' : '⏮ Bài trước'); }
+          else if (g.kind === 'bar' && dy < -45 && Math.abs(dy) > Math.abs(dx)) { if (!self.state.mpOpen) R.togglePanel(); }
+          return; }
+        const now = Date.now();
+        if (g.kind === 'bar') { if (g.onBtn) return; if (now - (self.__barTapAt || 0) < 350) { self.__barTapAt = 0; eatClick(); self.setS('mpDisc', true); self.setState({ mpNavBar: false }); } else self.__barTapAt = now; return; }
+        eatClick();
+        if (now - (self.__discTapAt || 0) < 320) { clearTimeout(self.__discT); self.__discTapAt = 0; self.setS('mpDisc', false); self.setState({ mpNavBar: true }); return; }
+        self.__discTapAt = now; clearTimeout(self.__discT); self.__discT = setTimeout(() => { self.__discTapAt = 0; R.togglePlay(); }, 330); };
+      document.addEventListener('pointerup', (e) => end(e, false), true);
+      document.addEventListener('pointercancel', (e) => end(e, true), true);
+    }
+    const RV = self.__rv = {
       crashOn: !!S.crash, crashClose: () => self.setState({ crash: '' }), crashSend: () => { const v = window.TC_VERSION || '0.9.x-beta'; tcn('mail', JSON.stringify({ subject: "Góp Ý Tom's Car " + v, body: 'App vừa bị tắt bất ngờ.\n\n' + S.crash })); self.setState({ crash: '' }); },
       cal, fc, dev, nm, qr, spp,
-      rootW: nar || APP ? '100%' : '1280px', rootH: nar || APP ? '100%' : '720px', verL: window.TC_VERSION || '0.9.x-beta', ph, rootBg: APP ? 'transparent' : '#03111C', opaqueBg: APP && (nar || !shell), nv, tabs, hj, rtp, lf, pe, wsShow: shell && S.scr === 'home' && !S.qc && !wsHid, wsGuide: !C.wsGuideOff, wsLater: () => self.setS('wsGuideOff', true), wsHide: () => (navAct || spd > 15) ? self.setState({ wsOpen: false }) : self.setS('wsCol', true), upCardOn: drive && !navAct, upR: (C.spPanel || 'a') !== 'off' && !nar && (S.scr === 'home' || S.scr === 'rt') ? 178 : 20, wsPill: shell && S.scr === 'home' && !S.qc && wsHid, wsTog: () => (navAct || spd > 15) ? self.setState({ wsOpen: true }) : (self.setS('wsCol', false), self.setState({ wsOpen: false })), rtDlgOn: shell, kbLk, clock, scrBtns, zones, sb, mp, va, clk, idl, openTheme, street, devList, wxi, wxc, wxT, wxL1, wxL2, engT, voltT, obdHint, obdHintOn: !!obdHint, upL, upMain, cp, searchNote, searchRetry, doRetry, searchQ: S.searchQ || '', setSearchQ: (e) => self.setState({ searchQ: e.target.value }), doSearchQ: () => { const q = (S.searchQ || '').trim(); if (!q) return; self.setState({ cat: 'q:' + q }); if (APP && window.tcFindPlaces) window.tcFindPlaces('q:' + q); }, fuelNote,
+      rootW: nar || APP ? '100%' : '1280px', rootH: nar || APP ? '100%' : '720px', verL: window.TC_VERSION || '0.9.x-beta', ph, rootBg: APP ? 'transparent' : '#03111C', opaqueBg: APP && (nar || !shell), nv, tabs, hj, rtp, lf, pe, wsShow: shell && S.scr === 'home' && !S.qc && !wsHid, wsGuide: !C.wsGuideOff, wsLater: () => self.setS('wsGuideOff', true), wsHide: () => self.setState({ wsOpen: false }), upCardOn: drive && !navAct, upR: (C.spPanel || 'a') !== 'off' && !nar && (S.scr === 'home' || S.scr === 'rt') ? 178 : 20, rtDlgOn: shell, kbLk, clock, scrBtns, zones, sb, mp, va, clk, idl, openTheme, street, devList, wxi, wxc, wxT, wxL1, wxL2, engT, voltT, obdHint, obdHintOn: !!obdHint, upL, upMain, cp, searchNote, searchRetry, doRetry, searchQ: S.searchQ || '', setSearchQ: (e) => self.setState({ searchQ: e.target.value }), doSearchQ: () => { const q = (S.searchQ || '').trim(); if (!q) return; self.setState({ cat: 'q:' + q }); if (APP && window.tcFindPlaces) window.tcFindPlaces('q:' + q); }, fuelNote,
       unreadN: APP ? ((S.msgs || []).reduce((a, m) => a + (m[5] || 0), 0) + (LV.missed || 0)) : 3,
       wsTitle: S.wsEdit != null ? 'Sửa Workspace' : 'Tạo Workspace', wsAny: S.wsList.length > 0, wsEmpty: !S.wsList.length, wsCards, wsName: S.wsName, setWsName: (e) => self.setState({ wsName: e.target.value }), saveWs,
       exitHard: () => { self.setState({ exitOpen: false }); tcn('exit', 'hard'); }, exitBg: () => { self.setState({ exitOpen: false }); tcn('exit', 'bg'); },
@@ -3374,14 +3593,17 @@ class Component extends DCLogic {
       togglePanel: () => self.setState({ mpOpen: !mpOpen, panelAt: Date.now() }), panelExp: mpOpen ? 'true' : 'false', startListen: () => { self.setState({ va: true, vaHeard: '', vaHint: '', vaRetry: 0 }); tcn('voice', 'start'); }, micOff: APP && PM.mic === false, micCls: (APP && PM.mic === false) ? '' : S.va ? 'mic-listen' : (S.now - (S.replyAt || 0) < 3000) ? 'mic-reply' : C.hotOn === false ? '' : drive ? 'mic-idle mic-calm' : 'mic-idle',
       // 0.9.13 (#122): ear button — turn listening for "Hey Tom" off/on right from Màn Hình Chính (the mic button still works)
       earOn: C.hotOn === false ? 'false' : 'true', earC: C.hotOn === false ? '#8A9AA6' : '#5FD4F0', earSlash: C.hotOn === false ? 1 : 0, earL: C.hotOn === false ? 'TẮT' : 'HEY TOM', earA: C.hotOn === false ? 'Bật nghe Hey Tom' : 'Tắt nghe Hey Tom',
-      earTap: () => { const on = C.hotOn === false; self.setS('hotOn', on); self.toast(on ? 'Đã bật nghe "Hey Tom"' : 'Đã tắt nghe "Hey Tom" — bấm nút mic để gọi trợ lý'); }, micBg: (APP && PM.mic === false) ? '#5E6B73' : '#FBB040', micW: (APP && PM.mic === false) ? '#5E6B73' : S.va ? '#FBB040' : '#5FD4F0', micA: (APP && PM.mic === false) ? 'chưa cấp quyền micro' : S.va ? 'đang nghe' : 'sẵn sàng',
+      earTap: () => { const on = C.hotOn === false; self.setS('hotOn', on); self.toast(on ? 'Đã bật nghe "Hey Tom"' : 'Đã tắt nghe "Hey Tom" — bấm nút mic để gọi trợ lý'); },
+      gearTap: tapNoHold('gear', () => self.__rv.goSettings()), gearDown: holdDown('gear', () => openTheme()), gearUp: holdUp,
+      micTap: tapNoHold('mic', () => self.__rv.startListen()), micDown: holdDown('mic', () => self.__rv.earTap()), micUp: holdUp,
+      earDot: C.hotOn === false ? '#6B7A84' : '#3CD07A', obdOn: !APP || !!(OB && (OB.coolant != null || OB.volt != null)), micBg: (APP && PM.mic === false) ? '#5E6B73' : '#FBB040', micW: (APP && PM.mic === false) ? '#5E6B73' : S.va ? '#FBB040' : '#5FD4F0', micA: (APP && PM.mic === false) ? 'chưa cấp quyền micro' : S.va ? 'đang nghe' : 'sẵn sàng',
       hzv: (() => { const h = window.NAV && window.NAV.hzView ? window.NAV.hzView() : {}; const b = h.banner, o = h.offer, ok = shell && mapShow;
         const BG = { emergency: 'rgba(150,18,24,0.97)', watch: 'rgba(170,84,0,0.97)', advice: 'rgba(20,56,82,0.97)' };
         const IC = { crash: '💥', works: '🚧', closed: '⛔', broke: '🚗', flood: '🌊', hazard: '⚠️', event: '🎪', jam: '🐢', fire: '🔥', storm: '⛈', other: '❗' };
         return { bannerOn: ok && !!b, text: b ? b.text : '', sub: b ? b.sub : '', ic: b ? (IC[b.kind] || '⚠️') : '', bg: b ? (BG[b.lvl] || BG.advice) : '', top: 92, left: Math.round(((window.__stageW || 1280) - 130) / 2), w: Math.max(300, Math.min(440, (window.__stageW || 1280) - 890)), x: () => window.NAV && window.NAV.hzBannerX(),
           offerOn: ok && !!o, offerL: o ? o.text : '', offerTop: b ? 162 : 92, yes: () => window.NAV && window.NAV.hzAccept(), no: () => window.NAV && window.NAV.hzDismiss() }; })(),
       pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === 'navBanner'), navL: ({ auto: 'GỌN, TỰ TO KHI GẦN CHỖ QUẸO', big: 'LUÔN LỚN', hide: 'ẨN, CHỈ ĐỌC GIỌNG' })[C.navBanner || 'auto'], navBig: (C.navBanner || 'auto') !== 'hide', navMini: (C.navBanner || 'auto') === 'auto', navHide: C.navBanner === 'hide' },
-      isHome: shell, isSettings: !nar && S.scr === 'settings', isTheme: !nar && S.scr === 'theme', th, isRt: false, tp, od, dk, spdDisp: 'none', mpL: mpPos ? mpPos.L : 'auto', mpR: mpPos ? mpPos.R : '20px', mpW: mpPos ? mpPos.W : (drive ? 600 : 660), mpH: mpPos ? 72 : 80, mpB: mpPos ? 16 : 10, mpCls: mpPos ? 'gl' : '', srcMenuOn: !!S.srcMenu, srcMenuX: 760, srcMenuTap: () => self.setState({ srcMenu: !S.srcMenu }), srcMenu: [['music', 'Nhạc'], ['radio', 'Radio'], ['podcast', 'Podcast']].map(([k, l]) => { const on = S.src === k; return { label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : '#0D2C40', fg: on ? '#2A1A00' : '#E8F1F5', fw: on ? 700 : 400, tc: on ? '#FFD08A' : '#8FC3D3', ul: on ? 'underline' : 'none', pick: () => (APP && k === 'podcast' && !BI && tcn('media', 'jbquery'), self.setState({ src: k, srcMenu: false, mpOpen: true, mpQ: '', musDrill: null, musPod: null, mpTab: BI ? biTabs[k][0][0] : (k === 'radio' ? 'near' : (k === 'music' ? 'lists' : self.state.mpTab)), panelAt: Date.now() })) }; }), townOn: !!(S.townSign && S.now - S.townSign.at < 6000 && S.scr === 'home'), townL: S.townSign ? S.townSign.name : '', isSplit: !nar && S.scr === 'split', isSearch: !nar && S.scr === 'search', isDex: !nar && S.scr === 'dex', isContacts: !nar && S.scr === 'contacts', isCompact: nar,
+      isHome: shell, isSettings: !nar && S.scr === 'settings', isTheme: !nar && S.scr === 'theme', th, isRt: false, tp, od, dk, spdDisp: 'none', mpL: mpLay.L, mpR: mpLay.R, mpT: mpLay.T, mpB: mpLay.B, mpW: barW, mpH: barH, mpCls: mpPos && ['theme', 'glass'].indexOf(C.mpSkin || 'cover') >= 0 ? 'gl' : '', mpBarOn: !discOn, srcMenuOn: !!S.srcMenu, srcMenuX: 760, srcMenuTap: () => self.setState({ srcMenu: !S.srcMenu }), srcMenu: [['music', 'Nhạc'], ['radio', 'Radio'], ['podcast', 'Podcast']].map(([k, l]) => { const on = S.src === k; return { label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : '#0D2C40', fg: on ? '#2A1A00' : '#E8F1F5', fw: on ? 700 : 400, tc: on ? '#FFD08A' : '#8FC3D3', ul: on ? 'underline' : 'none', pick: () => (APP && k === 'podcast' && !BI && tcn('media', 'jbquery'), self.setState({ src: k, srcMenu: false, mpOpen: true, mpQ: '', musDrill: null, musPod: null, mpTab: BI ? biTabs[k][0][0] : (k === 'radio' ? 'near' : (k === 'music' ? 'lists' : self.state.mpTab)), panelAt: Date.now() })) }; }), townOn: !!(S.townSign && S.now - S.townSign.at < 6000 && S.scr === 'home'), townL: S.townSign ? S.townSign.name : '', isSplit: !nar && S.scr === 'split', isSearch: !nar && S.scr === 'search', isDex: !nar && S.scr === 'dex', isContacts: !nar && S.scr === 'contacts', isCompact: nar,
       appTop: APP ? 0 : 40, appW: nar || APP ? '100%' : '1280px', appH: nar || APP ? '100%' : '680px', appBg: APP ? 'transparent' : 'linear-gradient(180deg,#020A12 0%,#06192A 55%,#0B2436 100%)',
       touch: () => { if (!S.dragging && !S.panning) self.setState({ last: Date.now() }); },
       drive: drive, drivePressed: drive ? 'true' : 'false', driveBg: drive ? '#7BD88F' : '#0D2C40', driveFg: drive ? '#03111C' : '#CFF6FF', driveLabel: drive ? 'Đang Chạy' : 'Đậu Xe',
@@ -3389,7 +3611,7 @@ class Component extends DCLogic {
       spdVal: S.speed, parkedNow: !drive, setSpeed: (e) => self.setState({ speed: Number(e.target.value) }), spdHint: drive ? S.speed + ' km/g' : 'bấm "Đậu Xe" trên thanh bản mẫu để chạy',
       toggleGps: () => self.setState({ noGps: !S.noGps }), gpsPressed: S.noGps ? 'true' : 'false', gpsBg: S.noGps ? '#FF9A9E' : '#0D2C40', gpsFg: S.noGps ? '#2A0A0A' : '#CFE6EE',
       tint: drive && C.rainFx && !nv.mapOn ? 'rgba(10,40,70,0.35)' : 'transparent', rainOn, drops: DROPS, glass: GLASS,
-      opBottom, opMusic, dimmedAny: idle, dimHint: idle && (() => { try { if (!window.__dimHintUntil) { if (localStorage.getItem('tc-dimhint')) { window.__dimHintUntil = 1; } else { localStorage.setItem('tc-dimhint', '1'); window.__dimHintUntil = Date.now() + 6000; } } } catch (e) { window.__dimHintUntil = 1; } return Date.now() < window.__dimHintUntil; })(), jb,
+      opBottom, opMusic, dimmedAny: idle, dimHint: idle && (() => { try { if (!window.__dimHintUntil) { const n = +(localStorage.getItem('tc-dimhint') || 0); if (n >= 3) { window.__dimHintUntil = 1; } else { localStorage.setItem('tc-dimhint', String(n + 1)); window.__dimHintUntil = Date.now() + 6000; } } } catch (e) { window.__dimHintUntil = 1; } return Date.now() < window.__dimHintUntil; })(), jb,
       musicW: drive ? 600 : 660,
       togglePlay: () => { if (APP) { if (BI) tcn('media', 'toggle'); else if (S.src === 'radio') tcn('radio', playing ? 'stop' : JSON.stringify({ url: (LV.radio && LV.radio.url) || '', name: (LV.radio && LV.radio.name) || '' })); else tcn('media', playing ? 'pause' : 'play'); } else self.setState({ playing: !S.playing, perm: S.playing ? S.perm : true }); }, playLabel: playing ? 'Dừng' : 'Phát',
       prevF: () => { if (!APP) return; if (BI) { if (MD && MD.kind === 'podcast') tcn('mus', JSON.stringify({ cmd: 'skip', ms: -15000 })); else tcn('media', 'prev'); return; } if (S.src === 'podcast') tcn('media', 'jb:' + JSON.stringify({ kind: 'seek', name: '-15000' })); else tcn(S.src === 'radio' ? 'radio' : 'media', 'prev'); }, nextF: () => { if (!APP) return; if (BI) { if (MD && MD.kind === 'podcast') tcn('mus', JSON.stringify({ cmd: 'skip', ms: 30000 })); else tcn('media', 'next'); return; } if (S.src === 'podcast') tcn('media', 'jb:' + JSON.stringify({ kind: 'seek', name: '30000' })); else tcn(S.src === 'radio' ? 'radio' : 'media', 'next'); },
@@ -3425,6 +3647,7 @@ class Component extends DCLogic {
       bootSplash: S.boot === 'splash', bootDur: Math.max(0.6, (C.splashSec == null ? 3 : +C.splashSec) - 0.4), bootAbout: S.boot === 'about', skipBoot: () => { clearTimeout(self.b2); self.setState({ boot: null, scr: S.boot === 'about' ? S.scr : self.startScr(), last: Date.now() }); }, restart: () => self.startBoot(),
       listOpen: S.listOpen, openList: () => self.setState({ listOpen: true }), closeList: () => self.setState({ listOpen: false }), items
     };
+    return RV;
   }
 }
 </script>

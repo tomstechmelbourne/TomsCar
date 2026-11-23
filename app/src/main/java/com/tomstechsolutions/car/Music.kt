@@ -96,6 +96,7 @@ object Music {
             .put("shuffle", c.shuffleModeEnabled).put("repeat", c.repeatMode).put("idx", c.currentMediaItemIndex).put("count", c.mediaItemCount)
             .put("rec", rec.on).put("recSec", rec.seconds()).put("err", lastErr)
             .put("station", curStation?.optString("n") ?: "").put("podUrl", curPodUrl).put("col", colorFor(c.currentMediaItem?.mediaId ?: ""))
+            .put("art", Art.coverBytes((c.currentMediaItem?.mediaId ?: "") + "|" + (md.title ?: ""), md.artworkData))
     }
 
     // ---------------- 0.9.15 (#144): wave colour from the album cover ----------------
