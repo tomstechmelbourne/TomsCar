@@ -319,7 +319,7 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
-    fx3d: "modern",
+    fx3d: "retro",
     wxStyle: "glass",
     clkPill: "analog",
     roadPill: "text",
@@ -3805,7 +3805,7 @@ window.__AppComp = function() {
       };
       qcKeys.forEach((k) => chips.push({ k, t: QC[k][1], l: QC[k][0] + " " + QC[k][1], go: qcGo(k), on: S.qc === k }));
       {
-        const R3 = C.fx3d === "retro" && window.TCRIcon;
+        const R3 = false;
         chips.forEach((c) => {
           c.rOn = !!R3;
           c.nOn = !R3;
@@ -3953,7 +3953,7 @@ window.__AppComp = function() {
         qcMsg: S.placesBusy ? S.placesMsg || "\u0110ang t\xECm\u2026" : qcRows.length ? navAct ? "D\u1ECDc \u0111\u01B0\u1EDDng \u0111i \xB7 ch\u1EA1m \u0111\u1EC3 th\xEAm \u0111i\u1EC3m d\u1EEBng" : S.placesMsg || "" : S.placesMsg || "Kh\xF4ng th\u1EA5y ch\u1ED7 n\xE0o",
         qcTitle: S.qc && QC[S.qc] ? QC[S.qc][0] + " " + QC[S.qc][1] : "",
         qcClose: () => self.setState({ qc: null }),
-        navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + " d\u1ECDc \u0111\u01B0\u1EDDng", go: qcGo(k), on: S.qc === k, rOn: C.fx3d === "retro" && !!window.TCRIcon, nOn: !(C.fx3d === "retro" && window.TCRIcon), img: C.fx3d === "retro" && window.TCRIcon ? TCRIcon(k) : "" })),
+        navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + " d\u1ECDc \u0111\u01B0\u1EDDng", go: qcGo(k), on: S.qc === k, rOn: false, nOn: !(C.fx3d === "retro" && window.TCRIcon), img: C.fx3d === "retro" && window.TCRIcon ? TCRIcon(k) : "" })),
         navChipsOn: shell && navAct && mapShow,
         chips,
         chipRow: !S.chipAll,
