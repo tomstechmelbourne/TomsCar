@@ -3,10 +3,11 @@
 // TCMoon.url(px, phase) → data: URL of a ready picture (cached), TCMoon.info(t) → name / % lit / special moon.
 (function () {
   var tex = null, TW = 0, TH = 0, ready = false, wait = [], cache = {};
-  var img = new Image();
+  var img = new Image(), started = false;
+  function start() { if (started) return; started = true; img.src = 'moon.jpg'; }
+  setTimeout(start, 4000);   // load after the app has opened (not during the opening)
   img.onload = function () { try { var c = document.createElement('canvas'); c.width = img.width; c.height = img.height; var x = c.getContext('2d'); x.drawImage(img, 0, 0); tex = x.getImageData(0, 0, c.width, c.height).data; TW = c.width; TH = c.height; } catch (e) { tex = null; } ready = true; cache = {}; wait.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); };
   img.onerror = function () { ready = true; wait.splice(0).forEach(function (f) { try { f(); } catch (e) {} }); };
-  img.src = 'moon.jpg';
   function grey(lon, lat) {
     if (tex) { var u = Math.floor((0.5 + lon / (2 * Math.PI)) * TW) % TW; if (u < 0) u += TW; var v = Math.min(TH - 1, Math.max(0, Math.floor((0.5 - lat / Math.PI) * TH))); return tex[(v * TW + u) * 4]; }
     return Math.sin(lon * 9.1 + 1.3) * Math.cos(lat * 7.7) > 0.35 ? 150 : 205;
@@ -58,5 +59,5 @@
     var toFull = a <= 14.77 ? 14.77 - a : SYN - a + 14.77, toNew = SYN - a;
     return { age: a, p: p, lit: lit, name: nameVi(a), nameEn: nameEn(a), special: sp, specialEn: spEn, toFull: Math.round(toFull), toNew: Math.round(toNew), super: sp.indexOf('Siêu trăng') >= 0 };
   }
-  window.TCMoon = { draw: draw, url: url, info: info, age: age, onReady: function (f) { if (ready) f(); else wait.push(f); }, ready: function () { return ready; } };
+  window.TCMoon = { draw: draw, url: url, info: info, age: age, onReady: function (f) { if (ready) f(); else { wait.push(f); } }, ready: function () { return ready; } };
 })();

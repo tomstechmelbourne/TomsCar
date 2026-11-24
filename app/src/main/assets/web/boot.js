@@ -19,7 +19,7 @@
 @keyframes tcbSweep{to{transform:translateX(70%)}}
 @keyframes tcbSpin{0%{transform:translate(-50%,-50%) rotateY(-180deg) rotateX(12deg) scale(.7);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) rotateY(0) rotateX(0) scale(1);opacity:1}}
 body.tcfly-hold [data-fly]{opacity:0!important}
-body.tcfly3 [data-fly]{animation:tcbLand .75s cubic-bezier(.2,.8,.2,1) both}
+body.tcfly3 [data-fly]{animation:tcbLand .75s cubic-bezier(.2,.8,.2,1) both;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.tcfly3 [data-fly="tr"],body.tcfly3 [data-fly="r"]{animation-delay:.08s}
 body.tcfly3 [data-fly="bl"]{animation-delay:.16s}
 body.tcfly3 [data-fly="br"]{animation-delay:.22s}
@@ -41,9 +41,29 @@ body.tcfly [data-fly]{animation:tcbFade .5s ease both}
     if (st) e.style.cssText = st;
     return e;
   };
+  let weak = null;
+  const isWeak = () => {
+    if (weak != null) return weak;
+    weak = false;
+    try {
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) weak = true;
+      const c = document.createElement("canvas"), g = c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!g) weak = true;
+      else {
+        const x = g.getExtension("WEBGL_debug_renderer_info");
+        const r = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "";
+        if (/swiftshader|llvmpipe|software/i.test(r)) weak = true;
+        const lose = g.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      }
+    } catch (e) {
+      weak = true;
+    }
+    return weak;
+  };
   const land = (soft) => {
     document.body.classList.remove("tcfly-hold");
-    const c = soft ? "tcfly" : "tcfly3";
+    const c = soft || isWeak() ? "tcfly" : "tcfly3";
     document.body.classList.add(c);
     setTimeout(() => document.body.classList.remove(c), 1300);
   };
@@ -67,7 +87,7 @@ body.tcfly [data-fly]{animation:tcbFade .5s ease both}
     setTimeout(() => finish(root, done), 360);
   }, ms);
   const glass = (root, done) => {
-    const bg = el("div", "bg", "", "background:radial-gradient(ellipse at 50% 40%,rgba(14,40,58,.55),rgba(3,17,28,.85));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)");
+    const bg = el("div", "bg", "", "background:radial-gradient(ellipse at 50% 40%,rgba(14,40,58,.78),rgba(3,17,28,.94))");
     root.appendChild(bg);
     root.appendChild(el("div", "sweep"));
     document.body.classList.add("tcfly-hold");
@@ -118,6 +138,7 @@ body.tcfly [data-fly]{animation:tcbFade .5s ease both}
   };
   window.TCBoot = {
     playing: () => !!cur,
+    weak: () => isWeak(),
     skip: () => {
       if (!cur) return;
       const c = cur;
@@ -133,6 +154,7 @@ body.tcfly [data-fly]{animation:tcbFade .5s ease both}
       o = o || {};
       let k = o.kind || "glass";
       if (k === "random") k = ["glass", "logo", "sky"][Math.floor(Math.random() * 3)];
+      if (isWeak() && k === "sky") k = "logo";
       const root = el("div", "tcb");
       document.body.appendChild(root);
       cur = { root, done };

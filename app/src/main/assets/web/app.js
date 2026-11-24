@@ -5176,7 +5176,7 @@ window.__AppComp = function() {
       }
       {
         const fxK = ["modern", "retro"].indexOf(C.fx3d) >= 0 ? C.fx3d : C.fx3d === "off" ? "off" : "modern";
-        const lite2 = !!(window.NAV && NAV.lowFx) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
+        const lite2 = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
         const cls = (fxK === "off" ? "" : "fx-" + fxK) + (lite2 ? " fx-lite" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;

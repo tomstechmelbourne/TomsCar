@@ -3738,7 +3738,7 @@ class Component extends DCLogic {
       ['dragstart', 'contextmenu', 'selectstart'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target && e.target.closest && e.target.closest('[data-tcbar],[data-tcdisc]')) e.preventDefault(); }, true));
     }
     // 0.9.19 (#203/#206): 3D look on the whole screen (body classes); flat again when the phone is hot or the battery is low
-    { const fxK = ['modern', 'retro'].indexOf(C.fx3d) >= 0 ? C.fx3d : (C.fx3d === 'off' ? 'off' : 'modern'); const lite = !!(window.NAV && NAV.lowFx) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
+    { const fxK = ['modern', 'retro'].indexOf(C.fx3d) >= 0 ? C.fx3d : (C.fx3d === 'off' ? 'off' : 'modern'); const lite = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
       const cls = (fxK === 'off' ? '' : 'fx-' + fxK) + (lite ? ' fx-lite' : ''); if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; ['fx-modern', 'fx-retro', 'fx-lite'].forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
     const RV = self.__rv = {
       crashOn: !!S.crash, crashClose: () => self.setState({ crash: '' }), crashSend: () => { const v = window.TC_VERSION || '0.9.x-beta'; tcn('mail', JSON.stringify({ subject: "Góp Ý Tom's Car " + v, body: 'App vừa bị tắt bất ngờ.\n\n' + S.crash })); self.setState({ crash: '' }); },

@@ -1,6 +1,12 @@
 (function() {
   var tex = null, TW = 0, TH = 0, ready = false, wait = [], cache = {};
-  var img = new Image();
+  var img = new Image(), started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    img.src = "moon.jpg";
+  }
+  setTimeout(start, 4e3);
   img.onload = function() {
     try {
       var c = document.createElement("canvas");
@@ -32,7 +38,6 @@
       }
     });
   };
-  img.src = "moon.jpg";
   function grey(lon, lat) {
     if (tex) {
       var u = Math.floor((0.5 + lon / (2 * Math.PI)) * TW) % TW;
@@ -154,7 +159,9 @@
   }
   window.TCMoon = { draw, url, info, age, onReady: function(f) {
     if (ready) f();
-    else wait.push(f);
+    else {
+      wait.push(f);
+    }
   }, ready: function() {
     return ready;
   } };
