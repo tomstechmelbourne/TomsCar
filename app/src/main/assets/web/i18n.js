@@ -1,76 +1,5 @@
 (function() {
   const RAW = `
-t\u1EDBi n\u01A1i|arrival
-b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u|hold to change the style
-Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc|Australian road sign
-Ch\u1EA1m \u0111\u1EC3 b\u1ECF qua \xB7 kho\u1EA3ng 1,5 gi\xE2y|Tap to skip \xB7 about 1.5 seconds
-C\u1EA3nh b\xE1o|Alerts
-G\u1ECDn|Compact
-Hai m\xFAi gi\u1EDD|Two time zones
-Ho\u1EB7c b\u1EA5m gi\u1EEF thanh th\u1EDDi ti\u1EBFt \u0111\u1EC3 \u0111\u1ED5i|Or hold the weather bar to switch
-Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i|Or hold the bar to switch
-Ho\u1EB7c b\u1EA5m gi\u1EEF \u0111\u1ED3ng h\u1ED3 \u0111\u1EC3 \u0111\u1ED5i|Or hold the clock to switch
-H\u1EA1 nh\u1EA1c khi tr\u1EE3 l\xFD n\xF3i|Lower music while the assistant speaks
-Ki\u1EC3u ch\u1EEF \u0111\u1ED3ng h\u1ED3|Clock font
-Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"|"Now on" bar style
-Ki\u1EC3u thanh \u0111\u1ED3ng h\u1ED3|Clock bar style
-Ki\u1EC3u thanh th\u1EDDi ti\u1EBFt|Weather bar style
-K\xE9o qua ph\u1EA3i \u0111\u1EC3 tho\xE1t h\u1EB3n|Slide right to quit
-K\xE9o \u0111\u1EC3 d\u1EDDi|Drag to move
-K\xE9o \u0111\u1EC3 d\u1EDDi thanh nh\u1EA1c|Drag to move the music bar
-K\xE9o \u0111\u1EC3 d\u1EDDi \u0111\u0129a nh\u1EA1c|Drag to move the music disc
-K\xEDnh gh\xE9p l\u1EA1i|Glass assembles
-Logo xoay|Spinning logo
-B\u1EA7u tr\u1EDDi m\u1EDF ra|Sky opens
-Ng\u1EABu nhi\xEAn|Random
-L\u1ECBch t\u1EDD|Tear-off calendar
-Kim|Hands
-S\u1ED1 l\u1EDBn|Big digits
-T\xE1p l\xF4|Dashboard
-Ch\u1EEF|Text
-La b\xE0n|Compass
-Th\xF4ng tin xe|Car info
-K\xEDnh m\u1EDD|Frosted glass
-B\u1EA7u tr\u1EDDi s\u1ED1ng|Live sky
-M\u1EA5y gi\u1EDD t\u1EDBi|Next hours
-\u0110\u1ED3ng h\u1ED3 xe|Car gauge
-Hi\u1EC7u \u1EE9ng 3D|3D effect
-Modern: k\xEDnh n\u1ED5i, n\xFAt l\xFAn khi b\u1EA5m \xB7 Retro: b\xF3ng g\u01B0\u01A1ng, k\u1EC7 k\xEDnh soi g\u01B0\u01A1ng \xB7 m\xE1y n\xF3ng ho\u1EB7c pin y\u1EBFu t\u1EF1 v\u1EC1 ph\u1EB3ng|Modern: raised glass, buttons sink when pressed \xB7 Retro: glossy, mirror shelf \xB7 goes flat when the phone is hot or the battery is low
-Ri\xEAng cho gi\u1ECDng tr\u1EE3 l\xFD / ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 kh\xF4ng \u0111\u1ED5i \xE2m l\u01B0\u1EE3ng nh\u1EA1c \xB7 c\xF3 n\xFAt \u{1F5E3} c\u1EA1nh gi\u1EDD t\u1EDBi n\u01A1i|For the assistant / directions voice only \u2014 music volume stays the same \xB7 \u{1F5E3} button next to the arrival time
-T\u1EAFt = nh\u1EA1c gi\u1EEF nguy\xEAn, tr\u1EE3 l\xFD n\xF3i ch\u1ED3ng l\xEAn nh\u1EA1c|Off = music stays, the assistant talks over it
-T\u1EF1 h\u1ECDc \u0111\u01B0\u1EDDng Tom hay \u0111i (t\u1EEB l\u1EA7n th\u1EE9 2 tr\u1EDF \u0111i) \xB7 ch\u1EC9 l\u01B0u trong m\xE1y n\xE0y|Learns the way Tom usually drives (from the 2nd time) \xB7 kept only on this phone
-Tr\u01B0\u1EE3t \u0111\u1EC3 tho\xE1t h\u1EB3n|Slide to quit
-\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD|Assistant volume
-Tr\u1EE3 l\xFD|Assistant
-\u2B50 \u0110\u01B0\u1EDDng quen|\u2B50 Usual way
-\u0110\u01B0\u1EDDng quen|Usual way
-Ch\u01B0a c\xF3|None yet
-\u0110\xE3 xo\xE1 c\xE1c \u0111\u01B0\u1EDDng quen|Usual ways cleared
-Si\xEAu tr\u0103ng|Super moon
-Tr\u0103ng xanh|Blue moon
-R\u1EB1m Trung Thu|Mid-Autumn moon
-R\u1EB1m th\xE1ng Gi\xEAng|First full moon of the year
-Tr\u0103ng non|New moon
-Tr\u0103ng l\u01B0\u1EE1i li\u1EC1m \u0111\u1EA7u th\xE1ng|Waxing crescent
-Tr\u0103ng th\u01B0\u1EE3ng huy\u1EC1n|First quarter
-Tr\u0103ng khuy\u1EBFt s\u1EAFp tr\xF2n|Waxing gibbous
-Tr\u0103ng tr\xF2n|Full moon
-Tr\u0103ng khuy\u1EBFt sau r\u1EB1m|Waning gibbous
-Tr\u0103ng h\u1EA1 huy\u1EC1n|Last quarter
-Tr\u0103ng l\u01B0\u1EE1i li\u1EC1m cu\u1ED1i th\xE1ng|Waning crescent
-S\u1EAFp m\u01B0a|Rain soon
-M\u01B0a l\u1EDBn|Heavy rain
-Gi\xF3 m\u1EA1nh|Strong wind
-Tr\u1EDDi n\xF3ng|Hot
-UV r\u1EA5t cao|Very high UV
-Gi\xF4ng b\xE3o|Thunderstorm
-Ch\u1EA1y ch\u1EADm, gi\u1EEF kho\u1EA3ng c\xE1ch|Slow down, keep your distance
-\u0110ang c\xF3 gi\xF4ng \xB7 ch\u1EA1y ch\u1EADm l\u1EA1i|Storm now \xB7 slow down
-B\xF9ng binh, \u0111i th\u1EB3ng.|At the roundabout, go straight.
-Xo\xE1|Clear
-3D (Modern / Retro)|3D (Modern / Retro)
-3D theo ki\u1EC3u Modern / Retro \u1EDF Giao Di\u1EC7n|3D follows Modern / Retro in Appearance
-H\xF4m nay|Today
 D\u1EA1|OK
 D\u1EA1, ph\xE1t nh\u1EA1c n\xE8|OK, playing music
 D\u1EA1, \u0111\xE3 b\u1EADt D\u1ECBu M\u1EAFt|OK, calm mode on
@@ -1473,25 +1402,6 @@ Kh\xF3a b\u1ECB t\u1EEB ch\u1ED1i|Key refused
     [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ "Ch\u1EE7 Nh\u1EADt": "Sunday", "Th\u1EE9 Hai": "Monday", "Th\u1EE9 Ba": "Tuesday", "Th\u1EE9 T\u01B0": "Wednesday", "Th\u1EE9 N\u0103m": "Thursday", "Th\u1EE9 S\xE1u": "Friday", "Th\u1EE9 B\u1EA3y": "Saturday" })[w] + ", " + d + " " + ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] + " " + y],
     [/^Tháng (\d+)$/, (m, mo) => ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+mo] || m],
     [/^còn (\d+:\d\d)$/, "$1 left"],
-    [/^(.+) — bấm giữ để đổi kiểu$/, (m, a) => tr(a) + " \u2014 hold to change the style"],
-    [/^Lái (\d+):(\d\d)$/, "Driving $1:$2"],
-    [/^Đang chạy trên (.+)$/, "Now on $1"],
-    [/^Hướng (.+)$/, (m, a) => "Heading " + ({ "B\u1EAFc": "N", "B\u1EAFc \u0110\xF4ng B\u1EAFc": "NNE", "\u0110\xF4ng B\u1EAFc": "NE", "\u0110\xF4ng \u0110\xF4ng B\u1EAFc": "ENE", "\u0110\xF4ng": "E", "\u0110\xF4ng \u0110\xF4ng Nam": "ESE", "\u0110\xF4ng Nam": "SE", "Nam \u0110\xF4ng Nam": "SSE", "Nam": "S", "Nam T\xE2y Nam": "SSW", "T\xE2y Nam": "SW", "T\xE2y T\xE2y Nam": "WSW", "T\xE2y": "W", "T\xE2y T\xE2y B\u1EAFc": "WNW", "T\xE2y B\u1EAFc": "NW", "B\u1EAFc T\xE2y B\u1EAFc": "NNW" }[a] || a)],
-    [/^Hôm nay ([\d,.]+) km$/, "Today $1 km"],
-    [/^(\d+) ÂL$/, "lunar day $1"],
-    [/^Thanh (thời tiết|đồng hồ|đang chạy): (.+)$/, (m, a, b) => ({ "th\u1EDDi ti\u1EBFt": "Weather bar", "\u0111\u1ED3ng h\u1ED3": "Clock bar", "\u0111ang ch\u1EA1y": "Now-on bar" })[a] + ": " + tr(b)],
-    [/^(\d+) đường đã nhớ$/, "$1 saved"],
-    [/^Mưa (\d+)% trong (\d+) phút$/, "Rain $1% in $2 min"],
-    [/^Mưa (\d+)% lúc (\d+)h$/, "Rain $1% at $2:00"],
-    [/^Gió giật (\d+) km\/g$/, "Gusts $1 km/h"],
-    [/^Chỉ số UV (\d+)$/, "UV index $1"],
-    [/^(\d+)° · nhớ uống nước$/, "$1\xB0 \xB7 drink water"],
-    [/^Sắp hết (.+)$/, "Leaving $1"],
-    [/^(Nhanh nhất|Đường khác|Ngắn hơn|Không thu phí|⭐ Đường quen)( · ⭐ quen)? · (.+)$/, (m, a, b, c) => tr(a) + (b ? " \xB7 \u2B50 usual" : "") + " \xB7 via " + c],
-    [/^Việt Nam (.)$/, "Vietnam $1"],
-    [/^(\d+)% sáng$/, "$1% lit"],
-    [/^còn (\d+) ngày tới rằm$/, "$1 days to full moon"],
-    [/^còn (\d+) ngày tới mùng 1$/, "$1 days to new moon"],
     [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, "Lunar: day $1, month $2, year $3"],
     [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, "Lunar: months $1 \u2013 $2, year $3"],
     [/km\/g/g, "km/h"],
