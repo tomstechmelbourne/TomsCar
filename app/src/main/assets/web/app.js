@@ -329,7 +329,7 @@ window.__AppComp = function() {
     mpWave: "silk",
     mpDisc: false,
     zoomBtns: false,
-    bootFx: "random",
+    bootFx: "off",
     vnVoice: "doan",
     navVol: 80,
     mapEngine: "gl",
