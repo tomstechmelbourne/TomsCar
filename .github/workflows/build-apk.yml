@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ tG ]
   workflow_dispatch:
 
 permissions:
@@ -73,9 +73,9 @@ jobs:
           cp app/build/outputs/apk/release/*.apk out/TomsCar.apk
           cp -r app/src/main/assets/web/logos out/logos 2>/dev/null || true
           echo "$(cat sdk_used.txt) commit=${GITHUB_SHA}" > out/build_info.txt; cp build37.log out/ 2>/dev/null || true
-          cd out && git init -q && git checkout -q -b apk && git add -A
+          cd out && git init -q && git checkout -q -b apk-tG && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-tG
       - name: Save build log on failure
         if: failure()
         run: |
@@ -94,12 +94,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ['31', '35']   # 31 = Android 12 (S10 Plus), 35 = Android 15
+        api: ['35']   # 31 = Android 12 (S10 Plus), 35 = Android 15
     steps:
       - uses: actions/checkout@v4
       - name: Get APK
         run: |
-          git fetch origin apk --depth 1 && git checkout origin/apk -- TomsCar.apk
+          git fetch origin apk-tG --depth 1 && git checkout origin/apk-tG -- TomsCar.apk
           mkdir -p app/build/outputs/apk/release && mv TomsCar.apk app/build/outputs/apk/release/
       - name: Free disk space
         run: |
@@ -126,5 +126,5 @@ jobs:
         if: always()
         run: |
           mkdir -p s && cp -r shots/* s/ 2>/dev/null || true
-          cd s && git init -q && git checkout -q -b shots-${{ matrix.api }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-${{ matrix.api }}
+          cd s && git init -q && git checkout -q -b shots-tG-${{ matrix.api }} && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots" || exit 0
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" shots-tG-${{ matrix.api }}

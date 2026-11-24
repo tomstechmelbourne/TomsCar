@@ -319,7 +319,7 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
-    fx3d: "modern",
+    fx3d: "off",
     wxStyle: "glass",
     clkPill: "analog",
     roadPill: "text",
