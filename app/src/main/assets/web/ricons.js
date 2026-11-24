@@ -83,6 +83,11 @@
 <g filter="url(#EMB)">${g}</g><path d="M-2-2H58V21Q28 31-2 21Z" fill="url(#GLS)"/></g>
 <rect x=".7" y=".7" width="54.6" height="54.6" rx="12.4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/><rect x="-.4" y="-.4" width="56.8" height="56.8" rx="13.4" fill="none" stroke="rgba(0,0,0,.6)" stroke-width=".9"/></svg>`;
   }
-  window.TCRIcon = (key) => cache[key] || (cache[key] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(key)));
+  const lite = () => !!(document.body && document.body.classList.contains("fx-lite")) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak());
+  const plain = (t) => t.replace(/<rect width="56" height="56" filter="url\(#NZ[a-z]+\)" opacity="\.18"\/>/, "").replace('<g filter="url(#EMB)">', "<g>");
+  window.TCRIcon = (key) => {
+    const L = lite(), k = (L ? "L:" : "") + key;
+    return cache[k] || (cache[k] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(L ? plain(svg(key)) : svg(key)));
+  };
   window.TCRIcon.keys = Object.keys(C);
 })();
