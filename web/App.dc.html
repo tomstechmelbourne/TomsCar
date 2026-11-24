@@ -1999,6 +1999,9 @@ class Component extends DCLogic {
   renderVals() {
     const self = this, S = this.state, C = S.set;
     const LV = S.live || {};
+    // 0.9.19: weak / software-drawn phone, phone hot, or battery under 15% → the 3D look goes flat (as the setting says)
+    const fxLite = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
+    const fxRetro = C.fx3d === 'retro' && !fxLite;
     // 0.9.18: press-and-hold helper — hold ~0.55 s runs `hold`, and the click that follows a hold is swallowed
     const holdDown = (key, hold, ms) => (e) => { clearTimeout(self.__hbT); self.__hbEat = null; self.__hb = { key, x: e.clientX, y: e.clientY, done: false };
       self.__hbT = setTimeout(() => { const h = self.__hb; if (h && h.key === key) { h.done = true; self.__hbEat = key; self.__hbEatAt = Date.now(); try { if (navigator.vibrate) navigator.vibrate(25); } catch (er) {} hold(); } }, ms || 550); };
@@ -3327,7 +3330,7 @@ class Component extends DCLogic {
     const qcKeys = (Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF).filter((k) => QC[k]);
     const qcGo = (k) => () => { if (S.qc === k) { self.setState({ qc: null }); return; } self.setState({ qc: k }); if (!APP || !window.tcFindPlaces) { self.toast('Bản mẫu: cần app thật có GPS'); return; } window.tcFindPlaces(k, false, { along: navAct && NV ? NV.ahead(40) : null }); };
     qcKeys.forEach((k) => chips.push({ k, t: QC[k][1], l: QC[k][0] + ' ' + QC[k][1], go: qcGo(k), on: S.qc === k }));
-    { const R3 = (C.fx3d === 'retro') && window.TCRIcon; chips.forEach((c) => { c.rOn = !!R3; c.nOn = !R3; c.img = R3 ? TCRIcon(c.k === 'park' ? 'parking' : c.k) : ''; }); }   // 0.9.19 (#206)
+    { const R3 = fxRetro && window.TCRIcon; chips.forEach((c) => { c.rOn = !!R3; c.nOn = !R3; c.img = R3 ? TCRIcon(c.k === 'park' ? 'parking' : c.k) : ''; }); }   // 0.9.19 (#206)
     // 0.9.18 (#177): picking a chip from the open ▾ panel closes it; the panel also closes by itself after 8 s
     const chipClose = () => { clearTimeout(self.__chipT); if (self.state.chipAll) self.setState({ chipAll: false }); };
     chips.forEach((c) => { const g = c.go; c.go = () => { chipClose(); g(); }; });
@@ -3367,7 +3370,7 @@ class Component extends DCLogic {
         .concat(resFor('go', (p) => { self.setState({ goOpen: false, goAdd: false }); planWp(goAdd ? wpList.concat([toWp(p)]) : [toWp(p)], false); }).filter((r) => !SH.some((x) => x.name === r.name && (S.nq || '').trim() && fold(x.name).indexOf(fold(S.nq.trim())) >= 0))), resOn: (S.nField === 'go' && (S.nq || '').trim() && SH.some((x) => fold(x.name + ' ' + x.sub).indexOf(fold(S.nq.trim())) >= 0)) || S.nField === 'go' && !!(S.nRes && S.nRes.length) && S.scr === 'home',
       micGo: () => { self.setState({ va: true, vaHeard: '', vaHint: 'Nói tên chỗ hoặc địa chỉ… ví dụ “đi tới Bunnings Sunshine”' }); tcn('voice', 'start'); },
       qcOn: shell && !!S.qc && (S.scr === 'home' || navAct), qcRows, qcEmpty: !!S.qc && !qcRows.length, qcMsg: S.placesBusy ? (S.placesMsg || 'Đang tìm…') : (qcRows.length ? (navAct ? 'Dọc đường đi · chạm để thêm điểm dừng' : (S.placesMsg || '')) : (S.placesMsg || 'Không thấy chỗ nào')), qcTitle: S.qc && QC[S.qc] ? QC[S.qc][0] + ' ' + QC[S.qc][1] : '', qcClose: () => self.setState({ qc: null }),
-      navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + ' dọc đường', go: qcGo(k), on: S.qc === k, rOn: C.fx3d === 'retro' && !!window.TCRIcon, nOn: !(C.fx3d === 'retro' && window.TCRIcon), img: C.fx3d === 'retro' && window.TCRIcon ? TCRIcon(k) : '' })), navChipsOn: shell && navAct && mapShow,
+      navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + ' dọc đường', go: qcGo(k), on: S.qc === k, rOn: fxRetro && !!window.TCRIcon, nOn: !(fxRetro && window.TCRIcon), img: fxRetro && window.TCRIcon ? TCRIcon(k) : '' })), navChipsOn: shell && navAct && mapShow,
       chips, chipRow: !S.chipAll, chipAll: !!S.chipAll, chipMore, chipLess: chipClose, chipAllR: 82, chipAllW: 408, chipRowW: self.__chipRowW || 426, chipsOn: shell && S.scr === 'home' && !navAct && !navV && !arrived && mapShow && !dropOpen && !S.goMenu && !(S.nField === 'go' && S.nRes && S.nRes.length),
       bannerOn: shell && navAct && mapShow && bnSize === 'big', ...(() => { const L = navV && navV.lane, on = !!(L && shell && navAct && mapShow && !nar);
         // arrow shapes for each lane (white on green, like the overhead signs); lanes to use bright, the rest faded
@@ -3743,8 +3746,8 @@ class Component extends DCLogic {
       ['dragstart', 'contextmenu', 'selectstart'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target && e.target.closest && e.target.closest('[data-tcbar],[data-tcdisc]')) e.preventDefault(); }, true));
     }
     // 0.9.19 (#203/#206): 3D look on the whole screen (body classes); flat again when the phone is hot or the battery is low
-    { const fxK = ['modern', 'retro'].indexOf(C.fx3d) >= 0 ? C.fx3d : (C.fx3d === 'off' ? 'off' : 'modern'); const lite = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
-      const cls = (fxK === 'off' ? '' : 'fx-' + fxK) + (lite ? ' fx-lite' : ''); if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; ['fx-modern', 'fx-retro', 'fx-lite'].forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
+    { const fxK = ['modern', 'retro'].indexOf(C.fx3d) >= 0 ? C.fx3d : (C.fx3d === 'off' ? 'off' : 'modern'); const lite = fxLite;
+      const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK) + (lite ? ' fx-lite' : ''); if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; ['fx-modern', 'fx-retro', 'fx-lite'].forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
     const RV = self.__rv = {
       crashOn: !!S.crash, crashClose: () => self.setState({ crash: '' }), crashSend: () => { const v = window.TC_VERSION || '0.9.x-beta'; tcn('mail', JSON.stringify({ subject: "Góp Ý Tom's Car " + v, body: 'App vừa bị tắt bất ngờ.\n\n' + S.crash })); self.setState({ crash: '' }); },
       cal, fc, dev, nm, qr, spp,
@@ -3752,7 +3755,7 @@ class Component extends DCLogic {
       unreadN: APP ? ((S.msgs || []).reduce((a, m) => a + (m[5] || 0), 0) + (LV.missed || 0)) : 3,
       wsTitle: S.wsEdit != null ? 'Sửa Workspace' : 'Tạo Workspace', wsAny: S.wsList.length > 0, wsEmpty: !S.wsList.length, wsCards, wsName: S.wsName, setWsName: (e) => self.setState({ wsName: e.target.value }), saveWs,
       exitHard: () => { self.setState({ exitOpen: false }); tcn('exit', 'hard'); },
-      exitRetro: C.fx3d === 'retro', exitFlat: C.fx3d !== 'retro', exitStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      exitRetro: fxRetro, exitFlat: !fxRetro, exitStop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
       // 0.9.19 (#206): Retro — slide the red knob all the way right to quit for good
       exitDrag: (e) => { const kn = e.currentTarget, tr = kn.parentNode; if (!tr) return; if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); const k0 = window.__stageScale || 1;
         const max = (tr.clientWidth - kn.clientWidth - 8), x0 = e.clientX; let dx = 0; kn.style.transition = 'none'; const lb = tr.querySelector('.rxlbl');

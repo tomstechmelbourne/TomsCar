@@ -968,6 +968,8 @@ window.__AppComp = function() {
     renderVals() {
       const self = this, S = this.state, C = S.set;
       const LV = S.live || {};
+      const fxLite = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
+      const fxRetro = C.fx3d === "retro" && !fxLite;
       const holdDown = (key, hold, ms) => (e) => {
         clearTimeout(self.__hbT);
         self.__hbEat = null;
@@ -3805,7 +3807,7 @@ window.__AppComp = function() {
       };
       qcKeys.forEach((k) => chips.push({ k, t: QC[k][1], l: QC[k][0] + " " + QC[k][1], go: qcGo(k), on: S.qc === k }));
       {
-        const R3 = C.fx3d === "retro" && window.TCRIcon;
+        const R3 = fxRetro && window.TCRIcon;
         chips.forEach((c) => {
           c.rOn = !!R3;
           c.nOn = !R3;
@@ -3953,7 +3955,7 @@ window.__AppComp = function() {
         qcMsg: S.placesBusy ? S.placesMsg || "\u0110ang t\xECm\u2026" : qcRows.length ? navAct ? "D\u1ECDc \u0111\u01B0\u1EDDng \u0111i \xB7 ch\u1EA1m \u0111\u1EC3 th\xEAm \u0111i\u1EC3m d\u1EEBng" : S.placesMsg || "" : S.placesMsg || "Kh\xF4ng th\u1EA5y ch\u1ED7 n\xE0o",
         qcTitle: S.qc && QC[S.qc] ? QC[S.qc][0] + " " + QC[S.qc][1] : "",
         qcClose: () => self.setState({ qc: null }),
-        navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + " d\u1ECDc \u0111\u01B0\u1EDDng", go: qcGo(k), on: S.qc === k, rOn: C.fx3d === "retro" && !!window.TCRIcon, nOn: !(C.fx3d === "retro" && window.TCRIcon), img: C.fx3d === "retro" && window.TCRIcon ? TCRIcon(k) : "" })),
+        navChips: qcKeys.slice(0, 6).map((k) => ({ l: QC[k][0], a: QC[k][1] + " d\u1ECDc \u0111\u01B0\u1EDDng", go: qcGo(k), on: S.qc === k, rOn: fxRetro && !!window.TCRIcon, nOn: !(fxRetro && window.TCRIcon), img: fxRetro && window.TCRIcon ? TCRIcon(k) : "" })),
         navChipsOn: shell && navAct && mapShow,
         chips,
         chipRow: !S.chipAll,
@@ -5176,8 +5178,8 @@ window.__AppComp = function() {
       }
       {
         const fxK = ["modern", "retro"].indexOf(C.fx3d) >= 0 ? C.fx3d : C.fx3d === "off" ? "off" : "modern";
-        const lite2 = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
-        const cls = (fxK === "off" ? "" : "fx-" + fxK) + (lite2 ? " fx-lite" : "");
+        const lite2 = fxLite;
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK) + (lite2 ? " fx-lite" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
@@ -5268,8 +5270,8 @@ window.__AppComp = function() {
           self.setState({ exitOpen: false });
           tcn("exit", "hard");
         },
-        exitRetro: C.fx3d === "retro",
-        exitFlat: C.fx3d !== "retro",
+        exitRetro: fxRetro,
+        exitFlat: !fxRetro,
         exitStop: (e) => {
           if (e && e.stopPropagation) e.stopPropagation();
         },
