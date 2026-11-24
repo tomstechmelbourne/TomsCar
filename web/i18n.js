@@ -4,6 +4,77 @@
    Exact phrases first, then "prefix + rest", then " · " pieces, then number patterns. */
 (function () {
   const RAW = `
+tới nơi|arrival
+bấm giữ để đổi kiểu|hold to change the style
+Biển đường Úc|Australian road sign
+Chạm để bỏ qua · khoảng 1,5 giây|Tap to skip · about 1.5 seconds
+Cảnh báo|Alerts
+Gọn|Compact
+Hai múi giờ|Two time zones
+Hoặc bấm giữ thanh thời tiết để đổi|Or hold the weather bar to switch
+Hoặc bấm giữ thanh để đổi|Or hold the bar to switch
+Hoặc bấm giữ đồng hồ để đổi|Or hold the clock to switch
+Hạ nhạc khi trợ lý nói|Lower music while the assistant speaks
+Kiểu chữ đồng hồ|Clock font
+Kiểu thanh "Đang chạy trên"|"Now on" bar style
+Kiểu thanh đồng hồ|Clock bar style
+Kiểu thanh thời tiết|Weather bar style
+Kéo qua phải để thoát hẳn|Slide right to quit
+Kéo để dời|Drag to move
+Kéo để dời thanh nhạc|Drag to move the music bar
+Kéo để dời đĩa nhạc|Drag to move the music disc
+Kính ghép lại|Glass assembles
+Logo xoay|Spinning logo
+Bầu trời mở ra|Sky opens
+Ngẫu nhiên|Random
+Lịch tờ|Tear-off calendar
+Kim|Hands
+Số lớn|Big digits
+Táp lô|Dashboard
+Chữ|Text
+La bàn|Compass
+Thông tin xe|Car info
+Kính mờ|Frosted glass
+Bầu trời sống|Live sky
+Mấy giờ tới|Next hours
+Đồng hồ xe|Car gauge
+Hiệu ứng 3D|3D effect
+Modern: kính nổi, nút lún khi bấm · Retro: bóng gương, kệ kính soi gương · máy nóng hoặc pin yếu tự về phẳng|Modern: raised glass, buttons sink when pressed · Retro: glossy, mirror shelf · goes flat when the phone is hot or the battery is low
+Riêng cho giọng trợ lý / chỉ đường — không đổi âm lượng nhạc · có nút 🗣 cạnh giờ tới nơi|For the assistant / directions voice only — music volume stays the same · 🗣 button next to the arrival time
+Tắt = nhạc giữ nguyên, trợ lý nói chồng lên nhạc|Off = music stays, the assistant talks over it
+Tự học đường Tom hay đi (từ lần thứ 2 trở đi) · chỉ lưu trong máy này|Learns the way Tom usually drives (from the 2nd time) · kept only on this phone
+Trượt để thoát hẳn|Slide to quit
+Âm lượng trợ lý|Assistant volume
+Trợ lý|Assistant
+⭐ Đường quen|⭐ Usual way
+Đường quen|Usual way
+Chưa có|None yet
+Đã xoá các đường quen|Usual ways cleared
+Siêu trăng|Super moon
+Trăng xanh|Blue moon
+Rằm Trung Thu|Mid-Autumn moon
+Rằm tháng Giêng|First full moon of the year
+Trăng non|New moon
+Trăng lưỡi liềm đầu tháng|Waxing crescent
+Trăng thượng huyền|First quarter
+Trăng khuyết sắp tròn|Waxing gibbous
+Trăng tròn|Full moon
+Trăng khuyết sau rằm|Waning gibbous
+Trăng hạ huyền|Last quarter
+Trăng lưỡi liềm cuối tháng|Waning crescent
+Sắp mưa|Rain soon
+Mưa lớn|Heavy rain
+Gió mạnh|Strong wind
+Trời nóng|Hot
+UV rất cao|Very high UV
+Giông bão|Thunderstorm
+Chạy chậm, giữ khoảng cách|Slow down, keep your distance
+Đang có giông · chạy chậm lại|Storm now · slow down
+Bùng binh, đi thẳng.|At the roundabout, go straight.
+Xoá|Clear
+3D (Modern / Retro)|3D (Modern / Retro)
+3D theo kiểu Modern / Retro ở Giao Diện|3D follows Modern / Retro in Appearance
+Hôm nay|Today
 Dạ|OK
 Dạ, phát nhạc nè|OK, playing music
 Dạ, đã bật Dịu Mắt|OK, calm mode on
@@ -1293,6 +1364,11 @@ Khóa bị từ chối|Key refused
     [/^(Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy), (\d+) tháng (\d+), (\d+)$/, (m, w, d, mo, y) => ({ 'Chủ Nhật': 'Sunday', 'Thứ Hai': 'Monday', 'Thứ Ba': 'Tuesday', 'Thứ Tư': 'Wednesday', 'Thứ Năm': 'Thursday', 'Thứ Sáu': 'Friday', 'Thứ Bảy': 'Saturday' })[w] + ', ' + d + ' ' + ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] + ' ' + y],
     [/^Tháng (\d+)$/, (m, mo) => ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo] || m],
     [/^còn (\d+:\d\d)$/, '$1 left'],
+    [/^(.+) — bấm giữ để đổi kiểu$/, (m, a) => tr(a) + ' — hold to change the style'], [/^Lái (\d+):(\d\d)$/, 'Driving $1:$2'], [/^Đang chạy trên (.+)$/, 'Now on $1'], [/^Hướng (.+)$/, (m, a) => 'Heading ' + ({ 'Bắc': 'N', 'Bắc Đông Bắc': 'NNE', 'Đông Bắc': 'NE', 'Đông Đông Bắc': 'ENE', 'Đông': 'E', 'Đông Đông Nam': 'ESE', 'Đông Nam': 'SE', 'Nam Đông Nam': 'SSE', 'Nam': 'S', 'Nam Tây Nam': 'SSW', 'Tây Nam': 'SW', 'Tây Tây Nam': 'WSW', 'Tây': 'W', 'Tây Tây Bắc': 'WNW', 'Tây Bắc': 'NW', 'Bắc Tây Bắc': 'NNW' }[a] || a)],
+    [/^Hôm nay ([\d,.]+) km$/, 'Today $1 km'], [/^(\d+) ÂL$/, 'lunar day $1'], [/^Thanh (thời tiết|đồng hồ|đang chạy): (.+)$/, (m, a, b) => ({ 'thời tiết': 'Weather bar', 'đồng hồ': 'Clock bar', 'đang chạy': 'Now-on bar' }[a]) + ': ' + tr(b)],
+    [/^(\d+) đường đã nhớ$/, '$1 saved'], [/^Mưa (\d+)% trong (\d+) phút$/, 'Rain $1% in $2 min'], [/^Mưa (\d+)% lúc (\d+)h$/, 'Rain $1% at $2:00'], [/^Gió giật (\d+) km\/g$/, 'Gusts $1 km/h'], [/^Chỉ số UV (\d+)$/, 'UV index $1'], [/^(\d+)° · nhớ uống nước$/, '$1° · drink water'],
+    [/^Sắp hết (.+)$/, 'Leaving $1'], [/^(Nhanh nhất|Đường khác|Ngắn hơn|Không thu phí|⭐ Đường quen)( · ⭐ quen)? · (.+)$/, (m, a, b, c) => tr(a) + (b ? ' · ⭐ usual' : '') + ' · via ' + c],
+    [/^Việt Nam (.)$/, 'Vietnam $1'], [/^(\d+)% sáng$/, '$1% lit'], [/^còn (\d+) ngày tới rằm$/, '$1 days to full moon'], [/^còn (\d+) ngày tới mùng 1$/, '$1 days to new moon'],
     [/^Âm lịch: (\d+) tháng (\d+) năm (.+)$/, 'Lunar: day $1, month $2, year $3'], [/^Âm lịch: tháng (\d+) – (\d+) năm (.+)$/, 'Lunar: months $1 – $2, year $3'],
     [/km\/g/g, 'km/h'], [/^Chúa Nhật$/, 'Sunday'], [/^Thứ Hai$/, 'Monday'], [/^Thứ Ba$/, 'Tuesday'], [/^Thứ Tư$/, 'Wednesday'], [/^Thứ Năm$/, 'Thursday'], [/^Thứ Sáu$/, 'Friday'], [/^Thứ Bảy$/, 'Saturday'],
     [/\bCN\b/g, 'Sun'], [/\bT2\b/g, 'Mon'], [/\bT3\b/g, 'Tue'], [/\bT4\b/g, 'Wed'], [/\bT5\b/g, 'Thu'], [/\bT6\b/g, 'Fri'], [/\bT7\b/g, 'Sat'], [/\bTh (\d)\b/g, (m, d) => ['', '', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][+d]],

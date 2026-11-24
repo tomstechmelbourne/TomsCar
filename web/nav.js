@@ -186,7 +186,7 @@
     wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%)';
     box.appendChild(wrap);
     map = window.L.map(wrap, { zoomControl: false, attributionControl: true, preferCanvas: true, zoomSnap: 0.5, inertia: true }).setView([-37.75, 144.73], 13);
-    map.attributionControl.setPrefix('');
+    map.attributionControl.setPrefix(''); try { if (map.attributionControl.setPosition) map.attributionControl.setPosition('bottomleft'); } catch (e) {}
     const off = () => { follow = false; userAt = Date.now(); redraw(); };
     map.on('dragstart', off);
     wrap.addEventListener('wheel', off, { passive: true });
@@ -221,9 +221,9 @@
     const c = lastVan || [-37.75, 144.73]; follow = false; userAt = Date.now();
     try { g.jumpTo({ center: [c[1], c[0] + 0.006], zoom: 13.4 }); g.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); } catch (e) {}
     setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
-  NAV.locate = () => { follow = true; userAt = 0; if (map && lastVan) map.setView(lastVan, NAV.st.active ? map.getZoom() : 15, { animate: true }); redraw(); };
+  NAV.locate = (z) => { follow = true; userAt = 0; Rot.free = false; if (map && lastVan) { const cz = map.getZoom(); map.setView(lastVan, z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (NAV.st.active ? cz : 15), { animate: true }); } redraw(); };   // 0.9.19 (#185): z = sensible zoom when coming back from a zoomed-out view
   NAV.following = () => follow;
-  NAV.fitAll = () => { if (!map) return; const ls = [routeL, trailL].concat(altL).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, 130], maxZoom: 15 }); } };
+  NAV.fitAll = () => { if (!map) return; const prv = !!(routeL && NAV.st.route && !NAV.st.active);   /* 0.9.19 (#189): previewing → fit the chosen route (and the car) only */ const ls = (prv ? [routeL] : [routeL, trailL].concat(altL)).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); if (!prv) marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 }); } };
   NAV.flyTo = (ll, z) => { if (!map) return; follow = false; userAt = Date.now(); map.setView(ll, z || 15, { animate: true }); };
   const pin = (ll, html, z) => Lf.marker(ll, { icon: Lf.divIcon({ className: '', html, iconSize: [0, 0] }), keyboard: false, zIndexOffset: z || 0 });
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -241,7 +241,7 @@
     document.body.classList.toggle('map-on', !!o.show);
     if (!o.show) { NAV.__shown = false; return; }
     if (!ensure()) return;
-    NAV.padL = o.padL || 40; NAV.padR = o.padR || 80;
+    NAV.padL = o.padL || 40; NAV.padR = o.padR || 80; NAV.padB = o.padB || 130;
     let key = o.style === 'auto' || !TILES[o.style] ? (o.night ? 'dark' : 'light') : o.style;
     // #102: satellite photos are heavy — whole-trip view (zoomed out) and fast driving use the light map instead
     if (key === 'sat' && (map.getZoom() < 10 || (o.satFast !== false && (o.spd || 0) > 80))) key = o.night ? 'dark' : 'light';
@@ -475,8 +475,22 @@
     const pl = { name, sub: area, lat: c[1], lon: c[0], kind: p.osm_value || '', icon: ICON[p.osm_value] || (p.housenumber ? '🏠' : '📍'), house: !!p.housenumber };
     pl.st = { Victoria: 'VIC', 'South Australia': 'SA', 'New South Wales': 'NSW', Queensland: 'QLD', 'Australian Capital Territory': 'ACT', 'Western Australia': 'WA', Tasmania: 'TAS', 'Northern Territory': 'NT' }[p.state] || '';
     pl.logo = logoOf(p.name || ''); if (near) pl.km = dist(near, [pl.lat, pl.lon]) / 1000;
+    churchFix(pl);
     return pl;
   };
+  // 0.9.19 (#188): churches get the cross by their name too (many are tagged only as a building)
+  const CHURCH_RX = /\b(church|cathedral|parish|chapel|basilica|catholic|anglican|uniting church|presbyterian|lutheran|orthodox|nhà thờ|giáo xứ|giáo họ|thánh đường)\b/i;
+  const churchFix = (pl) => { if (pl && CHURCH_RX.test(pl.name || '') && !/(school|college|hall|op shop|car park|parking)\b/i.test(pl.name || '')) { pl.kind = 'church'; pl.icon = '✝'; } else if (pl && pl.kind === 'place_of_worship' && /(st |saint|our lady|holy|sacred|mary|christ)/i.test(pl.name || '')) { pl.kind = 'church'; pl.icon = '✝'; } return pl; };
+  NAV.churchFix = churchFix;
+  // 0.9.19 (#187): equally good name matches → the nearer one first; a clearly better name match still wins
+  const fold = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const matchScore = (q, name) => { const Q = fold(q), N = fold(name); if (!Q || !N) return 0; if (N === Q) return 4; if (N.indexOf(Q) === 0) return 3;
+    const qw = Q.split(' '), nw = N.split(' '); const all = qw.every((w) => nw.some((x) => x.indexOf(w) === 0)); if (all) return N.indexOf(Q) >= 0 ? 2.5 : 2; return qw.some((w) => nw.some((x) => x.indexOf(w) === 0)) ? 1 : 0; };
+  const rankRes = (q, arr) => { const mine = arr.filter((p) => p.mine), rest = arr.filter((p) => !p.mine);
+    rest.forEach((p, i) => { const m = matchScore(q, p.name); p._s = m >= 3 ? 3 : m >= 2 ? 2 : m; p._i = i; });
+    rest.sort((a, b) => (b._s - a._s) || ((a.km != null && b.km != null) ? a.km - b.km : a._i - b._i));
+    return mine.concat(rest); };
+  NAV.rankRes = rankRes;
   let sT = 0, sSeq = 0;
   // 0.9.11 (#98): every lookup gives up after a few seconds instead of spinning forever
   const tfetch = (u, ms) => { const ac = window.AbortController ? new AbortController() : null; const t = setTimeout(() => ac && ac.abort(), ms || 7000); return fetch(u, ac ? { signal: ac.signal } : {}).finally(() => clearTimeout(t)); };
@@ -486,9 +500,9 @@
     const local = NAV.knownPlaces().filter((p) => p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 3).map((p) => Object.assign({ mine: true }, p));
     sT = setTimeout(() => {
       const my = ++sSeq;
-      const u = 'https://photon.komoot.io/api/?limit=7&lang=en&bbox=112.9,-43.8,153.7,-10.6&q=' + encodeURIComponent(q) + (near ? '&lat=' + near[0].toFixed(4) + '&lon=' + near[1].toFixed(4) : '');
-      tfetch(u, 7000).then((r) => r.json()).then((j) => { if (my === sSeq) cb(local.concat((j.features || []).map((f) => toPlace(f, near))).slice(0, 8)); })
-        .catch(() => tfetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=au&accept-language=en&q=' + encodeURIComponent(q)).then((r) => r.json()).then((a) => { if (my === sSeq) cb(local.concat((a || []).map((x) => ({ name: x.display_name.split(',')[0], sub: x.display_name.split(',').slice(1, 3).join(','), lat: +x.lat, lon: +x.lon, icon: '📍', logo: logoOf(x.display_name.split(',')[0]), km: near ? dist(near, [+x.lat, +x.lon]) / 1000 : null })))); }).catch(() => { if (my === sSeq) cb(local, true); }));
+      const u = 'https://photon.komoot.io/api/?limit=12&lang=en&bbox=112.9,-43.8,153.7,-10.6&q=' + encodeURIComponent(q) + (near ? '&lat=' + near[0].toFixed(4) + '&lon=' + near[1].toFixed(4) : '');
+      tfetch(u, 7000).then((r) => r.json()).then((j) => { if (my === sSeq) cb(rankRes(q, local.concat((j.features || []).map((f) => toPlace(f, near)))).slice(0, 8)); })
+        .catch(() => tfetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=au&accept-language=en&q=' + encodeURIComponent(q)).then((r) => r.json()).then((a) => { if (my === sSeq) cb(rankRes(q, local.concat((a || []).map((x) => churchFix({ name: x.display_name.split(',')[0], sub: x.display_name.split(',').slice(1, 3).join(','), lat: +x.lat, lon: +x.lon, icon: '📍', logo: logoOf(x.display_name.split(',')[0]), km: near ? dist(near, [+x.lat, +x.lon]) / 1000 : null }))))); }).catch(() => { if (my === sSeq) cb(local, true); }));
     }, 380);
   };
   NAV.reverse = (p) => fetch('https://photon.komoot.io/reverse?lang=en&lat=' + p[0] + '&lon=' + p[1]).then((r) => r.json()).then((j) => { const f = j.features && j.features[0]; if (!f) return ''; const pl = toPlace(f); return pl.name; }).catch(() => '');
@@ -598,11 +612,59 @@
     hereCount();
     return tfetch(u, 8000).then((r) => { if (!r.ok) throw new Error('here ' + r.status); return r.json(); }).then(hereToOsrm);
   };
+  // ---- 0.9.19 (#193/#195): several routes, drawn on the same roads as the map, plus the way Tom usually goes ----
+  const segD = (p, a, b) => { const k = Math.cos(p[0] * RAD), ax = (a[1] - p[1]) * k, ay = a[0] - p[0], bx = (b[1] - p[1]) * k, by = b[0] - p[0], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    let t = L ? -(ax * dx + ay * dy) / L : 0; t = Math.max(0, Math.min(1, t)); const x = ax + dx * t, y = ay + dy * t; return Math.sqrt(x * x + y * y) * 111195; };
+  const nearLine = (p, pts, lim) => { for (let i = 0; i < pts.length - 1; i++) { if (Math.abs(pts[i][0] - p[0]) > 0.02 && Math.abs(pts[i + 1][0] - p[0]) > 0.02) continue; if (segD(p, pts[i], pts[i + 1]) < lim) return true; } return pts.length === 1 && dist(p, pts[0]) < lim; };
+  const sampleBy = (pts, n) => { if (pts.length <= n) return pts.slice(); const o = []; for (let i = 0; i < n; i++) o.push(pts[Math.round(i * (pts.length - 1) / (n - 1))]); return o; };
+  const simR = (a, b, lim) => { const sa = sampleBy(a.pts || a, 50); let k = 0; sa.forEach((p) => { if (nearLine(p, b.pts || b, lim || 35)) k++; }); return k / Math.max(1, sa.length); };
+  NAV.simR = simR;
+  const SHORT = [[/\bDrive\b/, 'Dr'], [/\bRoad\b/, 'Rd'], [/\bStreet\b/, 'St'], [/\bBoulevard\b/, 'Blvd'], [/\bAvenue\b/, 'Ave'], [/\bHighway\b/, 'Hwy'], [/\bFreeway\b/, 'Fwy'], [/\bParade\b/, 'Pde'], [/\bCircuit\b/, 'Cct'], [/\bCourt\b/, 'Ct'], [/\bCrescent\b/, 'Cres'], [/\bPlace\b/, 'Pl']];
+  const mainRoad = (r) => { const m = {}; (r.steps || []).forEach((st, i) => { const nx = r.steps[i + 1]; const len = nx ? nx.at - st.at : (r.dist - st.at); const n = (st.name || '').split(/[;,(]/)[0].trim(); if (n) m[n] = (m[n] || 0) + len; });
+    let best = '', bv = 0; Object.keys(m).forEach((k) => { if (m[k] > bv) { bv = m[k]; best = k; } }); SHORT.forEach(([a, b]) => { best = best.replace(a, b); }); return best.length > 20 ? best.slice(0, 19) + '…' : best; };
+  NAV.mainRoad = mainRoad;
+  const delay = (ms) => new Promise((ok) => setTimeout(() => ok(null), ms));
+  // HERE knows the traffic; the free OSM router draws on the very roads the map shows (a divided road's correct side).
+  // When both find the same way, keep the OSM line and HERE's time; anything only one of them found is kept too.
+  const mergeRs = (H, O) => { const out = []; O.forEach((o) => { o._u = false; });
+    H.forEach((h) => { const o = O.find((x) => !x._u && simR(h, x) > 0.88 && simR(x, h) > 0.88); if (o) { o._u = true; out.push(Object.assign(o, { dur: h.dur, tolls: h.tolls && h.tolls.length ? h.tolls : o.tolls, src: 'here+osm', traffic: true })); } else out.push(h); });
+    O.forEach((o) => { if (!o._u && !out.some((r) => simR(o, r) > 0.85)) out.push(o); });
+    return out; };
   NAV.route = (wps, avoid, startBrg) => {
-    if (hereOk()) return hereRoute(wps, avoid, startBrg).then((j) => j.routes.map((r) => Object.assign(build(r, wps, false), { src: 'here' })))
-      .catch((e) => { NAV.logEvt && NAV.logEvt('here-fail', String(e && e.message)); return osrmRoute(wps, avoid, startBrg); });
-    return osrmRoute(wps, avoid, startBrg);
+    const O = osrmRoute(wps, avoid, startBrg).catch(() => []);
+    if (!hereOk()) return O.then((rs) => { if (!rs.length) throw new Error('route'); return rs; });
+    return hereRoute(wps, avoid, startBrg).then((j) => j.routes.map((r) => Object.assign(build(r, wps, false), { src: 'here' })))
+      .catch((e) => { NAV.logEvt && NAV.logEvt('here-fail', String(e && e.message)); return []; })
+      .then((H) => Promise.race([O, delay(H.length ? 3000 : 20000)]).then((o) => { const rs = H.length ? mergeRs(H, o || []) : (o || []); if (!rs.length) throw new Error('route'); rs.sort((a, b) => a.dur - b.dur); return rs; }));
   };
+  // one OSM route through hidden "via" points (no extra stop is announced)
+  const osrmVia = (pts) => { const coords = pts.map((w) => (+w[1]).toFixed(6) + ',' + (+w[0]).toFixed(6)).join(';');
+    const u = OSRM + coords + '?overview=full&geometries=geojson&steps=true&alternatives=false&continue_straight=true&waypoints=0;' + (pts.length - 1);
+    return tfetch(u, 8000).then((r) => r.json()).then((j) => { if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error('via'); return Object.assign(build(j.routes[0], [{ lat: pts[0][0], lon: pts[0][1] }, { lat: pts[pts.length - 1][0], lon: pts[pts.length - 1][1] }], false), { src: 'osrm' }); }); };
+  // more choices for a preview: detours left and right of the fastest way, and the way Tom usually drives there
+  const moreRoutes = (wps, rs) => { if (wps.length !== 2 || !rs.length) return Promise.resolve(rs);
+    const R0 = rs[0], a = [+wps[0].lat, +wps[0].lon], b = [+wps[1].lat, +wps[1].lon], jobs = [];
+    const hab = habFind(a, b);
+    if (hab) jobs.push(osrmVia([a].concat(sampleBy(hab.pts, 5).slice(1, 4), [b])).then((r) => { r._hab = true; return r; }).catch(() => null));
+    if (rs.length < 3 && R0.dist > 1500) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
+      [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null))); }
+    if (!jobs.length) return Promise.resolve(rs);
+    return Promise.race([Promise.all(jobs), delay(9000).then(() => [])]).then((xs) => { const out = rs.slice();
+      (xs || []).filter(Boolean).forEach((r) => { if (r._hab) { const same = out.find((x) => simR(r, x) > 0.85 && simR(x, r) > 0.85); if (same) { same.hab = true; return; } if (r.dur > R0.dur * 1.8) return; r.hab = true; out.splice(1, 0, r); return; }
+        if (r.dur > R0.dur * 1.45 || out.some((x) => simR(r, x) > 0.8)) return; if (out.length < 4) out.push(r); });
+      return out; }); };
+  // ---- the way Tom usually drives (kept only on this phone) ----
+  let HT = null;
+  const habTrace = (p, spd) => { const S = NAV.st; if (!S.active || !S.dest || spd < 5) return; HT = HT && HT.dest === S.dest ? HT : { dest: S.dest, start: p, pts: [p] }; const l = HT.pts[HT.pts.length - 1]; if (dist(l, p) >= 70) HT.pts.push(p); if (HT.pts.length > 600) HT.pts = sampleBy(HT.pts, 300); };
+  const habLoad = () => { try { return JSON.parse(localStorage.getItem('tc-habit') || '[]'); } catch (e) { return []; } };
+  const habSaveTrip = () => { try { if (!HT || HT.pts.length < 6) return; const d = HT.dest, D = [+d.lat, +d.lon], pts = sampleBy(HT.pts, 40).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]);
+      if (dist(pts[pts.length - 1], D) > 600) return; const A = habLoad(); const e = A.find((x) => dist(x.d, D) < 300 && dist(x.s, pts[0]) < 1500 && simR(pts, x.pts, 60) > 0.8 && simR(x.pts, pts, 60) > 0.8);
+      if (e) { e.n = (e.n || 1) + 1; e.t = Date.now(); e.pts = pts; } else A.push({ d: D, s: pts[0], pts, n: 1, t: Date.now() });
+      A.sort((x, y) => y.t - x.t); localStorage.setItem('tc-habit', JSON.stringify(A.slice(0, 40))); } catch (e) {} HT = null; };
+  const habFind = (a, b) => { const A = habLoad().filter((x) => dist(x.d, b) < 300 && dist(x.s, a) < 1500 && (x.n || 1) >= 2); A.sort((x, y) => (y.n - x.n) || (y.t - x.t)); return A[0] || null; };
+  NAV.habClear = () => { try { localStorage.removeItem('tc-habit'); } catch (e) {} };
+  NAV.habCount = () => habLoad().length;
+  const onHabit = (p) => { const S = NAV.st; if (!S.dest) return false; const A = habLoad().filter((x) => dist(x.d, [+S.dest.lat, +S.dest.lon]) < 300); return A.some((x) => nearLine(p, x.pts, 60)); };
   const osrmRoute = (wps, avoid, startBrg) => {
     const coords = wps.map((w) => (+w.lon).toFixed(6) + ',' + (+w.lat).toFixed(6)).join(';');
     // start in the direction the car is facing, so a new route does not ask for a U-turn
@@ -620,9 +682,13 @@
     opt = opt || {}; const S = NAV.st;
     S.planning = true; S.err = ''; redraw();
     return NAV.route(wps, opt.avoid || NAV.cfg.avoid).then((rs) => {
-      S.planning = false; S.alts = rs; S.altPick = 0; S.route = rs[0]; S.wps = wps; S.dest = wps[wps.length - 1]; S.active = false; S.name = opt.name || ''; S.preview = null;
-      rs.forEach((r, i) => { r.label = i === 0 ? 'Nhanh nhất' : r.tolls.length < rs[0].tolls.length ? 'Không thu phí' : r.dist < rs[0].dist ? 'Ngắn hơn' : 'Đường khác'; });
-      redraw(); return rs;
+      const lab = (rs) => rs.forEach((r, i) => { const via = mainRoad(r); r.label = (i === 0 ? 'Nhanh nhất' : r.hab ? '⭐ Đường quen' : r.tolls.length < rs[0].tolls.length ? 'Không thu phí' : r.dist < rs[0].dist ? 'Ngắn hơn' : 'Đường khác') + (i === 0 && r.hab ? ' · ⭐ quen' : '') + (via ? ' · ' + via : ''); });
+      S.planning = false; S.alts = rs; S.altPick = 0; S.route = rs[0]; S.wps = wps; S.dest = wps[wps.length - 1]; S.active = false; S.name = opt.name || ''; S.preview = null; S.prevFixed = false; lab(rs);
+      redraw();
+      // 0.9.19 (#195): a moment later add more choices (detours, the familiar way) — the fastest stays picked
+      const seq = (S.planSeq = (S.planSeq || 0) + 1);
+      moreRoutes(wps, rs).then((all) => { if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {});
+      return rs;
     }).catch((e) => { S.planning = false; S.err = 'Không tìm được đường — kiểm tra mạng rồi thử lại'; redraw(); throw e; });
   };
   NAV.pickAlt = (i) => { const S = NAV.st; if (!S.alts[i]) return; S.altPick = i; S.route = S.alts[i]; redraw(); };
@@ -631,8 +697,8 @@
     const S = NAV.st; if (!S.route) return;
     S.active = true; S.idx = 0; S.along = null; S.moved = false; S.fixedStart = false; S.said = { 1: { far: 1 } }; S.saidPts = []; S.startFix = null; S.off = 0; S.offRoute = false; S.rerouting = false; S.snap = null; Car.headInit = false; S.startAt = Date.now(); S.alts = [S.route]; S.next = 1; S.toNext = S.route.steps[1] ? S.route.steps[1].at : S.route.dist;
     S.remain = S.route.dist; S.remainDur = S.route.dur; follow = true; userAt = 0;
-    const first = S.route.steps[1];
-    if (VEN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + (first.tEn || first.text).toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + stepSay(first).toLowerCase() + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + (first.tVi || first.text).toLowerCase() + '.' : ''));
+    const first = (() => { const R0 = S.route; for (let i = 1; i < R0.steps.length; i++) if (!vStraightRb(R0, i)) return R0.steps[i]; return R0.steps[1]; })();   // #192: skip go-straight roundabouts
+    if (VEN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + (first.tEn || first.text).toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + lowFirst(stepSay(first)) + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + lowFirst(first.tVi || first.text) + '.' : ''));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf('toll') < 0) toast('Đường này có đoạn thu phí: ' + S.route.tolls.slice(0, 2).join(', '));
     if (NAV.cfg.cams || NAV.cfg.rail !== false) loadCams(S.route.pts);
     setTimeout(() => { try { fuelAheadTip(); } catch (e) {} }, 4000);
@@ -671,6 +737,15 @@
   const FIXES = [];
   NAV.lastFixes = () => FIXES.filter((x) => Date.now() - x[0] < 300000);
 
+  // ---- 0.9.19 (#192): roundabouts and road names ----
+  const rdKey = (t) => (t || '').toLowerCase().split(/[;,(]/)[0].replace(/\b(road|rd|drive|dr|street|st|boulevard|blvd|avenue|ave|highway|hwy|freeway|fwy)\b/g, '').replace(/\s+/g, ' ').trim();
+  const lowFirst = (t) => { t = String(t || ''); return t.charAt(0).toLowerCase() + t.slice(1); };   // keep road names as they are
+  const vStraightRb = (R, i) => { const st = R.steps[i], pv = R.steps[i - 1]; if (!st || !st.rb || !pv) return false;
+    const straight = /đi thẳng|go straight|straight on|continue straight/i.test((st.text || '') + ' ' + (st.tEn || '') + ' ' + (st.tVi || ''));
+    const a = rdKey(st.name || st.road), b = rdKey(pv.name || pv.road); return straight && (!a || !b || a === b); };
+  const vCurRoad = (R, i) => { const pv = R.steps[i - 1]; const n = pv && (pv.name || pv.road); return n ? String(n).split(/[;,(]/)[0].trim() : ''; };
+  const vRoadSince = (R, i) => { let k = i - 1; const key = rdKey(vCurRoad(R, i)); while (k > 0 && (vStraightRb(R, k) || rdKey(R.steps[k - 1].name || R.steps[k - 1].road) === key)) k--; return R.steps[Math.max(0, k)].at; };
+  NAV._v = { vStraightRb, vCurRoad, vRoadSince };
   // ---- live progress (called on every GPS fix) ----
   NAV.tick = (f) => {
     FIXES.push([Date.now(), +(+f.lat).toFixed(6), +(+f.lon).toFixed(6), Math.round(f.spd || 0), Math.round(f.acc || 0), f.brg == null ? null : Math.round(f.brg), f.still ? 1 : 0]); if (FIXES.length > 400) FIXES.shift();
@@ -678,9 +753,17 @@
     NAV.st.fixAt = Date.now();
     NAV.recFix(f);
     if (!f.still && !window.__demoOn) histTick(f); camTick(f); try { restTick(f); } catch (e) {}
-    const S = NAV.st, R = S.route; if (!S.active || !R) return;
+    const S = NAV.st, R = S.route;
+    // 0.9.19 (#194): a route being previewed that starts from an old fix is planned again from the car once GPS is good
+    if (!S.active && R && !S.planning && !S.prevFixed && S.wps && S.wps.length >= 2 && S.wps[0].name === 'Vị trí của Tom' && (f.acc || 99) <= 40 && R.pts.length > 1 && dist([f.lat, f.lon], R.pts[0]) > 60) {
+      S.prevFixed = true; const w = [{ name: 'Vị trí của Tom', lat: +f.lat, lon: +f.lon }].concat(S.wps.slice(1)); NAV.plan(w, { name: S.name }).then(() => { NAV.st.prevFixed = true; }).catch(() => {}); return; }
+    if (!S.active || !R) return;
+    // 0.9.19 (#194): the route was planned from an old/indoor fix — as soon as GPS is good (≤ 40 m) and the car is more than
+    // 40 m from where the line starts, plan again from the car once, even while parked (before 0.9.19 this waited for driving)
+    if (!S.moved && !S.fixedStart && (f.acc || 99) <= 40 && R.pts.length > 1 && dist([f.lat, f.lon], R.pts[0]) > 40 && !S.rerouting) { S.fixedStart = true; reroute([f.lat, f.lon], null, true); return; }
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;
+    habTrace(p, spd0);
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if ((spd0 >= 10 && (f.acc || 99) <= 35) || (S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30)) S.moved = true;
     // 0.9.13 (#120): right after "Đi", once GPS is accurate, start the route from the car's real spot (quietly, once)
@@ -698,7 +781,7 @@
       // 0.9.17 (#162): at most one new route every 15 s (6 s after a failed try); the new route starts a little ahead
       // of the car in its direction (at freeway speed the car has moved on while the route is being found)
       if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 15000 : 6000)) { const hb = f.brg != null ? f.brg : (Car.lastFix ? null : null);
-        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null); }
+        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null, onHabit(p)); }   // #195: on Tom's usual way → re-plan quietly
       return;
     }
     if (best > Math.max(40, (f.acc || 0) * 1.5)) return;   // slow and away from the line: keep everything as it is
@@ -719,12 +802,28 @@
     if (st.ut && spd >= 50) { said.far = said.near = 1; }
     const markSaid = () => { const at = R.pts[Math.min(R.pts.length - 1, st.idx || 0)]; if (at) { S.saidPts = (S.saidPts || []).filter((q) => dist(q.p, at) >= 35).concat([{ p: at, far: said.far, near: said.near }]).slice(-20); } };
     const far = spd > 75 ? 1500 : spd > 45 ? 600 : 350, near = spd > 75 ? 350 : spd > 45 ? 160 : 70;
-    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid(); say(VEN() ? 'In ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + ' nữa' + laneSay(st) + ', ' + stepSay(st).toLowerCase()); }
-    if (!said.near && S.toNext <= near) { said.near = 1; markSaid(); say(stepSay(st)); if (st.wp && n < R.steps.length - 1) toast(st.text); }
-    if (n === R.steps.length - 1 && S.toNext < 25) arrive();
+    const last = n === R.steps.length - 1;
+    // 0.9.19 (#192): a roundabout where the car simply goes straight on the same road → one short line near it, no road name, no early call
+    if (vStraightRb(R, n)) { said.far = 1; const at = spd > 75 ? 250 : 150; if (!said.near && S.toNext <= at) { said.near = 1; markSaid(); say(VEN() ? 'At the roundabout, go straight.' : 'Bùng binh, đi thẳng.'); } }
+    else {
+      // #192: before turning off a road Tom has been on for a while, name it once ("Sắp hết Taylors Road, 500 mét nữa quẹo trái vô …")
+      const cur = vCurRoad(R, n), onLong = cur && (st.at - vRoadSince(R, n)) > 1200 && !last;
+      const farD = onLong && spd <= 75 ? 500 : far;
+      if (!said.far && S.toNext <= farD && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid();
+        const body = VEN() ? 'in ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + ' nữa' + laneSay(st) + ', ' + lowFirst(stepSay(st));
+        say(onLong ? (VEN() ? 'Leaving ' + cur + ' — ' + body : 'Sắp hết§' + cur + '¶' + body) : (VEN() ? body.charAt(0).toUpperCase() + body.slice(1) : body)); }
+      if (!said.near && S.toNext <= near) { said.near = 1; markSaid();
+        if (last) { /* #198: the arrival is said once, by arrive() */ }
+        else { // #197: two turns close together are said in one go ("… rồi quẹo trái vô …")
+          const nx = R.steps[n + 1], gap = nx ? nx.at - st.at : 1e9;
+          if (nx && n + 1 < R.steps.length - 1 && gap <= Math.max(90, near * 1.3) && !vStraightRb(R, n + 1)) { S.said[n + 1] = { far: 1, near: 1 }; say(stepSay(st) + (VEN() ? ', then ' + (nx.tEn || nx.text).toLowerCase() : '¶rồi ' + lowFirst(stepSay(nx)))); }
+          else say(stepSay(st));
+          if (st.wp) toast(st.text); } }
+    }
+    if (last && S.toNext < 25) arrive();
     redraw();
   };
-  const arrive = () => { const S = NAV.st, d = S.dest; say(VEN() ? 'You have arrived' + (d && d.name ? ' at ' + d.name : '') + '.' : 'Đã tới nơi' + (d && d.name && !NAV.cfg.clip ? ', ' + d.name : '') + '.'); toast('🏁 Đã tới ' + (d ? d.name : 'nơi')); S.arrivedAt = Date.now(); S.active = false; setTimeout(() => { if (!NAV.st.active) NAV.cancel(); }, 45000); redraw(); };
+  const arrive = () => { habSaveTrip(); const S = NAV.st, d = S.dest; say(VEN() ? 'You have arrived' + (d && d.name ? ' at ' + d.name : '') + '.' : 'Đã tới nơi' + (d && d.name && !NAV.cfg.clip ? ', ' + d.name : '') + '.'); toast('🏁 Đã tới ' + (d ? d.name : 'nơi')); S.arrivedAt = Date.now(); S.active = false; setTimeout(() => { if (!NAV.st.active) NAV.cancel(); }, 45000); redraw(); };
   const reroute = (p, brg, quiet) => {
     const S = NAV.st; S.rerouteAt = Date.now(); S.rerouting = true; redraw(); NAV.logEvt && NAV.logEvt('reroute', quiet ? 'start-fix' : '');
     if (!quiet && Date.now() - (S.rerouteSaid || 0) > 25000) { S.rerouteSaid = Date.now(); say(VEN() ? 'Recalculating' : 'Đang tìm đường mới'); }
@@ -771,7 +870,7 @@
     return left ? ', đi ' + (n === 1 ? 'làn trái cùng' : n + ' làn bên trái') : right ? ', đi ' + (n === 1 ? 'làn phải cùng' : n + ' làn bên phải') : ', đi làn giữa'; };
 
   // ---------------- 0.9.17 (#169): rest reminder after the set hours of driving, with a place to stop nearby ----------------
-  const RST = { drive: 0, lastT: 0, lastMove: 0, next: 0 };
+  const RST = { drive: 0, lastT: 0, lastMove: 0, next: 0 }; NAV.driveMs = () => RST.drive || 0;   // 0.9.19 (#202): continuous driving time for the road pill
   const restTick = (f) => { const now = Date.now(), dt = RST.lastT ? Math.min(10000, now - RST.lastT) : 0; RST.lastT = now;
     if ((f.spd || 0) >= 10 && !f.still) { RST.drive += dt; RST.lastMove = now; } else if (RST.lastMove && now - RST.lastMove > 15 * 60000) { RST.drive = 0; RST.next = 0; }
     const lim = (NAV.cfg.restH || 2) * 3600000; if (!RST.next) RST.next = lim;
@@ -1085,7 +1184,7 @@
   const uuid4 = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
   const pollFuel = (force) => { const key = NAV.cfg.fuelKey; if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
     if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 3600000) return; FUEL.busy = true;
-    http('https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices', { 'x-consumer-id': key, 'x-transactionid': uuid4(), 'User-Agent': 'TomsCar/0.9.18' }, true).then((r) => { FUEL.busy = false;
+    http('https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices', { 'x-consumer-id': key, 'x-transactionid': uuid4(), 'User-Agent': 'TomsCar/0.9.19' }, true).then((r) => { FUEL.busy = false;
       if (!r.code) { FUEL.err = EN() ? 'No network?' : 'Chưa hỏi được — không có mạng?'; return; } if (r.code === 403) { FUEL.err = EN() ? 'Key refused (403)' : 'Khóa bị từ chối (403) — kiểm tra lại khóa'; return; }
       if (r.code === 429) { FUEL.err = EN() ? 'Too many requests — try later' : 'Hỏi nhiều quá — lát nữa app hỏi lại'; return; } if (r.code < 200 || r.code >= 300) { FUEL.err = 'Servo Saver ' + r.code; return; }
       let j; try { j = JSON.parse(r.body); } catch (e) { FUEL.err = EN() ? 'Unexpected data' : 'Dữ liệu lạ — báo Claude'; return; }

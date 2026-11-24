@@ -31,6 +31,7 @@ object Piper {
     @Volatile private var pct = 0
     @Volatile private var err = ""
     @Volatile private var track: AudioTrack? = null
+    @Volatile var vol = 1f   // 0.9.19 (#199): assistant loudness
     @Volatile private var speakId = 0
     private var onChange: () -> Unit = {}
 
@@ -133,7 +134,7 @@ object Piper {
                     .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(sr).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                     .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(audio.samples.size * 4).build()
-                tr.write(audio.samples, 0, audio.samples.size, AudioTrack.WRITE_BLOCKING)
+                tr.write(audio.samples, 0, audio.samples.size, AudioTrack.WRITE_BLOCKING); try { tr.setVolume(vol) } catch (_: Throwable) {}
                 track = tr; tr.play()
                 val ms = audio.samples.size * 1000L / sr
                 main.postDelayed({ if (track === tr) { stopTrack() }; done(true) }, ms + 150)

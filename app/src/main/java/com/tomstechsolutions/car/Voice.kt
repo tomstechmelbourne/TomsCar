@@ -102,6 +102,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         voiceName = o.optString("voice", voiceName); sensitivity = o.optInt("sens", sensitivity)
         muteWhenMusic = o.optBoolean("muteMusic", muteWhenMusic)
         navVol = o.optInt("navVol", navVol).coerceIn(30, 100)
+        voiceVol = o.optInt("asVol", voiceVol).coerceIn(5, 100); duck = o.optBoolean("duck", duck)   // 0.9.19 (#199)
         lang = o.optString("lang", lang)
         slang = o.optString("slang", slang); enVoice = o.optString("enVoice", enVoice); enName = o.optString("enName", enName)
         clipVoice = o.optString("clip", clipVoice).let { if (it == "doan" || it == "son") it else "" }
@@ -310,14 +311,20 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         val r = focusReq ?: return; focusReq = null
         try { (a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(r) } catch (_: Exception) {}
     }
+    // 0.9.19 (#199): the assistant has its own loudness (share of the media volume) and by default the music is left alone
+    var voiceVol = 100
+    var duck = false
+    private fun vv(): Float = (voiceVol / 100f).coerceIn(0.05f, 1f)
     private fun floorOn() {
-        duckOn()
+        if (duck) duckOn()
+        if (!duck) return
         val am = a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
         val mx = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC); val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
         val want = Math.round(mx * navVol / 100f)
         if (floorFrom < 0 && cur < want) { floorFrom = cur; Vol.lifting = true; am.setStreamVolume(AudioManager.STREAM_MUSIC, want, 0) }
     }
     private fun floorOff() {
+        if (nextPart()) return
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (floorFrom < 0 && clipPlayer == null && tts?.isSpeaking != true) duckOff() }, 500)
         if (floorFrom < 0) return
         val am = a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
@@ -332,7 +339,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         val t = tts ?: return false
         if (!ttsOk) return false
         try { t.setLanguage(Locale("en", "AU")) } catch (_: Exception) {}
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
         ensureCb(); floorOn(); t.speak(n, TextToSpeech.QUEUE_FLUSH, b, "tcEn"); return true
     }
     private fun playClips(ids: List<Int>, i: Int = 0) {
@@ -342,13 +349,17 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
             val fd = a.assets.openFd("voice/$clipVoice/${ids[i]}.mp3")
             val mp = android.media.MediaPlayer()
             mp.setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()
+            mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close(); mp.setVolume(vv(), vv())
             mp.setOnCompletionListener { it.release(); if (clipPlayer === it) clipPlayer = null; playClips(ids, i + 1) }
             mp.prepare(); clipPlayer?.release(); clipPlayer = mp; mp.start()
         } catch (_: Exception) { clipPlayer = null; floorOff() }
     }
 
-    fun say(text0: String) {
+    // 0.9.19 (#197): "Quẹo trái vô§Marlee Drive¶rồi quẹo trái vô§Merindah Boulevard" — parts spoken one after another
+    private val parts = java.util.ArrayDeque<String>()
+    private fun nextPart(): Boolean { val n = parts.poll() ?: return false; main.post { sayOne(n) }; return true }
+    fun say(text0: String) { parts.clear(); val ps = text0.split('¶').map { it.trim() }.filter { it.isNotEmpty() }; if (ps.isEmpty()) return; ps.drop(1).forEach { parts.add(it) }; sayOne(ps[0]) }
+    private fun sayOne(text0: String) {
         // 0.9.17 (#173/#171): English sentences (no Vietnamese marks, voice set to English) use the English voice —
         // Piper when chosen and downloaded, otherwise the phone's en-AU voice; Vietnamese stays as before
         val isEn = !viMarks.containsMatchIn(text0) && (slang == "en" || lang == "en") && text0.indexOf('§') < 0
@@ -362,7 +373,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         if (plan != null) { tts?.stop(); playClips(plan); return }
         if (!ttsOk) return
         if (!viReady) { emit(JSONObject().put("state", "tts").put("ok", true).put("vi", false).put("google", hasGoogleTts())); return }
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
         ensureCb()
         floorOn()
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tc")
@@ -372,7 +383,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         tts?.stop(); clipPlayer?.release(); clipPlayer = null; tail = null
         if (enVoice == "piper" && Piper.ready()) {
             floorOn()
-            Piper.speak(text, rate) { ok -> if (ok) floorOff() else speakEnTts(text) }
+            Piper.vol = vv(); Piper.speak(text, rate) { ok -> if (ok) floorOff() else speakEnTts(text) }
             return
         }
         speakEnTts(text)
@@ -380,7 +391,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     private fun speakEnTts(text: String) {
         val t = tts ?: return; if (!ttsOk) return
         try { setEn(t) } catch (_: Exception) {}
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
         ensureCb(); floorOn(); t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tcEn")
     }
 

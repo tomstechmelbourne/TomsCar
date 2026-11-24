@@ -500,6 +500,10 @@
     box.appendChild(wrap);
     map = window.L.map(wrap, { zoomControl: false, attributionControl: true, preferCanvas: true, zoomSnap: 0.5, inertia: true }).setView([-37.75, 144.73], 13);
     map.attributionControl.setPrefix("");
+    try {
+      if (map.attributionControl.setPosition) map.attributionControl.setPosition("bottomleft");
+    } catch (e) {
+    }
     const off = () => {
       follow = false;
       userAt = Date.now();
@@ -631,16 +635,21 @@
       userAt = 0;
     }, ms + 150);
   };
-  NAV.locate = () => {
+  NAV.locate = (z) => {
     follow = true;
     userAt = 0;
-    if (map && lastVan) map.setView(lastVan, NAV.st.active ? map.getZoom() : 15, { animate: true });
+    Rot.free = false;
+    if (map && lastVan) {
+      const cz = map.getZoom();
+      map.setView(lastVan, z ? cz < z - 1 || cz > z + 2 ? z : cz : NAV.st.active ? cz : 15, { animate: true });
+    }
     redraw();
   };
   NAV.following = () => follow;
   NAV.fitAll = () => {
     if (!map) return;
-    const ls = [routeL, trailL].concat(altL).filter(Boolean);
+    const prv = !!(routeL && NAV.st.route && !NAV.st.active);
+    const ls = (prv ? [routeL] : [routeL, trailL].concat(altL)).filter(Boolean);
     let b = null;
     ls.forEach((l) => {
       try {
@@ -649,14 +658,14 @@
       } catch (e) {
       }
     });
-    marks.forEach((m) => {
+    if (!prv) marks.forEach((m) => {
       b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng());
     });
     if (lastVan) b = b ? b.extend(lastVan) : null;
     if (b && b.isValid()) {
       follow = false;
       userAt = Date.now();
-      map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, 130], maxZoom: 15 });
+      map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 });
     }
   };
   NAV.flyTo = (ll, z) => {
@@ -695,6 +704,7 @@
     if (!ensure()) return;
     NAV.padL = o.padL || 40;
     NAV.padR = o.padR || 80;
+    NAV.padB = o.padB || 130;
     let key = o.style === "auto" || !TILES[o.style] ? o.night ? "dark" : "light" : o.style;
     if (key === "sat" && (map.getZoom() < 10 || o.satFast !== false && (o.spd || 0) > 80)) key = o.night ? "dark" : "light";
     if (GLM) {
@@ -1224,8 +1234,43 @@
     pl.st = { Victoria: "VIC", "South Australia": "SA", "New South Wales": "NSW", Queensland: "QLD", "Australian Capital Territory": "ACT", "Western Australia": "WA", Tasmania: "TAS", "Northern Territory": "NT" }[p.state] || "";
     pl.logo = logoOf(p.name || "");
     if (near) pl.km = dist(near, [pl.lat, pl.lon]) / 1e3;
+    churchFix(pl);
     return pl;
   };
+  const CHURCH_RX = /\b(church|cathedral|parish|chapel|basilica|catholic|anglican|uniting church|presbyterian|lutheran|orthodox|nhà thờ|giáo xứ|giáo họ|thánh đường)\b/i;
+  const churchFix = (pl) => {
+    if (pl && CHURCH_RX.test(pl.name || "") && !/(school|college|hall|op shop|car park|parking)\b/i.test(pl.name || "")) {
+      pl.kind = "church";
+      pl.icon = "\u271D";
+    } else if (pl && pl.kind === "place_of_worship" && /(st |saint|our lady|holy|sacred|mary|christ)/i.test(pl.name || "")) {
+      pl.kind = "church";
+      pl.icon = "\u271D";
+    }
+    return pl;
+  };
+  NAV.churchFix = churchFix;
+  const fold = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const matchScore = (q, name) => {
+    const Q = fold(q), N = fold(name);
+    if (!Q || !N) return 0;
+    if (N === Q) return 4;
+    if (N.indexOf(Q) === 0) return 3;
+    const qw = Q.split(" "), nw = N.split(" ");
+    const all = qw.every((w) => nw.some((x) => x.indexOf(w) === 0));
+    if (all) return N.indexOf(Q) >= 0 ? 2.5 : 2;
+    return qw.some((w) => nw.some((x) => x.indexOf(w) === 0)) ? 1 : 0;
+  };
+  const rankRes = (q, arr) => {
+    const mine = arr.filter((p) => p.mine), rest = arr.filter((p) => !p.mine);
+    rest.forEach((p, i) => {
+      const m = matchScore(q, p.name);
+      p._s = m >= 3 ? 3 : m >= 2 ? 2 : m;
+      p._i = i;
+    });
+    rest.sort((a, b) => b._s - a._s || (a.km != null && b.km != null ? a.km - b.km : a._i - b._i));
+    return mine.concat(rest);
+  };
+  NAV.rankRes = rankRes;
   let sT = 0, sSeq = 0;
   const tfetch = (u, ms) => {
     const ac = window.AbortController ? new AbortController() : null;
@@ -1243,11 +1288,11 @@
     const local = NAV.knownPlaces().filter((p) => p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 3).map((p) => Object.assign({ mine: true }, p));
     sT = setTimeout(() => {
       const my = ++sSeq;
-      const u = "https://photon.komoot.io/api/?limit=7&lang=en&bbox=112.9,-43.8,153.7,-10.6&q=" + encodeURIComponent(q) + (near ? "&lat=" + near[0].toFixed(4) + "&lon=" + near[1].toFixed(4) : "");
+      const u = "https://photon.komoot.io/api/?limit=12&lang=en&bbox=112.9,-43.8,153.7,-10.6&q=" + encodeURIComponent(q) + (near ? "&lat=" + near[0].toFixed(4) + "&lon=" + near[1].toFixed(4) : "");
       tfetch(u, 7e3).then((r) => r.json()).then((j) => {
-        if (my === sSeq) cb(local.concat((j.features || []).map((f) => toPlace(f, near))).slice(0, 8));
+        if (my === sSeq) cb(rankRes(q, local.concat((j.features || []).map((f) => toPlace(f, near)))).slice(0, 8));
       }).catch(() => tfetch("https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=au&accept-language=en&q=" + encodeURIComponent(q)).then((r) => r.json()).then((a) => {
-        if (my === sSeq) cb(local.concat((a || []).map((x) => ({ name: x.display_name.split(",")[0], sub: x.display_name.split(",").slice(1, 3).join(","), lat: +x.lat, lon: +x.lon, icon: "\u{1F4CD}", logo: logoOf(x.display_name.split(",")[0]), km: near ? dist(near, [+x.lat, +x.lon]) / 1e3 : null }))));
+        if (my === sSeq) cb(rankRes(q, local.concat((a || []).map((x) => churchFix({ name: x.display_name.split(",")[0], sub: x.display_name.split(",").slice(1, 3).join(","), lat: +x.lat, lon: +x.lon, icon: "\u{1F4CD}", logo: logoOf(x.display_name.split(",")[0]), km: near ? dist(near, [+x.lat, +x.lon]) / 1e3 : null })))));
       }).catch(() => {
         if (my === sSeq) cb(local, true);
       }));
@@ -1440,12 +1485,183 @@
       return r.json();
     }).then(hereToOsrm);
   };
-  NAV.route = (wps, avoid, startBrg) => {
-    if (hereOk()) return hereRoute(wps, avoid, startBrg).then((j) => j.routes.map((r) => Object.assign(build(r, wps, false), { src: "here" }))).catch((e) => {
-      NAV.logEvt && NAV.logEvt("here-fail", String(e && e.message));
-      return osrmRoute(wps, avoid, startBrg);
+  const segD = (p, a, b) => {
+    const k = Math.cos(p[0] * RAD), ax = (a[1] - p[1]) * k, ay = a[0] - p[0], bx = (b[1] - p[1]) * k, by = b[0] - p[0], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    let t = L ? -(ax * dx + ay * dy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    const x = ax + dx * t, y = ay + dy * t;
+    return Math.sqrt(x * x + y * y) * 111195;
+  };
+  const nearLine = (p, pts, lim) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (Math.abs(pts[i][0] - p[0]) > 0.02 && Math.abs(pts[i + 1][0] - p[0]) > 0.02) continue;
+      if (segD(p, pts[i], pts[i + 1]) < lim) return true;
+    }
+    return pts.length === 1 && dist(p, pts[0]) < lim;
+  };
+  const sampleBy = (pts, n) => {
+    if (pts.length <= n) return pts.slice();
+    const o = [];
+    for (let i = 0; i < n; i++) o.push(pts[Math.round(i * (pts.length - 1) / (n - 1))]);
+    return o;
+  };
+  const simR = (a, b, lim) => {
+    const sa = sampleBy(a.pts || a, 50);
+    let k = 0;
+    sa.forEach((p) => {
+      if (nearLine(p, b.pts || b, lim || 35)) k++;
     });
-    return osrmRoute(wps, avoid, startBrg);
+    return k / Math.max(1, sa.length);
+  };
+  NAV.simR = simR;
+  const SHORT = [[/\bDrive\b/, "Dr"], [/\bRoad\b/, "Rd"], [/\bStreet\b/, "St"], [/\bBoulevard\b/, "Blvd"], [/\bAvenue\b/, "Ave"], [/\bHighway\b/, "Hwy"], [/\bFreeway\b/, "Fwy"], [/\bParade\b/, "Pde"], [/\bCircuit\b/, "Cct"], [/\bCourt\b/, "Ct"], [/\bCrescent\b/, "Cres"], [/\bPlace\b/, "Pl"]];
+  const mainRoad = (r) => {
+    const m = {};
+    (r.steps || []).forEach((st, i) => {
+      const nx = r.steps[i + 1];
+      const len = nx ? nx.at - st.at : r.dist - st.at;
+      const n = (st.name || "").split(/[;,(]/)[0].trim();
+      if (n) m[n] = (m[n] || 0) + len;
+    });
+    let best = "", bv = 0;
+    Object.keys(m).forEach((k) => {
+      if (m[k] > bv) {
+        bv = m[k];
+        best = k;
+      }
+    });
+    SHORT.forEach(([a, b]) => {
+      best = best.replace(a, b);
+    });
+    return best.length > 20 ? best.slice(0, 19) + "\u2026" : best;
+  };
+  NAV.mainRoad = mainRoad;
+  const delay = (ms) => new Promise((ok) => setTimeout(() => ok(null), ms));
+  const mergeRs = (H2, O) => {
+    const out = [];
+    O.forEach((o) => {
+      o._u = false;
+    });
+    H2.forEach((h) => {
+      const o = O.find((x) => !x._u && simR(h, x) > 0.88 && simR(x, h) > 0.88);
+      if (o) {
+        o._u = true;
+        out.push(Object.assign(o, { dur: h.dur, tolls: h.tolls && h.tolls.length ? h.tolls : o.tolls, src: "here+osm", traffic: true }));
+      } else out.push(h);
+    });
+    O.forEach((o) => {
+      if (!o._u && !out.some((r) => simR(o, r) > 0.85)) out.push(o);
+    });
+    return out;
+  };
+  NAV.route = (wps, avoid, startBrg) => {
+    const O = osrmRoute(wps, avoid, startBrg).catch(() => []);
+    if (!hereOk()) return O.then((rs) => {
+      if (!rs.length) throw new Error("route");
+      return rs;
+    });
+    return hereRoute(wps, avoid, startBrg).then((j) => j.routes.map((r) => Object.assign(build(r, wps, false), { src: "here" }))).catch((e) => {
+      NAV.logEvt && NAV.logEvt("here-fail", String(e && e.message));
+      return [];
+    }).then((H2) => Promise.race([O, delay(H2.length ? 3e3 : 2e4)]).then((o) => {
+      const rs = H2.length ? mergeRs(H2, o || []) : o || [];
+      if (!rs.length) throw new Error("route");
+      rs.sort((a, b) => a.dur - b.dur);
+      return rs;
+    }));
+  };
+  const osrmVia = (pts) => {
+    const coords = pts.map((w) => (+w[1]).toFixed(6) + "," + (+w[0]).toFixed(6)).join(";");
+    const u = OSRM + coords + "?overview=full&geometries=geojson&steps=true&alternatives=false&continue_straight=true&waypoints=0;" + (pts.length - 1);
+    return tfetch(u, 8e3).then((r) => r.json()).then((j) => {
+      if (j.code !== "Ok" || !j.routes || !j.routes.length) throw new Error("via");
+      return Object.assign(build(j.routes[0], [{ lat: pts[0][0], lon: pts[0][1] }, { lat: pts[pts.length - 1][0], lon: pts[pts.length - 1][1] }], false), { src: "osrm" });
+    });
+  };
+  const moreRoutes = (wps, rs) => {
+    if (wps.length !== 2 || !rs.length) return Promise.resolve(rs);
+    const R0 = rs[0], a = [+wps[0].lat, +wps[0].lon], b = [+wps[1].lat, +wps[1].lon], jobs = [];
+    const hab = habFind(a, b);
+    if (hab) jobs.push(osrmVia([a].concat(sampleBy(hab.pts, 5).slice(1, 4), [b])).then((r) => {
+      r._hab = true;
+      return r;
+    }).catch(() => null));
+    if (rs.length < 3 && R0.dist > 1500) {
+      const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6e3, R0.dist * 0.14));
+      [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null)));
+    }
+    if (!jobs.length) return Promise.resolve(rs);
+    return Promise.race([Promise.all(jobs), delay(9e3).then(() => [])]).then((xs) => {
+      const out = rs.slice();
+      (xs || []).filter(Boolean).forEach((r) => {
+        if (r._hab) {
+          const same = out.find((x) => simR(r, x) > 0.85 && simR(x, r) > 0.85);
+          if (same) {
+            same.hab = true;
+            return;
+          }
+          if (r.dur > R0.dur * 1.8) return;
+          r.hab = true;
+          out.splice(1, 0, r);
+          return;
+        }
+        if (r.dur > R0.dur * 1.45 || out.some((x) => simR(r, x) > 0.8)) return;
+        if (out.length < 4) out.push(r);
+      });
+      return out;
+    });
+  };
+  let HT = null;
+  const habTrace = (p, spd) => {
+    const S = NAV.st;
+    if (!S.active || !S.dest || spd < 5) return;
+    HT = HT && HT.dest === S.dest ? HT : { dest: S.dest, start: p, pts: [p] };
+    const l = HT.pts[HT.pts.length - 1];
+    if (dist(l, p) >= 70) HT.pts.push(p);
+    if (HT.pts.length > 600) HT.pts = sampleBy(HT.pts, 300);
+  };
+  const habLoad = () => {
+    try {
+      return JSON.parse(localStorage.getItem("tc-habit") || "[]");
+    } catch (e) {
+      return [];
+    }
+  };
+  const habSaveTrip = () => {
+    try {
+      if (!HT || HT.pts.length < 6) return;
+      const d = HT.dest, D = [+d.lat, +d.lon], pts = sampleBy(HT.pts, 40).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]);
+      if (dist(pts[pts.length - 1], D) > 600) return;
+      const A = habLoad();
+      const e = A.find((x) => dist(x.d, D) < 300 && dist(x.s, pts[0]) < 1500 && simR(pts, x.pts, 60) > 0.8 && simR(x.pts, pts, 60) > 0.8);
+      if (e) {
+        e.n = (e.n || 1) + 1;
+        e.t = Date.now();
+        e.pts = pts;
+      } else A.push({ d: D, s: pts[0], pts, n: 1, t: Date.now() });
+      A.sort((x, y) => y.t - x.t);
+      localStorage.setItem("tc-habit", JSON.stringify(A.slice(0, 40)));
+    } catch (e) {
+    }
+    HT = null;
+  };
+  const habFind = (a, b) => {
+    const A = habLoad().filter((x) => dist(x.d, b) < 300 && dist(x.s, a) < 1500 && (x.n || 1) >= 2);
+    A.sort((x, y) => y.n - x.n || y.t - x.t);
+    return A[0] || null;
+  };
+  NAV.habClear = () => {
+    try {
+      localStorage.removeItem("tc-habit");
+    } catch (e) {
+    }
+  };
+  NAV.habCount = () => habLoad().length;
+  const onHabit = (p) => {
+    const S = NAV.st;
+    if (!S.dest) return false;
+    const A = habLoad().filter((x) => dist(x.d, [+S.dest.lat, +S.dest.lon]) < 300);
+    return A.some((x) => nearLine(p, x.pts, 60));
   };
   const osrmRoute = (wps, avoid, startBrg) => {
     const coords = wps.map((w) => (+w.lon).toFixed(6) + "," + (+w.lat).toFixed(6)).join(";");
@@ -1472,6 +1688,10 @@
     S.err = "";
     redraw();
     return NAV.route(wps, opt.avoid || NAV.cfg.avoid).then((rs) => {
+      const lab2 = (rs2) => rs2.forEach((r, i) => {
+        const via = mainRoad(r);
+        r.label = (i === 0 ? "Nhanh nh\u1EA5t" : r.hab ? "\u2B50 \u0110\u01B0\u1EDDng quen" : r.tolls.length < rs2[0].tolls.length ? "Kh\xF4ng thu ph\xED" : r.dist < rs2[0].dist ? "Ng\u1EAFn h\u01A1n" : "\u0110\u01B0\u1EDDng kh\xE1c") + (i === 0 && r.hab ? " \xB7 \u2B50 quen" : "") + (via ? " \xB7 " + via : "");
+      });
       S.planning = false;
       S.alts = rs;
       S.altPick = 0;
@@ -1481,10 +1701,20 @@
       S.active = false;
       S.name = opt.name || "";
       S.preview = null;
-      rs.forEach((r, i) => {
-        r.label = i === 0 ? "Nhanh nh\u1EA5t" : r.tolls.length < rs[0].tolls.length ? "Kh\xF4ng thu ph\xED" : r.dist < rs[0].dist ? "Ng\u1EAFn h\u01A1n" : "\u0110\u01B0\u1EDDng kh\xE1c";
-      });
+      S.prevFixed = false;
+      lab2(rs);
       redraw();
+      const seq = S.planSeq = (S.planSeq || 0) + 1;
+      moreRoutes(wps, rs).then((all) => {
+        if (S.planSeq !== seq || S.active || S.alts !== rs) return;
+        if (all.length === rs.length && !all.some((r) => r.hab)) return;
+        const pick = S.route;
+        S.alts = all;
+        S.altPick = Math.max(0, all.indexOf(pick));
+        lab2(all);
+        redraw();
+      }).catch(() => {
+      });
       return rs;
     }).catch((e) => {
       S.planning = false;
@@ -1535,10 +1765,14 @@
     S.remainDur = S.route.dur;
     follow = true;
     userAt = 0;
-    const first = S.route.steps[1];
+    const first = (() => {
+      const R0 = S.route;
+      for (let i = 1; i < R0.steps.length; i++) if (!vStraightRb(R0, i)) return R0.steps[i];
+      return R0.steps[1];
+    })();
     if (VEN()) say("Starting directions to " + (S.dest ? S.dest.name : "your destination") + ". " + durV(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " In " + sayDist(first.at) + ", " + (first.tEn || first.text).toLowerCase() + "." : ""));
-    else if (NAV.cfg.clip) say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + stepSay(first).toLowerCase() + "." : ""));
-    else say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi " + (S.dest ? S.dest.name : "n\u01A1i \u0111\u1EBFn") + ". " + durV(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + (first.tVi || first.text).toLowerCase() + "." : ""));
+    else if (NAV.cfg.clip) say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + lowFirst(stepSay(first)) + "." : ""));
+    else say("B\u1EAFt \u0111\u1EA7u ch\u1EC9 \u0111\u01B0\u1EDDng t\u1EDBi " + (S.dest ? S.dest.name : "n\u01A1i \u0111\u1EBFn") + ". " + durV(S.route.dur) + ", " + sayDist(S.route.dist) + "." + (first ? " " + sayDist(first.at) + " n\u1EEFa, " + lowFirst(first.tVi || first.text) + "." : ""));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf("toll") < 0) toast("\u0110\u01B0\u1EDDng n\xE0y c\xF3 \u0111o\u1EA1n thu ph\xED: " + S.route.tolls.slice(0, 2).join(", "));
     if (NAV.cfg.cams || NAV.cfg.rail !== false) loadCams(S.route.pts);
     setTimeout(() => {
@@ -1619,6 +1853,30 @@
   };
   const FIXES = [];
   NAV.lastFixes = () => FIXES.filter((x) => Date.now() - x[0] < 3e5);
+  const rdKey = (t) => (t || "").toLowerCase().split(/[;,(]/)[0].replace(/\b(road|rd|drive|dr|street|st|boulevard|blvd|avenue|ave|highway|hwy|freeway|fwy)\b/g, "").replace(/\s+/g, " ").trim();
+  const lowFirst = (t) => {
+    t = String(t || "");
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  };
+  const vStraightRb = (R, i) => {
+    const st = R.steps[i], pv = R.steps[i - 1];
+    if (!st || !st.rb || !pv) return false;
+    const straight = /đi thẳng|go straight|straight on|continue straight/i.test((st.text || "") + " " + (st.tEn || "") + " " + (st.tVi || ""));
+    const a = rdKey(st.name || st.road), b = rdKey(pv.name || pv.road);
+    return straight && (!a || !b || a === b);
+  };
+  const vCurRoad = (R, i) => {
+    const pv = R.steps[i - 1];
+    const n = pv && (pv.name || pv.road);
+    return n ? String(n).split(/[;,(]/)[0].trim() : "";
+  };
+  const vRoadSince = (R, i) => {
+    let k = i - 1;
+    const key = rdKey(vCurRoad(R, i));
+    while (k > 0 && (vStraightRb(R, k) || rdKey(R.steps[k - 1].name || R.steps[k - 1].road) === key)) k--;
+    return R.steps[Math.max(0, k)].at;
+  };
+  NAV._v = { vStraightRb, vCurRoad, vRoadSince };
   NAV.tick = (f) => {
     FIXES.push([Date.now(), +(+f.lat).toFixed(6), +(+f.lon).toFixed(6), Math.round(f.spd || 0), Math.round(f.acc || 0), f.brg == null ? null : Math.round(f.brg), f.still ? 1 : 0]);
     if (FIXES.length > 400) FIXES.shift();
@@ -1632,10 +1890,25 @@
     } catch (e) {
     }
     const S = NAV.st, R = S.route;
+    if (!S.active && R && !S.planning && !S.prevFixed && S.wps && S.wps.length >= 2 && S.wps[0].name === "V\u1ECB tr\xED c\u1EE7a Tom" && (f.acc || 99) <= 40 && R.pts.length > 1 && dist([f.lat, f.lon], R.pts[0]) > 60) {
+      S.prevFixed = true;
+      const w = [{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: +f.lat, lon: +f.lon }].concat(S.wps.slice(1));
+      NAV.plan(w, { name: S.name }).then(() => {
+        NAV.st.prevFixed = true;
+      }).catch(() => {
+      });
+      return;
+    }
     if (!S.active || !R) return;
+    if (!S.moved && !S.fixedStart && (f.acc || 99) <= 40 && R.pts.length > 1 && dist([f.lat, f.lon], R.pts[0]) > 40 && !S.rerouting) {
+      S.fixedStart = true;
+      reroute([f.lat, f.lon], null, true);
+      return;
+    }
     if (f.still) return;
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10;
     S.lastSpd = spd0;
+    habTrace(p, spd0);
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if (spd0 >= 10 && (f.acc || 99) <= 35 || S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30) S.moved = true;
     if (!S.moved && !S.fixedStart && (f.acc || 99) <= 40 && R.pts.length > 1 && dist(p, R.pts[0]) > 40 && !S.rerouting) {
@@ -1667,7 +1940,7 @@
       }
       if (S.off >= 2 && !S.rerouting && Date.now() - (S.rerouteAt || 0) > (S.rerouteOk ? 15e3 : 6e3)) {
         const hb = f.brg != null ? f.brg : Car.lastFix ? null : null;
-        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null);
+        reroute(spd0 >= 30 && hb != null ? destPt(p, hb, Math.min(250, spd0 / 3.6 * 4)) : p, spd0 >= 15 ? hb : null, onHabit(p));
       }
       return;
     }
@@ -1708,21 +1981,43 @@
       }
     };
     const far = spd > 75 ? 1500 : spd > 45 ? 600 : 350, near = spd > 75 ? 350 : spd > 45 ? 160 : 70;
-    if (!said.far && S.toNext <= far && S.toNext > near * 1.6 && R.steps[n].at - R.steps[n - 1].at > near * 2) {
+    const last = n === R.steps.length - 1;
+    if (vStraightRb(R, n)) {
       said.far = 1;
-      markSaid();
-      say(VEN() ? "In " + sayDist(S.toNext) + ", " + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + " n\u1EEFa" + laneSay(st) + ", " + stepSay(st).toLowerCase());
+      const at = spd > 75 ? 250 : 150;
+      if (!said.near && S.toNext <= at) {
+        said.near = 1;
+        markSaid();
+        say(VEN() ? "At the roundabout, go straight." : "B\xF9ng binh, \u0111i th\u1EB3ng.");
+      }
+    } else {
+      const cur = vCurRoad(R, n), onLong = cur && st.at - vRoadSince(R, n) > 1200 && !last;
+      const farD = onLong && spd <= 75 ? 500 : far;
+      if (!said.far && S.toNext <= farD && S.toNext > near * 1.6 && R.steps[n].at - R.steps[n - 1].at > near * 2) {
+        said.far = 1;
+        markSaid();
+        const body = VEN() ? "in " + sayDist(S.toNext) + ", " + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + " n\u1EEFa" + laneSay(st) + ", " + lowFirst(stepSay(st));
+        say(onLong ? VEN() ? "Leaving " + cur + " \u2014 " + body : "S\u1EAFp h\u1EBFt\xA7" + cur + "\xB6" + body : VEN() ? body.charAt(0).toUpperCase() + body.slice(1) : body);
+      }
+      if (!said.near && S.toNext <= near) {
+        said.near = 1;
+        markSaid();
+        if (last) {
+        } else {
+          const nx = R.steps[n + 1], gap = nx ? nx.at - st.at : 1e9;
+          if (nx && n + 1 < R.steps.length - 1 && gap <= Math.max(90, near * 1.3) && !vStraightRb(R, n + 1)) {
+            S.said[n + 1] = { far: 1, near: 1 };
+            say(stepSay(st) + (VEN() ? ", then " + (nx.tEn || nx.text).toLowerCase() : "\xB6r\u1ED3i " + lowFirst(stepSay(nx))));
+          } else say(stepSay(st));
+          if (st.wp) toast(st.text);
+        }
+      }
     }
-    if (!said.near && S.toNext <= near) {
-      said.near = 1;
-      markSaid();
-      say(stepSay(st));
-      if (st.wp && n < R.steps.length - 1) toast(st.text);
-    }
-    if (n === R.steps.length - 1 && S.toNext < 25) arrive();
+    if (last && S.toNext < 25) arrive();
     redraw();
   };
   const arrive = () => {
+    habSaveTrip();
     const S = NAV.st, d = S.dest;
     say(VEN() ? "You have arrived" + (d && d.name ? " at " + d.name : "") + "." : "\u0110\xE3 t\u1EDBi n\u01A1i" + (d && d.name && !NAV.cfg.clip ? ", " + d.name : "") + ".");
     toast("\u{1F3C1} \u0110\xE3 t\u1EDBi " + (d ? d.name : "n\u01A1i"));
@@ -1867,6 +2162,7 @@
     return left ? ", \u0111i " + (n === 1 ? "l\xE0n tr\xE1i c\xF9ng" : n + " l\xE0n b\xEAn tr\xE1i") : right ? ", \u0111i " + (n === 1 ? "l\xE0n ph\u1EA3i c\xF9ng" : n + " l\xE0n b\xEAn ph\u1EA3i") : ", \u0111i l\xE0n gi\u1EEFa";
   };
   const RST = { drive: 0, lastT: 0, lastMove: 0, next: 0 };
+  NAV.driveMs = () => RST.drive || 0;
   const restTick = (f) => {
     const now = Date.now(), dt = RST.lastT ? Math.min(1e4, now - RST.lastT) : 0;
     RST.lastT = now;
@@ -2760,7 +3056,7 @@
     if (!key || NAV.cfg.fuel === false || FUEL.busy) return;
     if (!force && FUEL.list.length && Date.now() - FUEL.at < 6 * 36e5) return;
     FUEL.busy = true;
-    http("https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices", { "x-consumer-id": key, "x-transactionid": uuid4(), "User-Agent": "TomsCar/0.9.18" }, true).then((r) => {
+    http("https://api.fuel.service.vic.gov.au/open-data/v1/fuel/prices", { "x-consumer-id": key, "x-transactionid": uuid4(), "User-Agent": "TomsCar/0.9.19" }, true).then((r) => {
       FUEL.busy = false;
       if (!r.code) {
         FUEL.err = EN() ? "No network?" : "Ch\u01B0a h\u1ECFi \u0111\u01B0\u1EE3c \u2014 kh\xF4ng c\xF3 m\u1EA1ng?";

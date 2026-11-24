@@ -52,9 +52,14 @@
   class GMap {
     constructor(el, o) {
       this._lines = []; this._pins = []; this._ev = {}; this._style = null; this.styleKey = '';
-      this.gl = new ml.Map({ container: el, style: o.style, center: LL(o.center || [-37.75, 144.73]), zoom: o.zoom || 13, attributionControl: { compact: true }, pixelRatio: Math.min(4, (window.devicePixelRatio || 1) * (window.__stageScale || 1)),
+      this.gl = new ml.Map({ container: el, style: o.style, center: LL(o.center || [-37.75, 144.73]), zoom: o.zoom || 13, attributionControl: false, pixelRatio: Math.min(4, (window.devicePixelRatio || 1) * (window.__stageScale || 1)),
         maxPitch: 60, dragRotate: true, touchPitch: false, pitchWithRotate: false, fadeDuration: 150, refreshExpiredTiles: false, maxTileCacheSize: 120 });
       this.gl.touchZoomRotate.enableRotation();
+      // 0.9.19 (#186): map credits sit bottom-left under the voice button, folded to ⓘ (tap shows the full line for 5 s)
+      try { this.gl.addControl(new ml.AttributionControl({ compact: true }), 'bottom-left');
+        const fold = () => { const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
+        this.gl.once('load', () => setTimeout(fold, 300)); this.gl.once('idle', () => setTimeout(fold, 300));
+        el.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.maplibregl-ctrl-attrib-button')) { clearTimeout(this._attT); this._attT = setTimeout(fold, 5000); } }, true); } catch (e) {}
       this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); });
       this.gl.on('click', (e) => {
         const f = this.gl.queryRenderedFeatures(e.point, { layers: this._lines.filter((l) => l.clicks.length && this.gl.getLayer(l.id)).map((l) => l.id) });
@@ -121,7 +126,11 @@
       if (!b || !b.isValid()) return this; o = o || {};
       const tl = o.paddingTopLeft || [40, 40], br = o.paddingBottomRight || [40, 40];
       const W = this.gl.getContainer().clientWidth, H = this.gl.getContainer().clientHeight;
-      const pad = { left: Math.min(tl[0], W * 0.6), top: Math.min(tl[1], H * 0.45), right: Math.min(br[0], W * 0.3), bottom: Math.min(br[1], H * 0.4) };
+      const pad = { left: tl[0], top: tl[1], right: br[0], bottom: br[1] };
+      // 0.9.19 (#189): keep the real side panels clear; only shrink the margins when they leave too little map
+      const fw = W - pad.left - pad.right, fh = H - pad.top - pad.bottom;
+      if (fw < 180) { const k = Math.max(0, W - 180) / Math.max(1, pad.left + pad.right); pad.left *= k; pad.right *= k; }
+      if (fh < 140) { const k = Math.max(0, H - 140) / Math.max(1, pad.top + pad.bottom); pad.top *= k; pad.bottom *= k; }
       try { this.gl.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: pad, maxZoom: o.maxZoom || 16, bearing: 0, pitch: 0, duration: 700 }); } catch (e) {}
       return this;
     }

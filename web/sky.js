@@ -46,7 +46,7 @@
     if (!cv || !cv.isConnected) return;
     const g = cv.getContext('2d'), st = prep(cv), w = cv.width, h = cv.height, K = st.K;
     const tod = ws.tod || 'day', kind = ws.kind || 'clear';
-    const wet = kind === 'rain' || kind === 'storm', grey = wet || kind === 'cloudy' || kind === 'fog';
+    const driz = kind === 'drizzle', wet = kind === 'rain' || kind === 'storm' || driz, grey = wet || kind === 'cloudy' || kind === 'fog';   // 0.9.19 (#207): drizzle + wind
     let c = SKY[tod] || SKY.day;
     if (grey) { const nt = tod === 'night'; const m = nt ? (wet ? '#0B111B' : '#141E2E') : wet ? '#56687A' : kind === 'fog' ? '#AAB5BC' : '#8A9AA8'; const f = wet ? 0.6 : 0.4; c = c.map((x) => mix(x, m, f)); }
     const G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, c[0]); G.addColorStop(0.6, c[1]); G.addColorStop(1, c[2]);
@@ -55,23 +55,36 @@
     if (tod === 'night' && !wet) {
       for (const s of st.stars) { g.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 0.0005 + s.p)); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }
       g.globalAlpha = 1;
-      if (window.tcMoonDraw) window.tcMoonDraw(g, w * 0.18, h * 0.24, 24 * K + 5, Date.now());
+      if (!(window.__skyNoMoon && cv.id === 'idlesky')) { const mr = 24 * K + 5, mx = w * 0.18, my = h * 0.24;
+        // 0.9.19 (#200/#207): the real moon picture when it is ready, the old drawn one until then
+        if (window.TCMoon && window.TCMoon.ready()) { const hr = Math.floor(Date.now() / 1800000), key = hr + ':' + Math.round(mr);
+          if (!st.moonImg || st.moonKey !== key) { st.moonKey = key; const im = new Image(); im.src = window.TCMoon.url(Math.round(mr * 2.6), window.TCMoon.age(Date.now()) / 29.530588853, { halo: true }); st.moonImg = im; }
+          if (st.moonImg.complete && st.moonImg.naturalWidth) g.drawImage(st.moonImg, mx - mr * 1.3, my - mr * 1.3, mr * 2.6, mr * 2.6); }
+        else if (window.tcMoonDraw) window.tcMoonDraw(g, mx, my, mr, Date.now()); }
     } else if (!wet && kind !== 'fog') {
       const sx = tod === 'dusk' ? w * 0.82 : tod === 'dawn' ? w * 0.18 : w * 0.8, sy = tod === 'day' ? h * 0.16 : h * 0.62;
       const sg = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(w, h) * 0.28); sg.addColorStop(0, 'rgba(255,246,210,0.9)'); sg.addColorStop(0.25, 'rgba(255,226,150,0.35)'); sg.addColorStop(1, 'rgba(255,226,150,0)');
       g.fillStyle = sg; g.fillRect(0, 0, w, h);
     }
     const cl = tod === 'night' ? '#55648A' : grey ? '#E4E9EE' : '#FFFFFF';
-    const move = (arr) => { for (const o of arr) { o.x += o.v * dt * st.dpr * (w / 1280 + 0.3); if (o.x - 200 * o.s > w) o.x = -180 * o.s; } };
+    const wf = ws.wind ? 3.2 : 1;
+    const move = (arr) => { for (const o of arr) { o.x += o.v * wf * dt * st.dpr * (w / 1280 + 0.3); if (o.x - 200 * o.s > w) o.x = -180 * o.s; } };
     if (dt) { move(st.far); move(st.near); }
     for (const o of st.far) cloud(g, o.x, o.y, o.s, tod === 'night' ? 0.35 : 0.55, cl, false);
     hill(g, w, h, h * 0.72, 26 * K * 2, HILL[tod][0], 1);
     for (const o of st.near) cloud(g, o.x, o.y, o.s, tod === 'night' ? 0.5 : 0.93, cl, true);
     hill(g, w, h, h * 0.84, 20 * K * 2, HILL[tod][1], 3);
     if (kind === 'fog') { const fg = g.createLinearGradient(0, h * 0.4, 0, h); fg.addColorStop(0, 'rgba(225,230,234,0)'); fg.addColorStop(1, 'rgba(225,230,234,0.7)'); g.fillStyle = fg; g.fillRect(0, 0, w, h); }
+    if (ws.wind && dt !== undefined) {   // wind: a few leaves blown across
+      if (!st.leaves) { const R = seeded(77); st.leaves = Array.from({ length: 7 }, () => ({ x: R() * w, y: h * (0.3 + R() * 0.6), a: R() * 6, v: 0.25 + R() * 0.25 })); }
+      g.fillStyle = tod === 'night' ? 'rgba(120,140,110,0.7)' : 'rgba(120,150,70,0.85)';
+      for (const l of st.leaves) { if (dt) { l.x += l.v * dt * st.dpr; l.y += Math.sin(t * 0.003 + l.a) * 0.6 * st.dpr; l.a += 0.05; if (l.x > w + 20) { l.x = -20; } }
+        g.save(); g.translate(l.x, l.y); g.rotate(l.a); g.beginPath(); g.ellipse(0, 0, 5 * st.dpr * (K * 2 + 0.5), 2.2 * st.dpr * (K * 2 + 0.5), 0, 0, 6.2832); g.fill(); g.restore(); }
+    }
     if (wet) {
-      g.strokeStyle = 'rgba(200,225,245,0.55)'; g.lineWidth = 1.4 * st.dpr; g.beginPath();
-      for (const d of st.drops) { if (dt) { d.y += d.v * dt; d.x -= d.v * dt * 0.15; if (d.y > h) { d.y = -d.l; d.x = Math.random() * w * 1.1; } } g.moveTo(d.x, d.y); g.lineTo(d.x - d.l * 0.15, d.y + d.l); }
+      g.strokeStyle = driz ? 'rgba(210,230,245,0.35)' : 'rgba(200,225,245,0.55)'; g.lineWidth = (driz ? 0.9 : 1.4) * st.dpr; g.beginPath();
+      const sl = ws.wind ? 0.55 : 0.15, lf = driz ? 0.45 : 1, vf = driz ? 0.55 : 1;
+      for (const d of st.drops) { if (dt) { d.y += d.v * vf * dt; d.x -= d.v * dt * sl; if (d.y > h) { d.y = -d.l; d.x = Math.random() * w * 1.1; } if (d.x < -20) d.x = w + 10; } g.moveTo(d.x, d.y); g.lineTo(d.x - d.l * lf * sl, d.y + d.l * lf); }
       g.stroke();
       if (kind === 'storm' && dt && Math.random() < 0.002) { g.fillStyle = 'rgba(235,240,255,0.35)'; g.fillRect(0, 0, w, h); }
     }
@@ -90,6 +103,7 @@
     if (window.__idleOn) { const ic = document.getElementById('idlesky'); if (ic && ic.style.display !== 'none') draw(ic, ws, dt, ts); return; }   // idle: only its own sky (#102)
     draw(document.getElementById('wxmini'), ws, dt, ts);
     draw(document.getElementById('phsky'), ws, dt, ts);
+    draw(document.getElementById('bootsky'), ws, dt, ts);
   }
   requestAnimationFrame(loop);
 })();
