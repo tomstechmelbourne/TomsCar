@@ -16,26 +16,26 @@
   function draw(cv, p, o) {
     o = o || {}; var S = cv.width, ctx = cv.getContext('2d'), im = ctx.createImageData(S, S), d = im.data;
     var halo = !!o.halo, R = S * (halo ? 0.4 : 0.47), C = S / 2, th = 2 * Math.PI * p, Lx = Math.sin(th), Lz = -Math.cos(th);
-    var lit = (1 - Math.cos(th)) / 2, red = !!o.red, earth = o.earth == null ? 0.045 : o.earth;
+    var lit = (1 - Math.cos(th)) / 2, red = !!o.red, earth = o.earth == null ? 0.04 + 0.09 * Math.max(0, 1 - lit * 2.2) : o.earth, rot = o.rot || 0;
     for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) {
       var x = (i + 0.5 - C) / R, y = (j + 0.5 - C) / R, r2 = x * x + y * y, k = (j * S + i) * 4;
       if (r2 > 1) { if (halo && lit > 0.6) { var g = Math.max(0, 1 - (Math.sqrt(r2) - 1) / 0.28); d[k] = 255; d[k + 1] = 246; d[k + 2] = 220; d[k + 3] = g * g * 70 * (lit - 0.5) * 2; } continue; }
       // the Australian view is the northern one turned half a turn: sample the map at (-x, -y)
-      var nx = -x, ny = -y, nz = Math.sqrt(1 - r2), lon = Math.atan2(nx, nz), lat = Math.asin(-ny);
+      var nx = -x, ny = -y, nz = Math.sqrt(1 - r2), lon = Math.atan2(nx, nz) + rot, lat = Math.asin(-ny);
       var a = grey(lon, lat), dot = nx * Lx + nz * Lz, l = dot > 0 ? Math.pow(dot, 0.7) : 0;
       l *= Math.min(1, Math.max(0, (dot + 0.04) / 0.08));
-      var b = a / 255 * (earth + l * 1.15), e = Math.min(1, (1 - Math.sqrt(r2)) * R * 1.2);
+      var es = l < 0.02 ? 1 : 0, b = a / 255 * (earth + l * 1.15), e = Math.min(1, (1 - Math.sqrt(r2)) * R * 1.2);
       if (red) { d[k] = Math.min(255, b * 255 * 1.1 + 40 * (1 - l)); d[k + 1] = Math.min(255, b * 120); d[k + 2] = Math.min(255, b * 80); }
-      else { d[k] = Math.min(255, b * 258); d[k + 1] = Math.min(255, b * 250); d[k + 2] = Math.min(255, b * 232); }
+      else { d[k] = Math.min(255, b * (258 - 40 * es)); d[k + 1] = Math.min(255, b * (250 - 10 * es)); d[k + 2] = Math.min(255, b * (232 + 40 * es)); }   // earthshine is a little blue
       d[k + 3] = 255 * e;
     }
     ctx.putImageData(im, 0, 0);
   }
   function url(px, p, o) {
-    o = o || {}; px = Math.max(16, Math.round(px)); var key = px + ':' + (Math.round(p * 400) / 400) + ':' + (o.halo ? 1 : 0) + (o.red ? 'r' : '');
+    o = o || {}; px = Math.max(16, Math.round(px)); var key = px + ':' + (Math.round(p * 400) / 400) + ':' + (o.halo ? 1 : 0) + (o.red ? 'r' : '') + (o.rot ? ':' + Math.round(o.rot * 50) : '');
     if (cache[key]) return cache[key];
     if (!ready) return '';   // draw once the map picture has loaded (then it is cached)
-    try { var c = document.createElement('canvas'); c.width = c.height = px; draw(c, p, o); var u = c.toDataURL('image/png'); if (ready) cache[key] = u; return u; } catch (e) { return ''; }
+    try { var c = document.createElement('canvas'); c.width = c.height = px; draw(c, p, o); var u = c.toDataURL('image/png'); if (ready && !o.rot) cache[key] = u; return u; } catch (e) { return ''; }
   }
   // ---- the moon of a moment: age, % lit, names, special moons ----
   var SYN = 29.530588853, REF = Date.UTC(2000, 0, 6, 18, 14) / 864e5;
@@ -59,5 +59,29 @@
     var toFull = a <= 14.77 ? 14.77 - a : SYN - a + 14.77, toNew = SYN - a;
     return { age: a, p: p, lit: lit, name: nameVi(a), nameEn: nameEn(a), special: sp, specialEn: spEn, toFull: Math.round(toFull), toNew: Math.round(toNew), super: sp.indexOf('Siêu trăng') >= 0 };
   }
-  window.TCMoon = { draw: draw, url: url, info: info, age: age, onReady: function (f) { if (ready) f(); else { wait.push(f); } }, ready: function () { return ready; } };
+  // ---- 0.9.20 (#232): where the moon, the sun and the stars really are (low-precision formulas, good to ~1°) ----
+  var RAD = Math.PI / 180, OBL = 23.4397 * RAD;
+  function days(t) { return t / 864e5 + 2440587.5 - 2451545; }
+  function altaz(ra, dec, t, lat, lon) { var d = days(t), lst = RAD * (280.16 + 360.9856235 * d) + lon * RAD, H = lst - ra, ph = lat * RAD;
+    var alt = Math.asin(Math.sin(ph) * Math.sin(dec) + Math.cos(ph) * Math.cos(dec) * Math.cos(H));
+    var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(ph) - Math.tan(dec) * Math.cos(ph));   // from south, westwards
+    var pa = Math.atan2(Math.sin(H), Math.tan(ph) * Math.cos(dec) - Math.sin(dec) * Math.cos(H));   // which way "up" on the object is turned
+    return { alt: alt / RAD, az: ((az / RAD) + 180 + 360) % 360, pa: pa / RAD }; }
+  function moonRaDec(t) { var d = days(t), L = RAD * (218.316 + 13.176396 * d), M = RAD * (134.963 + 13.064993 * d), F = RAD * (93.272 + 13.229350 * d);
+    var l = L + RAD * 6.289 * Math.sin(M), b = RAD * 5.128 * Math.sin(F);
+    return { ra: Math.atan2(Math.sin(l) * Math.cos(OBL) - Math.tan(b) * Math.sin(OBL), Math.cos(l)), dec: Math.asin(Math.sin(b) * Math.cos(OBL) + Math.cos(b) * Math.sin(OBL) * Math.sin(l)) }; }
+  function sunRaDec(t) { var d = days(t), M = RAD * (357.5291 + 0.98560028 * d), C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)), L = M + C + RAD * 102.9372 + Math.PI;
+    return { ra: Math.atan2(Math.sin(L) * Math.cos(OBL), Math.cos(L)), dec: Math.asin(Math.sin(OBL) * Math.sin(L)) }; }
+  function moonPos(t, lat, lon) { var q = moonRaDec(t); return altaz(q.ra, q.dec, t, lat, lon); }
+  function sunPos(t, lat, lon) { var q = sunRaDec(t); return altaz(q.ra, q.dec, t, lat, lon); }
+  function star(raH, decD, t, lat, lon) { return altaz(raH * 15 * RAD, decD * RAD, t, lat, lon); }
+  // Southern Cross + the Pointers (RA hours, Dec degrees, size)
+  var CRUX = [[12.443, -63.10, 3.2, 'Acrux'], [12.795, -59.69, 3, 'Mimosa'], [12.519, -57.11, 2.8, 'Gacrux'], [12.252, -58.75, 2.2, 'δ'], [12.356, -60.40, 1.5, 'ε'], [14.660, -60.84, 3.4, 'α Cen'], [14.064, -60.37, 3, 'β Cen']];
+  // lunar eclipses seen from Melbourne (time of greatest eclipse, UTC) — partial/total only
+  var ECL = [[Date.UTC(2028, 6, 6, 18, 19), 'partial'], [Date.UTC(2028, 11, 31, 16, 52), 'total']];
+  function eclipseNext(t) { for (var i = 0; i < ECL.length; i++) if (ECL[i][0] > t - 2 * 3600e3) return { t: ECL[i][0], kind: ECL[i][1] }; return null; }
+  // meteor shower peak nights (month 1–12, first day, last day) — good ones for the southern sky
+  var SHOW = [[4, 21, 23, 'Lyrids'], [5, 4, 7, 'Eta Aquariids'], [7, 28, 31, 'Delta Aquariids'], [10, 20, 23, 'Orionids'], [12, 12, 15, 'Geminids']];
+  function meteorNight(t) { var d = new Date(t - 12 * 3600e3), m = d.getMonth() + 1, dd = d.getDate(); for (var i = 0; i < SHOW.length; i++) if (SHOW[i][0] === m && dd >= SHOW[i][1] && dd <= SHOW[i][2]) return SHOW[i][3]; return ''; }
+  window.TCMoon = { draw: draw, url: url, info: info, age: age, pos: moonPos, sunPos: sunPos, star: star, crux: CRUX, eclipseNext: eclipseNext, meteorNight: meteorNight, onReady: function (f) { if (ready) f(); else { wait.push(f); } }, ready: function () { return ready; } };
 })();

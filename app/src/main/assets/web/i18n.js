@@ -1,5 +1,107 @@
 (function() {
   const RAW = `
+Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt m\xE0n h\xECnh ch\u1EDD|Idle screen weather effects
+M\u01B0a c\xF3 h\u1EA1t m\u01B0a v\xE0 gi\u1ECDt \u0111\u1ECDng tr\xEAn k\xEDnh, m\u01B0a ph\xF9n, gi\xF4ng ch\u1EDBp nh\u1EB9, gi\xF3 l\xE1 bay, s\u01B0\u01A1ng m\xF9, n\u1EAFng c\xF3 tia, \u0111\xEAm c\xF3 sao|Rain with drops and drops on the glass, drizzle, storm with a soft flash, wind with leaves, fog, sun rays, stars at night
+M\u1ECDi ki\u1EC3u|Every style
+Ch\u1EC9 3D|3D only
+S\u1EAFp x\u1EBFp m\xE0n h\xECnh|Arrange screen
+S\u1EAFp X\u1EBFp|Arrange
+D\u1EDDi b\u1EA3ng t\u1ED1c \u0111\u1ED9, n\xFAt tr\u1EE3 l\xFD, 3 thanh tr\xEAn c\xF9ng v\xE0 4 tab \u2014 c\u0169ng m\u1EDF \u0111\u01B0\u1EE3c b\u1EB1ng c\xE1ch b\u1EA5m gi\u1EEF \u2699|Move the speed panel, assistant button, the 3 top bars and the 4 tabs \u2014 also by holding \u2699
+K\xE9o c\xE1c thanh t\u1EDBi ch\u1ED7 Tom mu\u1ED1n \xB7 gi\u1EEF Shift \u0111\u1EC3 th\u1EA3 t\u1EF1 do \xB7 ph\xEDm m\u0169i t\xEAn \u0111\u1EC3 nh\xEDch|Drag the bars where you like \xB7 hold Shift to drop freely \xB7 arrow keys nudge
+Canh \u0111\u1EC1u thanh tr\xEAn|Align top bars
+V\u1EC1 ch\u1ED7 c\u0169|Reset
+Xong|Done
+\u0110\xE3 kho\xE1 ch\u1ED7 c\xE1c thanh|Positions locked
+\u0110\xE3 \u0111\u01B0a v\u1EC1 ch\u1ED7 c\u0169|Back to the original places
+\u0110\xE3 canh 3 thanh tr\xEAn c\xF9ng m\u1ED9t h\xE0ng|The 3 top bars are lined up
+Ch\u1ED7 \u0111\xF3 \u0111\u1EE5ng thanh kh\xE1c \u2014 \u0111\u1EB7t l\u1EA1i ch\u1ED7 c\u0169|That spot overlaps another bar \u2014 put back
+Giao di\u1EC7n m\xE0n h\xECnh ch\xEDnh|Main screen look
+T\u1EF1 \u0111\u1ED5i theo gi\u1EDD|Change by time of day
+Ph\u1EB3ng|Flat
+K\xEDnh N\u1ED5i|Floating Glass
+K\xEDnh L\u1ECFng|Liquid Glass
+Gi\u1EA5y|Paper
+Carbon|Carbon
+G\u1ED7 & Da|Wood & Leather
+B\u1ED9 icon c\xE1c n\xFAt|Button icon set
+Ri\xEAng v\u1EDBi giao di\u1EC7n \u1EDF tr\xEAn \xB7 T\u1EF1 \u0111\u1ED5i: ng\xE0y m\u1ED9t b\u1ED9, \u0111\xEAm m\u1ED9t b\u1ED9|Separate from the look above \xB7 Auto: one set by day, one by night
+T\u1EF1 \u0111\u1ED5i ng\xE0y/\u0111\xEAm|Day/night
+B\u1ED9 icon ban ng\xE0y|Day icon set
+B\u1ED9 icon ban \u0111\xEAm|Night icon set
+\u0110\xE8n n\u1EC1n t\xE1p l\xF4|Dashboard backlight
+Kim lo\u1EA1i x\u01B0\u1EDBc|Brushed metal
+K\xEDnh n\u1ED5i|Floating glass
+\u0110\u1EA5t s\xE9t m\u1EC1m|Soft clay
+G\u1ED1m s\u1EE9 tr\u1EAFng|White porcelain
+Neon \u0111\xEAm|Night neon
+T\u1ED1i li\u1EC1n kh\u1ED1i|Solid dark
+G\u1ED7 phong|Maple wood
+N\u1ED5i 3D (One UI 8.5)|Raised 3D (One UI 8.5)
+N\u1ED5i m\u1EC1m (One UI 9)|Soft raised (One UI 9)
+K\xEDnh b\xF3ng s\xE1ng (One UI 9.5)|Bright glossy glass (One UI 9.5)
+N\u1EC1n \u0111en m\xE0u nh\u1EA5n (One UI 9.5)|Black with accent (One UI 9.5)
+4 tab d\u1ECDc b\xEAn tr\xE1i|4 tabs down the left side
+T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)|Off = across, under the clock (as before)
+4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y|Shrink the 4 tabs while driving
+Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i|Over ~10 km/h for 3 s they become 4 square icon buttons; ~5 s stopped and the words come back
+\u{1F5FA} B\xE1o B\u1EA3n \u0110\u1ED3 Sai|\u{1F5FA} Report Map Error
+App ghi l\u1EA1i ch\u1ED7 n\xE0y trong chuy\u1EBFn \u0111i (gi\u1EEF 30 ng\xE0y). G\u1EEDi chuy\u1EBFn \u0111i cho m\xECnh \u0111\u1EC3 s\u1EEDa.|The app notes this spot in the trip (kept 30 days). Send the trip so it can be fixed.
+T\xEAn \u0111\u01B0\u1EDDng sai|Wrong road name
+T\u1ED1c \u0111\u1ED9 sai|Wrong speed limit
+Ch\u1EC9 \u0111\u01B0\u1EDDng sai|Wrong directions
+\u0110\u01B0\u1EDDng c\u1EA5m / kh\xF4ng \u0111i \u0111\u01B0\u1EE3c|Road closed / no entry
+K\u1EB9t xe v\u1EBD sai|Traffic drawn wrong
+Chuy\u1EC7n kh\xE1c|Something else
+ch\u01B0a r\xF5 \xB7 gi\u1EEF \u0111\u1EC3 s\u1EEDa|unknown \xB7 hold to fix
+s\u1ED1 Tom s\u1EEDa|Tom's number
+\u21BA B\u1ECF s\u1ED1 m\xECnh s\u1EEDa, l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3|\u21BA Remove my number, use the map again
+\u0110\xE3 b\u1ECF s\u1ED1 Tom s\u1EEDa \u2014 l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3|Removed your number \u2014 using the map again
+Ch\u01B0a b\u1EAFt \u0111\u01B0\u1EE3c con \u0111\u01B0\u1EDDng \u2014 ch\u1EA1y th\xEAm ch\xFAt r\u1ED3i th\u1EED l\u1EA1i|Road not found yet \u2014 drive a little and try again
+Ch\u01B0a r\xF5 gi\u1EDBi h\u1EA1n t\u1ED1c \u0111\u1ED9|Speed limit unknown
+L\u1ECBch ngh\u1EC9 h\u1ECDc (School Zone)|School holidays (School Zone)
+N\u1EA1p L\u1ECBch M\u1EDBi|Load New List
+\u0110\xE3 n\u1EA1p l\u1ECBch ngh\u1EC9 h\u1ECDc m\u1EDBi|New school holiday list loaded
+File kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c (kh\xF4ng ph\u1EA3i JSON)|Can't read the file (not JSON)
+File kh\xF4ng \u0111\xFAng d\u1EA1ng l\u1ECBch ngh\u1EC9 h\u1ECDc|The file is not a school holiday list
+Bi\u1EC3n t\u1ED1c \u0111\u1ED9|Speed limit sign
+S\u1EEDa S\u1ED1 \u0110\u01B0\u1EDDng N\xE0y|Fix This Road
+Kh\xF4ng r\xF5 th\xEC hi\u1EC7n "--", hai b\u1EA3n \u0111\u1ED3 ghi kh\xE1c nhau th\xEC hi\u1EC7n "?". B\u1EA5m gi\u1EEF b\u1EA3ng t\u1ED1c \u0111\u1ED9 \u0111\u1EC3 s\u1EEDa s\u1ED1 cho \u0111\u01B0\u1EDDng \u0111ang ch\u1EA1y.|Unknown shows "--", two maps that disagree show "?". Hold the speed panel to fix the number for this road.
+\u{1F697} C\xE1c Chuy\u1EBFn \u0110i|\u{1F697} Trips
+\u2691 \u0110\xE1nh D\u1EA5u Ch\u1ED7 N\xE0y|\u2691 Mark This Spot
+\u2691 \u0110\xE3 \u0111\xE1nh d\u1EA5u ch\u1ED7 n\xE0y|\u2691 Marked this spot
+D\u1EA1, \u0111\xE3 \u0111\xE1nh d\u1EA5u|OK, marked
+\u{1F697} Chuy\u1EBFn \u0110i|\u{1F697} Trips
+C\xC1C CHUY\u1EBEN \u0110I|TRIPS
+C\xE1c chuy\u1EBFn \u0111i|Trips
+M\u1EDF Danh S\xE1ch|Open List
+G\u1EEDi l\u1EA7n ghi hi\u1EC7n t\u1EA1i|Send the current recording
+T\xECm theo \u0111\u01B0\u1EDDng, khu, ch\u1ED7\u2026 (vd Caroline Springs)|Search by road, suburb, place\u2026 (e.g. Caroline Springs)
+Kho\xE1 g\xF5 khi xe ch\u1EA1y \u2014 n\xF3i "Hey Tom, chuy\u1EBFn \u0111i h\xF4m qua"|Typing locked while driving \u2014 say "Hey Tom, yesterday's trip"
+Ch\u1ECDn nhi\u1EC1u|Select
+Hu\u1EF7 ch\u1ECDn|Cancel
+T\u1EA5t c\u1EA3|All
+\u2691 C\xF3 \u0111\xE1nh d\u1EA5u|\u2691 Marked
+\u26A0 C\xF3 tr\u1EE5c tr\u1EB7c|\u26A0 Had problems
+\u27A4 C\xF3 ch\u1EC9 \u0111\u01B0\u1EDDng|\u27A4 With directions
+c\xF3 ch\u1EC9 \u0111\u01B0\u1EDDng|with directions
+H\xF4m nay|Today
+H\xF4m qua|Yesterday
+ph\xFAt|min
+\u2606 Gi\u1EEF l\u1EA1i|\u2606 Keep
+\u2B50 \u0110ang gi\u1EEF|\u2B50 Kept
+\u{1F4E4} G\u1EEDi|\u{1F4E4} Send
+Xo\xE1|Delete
+\u0110ang m\u1EDF chuy\u1EBFn\u2026|Opening trip\u2026
+\u2691 Tom \u0111\xE1nh d\u1EA5u|\u2691 Tom marked
+\u21BB T\xEDnh l\u1EA1i \u0111\u01B0\u1EDDng|\u21BB Rerouted
+Quay l\u1EA1i danh s\xE1ch|Back to list
+T\xECm chuy\u1EBFn \u0111i|Search trips
+Tua l\u1EA1i chuy\u1EBFn \u0111i|Replay trip
+Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 l\u01B0u chuy\u1EBFn.|No trips yet \u2014 drive, then park for over 3 minutes and the app saves the trip.
+\u0110ang t\u1EAFt "Ghi chuy\u1EBFn \u0111i" trong C\xE0i \u0110\u1EB7t.|"Record trips" is off in Settings.
+Kh\xF4ng c\xF3 chuy\u1EBFn n\xE0o kh\u1EDBp.|No matching trips.
+D\u1EA1, kh\xF4ng th\u1EA5y chuy\u1EBFn n\xE0o nh\u01B0 v\u1EADy|Sorry, I can't find a trip like that
+D\u1EA1, \u0111\xE2y l\xE0 chuy\u1EBFn \u0111i|Here's the trip
 t\u1EDBi n\u01A1i|arrival
 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u|hold to change the style
 Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc|Australian road sign

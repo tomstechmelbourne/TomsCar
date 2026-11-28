@@ -55,12 +55,39 @@
     if (tod === 'night' && !wet) {
       for (const s of st.stars) { g.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 0.0005 + s.p)); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }
       g.globalAlpha = 1;
-      if (!(window.__skyNoMoon && cv.id === 'idlesky')) { const mr = 24 * K + 5, mx = w * 0.18, my = h * 0.24;
+      // 0.9.20 (#232): the southern sky — Milky Way, Southern Cross with the Pointers at their real height and tilt, meteors on shower nights
+      const M0 = window.TCMoon, LL = window.__skyLL || [-37.74, 144.73], now = Date.now(), big = cv.id === 'idlesky';
+      if (M0 && M0.pos && big && !window.__skyLite) {
+        const age = M0.age(now), lit = (1 - Math.cos(2 * Math.PI * age / 29.530588853)) / 2;
+        if (lit < 0.6) { g.save(); g.translate(w * 0.82, h * 0.05); g.rotate(-0.5); const mw = g.createLinearGradient(-w * 0.12, 0, w * 0.12, 0); mw.addColorStop(0, 'rgba(200,210,255,0)'); mw.addColorStop(0.5, 'rgba(210,215,255,' + (0.10 * (1 - lit)).toFixed(3) + ')'); mw.addColorStop(1, 'rgba(200,210,255,0)'); g.fillStyle = mw; g.fillRect(-w * 0.12, -h * 0.2, w * 0.24, h * 1.3); g.restore(); }
+        const ac = M0.star(12.44, -60.5, now, LL[0], LL[1]);
+        if (ac.alt > 4) { const cx = w * 0.84, cy = h * 0.66 - (ac.alt / 60) * h * 0.5, sc = h / 720 * 3.2, rot = (ac.pa + 180) * Math.PI / 180;
+          g.save(); g.translate(cx, cy); g.rotate(rot);
+          M0.crux.forEach((c) => { const dx = -(c[0] - 12.44) * 15 * Math.cos(60.5 * Math.PI / 180) * sc * 4, dy = -(c[1] + 60.5) * sc * 4; const r = c[2] * (h / 720);
+            const gl = g.createRadialGradient(dx, dy, 0, dx, dy, r * 3.2); gl.addColorStop(0, 'rgba(255,255,255,0.95)'); gl.addColorStop(0.3, 'rgba(220,230,255,0.45)'); gl.addColorStop(1, 'rgba(220,230,255,0)');
+            g.fillStyle = gl; g.beginPath(); g.arc(dx, dy, r * 3.2, 0, Math.PI * 2); g.fill(); });
+          g.restore(); }
+        const sh = M0.meteorNight(now); if (sh && new Date().getHours() < 5 || sh && new Date().getHours() >= 23) { st.met = st.met || null; if (!st.met && Math.random() < 0.004) st.met = { x: Math.random() * w * 0.7, y: Math.random() * h * 0.3, a: 1 };
+          if (st.met) { const m = st.met; g.strokeStyle = 'rgba(255,255,255,' + m.a.toFixed(2) + ')'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - 70 * K, m.y - 28 * K); g.stroke(); m.x += 14 * K; m.y += 5.6 * K; m.a -= 0.06; if (m.a <= 0) st.met = null; } }
+      }
+      if (!(window.__skyNoMoon && cv.id === 'idlesky')) { let mr = 24 * K + 5, mx = w * 0.18, my = h * 0.24, low = false, mp = null;
+        // 0.9.20 (#232): the moon at its real place — east on the right (facing north), higher = higher; bigger and orange near the horizon
+        if (big && M0 && M0.pos) { mp = M0.pos(now, LL[0], LL[1]); if (mp.alt > -1) { const s2 = ((mp.az + 180) % 360) - 180; mx = w * Math.max(0.06, Math.min(0.94, 0.5 + s2 / 200)); my = h * 0.72 - Math.max(0, mp.alt) / 75 * h * 0.62; low = mp.alt < 12; if (low) mr *= 1 + (12 - Math.max(0, mp.alt)) / 30; } else mr = 0; }
         // 0.9.19 (#200/#207): the real moon picture when it is ready, the old drawn one until then
-        if (window.TCMoon && window.TCMoon.ready()) { const hr = Math.floor(Date.now() / 1800000), key = hr + ':' + Math.round(mr);
-          if (!st.moonImg || st.moonKey !== key) { st.moonKey = key; const im = new Image(); im.src = window.TCMoon.url(Math.round(mr * 2.6), window.TCMoon.age(Date.now()) / 29.530588853, { halo: true }); st.moonImg = im; }
-          if (st.moonImg.complete && st.moonImg.naturalWidth) g.drawImage(st.moonImg, mx - mr * 1.3, my - mr * 1.3, mr * 2.6, mr * 2.6); }
-        else if (window.tcMoonDraw) window.tcMoonDraw(g, mx, my, mr, Date.now()); }
+        if (!mr) { /* below the horizon */ }
+        else if (M0 && M0.ready()) { const hr = Math.floor(now / 1800000), ecl = M0.eclipseNext && M0.eclipseNext(now), inEcl = ecl && Math.abs(ecl.t - now) < 75 * 60000 && ecl.kind === 'total', key = hr + ':' + Math.round(mr) + (inEcl ? 'r' : '');
+          if (!st.moonImg || st.moonKey !== key) { st.moonKey = key; const im = new Image(); im.src = M0.url(Math.round(mr * 2.6), M0.age(now) / 29.530588853, { halo: true, red: inEcl }); st.moonImg = im; }
+          if (st.moonImg.complete && st.moonImg.naturalWidth) { g.drawImage(st.moonImg, mx - mr * 1.3, my - mr * 1.3, mr * 2.6, mr * 2.6);
+            if (low) { g.save(); g.globalCompositeOperation = 'source-atop'; const og = g.createRadialGradient(mx, my, 0, mx, my, mr * 1.1); og.addColorStop(0, 'rgba(255,150,60,0.32)'); og.addColorStop(1, 'rgba(255,120,40,0.0)'); g.fillStyle = og; g.fillRect(mx - mr * 1.3, my - mr * 1.3, mr * 2.6, mr * 2.6); g.restore(); } }
+          st.moonAt = { x: mx / st.dpr, y: my / st.dpr, r: mr * 1.3 / st.dpr }; window.__skyMoonAt = big ? st.moonAt : window.__skyMoonAt; }
+        else if (window.tcMoonDraw) window.tcMoonDraw(g, mx, my, mr, now);
+        // 0.9.20 (#232): Trung Thu — star lanterns float up on the nights around Rằm tháng Tám
+        const lu = window.__lunarNow; if (big && lu && lu[1] === 8 && lu[0] >= 13 && lu[0] <= 16) { st.lant = st.lant || Array.from({ length: 7 }, (_, i) => ({ x: (0.15 + i * 0.12) * w, y: h * (0.5 + Math.random() * 0.4), v: 0.15 + Math.random() * 0.2, p: Math.random() * 6 }));
+          st.lant.forEach((L) => { L.y -= L.v * (dt || 0) * st.dpr; if (L.y < -40) L.y = h * 0.9; const x = L.x + Math.sin(t / 1500 + L.p) * 8, y = L.y, r = 13 * K;
+            const lg = g.createRadialGradient(x, y, 0, x, y, r * 2.4); lg.addColorStop(0, 'rgba(255,190,90,0.55)'); lg.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = lg; g.beginPath(); g.arc(x, y, r * 2.4, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#E8452C'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill();
+            g.fillStyle = '#FFD36B'; g.beginPath(); g.arc(x, y, r * 0.28, 0, Math.PI * 2); g.fill(); }); }
+      }
     } else if (!wet && kind !== 'fog') {
       const sx = tod === 'dusk' ? w * 0.82 : tod === 'dawn' ? w * 0.18 : w * 0.8, sy = tod === 'day' ? h * 0.16 : h * 0.62;
       const sg = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(w, h) * 0.28); sg.addColorStop(0, 'rgba(255,246,210,0.9)'); sg.addColorStop(0.25, 'rgba(255,226,150,0.35)'); sg.addColorStop(1, 'rgba(255,226,150,0)');

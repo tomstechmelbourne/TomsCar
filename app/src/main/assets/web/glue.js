@@ -179,7 +179,8 @@
     const cm = cond.match(/(\d+)\s*@\s*\(([^)]*)\)/);
     if (cm && /school/i.test(cond + (tags["maxspeed:type"] || "") + (tags["maxspeed:variable"] || ""))) {
       const hm = now.getHours() * 60 + now.getMinutes(), wd = now.getDay();
-      const inSchool = wd >= 1 && wd <= 5 && (hm >= 480 && hm <= 570 || hm >= 870 && hm <= 960);
+      const sd = window.tcSchoolDay ? window.tcSchoolDay(live.place && live.place.state, now) : wd >= 1 && wd <= 5;
+      const inSchool = sd && (hm >= 480 && hm <= 570 || hm >= 870 && hm <= 960);
       if (inSchool) {
         v = parseInt(cm[1], 10);
         school = true;
@@ -193,13 +194,9 @@
   const matchLimit = (lat, lon, brg, spd) => {
     const now = /* @__PURE__ */ new Date();
     const NV = window.NAV, nl = NV && NV.limitNow && NV.limitNow();
-    if (nl && nl.v) return { v: nl.v, est: false, school: false, label: "", ahead: nl.ahead, way: "route" };
-    if (!limArea || kmDist(limArea, { lat, lon }) > 0.8 || Date.now() - limArea.at > 30 * 6e4) {
-      loadLimArea(lat, lon);
-      if (!limArea) return null;
-    }
     let best = null;
-    limArea.ws.forEach((w) => {
+    if (!limArea || kmDist(limArea, { lat, lon }) > 0.8 || Date.now() - limArea.at > 30 * 6e4) loadLimArea(lat, lon);
+    if (limArea && kmDist(limArea, { lat, lon }) < 1.5) limArea.ws.forEach((w) => {
       const si = segInfo(lat, lon, w.geometry);
       if (si.d > 0.03) return;
       let score = si.d * 1e3;
@@ -213,42 +210,55 @@
       if (/service/.test(w.tags.highway) && spd > 40) score += 25;
       if (!best || score < best.score) best = { w, score };
     });
-    if (!best) return null;
-    limWay = best.w.id;
-    const L = parseLim(best.w.tags || {}, now, limArea.built);
-    if (limFix[best.w.id]) {
-      L.v = limFix[best.w.id];
-      L.est = false;
-      L.mine = true;
+    const osm = best ? parseLim(best.w.tags || {}, now, limArea.built) : null, lab = best ? best.w.tags.name || best.w.tags.ref || "" : "";
+    if (best) limWay = best.w.id;
+    try {
+      if (NV && NV.curRoad) NV.curRoad(best ? best.w.id : null, best ? best.w.geometry.map((g) => [g.lat, g.lon]) : null);
+    } catch (e) {
     }
-    return Object.assign(L, { label: best.w.tags.name || best.w.tags.ref || "", way: best.w.id, ahead: null });
+    if (best && limFix[best.w.id]) return { v: limFix[best.w.id], est: false, school: false, mine: true, label: lab, way: best.w.id, ahead: null };
+    if (nl && nl.v) {
+      if (osm && osm.school) return Object.assign(osm, { label: lab, way: best.w.id, ahead: null });
+      const r = { v: nl.v, est: false, school: false, label: lab, ahead: nl.ahead, way: best ? best.w.id : "route", src: nl.src || "osm" };
+      if (nl.src === "here" && osm && !osm.est && Math.abs(osm.v - nl.v) >= 5) {
+        r.dis = true;
+        r.alt = osm.v;
+      }
+      return r;
+    }
+    if (!best) return null;
+    return Object.assign(osm, { label: lab, way: best.w.id, ahead: null });
   };
   window.tcLimitFix = (v) => {
     if (!limWay || limWay === "route") return false;
-    limFix[limWay] = v;
+    if (v) limFix[limWay] = v;
+    else delete limFix[limWay];
     try {
       localStorage.setItem("tc-limfix", JSON.stringify(limFix));
     } catch (e) {
     }
-    if (limLast) {
+    if (limLast && v) {
       limLast.v = v;
       limLast.est = false;
+      limLast.dis = false;
+      limLast.mine = true;
       push({ limit: Object.assign({}, limLast) });
-    }
+    } else if (!v) limLast = null;
     return true;
   };
+  window.tcLimitMine = () => !!(limWay && limFix[limWay]);
   const fetchLimit = (lat, lon, brg, spd) => {
     const L = matchLimit(lat, lon, brg, spd);
     if (!L) return;
     const changed = !limLast || limLast.v !== L.v || limLast.way !== L.way;
-    if (!changed && limLast && limLast.ahead === L.ahead && limLast.est === L.est) return;
+    if (!changed && limLast && limLast.ahead === L.ahead && limLast.est === L.est && limLast.dis === L.dis && limLast.mine === L.mine && limLast.school === L.school) return;
     limLast = Object.assign(L, { at: !limLast || limLast.v !== L.v ? Date.now() : limLast.at });
     push({ limit: limLast });
   };
   let overSince = 0;
   const checkSpeeding = (spd) => {
     const L = limLast;
-    if (!L || L.est || !(spd > 0)) {
+    if (!L || L.est || L.dis || !(spd > 0)) {
       overSince = 0;
       return;
     }
@@ -840,7 +850,7 @@
     if (window.NAV && d.lat != null && d.fix !== lastFix) {
       lastFix = d.fix;
       try {
-        window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc || 0, brg: d.bearing, still: !!d.still });
+        window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc > 0 ? d.acc : 999, brg: d.bearing, still: !!d.still, dr: !!d.__dr });
       } catch (e) {
         console.log("NAV " + e);
       }

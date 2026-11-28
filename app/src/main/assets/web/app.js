@@ -319,7 +319,13 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
+    idleFx: "all",
     fx3d: "modern",
+    icSet: "den",
+    icDay: "oneC",
+    icNight: "oneD",
+    tabsV: false,
+    tabShrink: true,
     wxStyle: "glass",
     clkPill: "analog",
     roadPill: "text",
@@ -648,6 +654,10 @@ window.__AppComp = function() {
             st0.idleLayout = "3d";
             if (st0.bootFx === "full" || st0.bootFx === "short") st0.bootFx = "random";
           }
+          if (!st0.mig920) {
+            st0.mig920 = 1;
+            st0.driveRec = true;
+          }
           return st0;
         })(),
         // 0.9.19: idle screen → 3D once (#207), old opening values → random (#208)
@@ -905,6 +915,26 @@ window.__AppComp = function() {
     toast(t) {
       this.setState({ toast: t, toastAt: Date.now() });
     }
+    loadSchoolHol() {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = ".json,application/json,text/plain";
+      inp.onchange = () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          const err = window.tcSchoolHolLoad ? window.tcSchoolHolLoad(String(rd.result || "")) : "L\u1ED7i";
+          this.toast(err || "\u0110\xE3 n\u1EA1p l\u1ECBch ngh\u1EC9 h\u1ECDc m\u1EDBi");
+          this.setState({ last: Date.now() });
+        };
+        rd.readAsText(f);
+      };
+      inp.click();
+    }
+    openTrips(q, open) {
+      this.setState({ scr: "home", goOpen: true, goMenu: false, hjTab: "trips", tripQ: q || "", tripF: "all", tripOpen: open || null, tripSel: null, last: Date.now() });
+    }
     // 0.9.13 (#125): the HERE key is pasted from the clipboard (Tom copies it in the HERE website)
     onClip(t) {
       const kind = this.__clipFor;
@@ -1001,6 +1031,39 @@ window.__AppComp = function() {
       };
       const drive = APP ? (LV.speed || 0) >= 8 : S.drive;
       const kbLk = drive && C.kbLock === true;
+      {
+        const vNow = APP ? LV.speed || 0 : S.drive ? 40 : 0, tN = Date.now();
+        if (vNow >= 10) {
+          if (!self.__mvHi) self.__mvHi = tN;
+          self.__mvLo = 0;
+          if (tN - self.__mvHi > 3e3) self.__moving = true;
+        } else if (vNow < 3) {
+          if (!self.__mvLo) self.__mvLo = tN;
+          self.__mvHi = 0;
+          if (tN - self.__mvLo > 5e3) self.__moving = false;
+        } else {
+          self.__mvHi = 0;
+          self.__mvLo = 0;
+        }
+      }
+      const moving = !!self.__moving;
+      const FX_ALL = ["off", "modern", "retro", "kinhnoi", "kinhlong", "giay", "carbon", "goda"], FX_GLASS = ["kinhnoi", "kinhlong"];
+      const fxKey = (() => {
+        const k = C.fx3d || "modern";
+        if (k === "auto") {
+          const h = (/* @__PURE__ */ new Date()).getHours();
+          return h >= 7 && h < 18 ? "giay" : "kinhnoi";
+        }
+        return FX_ALL.indexOf(k) >= 0 ? k : "modern";
+      })();
+      const icSet = (() => {
+        const k = C.icSet || "den";
+        if (k === "auto") {
+          const h = (/* @__PURE__ */ new Date()).getHours();
+          return h >= 7 && h < 18 ? C.icDay || "oneC" : C.icNight || "oneD";
+        }
+        return k;
+      })();
       const p2 = (n) => String(n).padStart(2, "0");
       const d = new Date(S.now);
       const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
@@ -1037,7 +1100,7 @@ window.__AppComp = function() {
       const rainy = wxCode0 === "rain" || wxCode0 === "storm";
       const rainOn = C.rainFx && !drive && rainy;
       const LM = APP ? LV.limit : { v: ZONES[S.zone][0], est: S.zone === "none", school: S.zone === "school", label: ZONES[S.zone][1], at: S.popAt, ahead: S.pendZone ? ZONES[S.pendZone][0] : null };
-      const zinfo = [LM ? LM.v : 0, LM ? LM.label || "" : ""], lim = LM ? LM.v : 999, est = !!(LM && LM.est);
+      const zinfo = [LM ? LM.v : 0, LM ? LM.label || "" : ""], est = !!(LM && LM.est) && APP, limDis = !!(LM && LM.dis), lim = LM && !est && !limDis ? LM.v : 999;
       const spdRaw = !APP ? drive ? S.speed : 0 : C.spSrc === "obd" ? LV.obdSpeed != null ? LV.obdSpeed : LV.gpsSpeed : LV.gpsSpeed != null ? LV.gpsSpeed : LV.obdSpeed;
       const spd0 = spdRaw != null ? spdRaw < 5 && C.spSrc !== "obd" && LV.obdSpeed == null && (LV.acc == null || LV.acc > 12) || spdRaw < 3 ? 0 : spdRaw : APP && LV.fresh ? 0 : null;
       const lost = APP ? spd0 == null : drive && S.noGps;
@@ -1080,16 +1143,16 @@ window.__AppComp = function() {
         },
         statsOpen: S.statsOpen && parked,
         aria: "T\u1ED1c \u0111\u1ED9 " + (lost ? "m\u1EA5t GPS" : spd + " km/g"),
-        limShow: !!LM && !(est && !C.limitEst),
-        limBottom: !!LM && !(est && !C.limitEst) && (C.spPanel || "a") === "off",
+        limShow: !!LM,
+        limBottom: !!LM && (C.spPanel || "a") === "off",
         roadB: window.NAV && window.NAV.st.active && !nar && (S.scr === "home" || S.scr === "rt") ? S.etaOpen ? 176 : 156 : 128,
         roadOn: (C.spPanel || "a") !== "off" && !!(zinfo[1] && !est),
         road: zinfo[1],
-        lim: LM ? LM.v : "",
-        limAria: "Gi\u1EDBi h\u1EA1n " + lim + (est ? " (\u01B0\u1EDBc t\xEDnh)" : ""),
-        limBorder: "0",
-        limNote: est ? "\u01B0\u1EDBc t\xEDnh" : LM && LM.school ? "School Zone \xB7 gi\u1EDD h\u1ECDc" : zinfo[1],
-        limNoteC: est ? "#9AAAB2" : "#CFE6EE",
+        lim: !LM ? "" : est ? "--" : limDis ? "?" : LM.v,
+        limAria: !LM ? "" : est ? "Ch\u01B0a r\xF5 gi\u1EDBi h\u1EA1n t\u1ED1c \u0111\u1ED9" : limDis ? "Hai b\u1EA3n \u0111\u1ED3 ghi kh\xE1c nhau: " + LM.v + " v\xE0 " + LM.alt : "Gi\u1EDBi h\u1EA1n " + LM.v,
+        limBorder: LM && LM.mine ? "3px solid #FBB040" : "0",
+        limNote: est ? "ch\u01B0a r\xF5 \xB7 gi\u1EEF \u0111\u1EC3 s\u1EEDa" : limDis ? "HERE " + LM.v + " \xB7 OSM " + LM.alt : LM && LM.mine ? "s\u1ED1 Tom s\u1EEDa" : LM && LM.school ? "School Zone \xB7 gi\u1EDD h\u1ECDc" : zinfo[1],
+        limNoteC: est || limDis ? "#FBB040" : "#CFE6EE",
         pop: !!(LM && LM.at && S.now - LM.at < 4500),
         zoneL: (est ? "\u01AF\u1EDBc t\xEDnh \xB7 " : "V\xE0o v\xF9ng m\u1EDBi \xB7 ") + zinfo[1],
         ahead: !!(LM && LM.ahead),
@@ -1103,7 +1166,7 @@ window.__AppComp = function() {
         } };
       });
       const prevSheet = !!(window.NAV && NAV.st.route && !NAV.st.active && S.scr === "home" && !(NAV.st.arrivedAt && Date.now() - NAV.st.arrivedAt < 45e3));
-      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = C.spPanel || "a", limOk = !!LM && !(est && !C.limitEst), tolr = C.spTol || 0;
+      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = C.spPanel || "a", limOk = !!LM, tolr = C.spTol || 0;
       const overP = limOk && !lost && spd > lim + tolr, nearP = limOk && !lost && !overP && spd >= lim - 5;
       if (APP && overP && !self.__overWas && C.spWarn !== false && S.now - (self.__tingAt || 0) > 2e4) {
         self.__tingAt = S.now;
@@ -1117,7 +1180,7 @@ window.__AppComp = function() {
         b: sppK === "b" && shl0,
         c: sppK === "c" && shl0,
         limOn: limOk,
-        lim: limOk ? lim : "",
+        lim: limOk ? est ? "--" : limDis ? "?" : LM.v : "",
         v: lost ? "\u2013\u2013" : String(spd),
         bg: overP ? "#D6202A" : nearP ? "#B37A00" : "#0E1C24",
         blink: overP ? "spblink" : "",
@@ -1131,7 +1194,11 @@ window.__AppComp = function() {
         aheadOn: !!(LM && LM.ahead) && sppK !== "off" && shl0,
         ahead: LM && LM.ahead ? LM.ahead + " km/g" : "",
         aria: "T\u1ED1c \u0111\u1ED9 " + (lost ? "m\u1EA5t GPS" : spd + " km/g") + (limOk ? ", gi\u1EDBi h\u1EA1n " + lim : "") + " \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u b\u1EA3ng",
-        cycle: () => self.setS("spPanel", sppK === "a" ? "b" : sppK === "b" ? "c" : "a")
+        cycle: tapNoHold("spp", () => self.setS("spPanel", sppK === "a" ? "b" : sppK === "b" ? "c" : "a")),
+        down: holdDown("spp", () => {
+          if (APP) self.setState({ dlg: "limfix" });
+        }),
+        up: holdUp
       };
       const VS = window.__voiceState || {};
       const tg = (k, label, hint) => ({ isToggle: true, label, hint, on: C[k] ? "true" : "false", trackBg: C[k] ? "#FBB040" : "#2B4252", knobX: C[k] ? 32 : 4, tick: C[k] ? "\u2713" : "", stateL: C[k] ? "M\u1EDF" : "T\u1EAFt", stateC: C[k] ? "#FFD08A" : "#8FC3D3", toggle: () => {
@@ -1146,7 +1213,7 @@ window.__AppComp = function() {
         const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
         return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
       };
-      const PEEK = { fx3d: 1, wxStyle: 1, clkPill: 1, roadPill: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+      const PEEK = { fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
       self.preview = (k, v) => {
         clearTimeout(self.__pvT);
         if (k === "callSty" || k === "navBanner") {
@@ -1195,6 +1262,8 @@ window.__AppComp = function() {
           self.preview(k, v);
         } };
       }) });
+      const sta = (label, hint, actL, act) => ({ isStatus: true, label, hint, stL: "", stC: "#8FC3D3", hasAct: true, actL, act });
+      const ICSETS = [["den", "\u0110\xE8n n\u1EC1n t\xE1p l\xF4"], ["kimloai", "Kim lo\u1EA1i x\u01B0\u1EDBc"], ["kinh", "K\xEDnh n\u1ED5i"], ["datset", "\u0110\u1EA5t s\xE9t m\u1EC1m"], ["gom", "G\u1ED1m s\u1EE9 tr\u1EAFng"], ["neon", "Neon \u0111\xEAm"], ["toi", "T\u1ED1i li\u1EC1n kh\u1ED1i"], ["go", "G\u1ED7 phong"], ["oneA", "N\u1ED5i 3D (One UI 8.5)"], ["oneB", "N\u1ED5i m\u1EC1m (One UI 9)"], ["oneC", "K\xEDnh b\xF3ng s\xE1ng (One UI 9.5)"], ["oneD", "N\u1EC1n \u0111en m\xE0u nh\u1EA5n (One UI 9.5)"]];
       const stt = (label, hint, ok, okL, badL, actL, act) => ({ isStatus: true, label, hint, stL: ok ? "\u2713 " + okL : "\u26A0 " + badL, stC: ok ? "#7BD88F" : "#FFD08A", hasAct: !ok && !!actL, actL, act });
       const info = (label, hint, val) => ({ isInfo: true, label, hint, val });
       const dimOpts = [[100, "100%"], [85, "85%"], [70, "70%"], [55, "55%"]];
@@ -1238,6 +1307,7 @@ window.__AppComp = function() {
           tg("idlePlace", "T\xEAn \u0111\u1ECBa danh to", "Hi\u1EC7n t\xEAn n\u01A1i \u0111ang \u0111\u1EADu xe th\u1EADt to, nh\u01B0 app th\u1EDDi ti\u1EBFt Yahoo"),
           tg("idlePhoto", "H\xECnh \u0111\u1ECBa danh l\xE0m n\u1EC1n", "L\u1EA5y h\xECnh c\u1EE7a n\u01A1i \u0111\xF3 t\u1EEB Wikipedia / Wikimedia Commons (c\u1EA7n m\u1EA1ng)"),
           tg("idleWxBg", "N\u1EC1n tr\u1EDDi \u0111\u1ED9ng", "M\xE2y tr\xF4i m\u01B0\u1EE3t khi \u0111\u1EADu xe, \u0111\u1EE9ng y\xEAn khi xe ch\u1EA1y"),
+          ch("idleFx", "Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt m\xE0n h\xECnh ch\u1EDD", "M\u01B0a c\xF3 h\u1EA1t m\u01B0a v\xE0 gi\u1ECDt \u0111\u1ECDng tr\xEAn k\xEDnh, m\u01B0a ph\xF9n, gi\xF4ng ch\u1EDBp nh\u1EB9, gi\xF3 l\xE1 bay, s\u01B0\u01A1ng m\xF9, n\u1EAFng c\xF3 tia, \u0111\xEAm c\xF3 sao", [["all", "M\u1ECDi ki\u1EC3u"], ["3d", "Ch\u1EC9 3D"], ["off", "T\u1EAFt"]]),
           tg("idleAppt", "L\u1ECBch h\u1EB9n", "T\u1EEB Google Calendar"),
           tg("idleEdge", "Vi\u1EC1n s\xE1ng tr\xEAn m\xE0n h\xECnh ch\u1EDD", "Vi\u1EC1n m\u1EA3nh \u0111\u1EC1u 4 c\u1EA1nh; t\u1EAFt = kh\xF4ng vi\u1EC1n (m\u1EB7c \u0111\u1ECBnh)")
         ] },
@@ -1246,7 +1316,15 @@ window.__AppComp = function() {
             const tn = (TGROUPS0.reduce((a, g) => a.concat(g[1]), []).find(([k]) => k === (C.lpTheme || "lp_au")) || [0, "\u0110ang d\xF9ng"])[1];
             return { isStatus: true, label: "Ki\u1EC3u giao di\u1EC7n", hint: "23 ki\u1EC3u + ki\u1EC3u \u0111\u1ED3ng h\u1ED3 bu\u1ED3ng l\xE1i", stL: "\u2713 " + tn, stC: "#7BD88F", hasAct: true, actL: "M\u1EDF Giao Di\u1EC7n", act: () => openTheme() };
           })(),
-          ch("fx3d", "Hi\u1EC7u \u1EE9ng 3D", "Modern: k\xEDnh n\u1ED5i, n\xFAt l\xFAn khi b\u1EA5m \xB7 Retro: b\xF3ng g\u01B0\u01A1ng, k\u1EC7 k\xEDnh soi g\u01B0\u01A1ng \xB7 m\xE1y n\xF3ng ho\u1EB7c pin y\u1EBFu t\u1EF1 v\u1EC1 ph\u1EB3ng", [["off", "T\u1EAFt"], ["modern", "Modern"], ["retro", "Retro"]]),
+          ch("fx3d", "Giao di\u1EC7n m\xE0n h\xECnh ch\xEDnh", "T\u1EF1 \u0111\u1ED5i: ban ng\xE0y Gi\u1EA5y, ban \u0111\xEAm K\xEDnh N\u1ED5i t\u1ED1i \xB7 m\xE1y n\xF3ng, pin y\u1EBFu ho\u1EB7c m\xE1y y\u1EBFu th\xEC t\u1EF1 v\u1EC1 Ph\u1EB3ng \xB7 \u0111ang ch\u1EA1y th\xEC k\xEDnh nh\u1EB9 h\u01A1n", [["auto", "T\u1EF1 \u0111\u1ED5i theo gi\u1EDD"], ["off", "Ph\u1EB3ng"], ["modern", "Modern"], ["retro", "Retro"], ["kinhnoi", "K\xEDnh N\u1ED5i"], ["kinhlong", "K\xEDnh L\u1ECFng"], ["giay", "Gi\u1EA5y"], ["carbon", "Carbon"], ["goda", "G\u1ED7 & Da"]]),
+          ch("icSet", "B\u1ED9 icon c\xE1c n\xFAt", "Ri\xEAng v\u1EDBi giao di\u1EC7n \u1EDF tr\xEAn \xB7 T\u1EF1 \u0111\u1ED5i: ng\xE0y m\u1ED9t b\u1ED9, \u0111\xEAm m\u1ED9t b\u1ED9", ICSETS.map(([k, l]) => [k, l]).concat([["auto", "T\u1EF1 \u0111\u1ED5i ng\xE0y/\u0111\xEAm"]])),
+          ...C.icSet === "auto" ? [ch("icDay", "B\u1ED9 icon ban ng\xE0y", "", ICSETS), ch("icNight", "B\u1ED9 icon ban \u0111\xEAm", "", ICSETS)] : [],
+          sta("S\u1EAFp x\u1EBFp m\xE0n h\xECnh", "D\u1EDDi b\u1EA3ng t\u1ED1c \u0111\u1ED9, n\xFAt tr\u1EE3 l\xFD, 3 thanh tr\xEAn c\xF9ng v\xE0 4 tab \u2014 c\u0169ng m\u1EDF \u0111\u01B0\u1EE3c b\u1EB1ng c\xE1ch b\u1EA5m gi\u1EEF \u2699", "S\u1EAFp X\u1EBFp", () => {
+            self.setState({ scr: "home" });
+            setTimeout(() => window.tcArrange && window.tcArrange(), 400);
+          }),
+          tg("tabsV", "4 tab d\u1ECDc b\xEAn tr\xE1i", "T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)"),
+          tg("tabShrink", "4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y", "Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i"),
           ch("wxStyle", "Ki\u1EC3u thanh th\u1EDDi ti\u1EBFt", "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh th\u1EDDi ti\u1EBFt \u0111\u1EC3 \u0111\u1ED5i", [["glass", "K\xEDnh m\u1EDD"], ["sky", "B\u1EA7u tr\u1EDDi s\u1ED1ng"], ["compact", "G\u1ECDn"], ["hourly", "M\u1EA5y gi\u1EDD t\u1EDBi"], ["dash", "\u0110\u1ED3ng h\u1ED3 xe"], ["alert", "C\u1EA3nh b\xE1o"]]),
           ch("clkPill", "Ki\u1EC3u thanh \u0111\u1ED3ng h\u1ED3", "Ho\u1EB7c b\u1EA5m gi\u1EEF \u0111\u1ED3ng h\u1ED3 \u0111\u1EC3 \u0111\u1ED5i", [["analog", "Kim"], ["big", "S\u1ED1 l\u1EDBn"], ["dash", "T\xE1p l\xF4"], ["bloc", "L\u1ECBch t\u1EDD"], ["dual", "Hai m\xFAi gi\u1EDD"]]),
           ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i", [["text", "Ch\u1EEF"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"], ["compact", "G\u1ECDn"], ["compass", "La b\xE0n"], ["info", "Th\xF4ng tin xe"]]),
@@ -1281,7 +1359,12 @@ window.__AppComp = function() {
           ch("spSrc", "Ngu\u1ED3n t\u1ED1c \u0111\u1ED9", "\u0110\u1ED3ng h\u1ED3 tapl\xF4 th\u01B0\u1EDDng ch\u1EC9 cao h\u01A1n th\u1EF1c t\u1EBF v\xE0i km/g", [["gps", "GPS (m\u1EB7c \u0111\u1ECBnh)"], ["obd", "OBD-II"]]),
           tg("spWarn", "Nh\u1EAFc khi ch\u1EA1y qu\xE1 t\u1ED1c \u0111\u1ED9", "Ch\u1EC9 nh\u1EAFc khi bi\u1EBFt ch\u1EAFc s\u1ED1 gi\u1EDBi h\u1EA1n, qu\xE1 3 km/g, m\u1ED7i \u0111o\u1EA1n \u0111\u01B0\u1EDDng 1 l\u1EA7n"),
           ch("spTol", "V\u01B0\u1EE3t bao nhi\xEAu m\u1EDBi b\xE1o", "B\u1EA3ng \u0111\u1ECF + ti\u1EBFng ting khi v\u01B0\u1EE3t qu\xE1 m\u1EE9c n\xE0y", [[0, "0 km/g"], [3, "3 km/g"], [5, "5 km/g"]]),
-          tg("limitEst", "Gi\u1EDBi h\u1EA1n \u01B0\u1EDBc t\xEDnh khi thi\u1EBFu d\u1EEF li\u1EC7u", '50 khu d\xE2n c\u01B0 / 100 ngo\xE0i th\u1ECB tr\u1EA5n \u2014 c\xF3 ch\u1EEF "\u01B0\u1EDBc t\xEDnh" d\u01B0\u1EDBi bi\u1EC3n')
+          (() => {
+            const I = window.tcSchoolHolInfo ? window.tcSchoolHolInfo() : { until: "" };
+            const dd = String(I.until || "").split("-").reverse().join("/");
+            return sta("L\u1ECBch ngh\u1EC9 h\u1ECDc (School Zone)", (I.stale ? "\u26A0 L\u1ECBch \u0111\xE3 c\u0169 \u2014 " : "") + "\u0110\u1EE7 8 bang t\u1EDBi " + dd + (I.own ? " \xB7 file Tom n\u1EA1p" : " \xB7 theo S\u1EDF Gi\xE1o D\u1EE5c c\xE1c bang") + ". Ng\xE0y ngh\u1EC9 h\u1ECDc th\xEC kh\xF4ng b\xE1o 40 km/g.", "N\u1EA1p L\u1ECBch M\u1EDBi", () => self.loadSchoolHol());
+          })(),
+          sta("Bi\u1EC3n t\u1ED1c \u0111\u1ED9", 'Kh\xF4ng r\xF5 th\xEC hi\u1EC7n "--", hai b\u1EA3n \u0111\u1ED3 ghi kh\xE1c nhau th\xEC hi\u1EC7n "?". B\u1EA5m gi\u1EEF b\u1EA3ng t\u1ED1c \u0111\u1ED9 \u0111\u1EC3 s\u1EEDa s\u1ED1 cho \u0111\u01B0\u1EDDng \u0111ang ch\u1EA1y.', "S\u1EEDa S\u1ED1 \u0110\u01B0\u1EDDng N\xE0y", () => self.setState({ dlg: "limfix" }))
         ] },
         map: { label: "B\u1EA3n \u0110\u1ED3", icon: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", desc: "App b\u1EA3n \u0111\u1ED3, ki\u1EC3u b\u1EA3n \u0111\u1ED3, Nh\xE0, Ch\u1ED7 L\xE0m, 3D", rows: [
           ch("mapApp", "App b\u1EA3n \u0111\u1ED3 ch\xEDnh", "D\xF9ng khi ch\u1EC9 \u0111\u01B0\u1EDDng v\xE0 chia m\xE0n h\xECnh", [["waze", "Waze"], ["gmaps", "Google Maps"], ["here", "HERE"]]),
@@ -1343,7 +1426,8 @@ window.__AppComp = function() {
           tg("tripLog", "Nh\u1EADt k\xFD H\xE0nh Tr\xECnh", "T\u1EF1 ghi ch\u1ED7 \u0111\u1EADu h\u01A1n 3 ph\xFAt \u2014 ch\u1EC9 l\u01B0u trong m\xE1y n\xE0y, kh\xF4ng g\u1EEDi \u0111i \u0111\xE2u"),
           tg("odoOn", "\u0110\u1ED3ng h\u1ED3 km ki\u1EC3u cu\u1ED9n", "Trip A, Trip B, km t\u1EDBi ch\u1EB7ng k\u1EBF, v\xF2ng % chuy\u1EBFn"),
           tg("driveRec", "Ghi chuy\u1EBFn \u0111i", "Ghi v\u1ECB tr\xED GPS, h\u01B0\u1EDBng b\u1EA3n \u0111\u1ED3, c\xE2u ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \u0111\u1EC3 g\u1EEDi Claude s\u1EEDa l\u1ED7i b\u1EA3n \u0111\u1ED3 \xB7 ch\u1EC9 l\u01B0u trong m\xE1y"),
-          Object.assign(stt("G\u1EEDi chuy\u1EBFn \u0111i", window.NAV ? "Chuy\u1EBFn n\xE0y: " + window.NAV.recInfo().min + " ph\xFAt \xB7 k\xE8m chuy\u1EBFn tr\u01B0\u1EDBc" : "", false, "", C.driveRec ? "Ch\u01B0a g\u1EEDi" : 'B\u1EADt "Ghi chuy\u1EBFn \u0111i" tr\u01B0\u1EDBc', C.driveRec ? "G\u1EEDi Chuy\u1EBFn \u0110i" : "", () => {
+          sta("C\xE1c chuy\u1EBFn \u0111i", window.NAV ? window.NAV.tripMeta.length + " chuy\u1EBFn trong m\xE1y \xB7 gi\u1EEF 14 ng\xE0y, c\xF3 \u2691/\u26A0 gi\u1EEF 30 ng\xE0y, \u2B50 gi\u1EEF lu\xF4n" : "", "M\u1EDF Danh S\xE1ch", () => self.openTrips()),
+          Object.assign(stt("G\u1EEDi l\u1EA7n ghi hi\u1EC7n t\u1EA1i", window.NAV ? "L\u1EA7n m\u1EDF app n\xE0y: " + window.NAV.recInfo().min + " ph\xFAt \xB7 k\xE8m l\u1EA7n tr\u01B0\u1EDBc" : "", false, "", C.driveRec ? "Ch\u01B0a g\u1EEDi" : 'B\u1EADt "Ghi chuy\u1EBFn \u0111i" tr\u01B0\u1EDBc', C.driveRec ? "G\u1EEDi" : "", () => {
             const NV1 = window.NAV;
             if (!NV1) return;
             const v = window.TC_VERSION || "";
@@ -2713,6 +2797,41 @@ window.__AppComp = function() {
           openTheme();
           self.say("D\u1EA1, m\u1EDF b\u1EA3ng giao di\u1EC7n n\xE8");
         } },
+        // 0.9.20 (#220): mark a moment while driving; open or send a trip by voice
+        { t: "B\u1EA3n \u0111\u1ED3 sai", re: /(bản đồ sai|map sai|báo sai đường|map is wrong)/, run: () => {
+          self.setState({ va: false, dlg: "mapbad" });
+          sayV("D\u1EA1, sai ch\u1ED7 n\xE0o Tom?");
+        } },
+        { t: "\u0110\xE1nh d\u1EA5u", re: /(đánh dấu|danh dau|ghi lại chỗ này|mark this|bookmark)/, run: () => {
+          if (window.NAV) window.NAV.mark("voice");
+          self.toast("\u2691 \u0110\xE3 \u0111\xE1nh d\u1EA5u ch\u1ED7 n\xE0y");
+          sayV("D\u1EA1, \u0111\xE3 \u0111\xE1nh d\u1EA5u");
+        } },
+        { t: "Chuy\u1EBFn \u0111i h\xF4m qua", re: /((chuyến đi|chuyến xe) (hôm|về|lúc|mới|vừa|gần)|(gửi|gởi|mở|xem) (lại )?chuyến|(send|open|show) .*\btrip (from )?(yesterday|today|home))/, run: (mm2, txt) => {
+          const NVt = window.NAV, all = NVt && NVt.tripMeta || [], t = String(txt || mm2 && mm2.input || "").toLowerCase();
+          const day2 = (k) => {
+            const a = new Date(Date.now() - k * 864e5);
+            a.setHours(0, 0, 0, 0);
+            return +a;
+          };
+          const lo = /hôm qua|yesterday/.test(t) ? day2(1) : /hôm nay|today/.test(t) ? day2(0) : 0, hi = /hôm qua|yesterday/.test(t) ? day2(0) : 9e15, home = /về nhà|home/.test(t);
+          const m = all.filter((x) => x.t0 >= lo && x.t0 < hi && (!home || x.to && x.to.name === "Nh\xE0"));
+          if (!m.length) {
+            sayV("D\u1EA1, kh\xF4ng th\u1EA5y chuy\u1EBFn n\xE0o nh\u01B0 v\u1EADy");
+            self.openTrips();
+            return;
+          }
+          if (/gửi|gởi|send|share/.test(t)) {
+            const id = m[0].t0, d0 = new Date(id), v = window.TC_VERSION || "";
+            NVt.tripExport([id], { app: v }).then((tx2) => tcn("sharefile", JSON.stringify({ name: "TomsCar-chuyen-di-" + d0.getFullYear() + p2(d0.getMonth() + 1) + p2(d0.getDate()) + "-" + p2(d0.getHours()) + p2(d0.getMinutes()) + ".json", subject: "Chuy\u1EBFn \u0111i Tom's Car " + v, text: tx2 })));
+            sayV("D\u1EA1, \u0111ang g\u1EEDi chuy\u1EBFn l\xFAc " + d0.getHours() + " gi\u1EDD " + d0.getMinutes());
+            self.setState({ va: false });
+            return;
+          }
+          self.setState({ va: false });
+          self.openTrips(home ? "Nh\xE0" : "", m[0].t0);
+          sayV("D\u1EA1, \u0111\xE2y l\xE0 chuy\u1EBFn \u0111i");
+        } },
         { t: "T\u1EAFt nh\u1EA1c", re: /((tắt|dừng|ngưng|ngừng|thôi) ?(nhạc|bài|hát|đài|radio|phát)|^(tắt|dừng|ngưng|ngừng|pause|stop)$|stop (the )?music|pause music)/, run: () => {
           if (BI) tcn("media", "pause");
           else if (S.src === "radio") tcn("radio", "stop");
@@ -2945,6 +3064,13 @@ window.__AppComp = function() {
       } }));
       const PL = LV.place || null;
       const street = APP ? PL && PL.street ? PL.street : LV.gps === false ? "\u0110ang d\xF2 GPS\u2026" : "\u0110ang d\xF2 v\u1ECB tr\xED\u2026" : "Western Hwy (A8)";
+      if (APP && PL && PL.street && PL.street !== self.__lastRoad) {
+        self.__lastRoad = PL.street;
+        try {
+          window.NAV && window.NAV.logEvt("road", PL.street);
+        } catch (e) {
+        }
+      }
       const devList = APP ? [{ l: "\u0110i\u1EC7n tho\u1EA1i " + ((LV.bat && LV.bat.level) != null ? LV.bat.level + "%" : "--") + (LV.bat && LV.bat.charging ? " \u26A1" : ""), c: LV.bat && LV.bat.hot ? "#FF9A9E" : LV.bat && LV.bat.level < 20 ? "#FFC46B" : "#7BD88F" }].concat((LV.devs || []).slice(0, 1).map((dv) => ({ l: dv.name + (dv.level != null && dv.level >= 0 ? " " + dv.level + "%" : ""), c: "#CFE6EE" }))) : [{ l: "\u0110i\u1EC7n tho\u1EA1i 82% \u26A1", c: "#7BD88F" }, { l: "Tai nghe 60%", c: "#CFE6EE" }];
       const WX = APP ? LV.wx || null : { temp: 14, code: "rain", rain: 70, hi: 17, lo: 9, wind: 18 };
       const wk = WX ? WX.code === "clear" && (d.getHours() < 6 || d.getHours() >= 19) ? "night" : WX.code || "cloudy" : "cloudy";
@@ -3130,7 +3256,7 @@ window.__AppComp = function() {
         dash: ckst === "dash",
         bloc: ckst === "bloc",
         dual: ckst === "dual",
-        pad: ckst === "bloc" ? 4 : ckst === "analog" ? 24 : 18,
+        pad: ckst === "bloc" ? 6 : ckst === "analog" ? 24 : 18,
         bg: ckst === "dash" ? "linear-gradient(180deg,#262c30,#0a0e10)" : ckst === "bloc" ? "transparent" : "rgba(3,17,28,0.82)",
         dl: THU[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " \xB7 \xC2L " + lunN[0] + "/" + lunN[1],
         ledC: night ? "#6FD3FF" : "#FFB547",
@@ -3186,6 +3312,10 @@ window.__AppComp = function() {
         refOn: !!rdRef,
         ref: rdRef,
         name: rdName,
+        nameFs: (() => {
+          const n = String(rdName).length + (rdRef ? 4 : 0);
+          return n <= 16 ? 17 : n <= 21 ? 15.5 : n <= 26 ? 14 : 12.5;
+        })(),
         batW: batL == null ? 0 : (16.6 * Math.max(0, Math.min(100, batL)) / 100).toFixed(1),
         batC: batL == null ? "#5E7480" : LV.bat && LV.bat.charging ? "#7BD88F" : batL < 20 ? "#FF7A6B" : "#5DCAA5",
         batA: "Pin " + (batL == null ? "--" : batL + "%") + (LV.bat && LV.bat.charging ? ", \u0111ang s\u1EA1c" : ""),
@@ -3601,7 +3731,7 @@ window.__AppComp = function() {
           const x = new Date(t);
           return (x.getHours() % 12 + x.getMinutes() / 60) * 30;
         };
-        const ist2 = ilay === "3d" ? C.fx3d === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
+        const ist2 = ilay === "3d" ? fxKey === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
         const dDays = days.map((x, i) => ({ n: i === 0 ? EN ? "Today" : "H\xF4m nay" : DOWS[(/* @__PURE__ */ new Date(x.d + "T12:00")).getDay()].replace(/^(.)(.*)$/, (m, a, b) => EN ? a + b.toLowerCase() : m), code: x.code === "cloud" ? "cloudy" : x.code || "cloudy", hi: Math.round(x.hi), lo: Math.round(x.lo), l: ((x.lo - dlo) / rng * 100).toFixed(0), w: Math.max(6, (x.hi - x.lo) / rng * 100).toFixed(0) }));
         const descE = WX ? (EN ? WXEN : WXVI)[wk] || "" : EN ? "Getting the weather\u2026" : "\u0110ang l\u1EA5y th\u1EDDi ti\u1EBFt\u2026";
         const plName = PL && (PL.suburb || PL.street) || "";
@@ -3656,6 +3786,10 @@ window.__AppComp = function() {
         });
         if (C.tetAuto !== false && tetI && Math.abs(tetI.days) <= 14) idata.style = "tet";
         window.__skyNoMoon = idata.style === "m3d" || idata.style === "r3d";
+        window.__lunarNow = lunArr;
+        window.__skyLite = fxLite;
+        if (LV.lat != null) window.__skyLL = [LV.lat, LV.lon];
+        window.__solar2lunar = solar2lunar;
         if (window.TCMoon) {
           const mi = TCMoon.info(d.getTime(), lunArr ? [lunArr[0], lunArr[1]] : null), mp2 = moonPhase(d.getTime());
           Object.assign(idata, { moonImg: TCMoon.url(300, mp2, { halo: true }), moonSm: TCMoon.url(120, mp2), moonName: (mi.special.length ? mi.special.join(" \xB7 ") + " \xB7 " : "") + (EN ? mi.nameEn : mi.name) + " \xB7 " + mi.lit + "%", var: (idata.var || "") + (TCMoon.ready() ? "m" : "") });
@@ -3666,7 +3800,15 @@ window.__AppComp = function() {
         } catch (e) {
           console.log("idle " + e);
         }
-      } else if (window.TCIdle && window.TCIdle.isOn()) window.TCIdle.hide();
+        try {
+          const ws2 = window.__wxState || {}, fxm = C.idleFx || "all";
+          if (window.TCWxFx) window.TCWxFx({ on: fxm === "all" && idata.style !== "m3d" && idata.style !== "r3d" && idata.style !== "sky", style: idata.style, kind: ws2.wind && (ws2.kind === "clear" || ws2.kind === "cloudy") ? "wind" : ws2.kind, tod: ws2.tod, lite: fxLite });
+        } catch (e) {
+        }
+      } else {
+        if (window.TCIdle && window.TCIdle.isOn()) window.TCIdle.hide();
+        if (window.TCWxFx) window.TCWxFx(null);
+      }
       const NV = window.NAV || null;
       if (S.scr === "trip" || S.scr === "contacts") S.scr = "home";
       const shell = !nar && (S.scr === "home" || S.scr === "rt");
@@ -3878,6 +4020,13 @@ window.__AppComp = function() {
         menuTap: () => self.setState({ goMenu: !S.goMenu, goOpen: false }),
         menuX: () => self.setState({ goMenu: false }),
         openLog: () => self.setState({ goMenu: false, goOpen: true, hjTab: "log" }),
+        openTrips: () => self.openTrips(),
+        mapBad: () => self.setState({ goMenu: false, dlg: "mapbad" }),
+        markIt: () => {
+          if (NV) NV.mark("button");
+          self.setState({ goMenu: false });
+          self.toast("\u2691 \u0110\xE3 \u0111\xE1nh d\u1EA5u ch\u1ED7 n\xE0y");
+        },
         parkBtnOn: C.parkMode !== "off",
         parkNow: () => {
           self.setState({ goMenu: false });
@@ -4103,9 +4252,10 @@ window.__AppComp = function() {
         self.setState({ scr, dlg: null, nq: "", nRes: null, nField: "", goOpen: false, goAdd: false, ntOpen: scr === "rt" ? S.ntOpen : false, wsOpen: scr === "home" ? false : S.wsOpen });
         if (fromRt || scr === "home") backToCar();
       };
-      const tabs = [["home", "\u27A4 H\xE0nh Tr\xECnh"], ["ws", "\u25A6 Workspace"], ["rt", "\u{1F5FA} Road Trip"], ["search", "T\xECm Ch\u1ED7"]].map(([k, l]) => {
+      const TABIC = { home: "M12 3l7 18-7-4-7 4z", ws: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", rt: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", search: "M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21" };
+      const tabs = [["home", "H\xE0nh Tr\xECnh"], ["ws", "Workspace"], ["rt", "Road Trip"], ["search", "T\xECm Ch\u1ED7"]].map(([k, l]) => {
         const on = k === "ws" ? S.scr === "home" && !!S.wsOpen && !S.qc : k === "home" ? S.scr === "home" && !(S.wsOpen && !S.qc) : S.scr === k;
-        return { label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: on ? "" : "glt", badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "ws" ? () => {
+        return { ic: TABIC[k], label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: on ? "" : "glt", badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "ws" ? () => {
           const fromRt = S.scr === "rt";
           if (S.scr === "home") self.setState({ wsOpen: !S.wsOpen, qc: null });
           else self.setState({ scr: "home", wsOpen: true, dlg: null, qc: null });
@@ -4138,6 +4288,152 @@ window.__AppComp = function() {
       } else if (hjTab === "recent") {
         hjRows = (NV ? NV.recent() : []).map((p) => placeRow(Object.assign({ icon: "\u{1F558}" }, p), () => NV.star(p), "\u2B50", "L\u01B0u " + p.name));
       }
+      const TM = NV && NV.tripMeta || [], tq = (S.tripQ || "").trim().toLowerCase(), tf = S.tripF || "all";
+      const dayKey = (t) => {
+        const a = new Date(t);
+        return a.getFullYear() + "-" + a.getMonth() + "-" + a.getDate();
+      };
+      const dayLabel = (t) => {
+        const a = new Date(t), n = /* @__PURE__ */ new Date(), y = new Date(Date.now() - 864e5);
+        if (dayKey(t) === dayKey(+n)) return "H\xF4m nay";
+        if (dayKey(t) === dayKey(+y)) return "H\xF4m qua";
+        return ["Ch\xFAa Nh\u1EADt", "Th\u1EE9 Hai", "Th\u1EE9 Ba", "Th\u1EE9 T\u01B0", "Th\u1EE9 N\u0103m", "Th\u1EE9 S\xE1u", "Th\u1EE9 B\u1EA3y"][a.getDay()] + " " + a.getDate() + "/" + (a.getMonth() + 1);
+      };
+      const placeL = (pl) => {
+        const n = pl && pl.name || "?";
+        return n === "Nh\xE0" ? "\u{1F3E0} Nh\xE0" : n === "Ch\u1ED7 l\xE0m" ? "\u{1F4BC} Ch\u1ED7 l\xE0m" : n;
+      };
+      const thumbD = (pts, W2, H2) => {
+        if (!pts || pts.length < 2) return "";
+        let a = 1e9, b = -1e9, c = 1e9, d2 = -1e9;
+        pts.forEach((q2) => {
+          a = Math.min(a, q2[0]);
+          b = Math.max(b, q2[0]);
+          c = Math.min(c, q2[1]);
+          d2 = Math.max(d2, q2[1]);
+        });
+        const k = Math.cos(a * Math.PI / 180), sx = (d2 - c) * k || 1e-6, sy = b - a || 1e-6, sc2 = Math.min((W2 - 8) / sx, (H2 - 8) / sy), ox = (W2 - sx * sc2) / 2, oy = (H2 - sy * sc2) / 2;
+        return pts.map((q2, i) => (i ? "L" : "M") + (ox + (q2[1] - c) * k * sc2).toFixed(1) + " " + (oy + (b - q2[0]) * sc2).toFixed(1)).join(" ");
+      };
+      const tripHit = (m) => (tf === "mark" ? m.marks > 0 : tf === "warn" ? (m.warn || []).length > 0 : tf === "nav" ? m.nav : true) && (!tq || [m.from && m.from.name, m.to && m.to.name].concat(m.roads || []).join(" | ").toLowerCase().indexOf(tq) >= 0);
+      const tSel = S.tripSel || null, tvRows = [];
+      let lastDay = "";
+      if (hjTab === "trips") TM.filter(tripHit).slice(0, 80).forEach((m) => {
+        const dk2 = dayKey(m.t0);
+        if (dk2 !== lastDay) {
+          lastDay = dk2;
+          tvRows.push({ hdr: true, card: false, day: dayLabel(m.t0) });
+        }
+        const a = new Date(m.t0), mins = Math.max(1, Math.round((m.t1 - m.t0) / 6e4)), on = tSel ? tSel.indexOf(m.t0) >= 0 : false;
+        tvRows.push({
+          hdr: false,
+          card: true,
+          day: "",
+          d: thumbD(m.thumb, 64, 46),
+          line: a.getHours() + ":" + p2(a.getMinutes()) + " \xB7 " + placeL(m.from) + " \u2192 " + placeL(m.to),
+          sub: mins + " ph\xFAt \xB7 " + String(m.km).replace(".", ",") + " km" + (m.nav ? " \xB7 c\xF3 ch\u1EC9 \u0111\u01B0\u1EDDng" : ""),
+          flag: (m.marks ? "\u2691" + m.marks + " " : "") + ((m.warn || []).length ? "\u26A0 " : "") + (m.keep ? "\u2B50" : ""),
+          warnL: (m.warn || []).join(" \xB7 "),
+          bg: on ? "rgba(251,176,64,0.18)" : "rgba(255,255,255,0.04)",
+          selOn: !!tSel,
+          selL: on ? "\u2611" : "\u2610",
+          open: () => {
+            if (tSel) {
+              const n = on ? tSel.filter((x) => x !== m.t0) : tSel.concat([m.t0]);
+              self.setState({ tripSel: n });
+            } else self.setState({ tripOpen: m.t0, tripAt: 0, tripRec: null });
+          }
+        });
+      });
+      const tOpen = hjTab === "trips" && S.tripOpen ? TM.find((m) => m.t0 === S.tripOpen) : null;
+      if (tOpen && (!S.tripRec || S.tripRec.t0 !== tOpen.t0) && NV && S.tripLoading !== tOpen.t0) {
+        self.state.tripLoading = tOpen.t0;
+        NV.tripRows(tOpen.t0).then((r) => self.setState({ tripRec: r || { t0: tOpen.t0, rows: [], ev: [] }, tripLoading: null }));
+      }
+      const TR = tOpen && S.tripRec && S.tripRec.t0 === tOpen.t0 ? S.tripRec : null;
+      const tDet = (() => {
+        if (!tOpen) return null;
+        const rows2 = TR ? TR.rows.filter((r) => r[1] != null) : [], pts = rows2.map((r) => [r[1], r[2]]), dur = rows2.length ? rows2[rows2.length - 1][0] : 0, at = Math.min(dur, S.tripAt || 0);
+        const W2 = 520, H2 = 230, d2 = thumbD(pts.length > 1 ? pts : tOpen.thumb, W2, H2);
+        const proj = (() => {
+          const P = pts.length > 1 ? pts : tOpen.thumb || [];
+          if (P.length < 2) return () => [0, 0];
+          let a = 1e9, b = -1e9, c = 1e9, dd = -1e9;
+          P.forEach((q2) => {
+            a = Math.min(a, q2[0]);
+            b = Math.max(b, q2[0]);
+            c = Math.min(c, q2[1]);
+            dd = Math.max(dd, q2[1]);
+          });
+          const k = Math.cos(a * Math.PI / 180), sx = (dd - c) * k || 1e-6, sy = b - a || 1e-6, sc2 = Math.min((W2 - 8) / sx, (H2 - 8) / sy), ox = (W2 - sx * sc2) / 2, oy = (H2 - sy * sc2) / 2;
+          return (q2) => [ox + (q2[1] - c) * k * sc2, oy + (b - q2[0]) * sc2];
+        })();
+        const rowAt = rows2.length ? rows2.reduce((bst, r) => Math.abs(r[0] - at) < Math.abs(bst[0] - at) ? r : bst, rows2[0]) : null, dot = rowAt ? proj([rowAt[1], rowAt[2]]) : [-50, -50];
+        const evs = TR ? TR.ev : [], said = evs.filter((e) => e[0] <= at && (e[1] === "say" || e[1] === "reroute" || e[1] === "mark")).slice(-2).map((e) => e[1] === "say" ? "\u{1F50A} " + String(e[2]).replace(/[§¶]/g, " ") : e[1] === "mark" ? "\u2691 Tom \u0111\xE1nh d\u1EA5u" : "\u21BB T\xEDnh l\u1EA1i \u0111\u01B0\u1EDDng").join("   ");
+        const marks = evs.filter((e) => e[1] === "mark").map((e) => {
+          const r = rows2.reduce((bst, x) => Math.abs(x[0] - e[0]) < Math.abs(bst[0] - e[0]) ? x : bst, rows2[0] || [0]);
+          const q2 = r && r[1] != null ? proj([r[1], r[2]]) : [-50, -50];
+          return { x: q2[0], y: q2[1], go: () => self.setState({ tripAt: e[0] }) };
+        });
+        const tt = new Date(tOpen.t0 + at * 1e3);
+        return {
+          title: dayLabel(tOpen.t0) + " \xB7 " + placeL(tOpen.from) + " \u2192 " + placeL(tOpen.to),
+          d: d2,
+          W: W2,
+          H: H2,
+          dx: dot[0],
+          dy: dot[1],
+          marks,
+          dur: Math.round(dur),
+          at: Math.round(at),
+          loading: !TR,
+          now: tt.getHours() + ":" + p2(tt.getMinutes()) + ":" + p2(tt.getSeconds()) + (rowAt ? " \xB7 " + Math.round(rowAt[3] || 0) + " km/g" : ""),
+          said: said || "\u2014",
+          warn: (tOpen.warn || []).join(" \xB7 "),
+          warnOn: (tOpen.warn || []).length > 0,
+          setAt: (e) => self.setState({ tripAt: +e.target.value }),
+          keepL: tOpen.keep ? "\u2B50 \u0110ang gi\u1EEF" : "\u2606 Gi\u1EEF l\u1EA1i",
+          keep: () => NV.tripKeep(tOpen.t0, !tOpen.keep),
+          send: () => sendTrips([tOpen.t0]),
+          del: () => {
+            NV.tripDel(tOpen.t0);
+            self.setState({ tripOpen: null });
+          },
+          back: () => self.setState({ tripOpen: null })
+        };
+      })();
+      const sendTrips = (ids2) => {
+        if (!NV || !ids2.length) return;
+        const v = window.TC_VERSION || "";
+        const d2 = new Date(ids2[0]);
+        const nm2 = "TomsCar-chuyen-di-" + d2.getFullYear() + p2(d2.getMonth() + 1) + p2(d2.getDate()) + "-" + p2(d2.getHours()) + p2(d2.getMinutes()) + (ids2.length > 1 ? "-" + ids2.length + "chuyen" : "") + ".json";
+        NV.tripExport(ids2, { app: v, device: LV.device || "" }).then((txt) => {
+          tcn("sharefile", JSON.stringify({ name: nm2, subject: "Chuy\u1EBFn \u0111i Tom's Car " + v, text: txt }));
+          self.toast("\u0110ang g\u1EEDi " + ids2.length + " chuy\u1EBFn");
+          self.setState({ tripSel: null });
+        });
+      };
+      const tripsUi = {
+        on: hjTab === "trips",
+        list: hjTab === "trips" && !tOpen,
+        rows: tvRows,
+        any: tvRows.length > 0,
+        none: tvRows.length === 0,
+        detail: !!tDet,
+        t: tDet || { marks: [] },
+        q: S.tripQ || "",
+        setQ: (e) => self.setState({ tripQ: e.target.value }),
+        qPh: kbLk ? 'Kho\xE1 g\xF5 khi xe ch\u1EA1y \u2014 n\xF3i "Hey Tom, chuy\u1EBFn \u0111i h\xF4m qua"' : "T\xECm theo \u0111\u01B0\u1EDDng, khu, ch\u1ED7\u2026 (vd Caroline Springs)",
+        qLock: kbLk,
+        chips: [["all", "T\u1EA5t c\u1EA3"], ["mark", "\u2691 C\xF3 \u0111\xE1nh d\u1EA5u"], ["warn", "\u26A0 C\xF3 tr\u1EE5c tr\u1EB7c"], ["nav", "\u27A4 C\xF3 ch\u1EC9 \u0111\u01B0\u1EDDng"]].map(([k, l]) => ({ l, on: tf === k ? "true" : "false", bg: tf === k ? "#FBB040" : "rgba(255,255,255,0.08)", fg: tf === k ? "#2A1A00" : "#E8F1F5", tap: () => self.setState({ tripF: k }) })),
+        selL: tSel ? "Hu\u1EF7 ch\u1ECDn" : "Ch\u1ECDn nhi\u1EC1u",
+        selTap: () => self.setState({ tripSel: tSel ? null : [] }),
+        sendSelOn: !!(tSel && tSel.length),
+        sendSelL: "G\u1EEDi " + (tSel ? tSel.length : 0) + " chuy\u1EBFn",
+        sendSel: () => sendTrips(tSel || []),
+        empty: !NV || !TM.length ? C.driveRec === false ? '\u0110ang t\u1EAFt "Ghi chuy\u1EBFn \u0111i" trong C\xE0i \u0110\u1EB7t.' : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 l\u01B0u chuy\u1EBFn." : "Kh\xF4ng c\xF3 chuy\u1EBFn n\xE0o kh\u1EDBp.",
+        count: TM.length + " chuy\u1EBFn \xB7 gi\u1EEF 14 ng\xE0y (\u2691/\u26A0 30 ng\xE0y, \u2B50 gi\u1EEF lu\xF4n)"
+      };
       const logRows = hjTab === "log" ? (H0.trips || []).slice(0, 60).map((t) => {
         const a = new Date(t.t0);
         return { when: dowS[a.getDay()] + " " + a.getDate() + "/" + (a.getMonth() + 1) + " \xB7 " + a.getHours() + ":" + p2(a.getMinutes()), name: (t.from.name || "?") + " \u2192 " + (t.to.name || "?"), km: String(t.km).replace(".", ",") + " km \xB7 " + Math.max(1, Math.round((t.t1 - t.t0) / 6e4)) + " ph", on: NV && NV.st.preview === t ? "true" : "false", bg: NV && NV.st.preview === t ? "rgba(47,208,245,0.16)" : "rgba(255,255,255,0.04)", show: () => NV && NV.showTrail(NV.st.preview === t ? null : t), del: () => NV && NV.delTrip(t.t0) };
@@ -4172,20 +4468,22 @@ window.__AppComp = function() {
         self.toast("\u0110\xE3 s\u1EAFp x\u1EBFp c\xE1c \u0111i\u1EC3m d\u1EEBng cho g\u1ECDn \u0111\u01B0\u1EDDng");
       };
       const parkAgo = H0.park ? Math.max(0, Math.round((Date.now() - H0.park.t) / 6e4)) : 0;
+      const hjLg = hjTab === "log" || hjTab === "trips";
       const hj = {
         on: false,
         min: false,
         toggle: togglePnl,
         dropOn: shell && dropOpen && mapShow,
         dropH: 520,
-        dropTitle: hjTab === "log" ? "NH\u1EACT K\xDD CHUY\u1EBEN \u0110I" : goAdd ? "TH\xCAM \u0110I\u1EC2M D\u1EEANG" : "\u0110I \u0110\xC2U?",
-        dropClose: () => self.setState({ goOpen: false, goAdd: false, hjTab: hjTab === "log" ? "saved" : hjTab }),
+        dropTitle: hjTab === "trips" ? "C\xC1C CHUY\u1EBEN \u0110I" : hjLg ? "NH\u1EACT K\xDD CHUY\u1EBEN \u0110I" : goAdd ? "TH\xCAM \u0110I\u1EC2M D\u1EEANG" : "\u0110I \u0110\xC2U?",
+        dropClose: () => self.setState({ goOpen: false, goAdd: false, tripOpen: null, tripSel: null, hjTab: hjLg ? "saved" : hjTab }),
+        tr: tripsUi,
         quick: [
           homeP ? { ic: "\u{1F3E0}", l: "Nh\xE0", sub: kmTo(homeP) || homeP.name || "", go: () => pickPl(Object.assign({}, homeP, { name: "Nh\xE0" }), false) } : { ic: "\u{1F3E0}", l: "Nh\xE0", sub: "Ch\u01B0a l\u01B0u \u2014 b\u1EA5m \u0111\u1EC3 \u0111\u1EB7t", go: () => self.setState({ dlg: "pe", peKind: "home", peQ: "", peRes: [] }) },
           work ? { ic: "\u{1F4BC}", l: "Ch\u1ED7 L\xE0m", sub: kmTo(work) || work.name || "", go: () => pickPl(work, false) } : { ic: "\u{1F4BC}", l: "Ch\u1ED7 L\xE0m", sub: "Ch\u01B0a l\u01B0u \u2014 b\u1EA5m \u0111\u1EC3 \u0111\u1EB7t", go: () => self.setState({ dlg: "pe", peKind: "work", peQ: "", peRes: [] }) }
         ],
-        quickOn: hjTab !== "log",
-        shOn: hjTab !== "log" && SH.length > 0,
+        quickOn: !hjLg,
+        shOn: !hjLg && SH.length > 0,
         sh: SH.slice(0, 6).map((x, i) => ({ name: x.name, sub: x.sub || kmTo(x), pick: () => pickPl(x, false), del: () => shSave(SH.filter((_, k) => k !== i)) })),
         habitOn: !!habit && !navV,
         habitL: habit ? "Gi\u1EDD n\xE0y Tom hay \u0111i " + habit.name : "",
@@ -4213,17 +4511,17 @@ window.__AppComp = function() {
         lock: kbLk,
         res: resFor("hj", (p) => planWp(wpList.concat([toWp(p)]), false)),
         resOn: S.nField === "hj" && !!(S.nRes && S.nRes.length),
-        tabs: (hjTab === "log" ? [["log", "\u{1F4D2} Nh\u1EADt K\xFD"], ["saved", "\u2190 Ch\u1ED7 \u0110\xE3 L\u01B0u"]] : [["saved", "\u2B50 \u0110\xE3 L\u01B0u"], ["freq", "Hay \u0110i"], ["recent", "G\u1EA7n \u0110\xE2y"]]).map(([k, l]) => {
+        tabs: (hjLg ? [["trips", "\u{1F697} Chuy\u1EBFn \u0110i"], ["log", "\u{1F4D2} Nh\u1EADt K\xFD"], ["saved", "\u2190 Ch\u1ED7 \u0110\xE3 L\u01B0u"]] : [["saved", "\u2B50 \u0110\xE3 L\u01B0u"], ["freq", "Hay \u0110i"], ["recent", "G\u1EA7n \u0110\xE2y"]]).map(([k, l]) => {
           const on = hjTab === k;
           return { l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(255,255,255,0.06)", fg: on ? "#2A1A00" : "#CFE6EE", tap: () => self.setState({ hjTab: k }) };
         }),
         rows: hjRows,
-        rowsOn: hjTab !== "log" && hjRows.length > 0,
+        rowsOn: !hjLg && hjRows.length > 0,
         logOn: hjTab === "log",
         logRows,
         logAny: logRows.length > 0,
-        empty: hjTab === "log" ? C.tripLog === false ? "Nh\u1EADt k\xFD \u0111ang t\u1EAFt." : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi." : hjTab === "saved" ? "Ch\u01B0a l\u01B0u ch\u1ED7 n\xE0o \u2014 b\u1EA5m \u2B50 \u1EDF Hay \u0110i / G\u1EA7n \u0110\xE2y \u0111\u1EC3 l\u01B0u." : hjTab === "freq" ? "Ch\u1EA1y v\xE0i b\u1EEFa l\xE0 app bi\u1EBFt Tom hay \u0111i \u0111\xE2u." : "Ch\u01B0a c\xF3 ch\u1ED7 n\xE0o trong 8 ng\xE0y qua.",
-        emptyOn: hjTab === "log" ? !logRows.length : !hjRows.length,
+        empty: hjLg ? C.tripLog === false ? "Nh\u1EADt k\xFD \u0111ang t\u1EAFt." : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi." : hjTab === "saved" ? "Ch\u01B0a l\u01B0u ch\u1ED7 n\xE0o \u2014 b\u1EA5m \u2B50 \u1EDF Hay \u0110i / G\u1EA7n \u0110\xE2y \u0111\u1EC3 l\u01B0u." : hjTab === "freq" ? "Ch\u1EA1y v\xE0i b\u1EEFa l\xE0 app bi\u1EBFt Tom hay \u0111i \u0111\xE2u." : "Ch\u01B0a c\xF3 ch\u1ED7 n\xE0o trong 8 ng\xE0y qua.",
+        emptyOn: hjTab === "trips" ? false : hjLg ? !logRows.length : !hjRows.length,
         logToggle: () => self.setS("tripLog", C.tripLog === false),
         logOnL: C.tripLog === false ? "B\u1EADt ghi nh\u1EADt k\xFD" : "T\u1EAFt ghi nh\u1EADt k\xFD",
         clear: () => {
@@ -4408,10 +4706,10 @@ window.__AppComp = function() {
             self.toast("Ch\u01B0a c\xF3 tuy\u1EBFn \u0111\u01B0\u1EDDng \u0111\u1EC3 t\u1EA3i");
             return;
           }
-          const n = NV.tileList(pts).length * 2, mb = Math.max(1, Math.round(n * 18 / 1024));
+          const n = NV.tileList(pts).length * 2, mb2 = Math.max(1, Math.round(n * 18 / 1024));
           if (S.offAsk !== S.tripId) {
             self.setState({ offAsk: S.tripId });
-            self.toast("T\u1EA3i kho\u1EA3ng " + mb + " MB b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng (n\xEAn d\xF9ng Wi-Fi) \u2014 b\u1EA5m l\u1EA7n n\u1EEFa \u0111\u1EC3 t\u1EA3i");
+            self.toast("T\u1EA3i kho\u1EA3ng " + mb2 + " MB b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng (n\xEAn d\xF9ng Wi-Fi) \u2014 b\u1EA5m l\u1EA7n n\u1EEFa \u0111\u1EC3 t\u1EA3i");
             return;
           }
           self.setState({ offAsk: null, offProg: "0%" });
@@ -4573,8 +4871,29 @@ window.__AppComp = function() {
         opts: [40, 50, 60, 70, 80, 90, 100, 110].map((v) => ({ v, on: LM && LM.v === v ? "true" : "false", ring: LM && LM.v === v ? "0 0 0 4px #FBB040" : "none", pick: () => {
           const ok = window.tcLimitFix && window.tcLimitFix(v);
           self.setState({ dlg: null });
-          self.toast(ok ? "\u0110\xE3 nh\u1EDB " + v + " km/g cho \u0111\u01B0\u1EDDng n\xE0y" : "\u0110ang ch\u1EC9 \u0111\u01B0\u1EDDng: s\u1ED1 l\u1EA5y theo tuy\u1EBFn, ch\u01B0a s\u1EEDa \u0111\u01B0\u1EE3c");
-        } }))
+          self.toast(ok ? "\u0110\xE3 nh\u1EDB " + v + " km/g cho \u0111\u01B0\u1EDDng n\xE0y" : "Ch\u01B0a b\u1EAFt \u0111\u01B0\u1EE3c con \u0111\u01B0\u1EDDng \u2014 ch\u1EA1y th\xEAm ch\xFAt r\u1ED3i th\u1EED l\u1EA1i");
+        } })),
+        mineOn: !!(window.tcLimitMine && window.tcLimitMine()),
+        clearMine: () => {
+          if (window.tcLimitFix) window.tcLimitFix(0);
+          self.setState({ dlg: null });
+          self.toast("\u0110\xE3 b\u1ECF s\u1ED1 Tom s\u1EEDa \u2014 l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3");
+        }
+      };
+      const mb = {
+        open: S.dlg === "mapbad",
+        close: () => self.setState({ dlg: null }),
+        where: PL && (PL.street || PL.suburb) || "ch\u1ED7 n\xE0y",
+        opts: [["road", "T\xEAn \u0111\u01B0\u1EDDng sai"], ["limit", "T\u1ED1c \u0111\u1ED9 sai"], ["turn", "Ch\u1EC9 \u0111\u01B0\u1EDDng sai"], ["closed", "\u0110\u01B0\u1EDDng c\u1EA5m / kh\xF4ng \u0111i \u0111\u01B0\u1EE3c"], ["jam", "K\u1EB9t xe v\u1EBD sai"], ["other", "Chuy\u1EC7n kh\xE1c"]].map(([k, l]) => ({
+          l,
+          pick: () => {
+            if (NV) {
+              NV.mark("map:" + k + " \xB7 " + (PL && PL.street || ""));
+            }
+            self.setState({ dlg: k === "limit" ? "limfix" : null });
+            self.toast('\u0110\xE3 ghi "' + l + '" v\xF4 chuy\u1EBFn \u0111i \u2014 g\u1EEDi chuy\u1EBFn cho m\xECnh xem nha');
+          }
+        }))
       };
       const delP = S.delId ? ALLP[S.delId] : null;
       const phTrip = !!S.tripStarted || !!(LT && LT.km > 25 && LT.km < TOTAL - 25);
@@ -5039,11 +5358,15 @@ window.__AppComp = function() {
           const kind = t.hasAttribute("data-tcdisc") ? "disc" : "bar";
           const r = t.getBoundingClientRect(), k = sc();
           G2 = { kind, el: t, x0: e.clientX, y0: e.clientY, bx: r.left / k, by: r.top / k, w: r.width / k, h: r.height / k, moved: false, drag: false, onBtn: !!(e.target.closest && e.target.closest("button") && kind === "bar"), ctl: !!(e.target.closest && e.target.closest(".jbbtn,.jbpre,.jbsrc,[role=group] button")), id: e.pointerId, mouse: e.pointerType === "mouse" };
-          try {
-            t.setPointerCapture(e.pointerId);
-          } catch (er) {
-          }
+          const cap = () => {
+            try {
+              t.setPointerCapture(e.pointerId);
+            } catch (er) {
+            }
+          };
+          if (!G2.onBtn && !G2.ctl) cap();
           const startDrag = () => {
+            cap();
             G2.drag = true;
             clearTimeout(self.__hbT);
             self.__hb = null;
@@ -5177,15 +5500,30 @@ window.__AppComp = function() {
         }, true));
       }
       {
-        const fxK = ["modern", "retro"].indexOf(C.fx3d) >= 0 ? C.fx3d : C.fx3d === "off" ? "off" : "modern";
+        const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK) + (lite2 ? " fx-lite" : "");
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
-          ["fx-modern", "fx-retro", "fx-lite"].forEach((c) => b.classList.remove(c));
+          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-)/.test(c)).forEach((c) => b.classList.remove(c));
           cls.split(" ").filter(Boolean).forEach((c) => b.classList.add(c));
         }
+      }
+      if (typeof requestAnimationFrame !== "undefined" && !self.__layQ) {
+        self.__layQ = 1;
+        requestAnimationFrame(() => {
+          self.__layQ = 0;
+          if (window.tcArrangeApply) window.tcArrangeApply();
+        });
+      }
+      if (typeof document !== "undefined" && window.TCMoon && window.TCMoon.sunPos && (!self.__shAt || Date.now() - self.__shAt > 3e5)) {
+        self.__shAt = Date.now();
+        const ll = LV.lat != null ? [LV.lat, LV.lon] : [-37.74, 144.73], sp2 = window.TCMoon.sunPos(Date.now(), ll[0], ll[1]), src = sp2.alt > -4 ? sp2 : window.TCMoon.pos(Date.now(), ll[0], ll[1]);
+        const s2 = (src.az + 180) % 360 - 180, len = Math.max(3, Math.min(14, 14 - Math.max(0, src.alt) / 7)), sx = Math.max(-1, Math.min(1, -s2 / 90)) * len, sy = 4 + len * 0.6;
+        const bs = document.body.style;
+        bs.setProperty("--shx", sx.toFixed(1) + "px");
+        bs.setProperty("--shy", sy.toFixed(1) + "px");
       }
       const RV = self.__rv = {
         crashOn: !!S.crash,
@@ -5214,6 +5552,7 @@ window.__AppComp = function() {
         hj,
         rtp,
         lf,
+        mb,
         pe,
         wsShow: shell && S.scr === "home" && !S.qc && !wsHid,
         wsGuide: !C.wsGuideOff,
@@ -5468,7 +5807,9 @@ window.__AppComp = function() {
           self.toast(on ? '\u0110\xE3 b\u1EADt nghe "Hey Tom"' : '\u0110\xE3 t\u1EAFt nghe "Hey Tom" \u2014 b\u1EA5m n\xFAt mic \u0111\u1EC3 g\u1ECDi tr\u1EE3 l\xFD');
         },
         gearTap: tapNoHold("gear", () => self.__rv.goSettings()),
-        gearDown: holdDown("gear", () => openTheme()),
+        gearDown: holdDown("gear", () => {
+          if (window.tcArrange) window.tcArrange();
+        }),
         gearUp: holdUp,
         micTap: tapNoHold("mic", () => self.__rv.startListen()),
         micDown: holdDown("mic", () => self.__rv.earTap()),
@@ -5926,6 +6267,177 @@ input[type=range]{accent-color:#FBB040}
 @keyframes tf-fa{from{transform:perspective(200px) rotateX(-80deg)}to{transform:none}}
 @keyframes tf-fb{from{transform:perspective(200px) rotateX(-80deg)}to{transform:none}}
 .ph{background:linear-gradient(135deg,#2B4A5E,#132A38);display:flex;align-items:center;justify-content:center;color:#8FC3D3}
+/* 0.9.20 (#210): the three top bars are soft frosted glass; the road sign is green with a thin white edge, one line */
+.gl.ckp,.gl.rdp,.gl.wxp{background:rgba(14,30,40,0.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.20),inset 0 1px 0 rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.22)!important}
+.gl.ckp.ckp-dash{background:linear-gradient(180deg,rgba(38,44,48,0.72),rgba(10,14,16,0.72))!important}
+.gl.rdp.rdp-sign,body .gl.rdp.rdp-sign::after{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important}
+.rdp-sign .aussign{box-shadow:inset 0 0 0 1.5px #FFFFFF,0 3px 10px rgba(0,0,0,0.28)!important;justify-content:center;text-align:center;max-width:300px}
+.rdp-sign .aussign *{white-space:nowrap}
+body.fx-moving .gl.ckp,body.fx-moving .gl.rdp:not(.rdp-sign),body.fx-moving .gl.wxp,body.fx-lite .gl.ckp,body.fx-lite .gl.rdp:not(.rdp-sign),body.fx-lite .gl.wxp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,30,40,0.62)!important}
+/* 0.9.20 (#211): the weather icon never covers the temperature */
+.wxp .wxic{margin-right:6px;z-index:1}
+.wxp .wxt{position:relative;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,0.55)}
+.wxp > span:not(.wxic):not(.wxshade){z-index:2}
+/* 0.9.20 (#212): direction banner style 4 \u2014 frosted glass, the arrow on a green tile */
+.nvb{background:rgba(10,34,30,0.42)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+.nvb .nvbic{background:linear-gradient(180deg,#14A06E,#0B6E4B);border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.3)}
+body.fx-moving .nvb,body.fx-lite .nvb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,34,30,0.82)!important}
+/* 0.9.20 (#217): 12 icon sets for the main buttons \u2014 tabs (blue), map (teal), system (silver), music (coral).
+   Separate from the 3D look; press = shrink then bounce back; an orange dot under the active tab. */
+header .glr{--g:#B9C6CE;--gl:#E7EDF1;--gd:#5D6E78}
+.glr{--g:#2CC2B5;--gl:#D3F4F0;--gd:#137A72}
+.tab3,.tabmini{--g:#4DA3FF;--gl:#DCEBFF;--gd:#1F5FAE}
+.jbbtn{--g:#FF7A66;--gl:#FFE1DB;--gd:#B4432F}
+body[class*="ics-"] .glr,body[class*="ics-"] .tab3,body[class*="ics-"] .jbbtn{transition:transform .28s cubic-bezier(.34,1.8,.5,1),box-shadow .2s;-webkit-backdrop-filter:none;backdrop-filter:none}
+body[class*="ics-"] .glr:active,body[class*="ics-"] .tab3:active,body[class*="ics-"] .jbbtn:active{transform:scale(.88)!important;transition-duration:.08s}
+body[class*="ics-"] .tab3[aria-pressed="true"]{position:relative}
+body[class*="ics-"] .tab3[aria-pressed="true"]::before{content:"";position:absolute;left:50%;bottom:-7px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:#FBB040;box-shadow:0 0 6px rgba(251,176,64,.8)}
+body[class*="ics-"] .glr svg,body[class*="ics-"] .jbbtn svg{display:block;margin:auto}
+/* \u0110\xE8n n\u1EC1n t\xE1p l\xF4 */
+body.ics-den .glr,body.ics-den .tab3,body.ics-den .jbbtn{background:radial-gradient(circle at 50% 40%,#18242C,#070D11)!important;color:var(--g)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08),inset 0 0 14px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.4)!important;text-shadow:0 0 8px var(--g)}
+body.ics-den .glr svg,body.ics-den .jbbtn svg{filter:drop-shadow(0 0 4px var(--g))}
+body.ics-den .tab3[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--g),inset 0 0 12px rgba(0,0,0,.6),0 0 12px var(--g)!important}
+/* Kim lo\u1EA1i x\u01B0\u1EDBc */
+body.ics-kimloai .glr,body.ics-kimloai .tab3,body.ics-kimloai .jbbtn{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(180deg,#E9EEF1,#AEB9C0 55%,#8E9AA2)!important;color:#1E2A30!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 1px #6C7880,0 5px 12px rgba(0,0,0,.35)!important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+body.ics-kimloai .tab3[aria-pressed="true"]{color:var(--gd)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 2px var(--g),0 5px 12px rgba(0,0,0,.35)!important}
+/* K\xEDnh n\u1ED5i */
+body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;-webkit-backdrop-filter:blur(12px) saturate(1.4)!important;backdrop-filter:blur(12px) saturate(1.4)!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+body.ics-kinh .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important}
+body.fx-moving.ics-kinh .glr,body.fx-moving.ics-kinh .tab3,body.fx-moving.ics-kinh .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(40,60,72,.75)!important}
+/* \u0110\u1EA5t s\xE9t m\u1EC1m */
+body.ics-datset .glr,body.ics-datset .tab3,body.ics-datset .jbbtn{background:var(--gl)!important;color:var(--gd)!important;box-shadow:inset 3px 3px 6px rgba(255,255,255,.9),inset -4px -5px 8px rgba(0,0,0,.14),0 6px 12px rgba(0,0,0,.25)!important}
+body.ics-datset .tab3[aria-pressed="true"]{background:var(--g)!important;color:#fff!important}
+/* G\u1ED1m s\u1EE9 tr\u1EAFng */
+body.ics-gom .glr,body.ics-gom .tab3,body.ics-gom .jbbtn{background:radial-gradient(circle at 35% 25%,#FFFFFF 0 30%,#F1F1EC 60%,#D9DAD3)!important;color:var(--gd)!important;box-shadow:inset 0 -3px 5px rgba(0,0,0,.12),inset 0 2px 2px #fff,0 0 0 1px rgba(0,0,0,.08),0 6px 14px rgba(0,0,0,.3)!important}
+body.ics-gom .tab3[aria-pressed="true"]{color:#fff!important;background:radial-gradient(circle at 35% 25%,var(--gl) 0 10%,var(--g) 60%,var(--gd))!important}
+/* Neon \u0111\xEAm */
+body.ics-neon .glr,body.ics-neon .tab3,body.ics-neon .jbbtn{background:rgba(4,8,14,.72)!important;color:var(--g)!important;box-shadow:inset 0 0 0 2px var(--g),0 0 10px var(--g),inset 0 0 10px rgba(0,0,0,.6)!important;text-shadow:0 0 6px var(--g)}
+body.ics-neon .glr svg,body.ics-neon .jbbtn svg{filter:drop-shadow(0 0 3px var(--g))}
+body.ics-neon .tab3[aria-pressed="true"]{background:var(--g)!important;color:#04080E!important;text-shadow:none}
+/* T\u1ED1i li\u1EC1n kh\u1ED1i (Quite Dark) */
+body.ics-toi .glr,body.ics-toi .tab3,body.ics-toi .jbbtn{background:linear-gradient(180deg,#3A3E44,#2B2E33)!important;color:#E9ECEF!important;box-shadow:0 4px 0 #141619,0 6px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)!important;border-radius:12px!important}
+body.ics-toi .jbbtn,body.ics-toi .glr{border-radius:14px!important}
+body.ics-toi .glr:active,body.ics-toi .tab3:active,body.ics-toi .jbbtn:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #141619,0 2px 4px rgba(0,0,0,.4)!important}
+body.ics-toi .tab3[aria-pressed="true"]{color:var(--g)!important}
+/* G\u1ED7 phong (Just Wood) */
+body.ics-go .tab3,body.ics-go .glr:not(header .glr){background:repeating-linear-gradient(100deg,rgba(120,80,40,.07) 0 2px,rgba(255,255,255,.05) 2px 7px),linear-gradient(180deg,#EED9B3,#D3B283)!important;color:#4A3220!important;box-shadow:0 3px 0 #9C7447,0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)!important;border-radius:10px!important}
+body.ics-go header .glr,body.ics-go .jbbtn{background:repeating-linear-gradient(100deg,rgba(0,0,0,.08) 0 2px,rgba(255,255,255,.04) 2px 7px),linear-gradient(180deg,#9A6A40,#74492A)!important;color:#FFFFFF!important;box-shadow:0 3px 0 #4E2F18,0 5px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)!important;border-radius:10px!important}
+body.ics-go .tab3[aria-pressed="true"]{box-shadow:0 3px 0 #9C7447,0 0 0 2px #FBB040,0 5px 10px rgba(0,0,0,.35)!important}
+/* One UI tinh th\u1EA7n \u2014 icon c\u1EE7a Tom's Car */
+body.ics-oneA .glr,body.ics-oneA .tab3,body.ics-oneA .jbbtn{background:linear-gradient(160deg,var(--g),var(--gd))!important;color:#FFFFFF!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.25),0 8px 16px rgba(0,0,0,.35)!important}
+body.ics-oneA .tab3:not([aria-pressed="true"]){opacity:.82}
+body.ics-oneB .glr,body.ics-oneB .tab3,body.ics-oneB .jbbtn{background:#F2F5F8!important;color:var(--gd)!important;box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 -2px 4px rgba(0,0,0,.06)!important;border-radius:22px!important}
+body.ics-oneB .jbbtn,body.ics-oneB .glr{border-radius:50%!important}
+body.ics-oneB .tab3[aria-pressed="true"]{background:var(--g)!important;color:#fff!important}
+body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45))!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important;backdrop-filter:blur(14px) saturate(1.5)!important;color:var(--gd)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)!important}
+body.ics-oneC .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important;color:#fff!important}
+body.fx-moving.ics-oneC .glr,body.fx-moving.ics-oneC .tab3,body.fx-moving.ics-oneC .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(240,244,247,.92)!important}
+body.ics-oneD .glr,body.ics-oneD .tab3,body.ics-oneD .jbbtn{background:#000000!important;color:var(--g)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 14px rgba(0,0,0,.5)!important}
+body.ics-oneD .tab3[aria-pressed="true"]{background:var(--g)!important;color:#000!important}
+/* 0.9.20 (#216): 4 tabs \u2014 horizontal or vertical (left edge under the logo); while driving they shrink to 56 px icon squares */
+.tabrow .tab3{transition:width .25s ease,height .25s ease,padding .25s ease}
+.tabrow .tab3 .tbic{flex-shrink:0;display:block}
+body.tabs-v .tabrow{flex-direction:column;top:92px!important;gap:8px!important}
+body.tabs-v .tabrow .tab3{flex-direction:column;width:72px;height:62px;padding:4px 2px!important;gap:4px;font-size:11px;line-height:1.1;white-space:normal;text-align:center}
+body.tabs-v .tabrow .tab3 .tbic{width:22px;height:22px}
+body.tabs-v section[aria-label="Workspace"]{left:104px!important}
+body.tabs-mini .tabrow .tab3{width:56px!important;height:56px!important;padding:0!important;border-radius:16px!important;gap:0}
+body.tabs-mini .tabrow .tab3 .tbl{display:none}
+body.tabs-mini .tabrow .tab3 .tbic{width:28px;height:28px;margin:auto}
+body.tabs-mini.tabs-v section[aria-label="Workspace"]{left:88px!important}
+/* 0.9.20 (#214): round 3D assistant button \u2014 orange mic; thin green ring = Hey Tom on, orange ring running = listening, orange waves = speaking */
+.asb .asball{position:relative;z-index:2;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 34% 26%,#3B5566 0,#1A2C38 42%,#0A151D 100%);box-shadow:inset 0 2px 1px rgba(255,255,255,.28),inset 0 -4px 8px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.34,1.8,.5,1)}
+.asb:active .asball{transform:scale(.9);transition-duration:.08s}
+.asb .asmic{fill:#FBB040;stroke:#FBB040}
+.asb .asmicl{stroke:#FBB040}
+.asb .asring{position:absolute;top: 0; right: 0; bottom: 0; left: 0;z-index:1;overflow:visible}
+.asb .asr-hot,.asb .asr-run{stroke:transparent}
+.asb.mic-idle .asr-hot{stroke:#3FD27A;opacity:.9}
+.asb.mic-listen .asr-run{stroke:#FBB040;transform-origin:33px 33px;animation:asspin 1.1s linear infinite}
+.asb.mic-listen .asr-hot{stroke:rgba(251,176,64,.25)}
+@keyframes asspin{to{transform:rotate(360deg)}}
+.asb .asw{position:absolute;left:6px;top:6px;width:54px;height:54px;box-sizing:border-box;border-radius:50%;border:2px solid #FBB040;opacity:0;pointer-events:none}
+.asb.mic-reply .asw{animation:aswave 1.6s ease-out infinite}
+.asb.mic-reply .asw2{animation-delay:.8s}
+@keyframes aswave{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.45);opacity:0}}
+body.fx-lite .asb.mic-listen .asr-run{animation-duration:2s}
+/* 0.9.20 (#213): moving weather icons \u2014 slow in the top bar, a little livelier on the idle screen; still when the phone is hot, battery low or weak */
+.wxp.wx-anim .sr{animation-duration:48s}
+.wxp.wx-anim .cl{animation-duration:8s}
+body:not(.fx-lite) .isr{animation:tf-sunr 20s linear infinite;transform-box:fill-box;transform-origin:center}
+body:not(.fx-lite) .isn{animation:iglow 4s ease-in-out infinite alternate}
+body:not(.fx-lite) .icl{animation:tf-cloud 6s ease-in-out infinite alternate}
+body:not(.fx-lite) .ird{animation:tf-rd 1.4s linear infinite}
+body:not(.fx-lite) .ibl{animation:iflash 3.5s steps(1) infinite}
+body:not(.fx-lite) .imn{animation:iglow 6s ease-in-out infinite alternate}
+body:not(.fx-lite) .ifg{animation:tf-cloud 7s ease-in-out infinite alternate}
+@keyframes iglow{from{filter:drop-shadow(0 0 1px rgba(255,210,90,.3))}to{filter:drop-shadow(0 0 6px rgba(255,210,90,.75))}}
+@keyframes iflash{0%,88%,100%{opacity:1}90%,94%{opacity:.2}}
+body.fx-lite .wx-anim *{animation:none!important}
+/* 0.9.20 (#215): S\u1EAFp x\u1EBFp m\xE0n h\xECnh */
+body.arranging [data-arr]{animation:arrwig .45s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.75);outline-offset:5px;cursor:grab;touch-action:none}
+body.arranging [data-arr]:not(.tabrow){position:relative}
+body.arranging [data-arr]::before{content:"\u22EE\u22EE";position:absolute;left:-12px;top:-12px;z-index:5;width:22px;height:22px;border-radius:11px;background:#FBB040;color:#2A1A00;font:800 12px/22px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+body.arranging [data-arr].arr-sel{outline-color:#FFFFFF}
+body.arranging [data-arr].arr-lift{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
+body.arranging [data-arr].arr-bad{outline-color:#FF5A5F}
+@keyframes arrwig{from{rotate:-0.7deg}to{rotate:0.7deg}}
+.arrguides{position:absolute;top: 0; right: 0; bottom: 0; left: 0;pointer-events:none;z-index:40;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px}
+.arrbar{font-family:Overpass,'Segoe UI',sans-serif;color:#E8F1F5;position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:auto;max-width:1100px}
+.arrbar span{font-size:13px;color:#CFE6EE;padding:0 6px}
+.arrbar .btn{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+body.fx-lite.arranging [data-arr]{animation:none}
+/* 0.9.20 (#233): new looks \u2014 K\xEDnh N\u1ED5i (One UI 9.5 spirit), K\xEDnh L\u1ECFng, Gi\u1EA5y X\u1EBFp L\u1EDBp, Carbon Th\u1EC3 Thao, G\u1ED7 & Da. While driving the glass is lighter (no blur). */
+body.fx-glass .pnl,body.fx-glass .glb,body.fx-glass .gl{border-radius:22px!important}
+body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
+body.fx-kinhnoi .btn,body.fx-kinhnoi .pill{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.25)!important;border-radius:14px;transition:transform .3s cubic-bezier(.34,1.9,.5,1)}
+body.fx-kinhnoi .btn:active,body.fx-kinhnoi .pill:active{transform:scale(.92);transition-duration:.08s}
+body.fx-kinhnoi .btn-o{background:linear-gradient(180deg,#FFC870,#F29A1E)!important;color:#2A1A00!important}
+/* K\xEDnh N\u1ED5i: the 4 tabs sit in a floating glass pill at the bottom; the bottom edge of the screen fades into blur */
+body.fx-kinhnoi:not(.obd-on) .tabrow{top:auto!important;bottom:22px!important;left:112px!important;flex-direction:row!important;padding:6px;border-radius:30px;background:rgba(16,28,38,.42);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(0,0,0,.36);pointer-events:auto}
+body.fx-kinhnoi:not(.obd-on) .tabrow .tab3{border-radius:24px!important;flex-direction:row!important;width:auto;height:44px;font-size:14px}
+body.fx-kinhnoi.tabs-mini:not(.obd-on) .tabrow .tab3{width:48px!important;height:48px!important;border-radius:24px!important}
+body.fx-kinhnoi.tabs-v:not(.obd-on) section[aria-label="Workspace"]{left:20px!important}
+body.fx-kinhnoi:not(.obd-on) .limpop{display:none!important}
+body.fx-kinhnoi #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+/* K\xEDnh L\u1ECFng: thicker, less see-through so words stay readable */
+body.fx-kinhlong .pnl,body.fx-kinhlong .glb{background:linear-gradient(160deg,rgba(40,58,72,.72),rgba(14,24,32,.70))!important;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4)!important}
+body.fx-kinhlong .btn,body.fx-kinhlong .pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 60%,rgba(0,0,0,.12))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 2px 1px rgba(255,255,255,.4),0 4px 10px rgba(0,0,0,.3)!important;border-radius:16px}
+body.fx-moving.fx-glass .pnl,body.fx-moving.fx-glass .glb,body.fx-moving.fx-kinhnoi .tabrow{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,28,38,.84)!important}
+body.fx-moving.fx-kinhnoi #stage::after{display:none}
+/* Gi\u1EA5y X\u1EBFp L\u1EDBp: ivory paper sheets with soft stacked shadows, dark ink */
+body.fx-giay .pnl,body.fx-giay .glb{background:linear-gradient(180deg,#FFFCF4,#F6F0E2)!important;color:#2B2A26!important;border-radius:14px!important;box-shadow:0 1px 0 #fff inset,0 2px 0 #E7DFCC,0 4px 0 #DCD2BC,0 10px 22px rgba(60,40,10,.25)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.fx-giay .pnl [style*="color: #E8F1F5"],body.fx-giay .glb [style*="color: #E8F1F5"],body.fx-giay .pnl [style*="color: #FFFFFF"],body.fx-giay .glb [style*="color: #FFFFFF"]{color:#2B2A26!important}
+body.fx-giay .pnl [style*="color: #CFE6EE"],body.fx-giay .glb [style*="color: #CFE6EE"],body.fx-giay .pnl [style*="color: #CFE3EA"]{color:#4A463E!important}
+body.fx-giay .pnl [style*="color: #8FC3D3"],body.fx-giay .glb [style*="color: #8FC3D3"],body.fx-giay .pnl .lbl,body.fx-giay .glb .lbl{color:#7A6F5C!important}
+body.fx-giay .pnl .btn:not(.btn-o),body.fx-giay .glb .btn:not(.btn-o),body.fx-giay .pnl .pill,body.fx-giay .glb .pill{background:#FFFFFF!important;color:#2B2A26!important;box-shadow:0 1px 0 #E2D9C4,0 3px 6px rgba(60,40,10,.18),inset 0 0 0 1px #E8E0CC!important}
+body.fx-giay .pnl input,body.fx-giay .glb input{background:#FFFFFF!important;color:#2B2A26!important;box-shadow:inset 0 1px 3px rgba(60,40,10,.2)!important}
+body.fx-giay .btn,body.fx-giay .pill{border-radius:12px}
+/* Carbon Th\u1EC3 Thao */
+body.fx-carbon .pnl,body.fx-carbon .glb{background:repeating-linear-gradient(45deg,#1B1D20 0 4px,#232629 4px 8px),#1B1D20!important;box-shadow:inset 0 0 0 1px #3A3E43,inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(224,49,43,.35),0 12px 28px rgba(0,0,0,.5)!important;border-radius:12px!important}
+body.fx-carbon .btn,body.fx-carbon .pill{background:linear-gradient(180deg,#34383D,#1E2124)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 #E0312B,0 4px 10px rgba(0,0,0,.45)!important;border-radius:10px}
+body.fx-carbon .btn-o{background:linear-gradient(180deg,#F0473F,#B51E18)!important;color:#FFFFFF!important}
+/* G\u1ED7 & Da Sang Tr\u1ECDng */
+body.fx-goda .pnl,body.fx-goda .glb{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.06),transparent 60%),linear-gradient(180deg,#4A3326,#32221A)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 0 0 6px rgba(0,0,0,0),0 12px 28px rgba(0,0,0,.45)!important;outline:1.5px dashed rgba(240,210,160,.35);outline-offset:-6px;border-radius:16px!important}
+body.fx-goda .btn,body.fx-goda .pill{background:repeating-linear-gradient(100deg,rgba(120,80,40,.08) 0 2px,rgba(255,255,255,.05) 2px 7px),linear-gradient(180deg,#C99A62,#9C6C3E)!important;color:#FFF8EE!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #5E3E22,0 5px 10px rgba(0,0,0,.4)!important;border-radius:10px;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+body.fx-goda .btn-o{background:linear-gradient(180deg,#E7B65F,#B37A22)!important;color:#2A1A00!important;text-shadow:none}
+/* 0.9.20 (#232): shadows follow the real sun (moon at night); edge glow by time of day; weather on the 3D glass; 3D flip digits */
+body{--edge:rgba(255,255,255,.24)}
+body.tod-dawn,body.tod-dusk{--edge:rgba(255,170,90,.5)}
+body.tod-night{--edge:rgba(160,190,230,.36)}
+.gl.ckp,.gl.rdp:not(.rdp-sign),.gl.wxp{box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 rgba(255,255,255,0.28),var(--shx,0px) var(--shy,6px) 18px rgba(0,0,0,0.24)!important}
+#tcspp>*{filter:drop-shadow(var(--shx,0px) var(--shy,10px) 12px rgba(0,0,0,.4))}
+.asb .asball{box-shadow:inset 0 2px 1px rgba(255,255,255,.28),inset 0 -4px 8px rgba(0,0,0,.55),var(--shx,0px) var(--shy,6px) 14px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.5)}
+body[class*="wxg-"] .gl.ckp,body[class*="wxg-"] .gl.wxp,body[class*="wxg-"] .gl.rdp:not(.rdp-sign){overflow:hidden}
+body.wxg-rain .gl.ckp::before,body.wxg-rain .gl.wxp::before,body.wxg-rain .gl.rdp:not(.rdp-sign)::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:4;background-image:radial-gradient(circle at 12% 30%,rgba(255,255,255,.55) 0 1.4px,transparent 2.4px),radial-gradient(circle at 38% 70%,rgba(255,255,255,.5) 0 1.1px,transparent 2px),radial-gradient(circle at 63% 22%,rgba(255,255,255,.45) 0 1.6px,transparent 2.6px),radial-gradient(circle at 86% 64%,rgba(255,255,255,.5) 0 1.2px,transparent 2.2px),radial-gradient(circle at 74% 88%,rgba(255,255,255,.35) 0 .9px,transparent 1.8px);background-size:70px 40px;opacity:.75}
+body.wxg-fog .gl.ckp::before,body.wxg-fog .gl.wxp::before,body.wxg-fog .gl.rdp:not(.rdp-sign)::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:4;background:linear-gradient(180deg,rgba(230,236,240,.16),rgba(230,236,240,.06))}
+body.wxg-clear.tod-day .gl.ckp::before,body.wxg-clear.tod-day .gl.wxp::before,body.wxg-clear.tod-day .gl.rdp:not(.rdp-sign)::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:4;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);background-size:300% 100%;animation:glare 9s ease-in-out infinite}
+@keyframes glare{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+body.arranging [data-arr]::before{animation:none!important;background-image:none!important;inset:auto!important}
+.fcard{perspective:300px;background:linear-gradient(180deg,#2A3640 0,#1B252D 49%,#0F171D 51%,#1A242B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.5),0 3px 6px rgba(0,0,0,.45)!important;border-radius:5px;position:relative}
+.fcard::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.fcard.flip{animation:fcflip .45s ease-in}
+@keyframes fcflip{0%{transform:rotateX(0)}50%{transform:rotateX(-88deg)}100%{transform:rotateX(0)}}
 </style>
 </helmet>
 <div onPointerDown="{{touch}}" style="position: relative; width: {{rootW}}; height: {{rootH}}; overflow: hidden; background: {{rootBg}}; color: #E8F1F5; font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif">
@@ -5973,7 +6485,7 @@ input[type=range]{accent-color:#FBB040}
         <button data-fly="tl" onClick="{{ckp.tap}}" onPointerDown="{{ckp.down}}" onPointerUp="{{ckp.up}}" aria-label="{{clk.aria}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl ckp ckp-{{ckp.st}}" style="position: relative; border: 0; cursor: pointer; font-family: inherit; color: inherit; height: 58px; padding: 0 {{ckp.pad}}px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; background: {{ckp.bg}}; opacity: {{clk.op}}; touch-action: none">
           <sc-if value="{{ckp.big}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; align-items: center; line-height: 1"><span class="tnum ckbig" style="font-size: 31px; font-weight: 600; letter-spacing: 1px">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}</span><span style="font-size: 10.5px; color: #CFE6EE; margin-top: 3px; white-space: nowrap">{{ckp.dl}}</span></span></sc-if>
           <sc-if value="{{ckp.dash}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span class="ckled tnum" style="font-family: 'Barlow Semi Condensed', monospace; font-size: 30px; font-weight: 700; letter-spacing: 3px; color: {{ckp.ledC}}; text-shadow: 0 0 6px {{ckp.ledG}}, 0 0 14px {{ckp.ledG2}}; padding: 0 8px; border-radius: 6px; background: #05080a; box-shadow: inset 0 3px 8px rgba(0,0,0,0.9)">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}</span><span style="font-family: 'Barlow Semi Condensed', monospace; font-size: 10px; color: {{ckp.ledC}}; opacity: 0.8; white-space: nowrap">{{ckp.dl}}</span></span></sc-if>
-          <sc-if value="{{ckp.bloc}}" hint-placeholder-val="{{ false }}"><span class="ckbloc" style="display: flex; align-items: stretch; height: 50px; border-radius: 7px; overflow: hidden; background: #F6F1E4; color: #1F3B57; box-shadow: 0 2px 4px rgba(0,0,0,0.4)"><span style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px"><span style="font-size: 9px; font-weight: 800; color: #FFFFFF; background: #C0392B; width: 100%; text-align: center; line-height: 13px">{{ckp.moL}}</span><span style="font-size: 25px; font-weight: 800; line-height: 1">{{ckp.dd}}</span><span style="font-size: 8.5px; line-height: 1.2; color: #333">{{ckp.wd}}</span></span><span style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 9px; border-left: 1px dashed #c9bfa8; gap: 1px"><sc-if value="{{ckp.mImgOn}}" hint-placeholder-val="{{ false }}"><img src="{{ckp.mImg}}" alt="" style="width: 16px; height: 16px"></sc-if><span style="font-size: 11px; font-weight: 800; color: #C0392B; white-space: nowrap">{{ckp.al}}</span><span class="tnum" style="font-size: 13px; font-weight: 800">{{clk.h}}:{{clk.m}}</span></span></span></sc-if>
+          <sc-if value="{{ckp.bloc}}" hint-placeholder-val="{{ false }}"><span class="ckbloc" style="display: flex; align-items: stretch; height: 46px; border-radius: 8px; overflow: hidden; background: #FBF6EA; color: #3A2A1E; box-shadow: 0 1px 3px rgba(0,0,0,0.35), inset 0 -2px 0 rgba(160,120,80,0.18)"><span style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 56px"><span style="font-size: 8.5px; font-weight: 800; letter-spacing: 0.4px; color: #FFF8EE; background: #C2571A; width: 100%; text-align: center; line-height: 15px; padding-top: 1px; white-space: nowrap">{{ckp.moL}}</span><span style="font-size: 21px; font-weight: 800; line-height: 1; margin-top: 2px">{{ckp.dd}}</span><span style="font-size: 8.5px; line-height: 1.25; color: #6B5442; white-space: nowrap">{{ckp.wd}}</span></span><span style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 9px; border-left: 1px dashed #D8C8A8; gap: 1px"><sc-if value="{{ckp.mImgOn}}" hint-placeholder-val="{{ false }}"><img src="{{ckp.mImg}}" alt="" style="width: 14px; height: 14px"></sc-if><span style="font-size: 11px; font-weight: 800; color: #C2571A; white-space: nowrap">{{ckp.al}}</span><span class="tnum" style="font-size: 13px; font-weight: 800">{{clk.h}}:{{clk.m}}</span></span></span></sc-if>
           <sc-if value="{{ckp.dual}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 12px"><span style="display: flex; flex-direction: column; align-items: center; line-height: 1.05"><span style="font-size: 9.5px; color: #9FC3D3">Melbourne</span><span class="tnum" style="font-size: 22px; font-weight: 600">{{clk.h}}:{{clk.m}}</span></span><span style="width: 1px; height: 32px; background: rgba(255,255,255,0.22)"></span><span style="display: flex; flex-direction: column; align-items: center; line-height: 1.05"><span style="font-size: 9.5px; color: #9FC3D3; white-space: nowrap">Vi\u1EC7t Nam {{ckp.vnI}}</span><span class="tnum" style="font-size: 22px; font-weight: 600">{{ckp.vn}}</span></span></span></sc-if>
           <sc-if value="{{ckp.cur}}" hint-placeholder-val="{{ true }}"><span style="display: contents">
           <sc-if value="{{clk.flip}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 2px"><sc-for list="{{clk.cards}}" as="cd" hint-placeholder-count="4"><span class="fcard {{cd.cls}}" style="margin-left: {{cd.gap}}px">{{cd.d}}</span></sc-for></span></sc-if>
@@ -5988,7 +6500,7 @@ input[type=range]{accent-color:#FBB040}
         <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}}" style="margin: 0; height: 58px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
           <sc-if value="{{rdp.text}}" hint-placeholder-val="{{ true }}"><span style="display: contents"><span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thi\u1EBFt b\u1ECB" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span></span></sc-if>
-          <sc-if value="{{rdp.sign}}" hint-placeholder-val="{{ false }}"><span class="aussign" style="display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 12px; border-radius: 7px; background: #0B6E3A; color: #FFFFFF; box-shadow: inset 0 0 0 2px #F4F4F4, inset 0 0 0 3px rgba(0,0,0,0.35)"><sc-if value="{{rdp.refOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; background: #F2C200; color: #1A1A1A; font-weight: 800; font-size: 13px; padding: 1px 7px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #1A1A1A">{{rdp.ref}}</span></sc-if><span style="font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rdp.name}}</span></span></sc-if>
+          <sc-if value="{{rdp.sign}}" hint-placeholder-val="{{ false }}"><span class="aussign" style="display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 12px; border-radius: 7px; background: #0B6E3A; color: #FFFFFF; box-shadow: inset 0 0 0 2px #F4F4F4, inset 0 0 0 3px rgba(0,0,0,0.35)"><sc-if value="{{rdp.refOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; background: #F2C200; color: #1A1A1A; font-weight: 800; font-size: 13px; padding: 1px 7px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #1A1A1A">{{rdp.ref}}</span></sc-if><span style="font-size: {{rdp.nameFs}}px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rdp.name}}</span></span></sc-if>
           <sc-if value="{{rdp.compact}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span><svg width="24" height="13" viewBox="0 0 24 13" aria-label="{{rdp.batA}}"><rect x="0.6" y="0.6" width="19.8" height="11.8" rx="2.4" fill="none" stroke="#B9C9D2" stroke-width="1.2"></rect><rect x="2" y="2" width="{{rdp.batW}}" height="9" rx="1.2" fill="{{rdp.batC}}"></rect><rect x="21" y="4" width="2.4" height="5" rx="1" fill="#B9C9D2"></rect></svg><sc-if value="{{rdp.btOn}}" hint-placeholder-val="{{ false }}"><svg width="14" height="18" viewBox="0 0 14 18" aria-label="Bluetooth"><path d="M2 5l9 8-4.5 4V1L11 5 2 13" fill="none" stroke="{{rdp.btC}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></span></sc-if>
           <sc-if value="{{rdp.compass}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><svg class="rdcmp" width="42" height="42" viewBox="-21 -21 42 42" aria-hidden="true"><circle r="19" fill="#0E1A22" stroke="#B8C7CF" stroke-width="1.6"></circle><g transform="rotate({{rdp.rot}})"><text y="-10" text-anchor="middle" font-size="8" font-weight="700" fill="#FF7A6B">{{rdp.cN}}</text><text y="15" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cS}}</text><text x="13" y="3" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cE}}</text><text x="-13" y="3" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cW}}</text></g><path d="M0 -9 L4 6 L0 3 L-4 6Z" fill="#FBB040"></path></svg><span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2"><span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span><span style="font-size: 11px; color: #B9C9D2; white-space: nowrap">{{rdp.hdL}}</span></span></span></sc-if>
           <sc-if value="{{rdp.info}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25"><span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span><span class="tnum" style="font-size: 11px; color: #B9C9D2; white-space: nowrap">{{rdp.infoL}}</span></span></sc-if>
@@ -6010,13 +6522,13 @@ input[type=range]{accent-color:#FBB040}
           <sc-if value="{{wxc.descOn}}" hint-placeholder-val="{{ true }}"><span style="position: relative; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; max-width: 104px"><span style="font-size: 11px">{{wxc.desc}}</span><sc-if value="{{wxc.moonOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; color: #F3EFDC; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 104px">{{wxc.moonL}}</span></sc-if></span></sc-if>
         </button>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
-        <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i giao di\u1EC7n" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+        <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 s\u1EAFp x\u1EBFp m\xE0n h\xECnh" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         <button data-fly="tr" onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
       </header>
 
       <!-- tab: H\xE0nh Tr\xECnh \xB7 Road Trip \xB7 Li\xEAn L\u1EA1c \xB7 T\xECm Ch\u1ED7 -->
       <div data-zone="1" data-fly="tl" class="tabrow" style="position: absolute; left: 20px; top: 90px; display: flex; gap: 8px; z-index: 6">
-        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button onClick="{{tb.go}}" aria-pressed="{{tb.on}}" class="pill tab3 {{tb.cls}}" style="background: {{tb.bg}}; color: {{tb.fg}}; box-shadow: {{tb.ring}}; display: flex; align-items: center; gap: 6px; white-space: nowrap">{{tb.label}}<sc-if value="{{tb.badgeOn}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; background: #FBB040; color: #2A1A00; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">{{tb.badge}}</span></sc-if></button></sc-for>
+        <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button onClick="{{tb.go}}" aria-pressed="{{tb.on}}" aria-label="{{tb.label}}" class="pill tab3 {{tb.cls}}" style="background: {{tb.bg}}; color: {{tb.fg}}; box-shadow: {{tb.ring}}; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap"><svg class="tbic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.ic}}"></path></svg><span class="tbl">{{tb.label}}</span><sc-if value="{{tb.badgeOn}}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; border-radius: 9px; background: #FBB040; color: #2A1A00; font-size: 11px; display: inline-flex; align-items: center; justify-content: center">{{tb.badge}}</span></sc-if></button></sc-for>
       </div>
 
       <!-- c\u1ED9t Workspace: tr\u1ED1ng l\u1EA7n \u0111\u1EA7u -->
@@ -6062,6 +6574,9 @@ input[type=range]{accent-color:#FBB040}
         <sc-if value="{{nv.menuOn}}" hint-placeholder-val="{{ false }}">
           <div class="pnl" role="menu" style="position: absolute; right: 20px; top: 146px; width: 250px; padding: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 9; background: rgba(4,18,30,0.97); box-shadow: 0 12px 30px rgba(0,0,0,0.55)">
             <div style="display: flex; align-items: center; padding: 2px 2px 2px 10px"><span class="lbl" style="flex: 1">TH\xCAM</span><button onClick="{{nv.menuX}}" aria-label="\u0110\xF3ng" class="btn" style="width: 34px; height: 34px; padding: 0">\u2715</button></div>
+            <button onClick="{{nv.mapBad}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F5FA} B\xE1o B\u1EA3n \u0110\u1ED3 Sai</button>
+            <button onClick="{{nv.markIt}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u2691 \u0110\xE1nh D\u1EA5u Ch\u1ED7 N\xE0y</button>
+            <button onClick="{{nv.openTrips}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F697} C\xE1c Chuy\u1EBFn \u0110i</button>
             <button onClick="{{nv.openLog}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F4D2} Nh\u1EADt K\xFD Chuy\u1EBFn \u0110i</button>
             <sc-if value="{{nv.parkBtnOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.parkNow}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y</button></sc-if>
             <button onClick="{{nv.openPark}}" role="menuitem" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 15px">\u{1F17F} Ch\u1ED7 \u0110\u1EADu Xe</button>
@@ -6102,6 +6617,32 @@ input[type=range]{accent-color:#FBB040}
                   <button onClick="{{r.go}}" aria-label="\u0110i t\u1EDBi \u0111\xE2y" class="btn btn-o" style="width: 44px; height: 38px; padding: 0">\u27A4</button>
                 </div>
               </sc-for>
+            </sc-if>
+            <sc-if value="{{hj.tr.list}}" hint-placeholder-val="{{ false }}">
+              <div style="flex-shrink: 0; display: flex; gap: 6px; align-items: center"><input value="{{hj.tr.q}}" onInput="{{hj.tr.setQ}}" disabled="{{hj.tr.qLock}}" placeholder="{{hj.tr.qPh}}" aria-label="T\xECm chuy\u1EBFn \u0111i" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.25); color: #E8F1F5; padding: 0 12px; font-size: 14px; font-family: inherit"><button onClick="{{hj.tr.selTap}}" class="btn" style="flex-shrink: 0; height: 38px; padding: 0 12px; font-size: 13px; display: flex; align-items: center; justify-content: center">{{hj.tr.selL}}</button></div>
+              <div style="flex-shrink: 0; display: flex; gap: 4px; flex-wrap: wrap"><sc-for list="{{hj.tr.chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" class="pill" style="height: 30px; padding: 0 10px; border: 0; border-radius: 15px; background: {{c.bg}}; color: {{c.fg}}; font-size: 12px; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center">{{c.l}}</button></sc-for></div>
+              <sc-if value="{{hj.tr.sendSelOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{hj.tr.sendSel}}" class="btn btn-o" style="flex-shrink: 0; height: 38px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u{1F4E4} {{hj.tr.sendSelL}}</button></sc-if>
+              <sc-if value="{{hj.tr.none}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8FC3D3; padding: 10px 4px; line-height: 1.45">{{hj.tr.empty}}</span></sc-if>
+              <sc-for list="{{hj.tr.rows}}" as="r" hint-placeholder-count="4">
+                <sc-if value="{{r.hdr}}" hint-placeholder-val="{{ false }}"><span class="lbl" style="flex-shrink: 0; padding: 6px 4px 0">{{r.day}}</span></sc-if>
+                <sc-if value="{{r.card}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.open}}" style="flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 10px; background: {{r.bg}}; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left">
+                  <sc-if value="{{r.selOn}}" hint-placeholder-val="{{ false }}"><span style="width: 22px; font-size: 18px; text-align: center; flex-shrink: 0">{{r.selL}}</span></sc-if>
+                  <svg width="64" height="46" viewBox="0 0 64 46" style="flex-shrink: 0; border-radius: 8px; background: rgba(14,136,170,0.18)"><path d="{{r.d}}" fill="none" stroke="#48B0C8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.line}}</span><span style="font-size: 12px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.sub}}</span></span>
+                  <span style="flex-shrink: 0; font-size: 13px; color: #FBB040">{{r.flag}}</span>
+                </button></sc-if>
+              </sc-for>
+              <span style="flex-shrink: 0; font-size: 11px; color: #8FC3D3; padding: 4px">{{hj.tr.count}}</span>
+            </sc-if>
+            <sc-if value="{{hj.tr.detail}}" hint-placeholder-val="{{ false }}">
+              <div style="flex-shrink: 0; display: flex; align-items: center; gap: 6px"><button onClick="{{hj.tr.t.back}}" aria-label="Quay l\u1EA1i danh s\xE1ch" class="btn" style="width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center">\u2190</button><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hj.tr.t.title}}</span></div>
+              <svg viewBox="0 0 520 230" style="flex-shrink: 0; width: 100%; height: auto; border-radius: 10px; background: rgba(14,136,170,0.14)"><path d="{{hj.tr.t.d}}" fill="none" stroke="#48B0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><sc-for list="{{hj.tr.t.marks}}" as="m" hint-placeholder-count="1"><circle cx="{{m.x}}" cy="{{m.y}}" r="9" fill="#FBB040" stroke="#2A1A00" stroke-width="2" onClick="{{m.go}}" style="cursor: pointer"></circle></sc-for><circle cx="{{hj.tr.t.dx}}" cy="{{hj.tr.t.dy}}" r="8" fill="#FFFFFF" stroke="#0E88AA" stroke-width="3"></circle></svg>
+              <sc-if value="{{hj.tr.t.loading}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #8FC3D3">\u0110ang m\u1EDF chuy\u1EBFn\u2026</span></sc-if>
+              <input type="range" min="0" max="{{hj.tr.t.dur}}" value="{{hj.tr.t.at}}" onInput="{{hj.tr.t.setAt}}" aria-label="Tua l\u1EA1i chuy\u1EBFn \u0111i" style="flex-shrink: 0; width: 100%; accent-color: #FBB040">
+              <span style="flex-shrink: 0; font-size: 13px; font-weight: 600">{{hj.tr.t.now}}</span>
+              <span style="flex-shrink: 0; font-size: 12px; color: #CFE3EA; line-height: 1.4; min-height: 34px">{{hj.tr.t.said}}</span>
+              <sc-if value="{{hj.tr.t.warnOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-size: 12px; color: #FBB040">\u26A0 {{hj.tr.t.warn}}</span></sc-if>
+              <div style="flex-shrink: 0; display: flex; gap: 6px"><button onClick="{{hj.tr.t.send}}" class="btn btn-o" style="flex: 1; height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u{1F4E4} G\u1EEDi</button><button onClick="{{hj.tr.t.keep}}" class="btn" style="flex: 1; height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">{{hj.tr.t.keepL}}</button><button onClick="{{hj.tr.t.del}}" class="btn" style="width: 64px; height: 40px; font-size: 14px; color: #FF9A9E; display: flex; align-items: center; justify-content: center">Xo\xE1</button></div>
             </sc-if>
             <sc-if value="{{hj.logOn}}" hint-placeholder-val="{{ false }}">
               <sc-for list="{{hj.logRows}}" as="l" hint-placeholder-count="3">
@@ -6170,9 +6711,9 @@ input[type=range]{accent-color:#FBB040}
       </sc-if>
       <!-- b\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng: G\u1ECDn / L\u1EDBn / \u1EA8n (#94) \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i -->
       <sc-if value="{{nv.bannerOn}}" hint-placeholder-val="{{ false }}">
-        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl fadein" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl fadein nvb" style="position: absolute; right: 20px; top: 88px; width: 430px; box-sizing: border-box; padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 6px; background: rgba(12,92,66,0.94); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 7; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left">
           <span style="display: flex; align-items: center; gap: 12px; width: 100%">
-            <svg width="58" height="58" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <svg class="nvbic" width="58" height="58" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span class="tnum" style="font-size: 32px; font-weight: 800; line-height: 1">{{nv.dist}}</span><span style="font-size: 18px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.shortText}}</span></span>
           </span>
           <span style="display: block; width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.2); overflow: hidden"><span style="display: block; height: 100%; width: {{nv.bar}}%; background: #FFFFFF"></span></span>
@@ -6180,8 +6721,8 @@ input[type=range]{accent-color:#FBB040}
         </button>
       </sc-if>
       <sc-if value="{{nv.bnMini}}" hint-placeholder-val="{{ false }}">
-        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng g\u1ECDn \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
-          <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng g\u1ECDn \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl nvb" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
+          <svg class="nvbic" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           <span class="tnum" style="font-size: 22px; font-weight: 800; white-space: nowrap">{{nv.dist}}</span>
           <span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.95">{{nv.shortText}}</span>
         </button>
@@ -6264,20 +6805,20 @@ input[type=range]{accent-color:#FBB040}
           <!-- 0.9.15 (#146): b\u1EA3ng t\u1ED1c \u0111\u1ED9 d\u01B0\u1EDBi La B\xE0n \u2014 3 ki\u1EC3u (b\u1EA5m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u) \xB7 0.9.16 (#151): t\u1EF1 thu nh\u1ECF, kh\xF4ng \u0111\xE8 thanh nh\u1EA1c -->
           <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right; transform: scale({{spp.k}}); margin-top: {{spp.mt}}px">
           <sc-if value="{{spp.a}}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 116px; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 116px; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center">
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="padding: 9px 0 7px"><span style="width: 80px; height: 80px; border-radius: 40px; border: 9px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #111111; font-family: Overpass, sans-serif">{{spp.lim}}</span></span></sc-if>
               <span style="width: 100%; padding: 6px 0 9px; background: {{spp.bg}}; color: #FFFFFF; display: flex; flex-direction: column; align-items: center"><span class="tnum" style="font-size: 40px; font-weight: 800; line-height: 1">{{spp.v}}</span><span style="font-size: 12px; opacity: 0.85">km/g</span></span>
             </button>
           </sc-if>
           <sc-if value="{{spp.b}}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 140px; height: 140px; background: transparent">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 140px; height: 140px; background: transparent">
               <svg width="140" height="140" viewBox="0 0 120 120" aria-hidden="true" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0"><circle cx="60" cy="60" r="52" fill="#08161F"></circle><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="9" stroke-linecap="round"></path><path d="M24.6 95.4A50 50 0 1 1 95.4 95.4" fill="none" stroke="{{spp.arcC}}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="{{spp.arc}} 100"></path></svg>
               <span style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: {{spp.numC}}"><span class="tnum" style="font-size: 44px; font-weight: 800; line-height: 1">{{spp.v}}</span><span style="font-size: 12px; color: #CFE6EE">km/g</span></span>
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; right: -6px; top: -6px; width: 50px; height: 50px; border-radius: 25px; background: #FFFFFF; border: 6px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #111111">{{spp.lim}}</span></sc-if>
             </button>
           </sc-if>
           <sc-if value="{{spp.c}}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{spp.cycle}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 136px; height: 136px; border-radius: 68px; box-sizing: border-box; border: 13px solid {{spp.cRing}}; background: {{spp.cBg}}; color: {{spp.cFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,0.45)">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="position: relative; border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 136px; height: 136px; border-radius: 68px; box-sizing: border-box; border: 13px solid {{spp.cRing}}; background: {{spp.cBg}}; color: {{spp.cFg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,0.45)">
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: -13px; background: {{spp.cRing}}; color: {{spp.cTag}}; font-size: 13px; font-weight: 800; padding: 0 8px; border-radius: 7px">{{spp.lim}}</span></sc-if>
               <span class="tnum" style="font-size: 44px; font-weight: 800; line-height: 1">{{spp.v}}</span><span style="font-size: 12px; opacity: 0.75">km/g</span>
             </button>
@@ -6338,6 +6879,32 @@ input[type=range]{accent-color:#FBB040}
                   <button onClick="{{r.go}}" aria-label="\u0110i t\u1EDBi \u0111\xE2y" class="btn btn-o" style="width: 40px; height: 34px; padding: 0">\u27A4</button>
                 </div>
               </sc-for>
+            </sc-if>
+            <sc-if value="{{hj.tr.list}}" hint-placeholder-val="{{ false }}">
+              <div style="flex-shrink: 0; display: flex; gap: 6px; align-items: center"><input value="{{hj.tr.q}}" onInput="{{hj.tr.setQ}}" disabled="{{hj.tr.qLock}}" placeholder="{{hj.tr.qPh}}" aria-label="T\xECm chuy\u1EBFn \u0111i" style="flex: 1; min-width: 0; height: 38px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.25); color: #E8F1F5; padding: 0 12px; font-size: 14px; font-family: inherit"><button onClick="{{hj.tr.selTap}}" class="btn" style="flex-shrink: 0; height: 38px; padding: 0 12px; font-size: 13px; display: flex; align-items: center; justify-content: center">{{hj.tr.selL}}</button></div>
+              <div style="flex-shrink: 0; display: flex; gap: 4px; flex-wrap: wrap"><sc-for list="{{hj.tr.chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.tap}}" aria-pressed="{{c.on}}" class="pill" style="height: 30px; padding: 0 10px; border: 0; border-radius: 15px; background: {{c.bg}}; color: {{c.fg}}; font-size: 12px; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center">{{c.l}}</button></sc-for></div>
+              <sc-if value="{{hj.tr.sendSelOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{hj.tr.sendSel}}" class="btn btn-o" style="flex-shrink: 0; height: 38px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u{1F4E4} {{hj.tr.sendSelL}}</button></sc-if>
+              <sc-if value="{{hj.tr.none}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8FC3D3; padding: 10px 4px; line-height: 1.45">{{hj.tr.empty}}</span></sc-if>
+              <sc-for list="{{hj.tr.rows}}" as="r" hint-placeholder-count="4">
+                <sc-if value="{{r.hdr}}" hint-placeholder-val="{{ false }}"><span class="lbl" style="flex-shrink: 0; padding: 6px 4px 0">{{r.day}}</span></sc-if>
+                <sc-if value="{{r.card}}" hint-placeholder-val="{{ true }}"><button onClick="{{r.open}}" style="flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 10px; background: {{r.bg}}; cursor: pointer; font-family: inherit; color: #E8F1F5; text-align: left">
+                  <sc-if value="{{r.selOn}}" hint-placeholder-val="{{ false }}"><span style="width: 22px; font-size: 18px; text-align: center; flex-shrink: 0">{{r.selL}}</span></sc-if>
+                  <svg width="64" height="46" viewBox="0 0 64 46" style="flex-shrink: 0; border-radius: 8px; background: rgba(14,136,170,0.18)"><path d="{{r.d}}" fill="none" stroke="#48B0C8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.line}}</span><span style="font-size: 12px; color: #8FC3D3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.sub}}</span></span>
+                  <span style="flex-shrink: 0; font-size: 13px; color: #FBB040">{{r.flag}}</span>
+                </button></sc-if>
+              </sc-for>
+              <span style="flex-shrink: 0; font-size: 11px; color: #8FC3D3; padding: 4px">{{hj.tr.count}}</span>
+            </sc-if>
+            <sc-if value="{{hj.tr.detail}}" hint-placeholder-val="{{ false }}">
+              <div style="flex-shrink: 0; display: flex; align-items: center; gap: 6px"><button onClick="{{hj.tr.t.back}}" aria-label="Quay l\u1EA1i danh s\xE1ch" class="btn" style="width: 38px; height: 38px; padding: 0; display: flex; align-items: center; justify-content: center">\u2190</button><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{hj.tr.t.title}}</span></div>
+              <svg viewBox="0 0 520 230" style="flex-shrink: 0; width: 100%; height: auto; border-radius: 10px; background: rgba(14,136,170,0.14)"><path d="{{hj.tr.t.d}}" fill="none" stroke="#48B0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><sc-for list="{{hj.tr.t.marks}}" as="m" hint-placeholder-count="1"><circle cx="{{m.x}}" cy="{{m.y}}" r="9" fill="#FBB040" stroke="#2A1A00" stroke-width="2" onClick="{{m.go}}" style="cursor: pointer"></circle></sc-for><circle cx="{{hj.tr.t.dx}}" cy="{{hj.tr.t.dy}}" r="8" fill="#FFFFFF" stroke="#0E88AA" stroke-width="3"></circle></svg>
+              <sc-if value="{{hj.tr.t.loading}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #8FC3D3">\u0110ang m\u1EDF chuy\u1EBFn\u2026</span></sc-if>
+              <input type="range" min="0" max="{{hj.tr.t.dur}}" value="{{hj.tr.t.at}}" onInput="{{hj.tr.t.setAt}}" aria-label="Tua l\u1EA1i chuy\u1EBFn \u0111i" style="flex-shrink: 0; width: 100%; accent-color: #FBB040">
+              <span style="flex-shrink: 0; font-size: 13px; font-weight: 600">{{hj.tr.t.now}}</span>
+              <span style="flex-shrink: 0; font-size: 12px; color: #CFE3EA; line-height: 1.4; min-height: 34px">{{hj.tr.t.said}}</span>
+              <sc-if value="{{hj.tr.t.warnOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-size: 12px; color: #FBB040">\u26A0 {{hj.tr.t.warn}}</span></sc-if>
+              <div style="flex-shrink: 0; display: flex; gap: 6px"><button onClick="{{hj.tr.t.send}}" class="btn btn-o" style="flex: 1; height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u{1F4E4} G\u1EEDi</button><button onClick="{{hj.tr.t.keep}}" class="btn" style="flex: 1; height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">{{hj.tr.t.keepL}}</button><button onClick="{{hj.tr.t.del}}" class="btn" style="width: 64px; height: 40px; font-size: 14px; color: #FF9A9E; display: flex; align-items: center; justify-content: center">Xo\xE1</button></div>
             </sc-if>
             <sc-if value="{{hj.logOn}}" hint-placeholder-val="{{ false }}">
               <sc-for list="{{hj.logRows}}" as="l" hint-placeholder-count="3">
@@ -6464,8 +7031,8 @@ input[type=range]{accent-color:#FBB040}
       </div>
 
       <!-- thanh d\u01B0\u1EDBi c\xF9ng (l\xE0m m\u1EDD) -->
-      <div data-zone="1" data-fly="bl" class="dimbox" style="position: absolute; left: 20px; bottom: 26px; display: flex; gap: 8px; opacity: {{opBottom}}">
-        <button onClick="{{micTap}}" onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" aria-label="Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i ({{micA}}) \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 b\u1EADt/t\u1EAFt Hey Tom" class="{{micCls}}" style="position: relative; width: 128px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; touch-action: none"><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg><span style="width: 60px; height: 60px; border-radius: 50%; background: {{micBg}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.45)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#FFFFFF"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FFFFFF" stroke-width="2.6"></path></sc-if></svg></span><span aria-hidden="true" style="position: absolute; left: 82px; top: 4px; width: 13px; height: 13px; border-radius: 7px; background: {{earDot}}; box-shadow: 0 0 0 2px #0B1E2C"></span><svg width="28" height="40" viewBox="0 0 28 40" aria-hidden="true"><path class="mw mw2" d="M6 4v32" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw" d="M14 8v24" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path><path class="mw mw2" d="M22 14v12" stroke="{{micW}}" stroke-width="3" stroke-linecap="round"></path></svg></button>
+      <div data-zone="1" data-fly="bl" class="dimbox" style="position: absolute; left: 20px; bottom: 22px; display: flex; gap: 8px; opacity: {{opBottom}}">
+        <button id="tcasb" onClick="{{micTap}}" onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" aria-label="Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i ({{micA}}) \u2014 b\u1EA5m \u0111\u1EC3 n\xF3i, b\u1EA5m gi\u1EEF \u0111\u1EC3 b\u1EADt/t\u1EAFt Hey Tom" class="asb {{micCls}}" style="position: relative; width: 66px; height: 66px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none"><span class="asw asw1" aria-hidden="true"></span><span class="asw asw2" aria-hidden="true"></span><svg class="asring" width="66" height="66" viewBox="0 0 66 66" aria-hidden="true"><circle class="asr-hot" cx="33" cy="33" r="31" fill="none" stroke-width="2"></circle><circle class="asr-run" cx="33" cy="33" r="31" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="48 147"></circle></svg><span class="asball"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="display: block"><rect x="9" y="2.5" width="6" height="11.5" rx="3" class="asmic"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3.2M8.5 21.2h7" class="asmicl"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FF9A9E" stroke-width="2.6"></path></sc-if></svg></span></button>
         <sc-if value="{{obdOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">NHI\u1EC6T M\xC1Y</span><span style="font-size: 20px; font-weight: 700">{{engT}}</span><sc-if value="{{obdHintOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FBB040; white-space: nowrap">{{obdHint}}</span></sc-if></div>
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">B\xCCNH \u0110I\u1EC6N</span><span style="font-size: 20px; font-weight: 700">{{voltT}}</span></div>
@@ -6739,6 +7306,14 @@ input[type=range]{accent-color:#FBB040}
         <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 800; flex: 1">{{lf.title}}</span><button onClick="{{lf.close}}" class="btn" style="height: 38px">\u0110\xF3ng</button></div>
         <span style="font-size: 13px; color: #8FC3D3">{{lf.sub}}</span>
         <div style="display: flex; gap: 8px"><sc-for list="{{lf.opts}}" as="o" hint-placeholder-count="8"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 64px; height: 64px; border-radius: 32px; border: 6px solid #D0202E; background: #FFFFFF; color: #111; font-family: inherit; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: {{o.ring}}">{{o.v}}</button></sc-for></div>
+        <sc-if value="{{lf.mineOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{lf.clearMine}}" class="btn" style="height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u21BA B\u1ECF s\u1ED1 m\xECnh s\u1EEDa, l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3</button></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{mb.open}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="B\xE1o b\u1EA3n \u0111\u1ED3 sai" class="pnl glb fadein" style="position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 14; width: 560px; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; background: rgba(8,24,36,0.96)">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 800; flex: 1">B\u1EA3n \u0111\u1ED3 sai \u1EDF {{mb.where}}?</span><button onClick="{{mb.close}}" class="btn" style="height: 38px; display: flex; align-items: center; justify-content: center">\u0110\xF3ng</button></div>
+        <span style="font-size: 13px; color: #8FC3D3">App ghi l\u1EA1i ch\u1ED7 n\xE0y trong chuy\u1EBFn \u0111i (gi\u1EEF 30 ng\xE0y). G\u1EEDi chuy\u1EBFn \u0111i cho m\xECnh \u0111\u1EC3 s\u1EEDa.</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{mb.opts}}" as="o" hint-placeholder-count="6"><button onClick="{{o.pick}}" class="btn" style="height: 48px; font-size: 15px; display: flex; align-items: center; justify-content: center; text-align: center">{{o.l}}</button></sc-for></div>
       </div>
     </sc-if>
     <sc-if value="{{pe.open}}" hint-placeholder-val="{{ false }}">

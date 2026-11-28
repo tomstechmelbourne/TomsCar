@@ -4,6 +4,108 @@
    Exact phrases first, then "prefix + rest", then " · " pieces, then number patterns. */
 (function () {
   const RAW = `
+Hiệu ứng thời tiết màn hình chờ|Idle screen weather effects
+Mưa có hạt mưa và giọt đọng trên kính, mưa phùn, giông chớp nhẹ, gió lá bay, sương mù, nắng có tia, đêm có sao|Rain with drops and drops on the glass, drizzle, storm with a soft flash, wind with leaves, fog, sun rays, stars at night
+Mọi kiểu|Every style
+Chỉ 3D|3D only
+Sắp xếp màn hình|Arrange screen
+Sắp Xếp|Arrange
+Dời bảng tốc độ, nút trợ lý, 3 thanh trên cùng và 4 tab — cũng mở được bằng cách bấm giữ ⚙|Move the speed panel, assistant button, the 3 top bars and the 4 tabs — also by holding ⚙
+Kéo các thanh tới chỗ Tom muốn · giữ Shift để thả tự do · phím mũi tên để nhích|Drag the bars where you like · hold Shift to drop freely · arrow keys nudge
+Canh đều thanh trên|Align top bars
+Về chỗ cũ|Reset
+Xong|Done
+Đã khoá chỗ các thanh|Positions locked
+Đã đưa về chỗ cũ|Back to the original places
+Đã canh 3 thanh trên cùng một hàng|The 3 top bars are lined up
+Chỗ đó đụng thanh khác — đặt lại chỗ cũ|That spot overlaps another bar — put back
+Giao diện màn hình chính|Main screen look
+Tự đổi theo giờ|Change by time of day
+Phẳng|Flat
+Kính Nổi|Floating Glass
+Kính Lỏng|Liquid Glass
+Giấy|Paper
+Carbon|Carbon
+Gỗ & Da|Wood & Leather
+Bộ icon các nút|Button icon set
+Riêng với giao diện ở trên · Tự đổi: ngày một bộ, đêm một bộ|Separate from the look above · Auto: one set by day, one by night
+Tự đổi ngày/đêm|Day/night
+Bộ icon ban ngày|Day icon set
+Bộ icon ban đêm|Night icon set
+Đèn nền táp lô|Dashboard backlight
+Kim loại xước|Brushed metal
+Kính nổi|Floating glass
+Đất sét mềm|Soft clay
+Gốm sứ trắng|White porcelain
+Neon đêm|Night neon
+Tối liền khối|Solid dark
+Gỗ phong|Maple wood
+Nổi 3D (One UI 8.5)|Raised 3D (One UI 8.5)
+Nổi mềm (One UI 9)|Soft raised (One UI 9)
+Kính bóng sáng (One UI 9.5)|Bright glossy glass (One UI 9.5)
+Nền đen màu nhấn (One UI 9.5)|Black with accent (One UI 9.5)
+4 tab dọc bên trái|4 tabs down the left side
+Tắt = nằm ngang dưới đồng hồ (như cũ)|Off = across, under the clock (as before)
+4 tab tự thu nhỏ khi xe chạy|Shrink the 4 tabs while driving
+Chạy trên ~10 km/g 3 giây thì thành 4 nút icon vuông, đậu ~5 giây thì hiện chữ lại|Over ~10 km/h for 3 s they become 4 square icon buttons; ~5 s stopped and the words come back
+🗺 Báo Bản Đồ Sai|🗺 Report Map Error
+App ghi lại chỗ này trong chuyến đi (giữ 30 ngày). Gửi chuyến đi cho mình để sửa.|The app notes this spot in the trip (kept 30 days). Send the trip so it can be fixed.
+Tên đường sai|Wrong road name
+Tốc độ sai|Wrong speed limit
+Chỉ đường sai|Wrong directions
+Đường cấm / không đi được|Road closed / no entry
+Kẹt xe vẽ sai|Traffic drawn wrong
+Chuyện khác|Something else
+chưa rõ · giữ để sửa|unknown · hold to fix
+số Tom sửa|Tom's number
+↺ Bỏ số mình sửa, lấy lại theo bản đồ|↺ Remove my number, use the map again
+Đã bỏ số Tom sửa — lấy lại theo bản đồ|Removed your number — using the map again
+Chưa bắt được con đường — chạy thêm chút rồi thử lại|Road not found yet — drive a little and try again
+Chưa rõ giới hạn tốc độ|Speed limit unknown
+Lịch nghỉ học (School Zone)|School holidays (School Zone)
+Nạp Lịch Mới|Load New List
+Đã nạp lịch nghỉ học mới|New school holiday list loaded
+File không đọc được (không phải JSON)|Can't read the file (not JSON)
+File không đúng dạng lịch nghỉ học|The file is not a school holiday list
+Biển tốc độ|Speed limit sign
+Sửa Số Đường Này|Fix This Road
+Không rõ thì hiện "--", hai bản đồ ghi khác nhau thì hiện "?". Bấm giữ bảng tốc độ để sửa số cho đường đang chạy.|Unknown shows "--", two maps that disagree show "?". Hold the speed panel to fix the number for this road.
+🚗 Các Chuyến Đi|🚗 Trips
+⚑ Đánh Dấu Chỗ Này|⚑ Mark This Spot
+⚑ Đã đánh dấu chỗ này|⚑ Marked this spot
+Dạ, đã đánh dấu|OK, marked
+🚗 Chuyến Đi|🚗 Trips
+CÁC CHUYẾN ĐI|TRIPS
+Các chuyến đi|Trips
+Mở Danh Sách|Open List
+Gửi lần ghi hiện tại|Send the current recording
+Tìm theo đường, khu, chỗ… (vd Caroline Springs)|Search by road, suburb, place… (e.g. Caroline Springs)
+Khoá gõ khi xe chạy — nói "Hey Tom, chuyến đi hôm qua"|Typing locked while driving — say "Hey Tom, yesterday's trip"
+Chọn nhiều|Select
+Huỷ chọn|Cancel
+Tất cả|All
+⚑ Có đánh dấu|⚑ Marked
+⚠ Có trục trặc|⚠ Had problems
+➤ Có chỉ đường|➤ With directions
+có chỉ đường|with directions
+Hôm nay|Today
+Hôm qua|Yesterday
+phút|min
+☆ Giữ lại|☆ Keep
+⭐ Đang giữ|⭐ Kept
+📤 Gửi|📤 Send
+Xoá|Delete
+Đang mở chuyến…|Opening trip…
+⚑ Tom đánh dấu|⚑ Tom marked
+↻ Tính lại đường|↻ Rerouted
+Quay lại danh sách|Back to list
+Tìm chuyến đi|Search trips
+Tua lại chuyến đi|Replay trip
+Chưa có chuyến nào — chạy xe rồi đậu hơn 3 phút là app tự lưu chuyến.|No trips yet — drive, then park for over 3 minutes and the app saves the trip.
+Đang tắt "Ghi chuyến đi" trong Cài Đặt.|"Record trips" is off in Settings.
+Không có chuyến nào khớp.|No matching trips.
+Dạ, không thấy chuyến nào như vậy|Sorry, I can't find a trip like that
+Dạ, đây là chuyến đi|Here's the trip
 tới nơi|arrival
 bấm giữ để đổi kiểu|hold to change the style
 Biển đường Úc|Australian road sign

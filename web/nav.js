@@ -44,7 +44,7 @@
   NAV.cfg = LS.get('tc-navcfg', { mute: false, rotate: false, avoid: [], histOff: false, cams: true });
   NAV.setCfg = (k, v) => { NAV.cfg[k] = v; LS.set('tc-navcfg', NAV.cfg); redraw(); };
   // ---- 0.9.13: "Ghi chuyến đi" — every GPS fix + what the app made of it, kept in this phone until Tom sends it ----
-  const REC = { t0: Date.now(), rows: [], ev: [] };
+  const REC = { t0: Date.now(), rows: [], ev: [] }; NAV._REC = REC;   // test hook
   // 0.9.14 (#129): recordings live in IndexedDB, not localStorage — a long recording had filled the small localStorage
   // space, so Settings (map style…) could no longer be saved and came back old after a restart
   const recDb = new Promise((res) => { try { const r = indexedDB.open('tc-rec', 1); r.onupgradeneeded = () => r.result.createObjectStore('r'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
@@ -67,6 +67,57 @@
   NAV.recExport = (meta) => { recSave(true); let prev = null; try { prev = recPrev ? JSON.parse(recPrev) : null; } catch (e) {}
     return JSON.stringify(Object.assign({ v: 1, t0: new Date(REC.t0).toISOString(), engine: NAV.engine, here: !!NAV.cfg.hereKey,
       cols: ['t', 'lat', 'lon', 'spd', 'gpsBrg', 'acc', 'nav', 'idx', 'along', 'off', 'rerouting', 'carBrg', 'mapBrg', 'follow', 'pitch', 'lowFx'], rows: REC.rows, ev: REC.ev, prev }, meta || {})); };
+
+  // ---- 0.9.20 (#220): every drive is kept as its own trip for 14 days (30 with ⚑/⚠, for good with ⭐), whatever the app restarts ----
+  const tripDb = new Promise((res) => { try { const r = indexedDB.open('tc-trips', 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('m')) d.createObjectStore('m'); if (!d.objectStoreNames.contains('r')) d.createObjectStore('r'); }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+  const tdb = (store, mode, fn) => tripDb.then((d) => d ? new Promise((res) => { try { const tx = d.transaction(store, mode), os = tx.objectStore(store); const q = fn(os); tx.oncomplete = () => res(q && q.result); tx.onerror = () => res(null); } catch (e) { res(null); } }) : null);
+  NAV.tripMeta = [];
+  const tripLoad = () => tdb('m', 'readonly', (os) => os.getAll()).then((a) => { NAV.tripMeta = (a || []).sort((x, y) => y.t0 - x.t0); tripPrune(); redraw(); });
+  const keepDays = (m) => m.keep ? 1e9 : (m.marks || (m.warn && m.warn.length)) ? 30 : 14;
+  const tripPrune = () => { const now = Date.now(); NAV.tripMeta.filter((m) => now - m.t0 > keepDays(m) * 86400000).forEach((m) => { tdb('m', 'readwrite', (os) => os.delete(m.t0)); tdb('r', 'readwrite', (os) => os.delete(m.t0)); });
+    NAV.tripMeta = NAV.tripMeta.filter((m) => now - m.t0 <= keepDays(m) * 86400000); };
+  // what went wrong on a trip, found from the recording itself (⚠)
+  const tripWarn = (rows, ev) => { const w = [];
+    const rr = ev.filter((e) => e[1] === 'reroute' && !e[2]).length; if (rr >= 3) w.push('Tính lại đường ' + rr + ' lần');
+    let jumps = 0; for (let i = 1; i < rows.length; i++) { const a = rows[i - 1], b = rows[i]; if (a[1] == null || b[1] == null) continue; const dt = Math.max(0.5, b[0] - a[0]), d = dist([a[1], a[2]], [b[1], b[2]]); if (d / dt > 60) jumps++; } if (jumps >= 2) w.push('GPS nhảy ' + jumps + ' lần');
+    const off = rows.filter((r) => r[9] === 1).length; if (off >= 8) w.push('Lạc tuyến');
+    if (ev.some((e) => e[1] === 'here-fail')) w.push('HERE không trả lời');
+    return w; };
+  const thumbOf = (rows) => { const P = rows.filter((r) => r[1] != null && (r[3] || 0) > 3).map((r) => [r[1], r[2]]); if (P.length < 2) return P; const out = [P[0]]; const step = Math.max(1, Math.floor(P.length / 60)); for (let i = step; i < P.length; i += step) out.push(P[i]); out.push(P[P.length - 1]); return out; };
+  // a trip = the recording rows between its start (− 1 min) and its end, cut out of whatever recording session they are in
+  const tripCut = (rec, a, b) => { const t0 = rec.t0 instanceof Date ? +rec.t0 : (typeof rec.t0 === 'string' ? Date.parse(rec.t0) : rec.t0);
+    const off = (a - t0) / 1000, end = (b - t0) / 1000;
+    const rows = (rec.rows || []).filter((r) => r[0] >= off - 60 && r[0] <= end + 20).map((r) => [Math.round((r[0] - off) * 10) / 10].concat(r.slice(1)));
+    const ev = (rec.ev || []).filter((e) => e[0] >= off - 60 && e[0] <= end + 20).map((e) => [Math.round((e[0] - off) * 10) / 10].concat(e.slice(1)));
+    return { rows, ev }; };
+  NAV.tripSave = (t) => { if (!NAV.cfg.rec) return Promise.resolve();
+    const cut = tripCut(REC, t.t0, t.t1), roads = []; cut.ev.forEach((e) => { if (e[1] === 'road' && e[2] && roads.indexOf(e[2]) < 0) roads.push(e[2]); });
+    if (cut.rows.length < 20) return Promise.resolve();
+    const meta = { t0: t.t0, t1: t.t1, from: t.from, to: t.to, km: t.km, warn: tripWarn(cut.rows, cut.ev), marks: cut.ev.filter((e) => e[1] === 'mark').length, nav: cut.rows.some((r) => r[6] === 1), roads: roads.slice(0, 30), thumb: thumbOf(cut.rows), keep: false };
+    NAV.tripMeta = [meta].concat(NAV.tripMeta.filter((m) => m.t0 !== t.t0)); redraw();
+    return tdb('r', 'readwrite', (os) => os.put({ t0: t.t0, cols: ['t', 'lat', 'lon', 'spd', 'gpsBrg', 'acc', 'nav', 'idx', 'along', 'off', 'rerouting', 'carBrg', 'mapBrg', 'follow', 'pitch', 'lowFx'], rows: cut.rows, ev: cut.ev }, t.t0))
+      .then(() => tdb('m', 'readwrite', (os) => os.put(meta, t.t0))); };
+  NAV.tripKeep = (t0, on) => { const m = NAV.tripMeta.find((x) => x.t0 === t0); if (!m) return; m.keep = !!on; tdb('m', 'readwrite', (os) => os.put(m, t0)); redraw(); };
+  NAV.tripDel = (t0) => { NAV.tripMeta = NAV.tripMeta.filter((x) => x.t0 !== t0); tdb('m', 'readwrite', (os) => os.delete(t0)); tdb('r', 'readwrite', (os) => os.delete(t0)); redraw(); };
+  NAV.tripRows = (t0) => tdb('r', 'readonly', (os) => os.get(t0));
+  // one trip → the same file format as before (so the tools that read Tom's files keep working); several → { v: 2, trips: [...] }
+  NAV.tripExport = (t0s, meta) => Promise.all(t0s.map((t0) => NAV.tripRows(t0).then((r) => { const m = NAV.tripMeta.find((x) => x.t0 === t0) || {}; return Object.assign({ v: 1, t0: new Date(t0).toISOString(), engine: NAV.engine, here: !!NAV.cfg.hereKey, from: m.from, to: m.to, km: m.km, warn: m.warn, cols: r ? r.cols : [], rows: r ? r.rows : [], ev: r ? r.ev : [] }, meta || {}); })))
+    .then((a) => JSON.stringify(a.length === 1 ? a[0] : Object.assign({ v: 2, trips: a }, meta || {})));
+  // ⚑ — "Hey Tom, đánh dấu" or the ⚑ button: this second of the drive is marked, the trip is kept 30 days
+  NAV.mark = (note) => { const was = NAV.cfg.rec; NAV.cfg.rec = true; NAV.logEvt('mark', note || ''); NAV.cfg.rec = was; recSave(true); };
+  // a drive that was still going when the app was closed (or crashed) is saved from the last recording at the next start
+  const tripRescue = () => { recGet('prev').then((v) => { let p = null; try { p = v ? JSON.parse(v) : null; } catch (e) {} if (!p || !p.rows || p.rows.length < 60) return;
+    const t0 = typeof p.t0 === 'string' ? Date.parse(p.t0) : p.t0; const mv = p.rows.filter((r) => (r[3] || 0) >= 10); if (mv.length < 30) return;
+    const a = t0 + mv[0][0] * 1000, b = t0 + mv[mv.length - 1][0] * 1000; if (NAV.tripMeta.some((m) => Math.abs(m.t0 - a) < 180000 || (a >= m.t0 && a <= m.t1))) return;
+    const save = REC; const cut = tripCut(p, a, b); if (cut.rows.length < 20) return;
+    const f = mv[0], l = mv[mv.length - 1]; let km = 0; for (let i = 1; i < mv.length; i++) km += dist([mv[i - 1][1], mv[i - 1][2]], [mv[i][1], mv[i][2]]) / 1000;
+    const meta = { t0: a, t1: b, from: { name: '', lat: f[1], lon: f[2] }, to: { name: '', lat: l[1], lon: l[2] }, km: Math.round(km * 10) / 10, warn: tripWarn(cut.rows, cut.ev), marks: cut.ev.filter((e) => e[1] === 'mark').length, nav: cut.rows.some((r) => r[6] === 1), roads: [], thumb: thumbOf(cut.rows), keep: false, rescued: true };
+    const nm2 = (q) => { const h = window.tcHome && window.tcHome(); return h && dist([h.lat, h.lon], q) < 150 ? 'Nhà' : ''; };
+    meta.from.name = nm2([f[1], f[2]]); meta.to.name = nm2([l[1], l[2]]);
+    const fin = () => { NAV.tripMeta = NAV.tripMeta.concat([meta]).sort((x, y) => y.t0 - x.t0); redraw(); tdb('r', 'readwrite', (os) => os.put({ t0: a, cols: p.cols, rows: cut.rows, ev: cut.ev }, a)).then(() => tdb('m', 'readwrite', (os) => os.put(meta, a))); };
+    Promise.all([meta.from.name ? meta.from.name : NAV.reverse([f[1], f[2]]), meta.to.name ? meta.to.name : NAV.reverse([l[1], l[2]])]).then(([x, y]) => { meta.from.name = x || 'Chỗ xuất phát'; meta.to.name = y || 'Chỗ đậu xe'; fin(); }).catch(fin);
+    void save; }); };
+  setTimeout(() => { tripLoad().then(() => setTimeout(tripRescue, 4000)); }, 1500);
 
   // ---------------- formatting (Vietnamese, Southern wording) ----------------
   const fmtDist = (m) => m >= 1000 ? (m >= 10000 ? Math.round(m / 1000) : (Math.round(m / 100) / 10).toString().replace('.', ',')) + ' km' : (m >= 100 ? Math.round(m / 50) * 50 : Math.max(10, Math.round(m / 10) * 10)) + ' m';
@@ -221,6 +272,11 @@
     const c = lastVan || [-37.75, 144.73]; follow = false; userAt = Date.now();
     try { g.jumpTo({ center: [c[1], c[0] + 0.006], zoom: 13.4 }); g.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); } catch (e) {}
     setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
+  // #218: the road the car is on is drawn a little bolder (the OSM way under the car, from the speed-limit lookup)
+  let curRd = null, curRdId = null;
+  NAV.curRoad = (id, pts) => { if (!map || !Lf) return; if (NAV.cfg.boldRoad === false) { id = null; pts = null; } if (id === curRdId) return; curRdId = id;
+    const P = pts && pts.length > 1 ? pts : [];
+    try { if (!curRd) { curRd = Lf.polyline(P, { color: '#0E88AA', weight: 12, opacity: 0.38, lineCap: 'round', interactive: false }).addTo(map); } else curRd.setLatLngs(P); if (curRd.bringToBack) curRd.bringToBack(); } catch (e) {} };
   NAV.locate = (z) => { follow = true; userAt = 0; Rot.free = false; if (map && lastVan) { const cz = map.getZoom(); map.setView(lastVan, z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (NAV.st.active ? cz : 15), { animate: true }); } redraw(); };   // 0.9.19 (#185): z = sensible zoom when coming back from a zoomed-out view
   NAV.following = () => follow;
   NAV.fitAll = () => { if (!map) return; const prv = !!(routeL && NAV.st.route && !NAV.st.active);   /* 0.9.19 (#189): previewing → fit the chosen route (and the car) only */ const ls = (prv ? [routeL] : [routeL, trailL].concat(altL)).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); if (!prv) marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 }); } };
@@ -401,7 +457,12 @@
     if (ts - lastFrame < 1000 / fps - 2) return;
     const dt = Math.min(0.25, lastFrame ? (ts - lastFrame) / 1000 : 0.03); lastFrame = ts;
     // weaker phones: if frames keep coming slowly while driving, drop the 3D tilt (S10-class phones stay smooth)
-    if (busy) { Cam.n++; if (dt > 0.075) Cam.slow++; if (Cam.n >= 150) { if (Cam.slow > 60 && !NAV.lowFx) { NAV.lowFx = true; NAV.logEvt && NAV.logEvt('lowfx'); } Cam.n = Cam.slow = 0; } }
+    if (busy) { Cam.n++; if (dt > 0.075) Cam.slow++; if (Cam.n >= 150) { const now2 = Date.now();
+      if (Cam.slow > 60 && !NAV.lowFx) { NAV.lowFx = true; NAV.lowFxAt = now2; NAV.logEvt && NAV.logEvt('lowfx'); }
+      // 0.9.20 (#226): it used to stay flat for the rest of the drive — once frames are smooth again for a while, the 3D look comes back
+      // (each time it has to drop again, it waits twice as long before trying, so it never flickers)
+      else if (NAV.lowFx && Cam.slow < 15 && now2 - (NAV.lowFxAt || 0) > 120000 * Math.pow(2, NAV.lowFxFlips || 0)) { NAV.lowFx = false; NAV.lowFxFlips = (NAV.lowFxFlips || 0) + 1; NAV.logEvt && NAV.logEvt('fxback'); }
+      Cam.n = Cam.slow = 0; } }
     const k = Math.min(Car.spd >= 5 ? 1.2 : 1, (ts - Car.t0) / (Car.iv || 1000));
     Car.cur = [Car.from[0] + (Car.to[0] - Car.from[0]) * k, Car.from[1] + (Car.to[1] - Car.from[1]) * k];
     const d = angDiff(Car.brg, Car.brgT || 0); Car.brg = (Car.brg + Math.max(-120 * dt, Math.min(120 * dt, d * Math.min(1, dt * 4))) + 360) % 360;   // turn at most 120°/s
@@ -511,12 +572,53 @@
   // 0.9.13 (#121): which way out of a roundabout comes from the shape of the road (OSRM's "modifier" there is the way IN —
   // always left in Australia); plain turns are checked against the road shape too
   const along = (g, m) => { let acc = 0; for (let i = 1; i < g.length; i++) { const d = dist([g[i - 1][1], g[i - 1][0]], [g[i][1], g[i][0]]); if (acc + d >= m) { const k = (m - acc) / (d || 1); return [g[i - 1][1] + (g[i][1] - g[i - 1][1]) * k, g[i - 1][0] + (g[i][0] - g[i - 1][0]) * k]; } acc += d; } const e = g[g.length - 1]; return [e[1], e[0]]; };
+  // circle through 3 points (lat/lon, local flat metres) → centre [lat, lon]
+  const circ3 = (a, b, c) => {
+    const k = Math.cos(a[0] * RAD), X = (p) => (p[1] - a[1]) * k * 111320, Y = (p) => (p[0] - a[0]) * 110540;
+    const ax = 0, ay = 0, bx = X(b), by = Y(b), cx = X(c), cy = Y(c), d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    if (Math.abs(d) < 1e-3) return null;
+    const ux = ((bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / d, uy = ((bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d;
+    const r = Math.hypot(ux, uy); if (r < 4 || r > 120) return null;
+    return [a[0] + uy / 110540, a[1] + ux / (k * 111320)];
+  };
+  // the exit node: OSRM → last intersection of the step; HERE → saved on the step (__exitLoc)
+  const rbWayGeo = (m, g, xs) => {
+    const P = g.map((c) => [c[1], c[0]]);
+    const ent = m.location ? [m.location[1], m.location[0]] : P[0];
+    let ex = m.__exitLoc ? [m.__exitLoc[1], m.__exitLoc[0]] : (xs && xs.length > 1 ? [xs[xs.length - 1].location[1], xs[xs.length - 1].location[0]] : null);
+    if (!ex) return null;
+    // walk the line from the entry to the exit node
+    let i0 = 0, i1 = P.length - 1, bd0 = 1e9, bd1 = 1e9;
+    P.forEach((q, i) => { const d0 = dist(q, ent), d1 = dist(q, ex); if (d0 < bd0) { bd0 = d0; i0 = i; } if (d1 < bd1) { bd1 = d1; i1 = i; } });
+    if (i1 <= i0) { if (dist(ent, ex) < 3) return 'u'; return null; }
+    const arc = [P[i0]]; let L = 0; for (let i = i0 + 1; i <= i1; i++) { L += dist(P[i - 1], P[i]); arc.push(P[i]); }
+    if (L < 6) return null;
+    let half = L / 2, acc = 0, mid = arc[0]; for (let i = 1; i < arc.length; i++) { const d = dist(arc[i - 1], arc[i]); if (acc + d >= half) { const t = (half - acc) / (d || 1); mid = [arc[i - 1][0] + (arc[i][0] - arc[i - 1][0]) * t, arc[i - 1][1] + (arc[i][1] - arc[i - 1][1]) * t]; break; } acc += d; }
+    const C = circ3(arc[0], mid, arc[arc.length - 1]); if (!C) return null;
+    const phi = angDiff(bearingOf(arc[0], C), bearingOf(C, arc[arc.length - 1]));
+    m.__phi = Math.round(phi);
+    // the arc length also tells a near-full loop (U-turn) from a short left exit when both land near the entry
+    const turned = L / (dist(C, arc[0]) * 2 * Math.PI);
+    if (turned > 0.88) return 'u';
+    return Math.abs(phi) < 40 ? 's' : phi <= -40 && phi > -155 ? 'l' : phi >= 40 && phi < 155 ? 'r' : 'u';
+  };
+  NAV._rbWay = (m, g, xs) => rbWayGeo(m, g, xs);
   const fixStep = (s) => {
     const m = s.maneuver, g = (s.geometry && s.geometry.coordinates) || [];
     if (/roundabout|rotary/.test(m.type) && !/^exit/.test(m.type) && g.length > 1 && m.bearing_before != null) {
-      const len = Math.min(s.distance || 80, 90), d = angDiff(m.bearing_before, bearingOf(along(g, Math.max(10, len * 0.45)), along(g, len)));
-      m.__way = Math.abs(d) < 35 ? 's' : Math.abs(d) >= 150 ? 'u' : d > 0 ? 'r' : 'l';
-    } else if (/^(turn|end of road|continue|new name|fork|merge|on ramp|off ramp)$/.test(m.type) && m.bearing_before != null && m.bearing_after != null && m.modifier) {
+      // 0.9.20 (#223 #225 #231): which way out = WHERE on the circle the car leaves, seen from the centre — not the angle of
+      // the road afterwards (an oblique left road read as "straight", a straight road that bends later read as "right")
+      const w = rbWayGeo(m, g, s.intersections);
+      if (w) m.__way = w;
+      else { const len = Math.min(s.distance || 80, 90), d = angDiff(m.bearing_before, bearingOf(along(g, Math.max(10, len * 0.45)), along(g, len)));
+        m.__way = Math.abs(d) < 35 ? 's' : Math.abs(d) >= 150 ? 'u' : d > 0 ? 'r' : 'l'; }
+    } else if (/^(turn|end of road)$/.test(m.type) && m.bearing_before != null && m.modifier && m.modifier !== 'uturn' && g.length > 1) {
+      // 0.9.20 (#227): how sharp the turn really is, measured on the new road 12–45 m after the corner (the first metres of a
+      // road often leave at a slant) — a square left was announced "quẹo nhẹ qua trái"
+      const len = s.distance || 0, d = len > 50 ? angDiff(m.bearing_before, bearingOf(along(g, 12), along(g, 45))) : (m.bearing_after != null ? angDiff(m.bearing_before, m.bearing_after) : 0);
+      const a = Math.abs(d), sd = d > 0 ? 'right' : 'left';
+      if (a >= 25) m.modifier = a >= 135 ? 'sharp ' + sd : a >= 55 ? sd : 'slight ' + sd;
+    } else if (/^(continue|new name|fork|merge|on ramp|off ramp)$/.test(m.type) && m.bearing_before != null && m.bearing_after != null && m.modifier) {
       const d = angDiff(m.bearing_before, m.bearing_after);
       if (/left/.test(m.modifier) && d > 30) m.modifier = d > 120 ? 'sharp right' : d > 55 ? 'right' : 'slight right';
       else if (/right/.test(m.modifier) && d < -30) m.modifier = d < -120 ? 'sharp left' : d < -55 ? 'left' : 'slight left';
@@ -524,10 +626,11 @@
   };
   const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
   const build = (r, wps, noEx) => {
-    const pts = [], steps = [], cum = [0]; let tolls = []; let legI = 0;
+    const pts = [], steps = [], cum = [0]; let tolls = []; let legI = 0, uturns = 0;
     r.legs.forEach((leg, li) => leg.steps.forEach((s, si) => {
       const g = (s.geometry && s.geometry.coordinates) || [];
       fixStep(s);
+      if (s.maneuver.type !== 'depart' && s.maneuver.type !== 'arrive' && (s.maneuver.modifier === 'uturn' || s.maneuver.__way === 'u')) uturns++;   // #224
       const startIdx = Math.max(0, pts.length - 1);
       g.forEach((c, k) => { if (pts.length && k === 0) return; pts.push([c[1], c[0]]); if (pts.length > 1) cum.push(cum[cum.length - 1] + dist(pts[pts.length - 2], pts[pts.length - 1])); });
       const isWp = s.maneuver.type === 'arrive' && li < r.legs.length - 1;
@@ -547,7 +650,7 @@
       const og = r.geometry.coordinates; let gi = 0, acc = 0;
       r.legs.forEach((l) => { const ms = (l.annotation && l.annotation.maxspeed) || []; ms.forEach((m) => { const a2 = og[gi], b2 = og[gi + 1]; if (!b2) return; const v = m && m.speed ? (m.unit === 'mph' ? Math.round(m.speed * 1.609) : m.speed) : null; if (!lim.length || lim[lim.length - 1].v !== v) lim.push({ at: acc, v }); acc += dist([a2[1], a2[0]], [b2[1], b2[0]]); gi++; }); });
     } catch (e) {}
-    return { id: Math.random().toString(36).slice(2, 8), lim, pts, cum, steps, dist: r.distance, dur: r.duration, tolls, noEx: !!noEx, legs: r.legs.map((l) => ({ dist: l.distance, dur: l.duration })) };
+    return { id: Math.random().toString(36).slice(2, 8), lim, limSrc: r.limSrc || 'osm', pts, cum, steps, dist: r.distance, dur: r.duration, uturns, tolls, noEx: !!noEx, legs: r.legs.map((l) => ({ dist: l.distance, dur: l.duration })) };
   };
   // 0.9.12 (#113): every routing call has a time limit, and a second server answers when the first is slow or busy
   const OSRM2 = 'https://routing.openstreetmap.de/routed-car/route/v1/driving/';
@@ -592,22 +695,25 @@
           let len = 0, dur = 0; for (let q = i; q <= k; q++) { len += acts[q].length || 0; dur += acts[q].duration || 0; }
           const road = acts[k].nextRoad || {}, nm2 = road.name && road.name[0] ? road.name[0].value : '', ref = road.number && road.number[0] ? road.number[0].value : '';
           steps.push({ distance: len, duration: dur, name: nm2, ref, geometry: { coordinates: C.slice(o0, Math.max(o0 + 2, o1 + 1)) },
-            maneuver: { type, modifier: mod, exit, location: C[o0], bearing_before: o0 > 0 ? brgAt(o0, true) : null, bearing_after: brgAt(o0, false) } });
+            maneuver: { type, modifier: mod, exit, location: C[o0], __exitLoc: type === 'roundabout' && k > i ? C[acts[k].offset] : undefined, bearing_before: o0 > 0 ? brgAt(o0, true) : null, bearing_after: brgAt(o0, false) } });
           i = k;
         }
         const sm = sec.summary || {}; D += sm.length || 0; T += sm.duration || 0;
         allC = allC.concat(allC.length ? C.slice(1) : C);
-        return { distance: sm.length || 0, duration: sm.duration || 0, steps };
+        // #218: HERE speed limits (m/s, per span from a polyline offset) → the same shape as OSRM's maxspeed annotation
+        const sp = sec.spans || [], ms = []; if (sp.length) for (let q = 0, z = 0; q < C.length - 1; q++) { while (z + 1 < sp.length && sp[z + 1].offset <= q) z++; const v = sp[z] && sp[z].speedLimit > 0 ? Math.round(sp[z].speedLimit * 3.6 / 5) * 5 : null; ms.push(v ? { speed: v, unit: 'km/h' } : { unknown: true }); }
+        return { distance: sm.length || 0, duration: sm.duration || 0, steps, annotation: ms.length ? { maxspeed: ms } : undefined };
       });
-      return { distance: D, duration: T, geometry: { coordinates: allC }, legs };
+      return { distance: D, duration: T, geometry: { coordinates: allC }, legs, limSrc: 'here' };
     });
     return { code: 'Ok', routes, here: true };
   };
+  NAV._hereToOsrm = (j) => hereToOsrm(j); NAV._build = (r, w) => build(r, w);   // test hooks
   const hereRoute = (wps, avoid, startBrg) => {
     const ll = (w) => (+w.lat).toFixed(6) + ',' + (+w.lon).toFixed(6);
     const AV = { toll: 'tollRoad', motorway: 'controlledAccessHighway', ferry: 'ferry' }, av = (avoid || []).map((x) => AV[x]).filter(Boolean);
     const u = HERE + '?transportMode=car&origin=' + ll(wps[0]) + (startBrg != null ? ';course=' + Math.round(startBrg) : '') + '&destination=' + ll(wps[wps.length - 1]) +
-      wps.slice(1, -1).map((w) => '&via=' + ll(w)).join('') + '&return=polyline,summary,turnByTurnActions' + (wps.length === 2 ? '&alternatives=2' : '') +
+      wps.slice(1, -1).map((w) => '&via=' + ll(w)).join('') + '&return=polyline,summary,turnByTurnActions&spans=speedLimit' + (wps.length === 2 ? '&alternatives=2' : '') +
       (av.length ? '&avoid[features]=' + av.join(',') : '') + (NAV.cfg.avoidArea ? '&avoid[areas]=bbox:' + [NAV.cfg.avoidArea[1] - 0.03, NAV.cfg.avoidArea[0] - 0.03, NAV.cfg.avoidArea[1] + 0.03, NAV.cfg.avoidArea[0] + 0.03].map((x) => x.toFixed(4)).join(',') : '') + '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
     hereCount();
     return tfetch(u, 8000).then((r) => { if (!r.ok) throw new Error('here ' + r.status); return r.json(); }).then(hereToOsrm);
@@ -630,12 +736,16 @@
     H.forEach((h) => { const o = O.find((x) => !x._u && simR(h, x) > 0.88 && simR(x, h) > 0.88); if (o) { o._u = true; out.push(Object.assign(o, { dur: h.dur, tolls: h.tolls && h.tolls.length ? h.tolls : o.tolls, src: 'here+osm', traffic: true })); } else out.push(h); });
     O.forEach((o) => { if (!o._u && !out.some((r) => simR(o, r) > 0.85)) out.push(o); });
     return out; };
+  // 0.9.20 (#224): a route that makes Tom turn around (U-turn, or all the way round a roundabout) counts 2½ minutes slower,
+  // so a right turn that is allowed wins over "left, then U-turn on Taylors Road"
+  const rScore = (r) => r.dur + (r.uturns || 0) * 150;
+  NAV._rScore = rScore;
   NAV.route = (wps, avoid, startBrg) => {
     const O = osrmRoute(wps, avoid, startBrg).catch(() => []);
-    if (!hereOk()) return O.then((rs) => { if (!rs.length) throw new Error('route'); return rs; });
+    if (!hereOk()) return O.then((rs) => { if (!rs.length) throw new Error('route'); rs.sort((a, b) => rScore(a) - rScore(b)); return rs; });
     return hereRoute(wps, avoid, startBrg).then((j) => j.routes.map((r) => Object.assign(build(r, wps, false), { src: 'here' })))
       .catch((e) => { NAV.logEvt && NAV.logEvt('here-fail', String(e && e.message)); return []; })
-      .then((H) => Promise.race([O, delay(H.length ? 3000 : 20000)]).then((o) => { const rs = H.length ? mergeRs(H, o || []) : (o || []); if (!rs.length) throw new Error('route'); rs.sort((a, b) => a.dur - b.dur); return rs; }));
+      .then((H) => Promise.race([O, delay(H.length ? 3000 : 20000)]).then((o) => { const rs = H.length ? mergeRs(H, o || []) : (o || []); if (!rs.length) throw new Error('route'); rs.sort((a, b) => rScore(a) - rScore(b)); return rs; }));
   };
   // one OSM route through hidden "via" points (no extra stop is announced)
   const osrmVia = (pts) => { const coords = pts.map((w) => (+w[1]).toFixed(6) + ',' + (+w[0]).toFixed(6)).join(';');
@@ -747,10 +857,23 @@
   const vRoadSince = (R, i) => { let k = i - 1; const key = rdKey(vCurRoad(R, i)); while (k > 0 && (vStraightRb(R, k) || rdKey(R.steps[k - 1].name || R.steps[k - 1].road) === key)) k--; return R.steps[Math.max(0, k)].at; };
   NAV._v = { vStraightRb, vCurRoad, vRoadSince };
   // ---- live progress (called on every GPS fix) ----
+  // #218: in a tunnel (no GPS for a few seconds while driving a route) the car keeps moving along the route
+  // at the OBD-II speed (or the last GPS speed), for at most 3 km / 3 minutes, so turns are still announced
+  const DR = { realAt: 0, on: false, last: null, along: 0, t: 0, km: 0 };
+  setInterval(() => { try {
+    const S = NAV.st, R = S.route; if (!S.active || !R || window.__demoOn || !DR.last || !DR.realAt) return;
+    const gap = Date.now() - DR.realAt; if (gap < 3000 || gap > 180000) { if (gap > 180000 && DR.on) { DR.on = false; NAV.logEvt('dr-end', 'timeout'); } return; }
+    const LV = (window.__ui && window.__ui.state.live) || {}, v = LV.obdSpeed != null ? LV.obdSpeed : (DR.last.spd || 0); if (v < 10) return;
+    if (!DR.on) { DR.on = true; DR.along = S.along != null ? S.along : (R.dist - (S.remain || R.dist)); DR.t = Date.now(); DR.km = 0; NAV.logEvt('dr-start', Math.round(v)); }
+    const dt = (Date.now() - DR.t) / 1000; DR.t = Date.now(); const step = v / 3.6 * dt; DR.km += step / 1000; if (DR.km > 3) return;
+    DR.along = Math.min(R.dist - 5, DR.along + step); const p = posAlong(R, DR.along), p2 = posAlong(R, DR.along + 15);
+    if (window.tcLive) window.tcLive({ lat: p[0], lon: p[1], speed: Math.round(v), gpsSpeed: Math.round(v), acc: 30, bearing: bearingOf(p, p2), fresh: true, fix: 'dr' + Date.now(), __dr: true });
+  } catch (e) {} }, 1000);
   NAV.tick = (f) => {
+    if (!(f.acc > 0)) f.acc = 999;   // 0.9.20 (#221): a fix with no accuracy is the phone's old stored position — never "perfect GPS"
     FIXES.push([Date.now(), +(+f.lat).toFixed(6), +(+f.lon).toFixed(6), Math.round(f.spd || 0), Math.round(f.acc || 0), f.brg == null ? null : Math.round(f.brg), f.still ? 1 : 0]); if (FIXES.length > 400) FIXES.shift();
     if (f.lat == null) return;
-    NAV.st.fixAt = Date.now();
+    NAV.st.fixAt = Date.now(); if (!f.dr) { DR.realAt = Date.now(); DR.on = false; DR.last = f; }
     NAV.recFix(f);
     if (!f.still && !window.__demoOn) histTick(f); camTick(f); try { restTick(f); } catch (e) {}
     const S = NAV.st, R = S.route;
@@ -761,6 +884,9 @@
     // 0.9.19 (#194): the route was planned from an old/indoor fix — as soon as GPS is good (≤ 40 m) and the car is more than
     // 40 m from where the line starts, plan again from the car once, even while parked (before 0.9.19 this waited for driving)
     if (!S.moved && !S.fixedStart && (f.acc || 99) <= 40 && R.pts.length > 1 && dist([f.lat, f.lon], R.pts[0]) > 40 && !S.rerouting) { S.fixedStart = true; reroute([f.lat, f.lon], null, true); return; }
+    // 0.9.20 (#228): parked close to the destination (driveway, kerb a few houses short) = arrived, said once
+    if ((f.spd || 0) < 4 && S.moved && R.pts.length) { const dE = Math.min(dist([f.lat, f.lon], R.pts[R.pts.length - 1]), S.dest && S.dest.lat != null ? dist([f.lat, f.lon], [+S.dest.lat, +S.dest.lon]) : 1e9);
+      if (dE < 60 || (S.remain != null && S.remain < 60)) { S.parkNear = S.parkNear || Date.now(); if (Date.now() - S.parkNear > 12000) { arrive(); return; } } else S.parkNear = 0; } else S.parkNear = 0;
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;
     habTrace(p, spd0);
@@ -836,7 +962,7 @@
       S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); redraw(); })
       .catch(() => { S.rerouting = false; S.rerouteOk = false; S.rerouteAt = Date.now(); if (Date.now() - (S.netToast || 0) > 30000) { S.netToast = Date.now(); toast(EN() ? 'Slow network — trying again…' : 'Mạng chậm — đang thử lại…'); } redraw(); });
   };
-  NAV.limitNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.lim || !R.lim.length) return null; const along = R.dist - (S.remain || R.dist); let v = null, ahead = null; for (let i = 0; i < R.lim.length; i++) { if (R.lim[i].at <= along + 5) v = R.lim[i].v; else { if (R.lim[i].at - along < 300) ahead = R.lim[i].v; break; } } return v ? { v, ahead: ahead && ahead !== v ? ahead : null } : null; };
+  NAV.limitNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.lim || !R.lim.length) return null; const along = R.dist - (S.remain || R.dist); let v = null, ahead = null; for (let i = 0; i < R.lim.length; i++) { if (R.lim[i].at <= along + 5) v = R.lim[i].v; else { if (R.lim[i].at - along < 300) ahead = R.lim[i].v; break; } } return v ? { v, ahead: ahead && ahead !== v ? ahead : null, src: R.limSrc || 'osm' } : null; };
   NAV.navView = () => {
     const S = NAV.st, R = S.route; if (!R) return null;
     const st = R.steps[S.next || 1] || R.steps[R.steps.length - 1], st2 = R.steps[(S.next || 1) + 1];
@@ -934,6 +1060,7 @@
       if (!s.from.name || nameFromHome([s.from.lat, s.from.lon])) s.from.name = nameFromHome([s.from.lat, s.from.lon]) || s.from.name || 'Chỗ xuất phát';
       const to = { name, lat: p[0], lon: p[1] };
       H.trips.unshift({ t0: s.t0, t1: Date.now(), from: s.from, to, km: +s.km.toFixed(1), pts: simplify(s.pts, 35) }); H.trips = H.trips.slice(0, 300);
+      try { NAV.tripSave({ t0: s.t0, t1: Date.now(), from: s.from, to, km: +s.km.toFixed(1) }); } catch (e) {}   // 0.9.20 (#220)
       const k = pkey(p), pl = H.places[k] || { name, lat: p[0], lon: p[1], n: 0 }; pl.n++; pl.last = Date.now(); if (!pl.name || pl.name === 'Chỗ đậu xe') pl.name = name; H.places[k] = pl;
       if ((NAV.cfg.parkMode || 'auto') === 'auto') H.park = { lat: p[0], lon: p[1], t: Date.now(), name };   // #154: only when set to auto
       saveH(); redraw();
@@ -1043,7 +1170,7 @@
   const nearRoute = (q, maxM) => { const S = NAV.st, R = S.route; if (!S.active || !R) return null; let best = 1e9, bi = 0;
     const a = Math.max(0, (S.idx || 0) - 2), b = Math.min(R.pts.length - 1, (S.idx || 0) + 1500);
     for (let i = a; i < b; i++) { const pr = segProj(q, R.pts[i], R.pts[i + 1]); if (pr.d < best) { best = pr.d; bi = i; } }
-    if (best > maxM) return null; return { off: best, ahead: R.cum[bi] - (S.along || 0) }; };
+    if (best > maxM) return null; return { off: best, ahead: R.cum[bi] - (S.along || 0), i: bi }; };
   const stateOf = (q) => q && q[1] < 140.97 ? 'SA' : 'VIC';   // only the two states Tom drives in
 
   const pollHere = () => { const b = area(); if (!b || !trafOk()) return;
@@ -1057,7 +1184,11 @@
       const segs = []; (j.results || []).forEach((r) => { const jf = (r.currentFlow || {}).jamFactor || 0; if (jf < 4) return;
         (((r.location || {}).shape || {}).links || []).forEach((l) => { const pts = (l.points || []).map((q) => [q.lat, q.lng]); if (pts.length > 1) segs.push({ jf, pts }); }); });
       // only what lies on the route (or every jam near the car when not navigating)
-      HZ.flow = NAV.st.active ? segs.filter((g) => nearRoute(g.pts[Math.floor(g.pts.length / 2)], 25)) : segs.slice(0, 300); HZ.ver++; check(); });
+      // 0.9.20 (#219): on a route, a jam is drawn ON the route line itself (the road as the map draws it) between where HERE's
+      // jam starts and ends — HERE's own line is coarser and cut across the corner of the Taylors Rd / Caroline Springs roundabout
+      const onR = (g) => { const a = nearRoute(g.pts[0], 30), b = nearRoute(g.pts[g.pts.length - 1], 30), m = nearRoute(g.pts[Math.floor(g.pts.length / 2)], 25);
+        if (!m) return null; if (!a || !b || b.i <= a.i) return g; const R = NAV.st.route; return { jf: g.jf, pts: R.pts.slice(a.i, b.i + 2) }; };
+      HZ.flow = NAV.st.active ? segs.map(onR).filter(Boolean) : segs.slice(0, 300); HZ.ver++; check(); });
   };
   // 0.9.17: VicTraffic shows how it is going in Settings › Khóa Dịch Vụ ("12 sự cố gần đây · cập nhật 10:52" or what went wrong)
   HZ.vic = { n: 0, all: 0, at: 0, err: '' };

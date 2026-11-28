@@ -36,12 +36,12 @@
 `;
   const P2 = (n) => String(n).padStart(2, '0');
   const IC = {
-    rain: '<svg viewBox="0 0 64 64" width="S" height="S"><path d="M18 40a11 11 0 0 1 1-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z" fill="#eef3f8"/><path d="M24 46l-3 8M33 46l-3 8M42 46l-3 8" stroke="#7cc4ff" stroke-width="3.5" stroke-linecap="round"/></svg>',
-    storm: '<svg viewBox="0 0 64 64" width="S" height="S"><path d="M18 38a11 11 0 0 1 1-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z" fill="#d5dce2"/><path d="M34 40l-8 12h8l-5 10" fill="none" stroke="#FFE066" stroke-width="3.5"/></svg>',
-    clear: '<svg viewBox="0 0 64 64" width="S" height="S"><circle cx="32" cy="32" r="12" fill="#FFC542"/><g stroke="#FFC542" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13 13l5 5M46 46l5 5M13 51l5-5M46 18l5-5"/></g></svg>',
-    cloudy: '<svg viewBox="0 0 64 64" width="S" height="S"><circle cx="24" cy="24" r="10" fill="#FFC542"/><path d="M22 48a10 10 0 0 1 1-20 14 14 0 0 1 26 4 8 8 0 0 1-1 16z" fill="#eef3f8"/></svg>',
-    night: '<svg viewBox="0 0 64 64" width="S" height="S"><path d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#F3EBD2"/></svg>',
-    fog: '<svg viewBox="0 0 64 64" width="S" height="S"><path d="M10 24h44M6 34h52M12 44h40" stroke="#E8EEF2" stroke-width="4" stroke-linecap="round"/></svg>'
+    rain: '<svg viewBox="0 0 64 64" width="S" height="S"><path class="icl" d="M18 40a11 11 0 0 1 1-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z" fill="#eef3f8"/><path class="ird" d="M24 46l-3 8M33 46l-3 8M42 46l-3 8" stroke="#7cc4ff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+    storm: '<svg viewBox="0 0 64 64" width="S" height="S"><path d="M18 38a11 11 0 0 1 1-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z" fill="#d5dce2"/><path class="ibl" d="M34 40l-8 12h8l-5 10" fill="none" stroke="#FFE066" stroke-width="3.5"/></svg>',
+    clear: '<svg viewBox="0 0 64 64" width="S" height="S"><circle cx="32" cy="32" r="12" fill="#FFC542"/><g class="isr" stroke="#FFC542" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13 13l5 5M46 46l5 5M13 51l5-5M46 18l5-5"/></g></svg>',
+    cloudy: '<svg viewBox="0 0 64 64" width="S" height="S"><circle class="isn" cx="24" cy="24" r="10" fill="#FFC542"/><path class="icl" d="M22 48a10 10 0 0 1 1-20 14 14 0 0 1 26 4 8 8 0 0 1-1 16z" fill="#eef3f8"/></svg>',
+    night: '<svg viewBox="0 0 64 64" width="S" height="S"><path class="imn" d="M40 10a22 22 0 1 0 14 34A18 18 0 0 1 40 10z" fill="#F3EBD2"/></svg>',
+    fog: '<svg viewBox="0 0 64 64" width="S" height="S"><path class="ifg" d="M10 24h44M6 34h52M12 44h40" stroke="#E8EEF2" stroke-width="4" stroke-linecap="round"/></svg>'
   };
   const ic = (k, s) => (IC[k] || IC.cloudy).replace(/S/g, s);
   // ---- place photo (#82): Wikipedia page image of the suburb, else a Commons search; cached per place ----
@@ -100,7 +100,7 @@
       '<div style="position:absolute;left:600px;top:170px;width:560px;min-height:360px;box-sizing:border-box;border-radius:26px;background:linear-gradient(180deg,#6aa6dc 0%,#3c78b4 50%,#2e649c 51%,#4a86c2 100%);border:2px solid rgba(255,255,255,.55);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);padding:26px 34px;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.45);font-family:Helvetica,Arial,sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="min-width:0"><div style="font-size:46px;font-weight:700;line-height:1.05">' + esc(d.place || d.date) + '</div><div style="font-size:20px;opacity:.9;margin-top:4px">' + esc(d.hilo) + '</div></div>' + ic(d.code, 100) + '</div><div style="font-size:110px;font-weight:300;line-height:1;margin-top:6px">' + esc(d.temp) + '</div><div style="font-size:22px">' + esc(d.desc) + ' · ' + esc(d.date) + '</div>' + (d.sub ? '<div style="font-size:18px;opacity:.85;margin-top:4px">' + esc(d.sub) + '</div>' : '') + '</div>'; };
   S.xiaomi = (d) => '' +
     '<svg style="position:absolute;left:120px;top:60px" width="600" height="600"><circle cx="300" cy="300" r="280" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle class="sweep" cx="300" cy="300" r="280" fill="none" stroke="#5FD4F0" stroke-width="3" stroke-linecap="round" stroke-dasharray="1760" stroke-dashoffset="1760" style="transform:rotate(-90deg);transform-origin:300px 300px;animation-delay:-' + d.sec + 's"/></svg>' +
-    '<div style="position:absolute;left:220px;top:120px;font-weight:100;font-size:260px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums">' + d.H + '</div><div style="position:absolute;left:370px;top:340px;font-weight:100;font-size:260px;line-height:.9;color:#5FD4F0;font-variant-numeric:tabular-nums">' + d.M + '</div>' +
+    '<div style="position:absolute;left:120px;width:600px;top:132px;text-align:center;font-weight:100;font-size:220px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums">' + d.H + '</div><div style="position:absolute;left:120px;width:600px;top:344px;text-align:center;font-weight:100;font-size:220px;line-height:.9;color:#5FD4F0;font-variant-numeric:tabular-nums">' + d.M + '</div>' +   // 0.9.20 (#230): both rows centred inside the ring
     '<div style="position:absolute;left:800px;top:220px;right:40px;display:flex;flex-direction:column;gap:12px">' + big(d, 54, 'font-weight:300') + '<span style="font-size:30px;font-weight:300">' + esc(d.date) + '</span><span style="font-size:22px;opacity:.75;display:flex;align-items:center;gap:10px">' + ic(d.code, 40) + esc(d.desc) + ' ' + esc(d.temp) + '</span>' + (d.sub ? '<span style="font-size:20px;opacity:.6">' + esc(d.sub) + '</span>' : '') + '</div>';
   S.samsung = (d) => '<div class="sh" style="position:absolute;left:0;right:0;top:72px;text-align:center;line-height:.88;font-variant-numeric:tabular-nums"><div style="font-size:196px;font-weight:800;color:#fff">' + d.H + '</div><div style="font-size:196px;font-weight:200;color:#9fc4ff">' + d.M + '</div></div>' +
     '<div style="position:absolute;left:0;right:0;top:450px;text-align:center">' + big(d, 52) + '</div>' +
@@ -129,7 +129,12 @@
     edge = document.createElement('div'); edge.style.cssText = 'position:absolute;inset:0;pointer-events:none';
     const tap = document.createElement('span'); tap.className = 'tap'; tap.textContent = window.TC_LANG === 'en' ? 'Tap to close' : 'Chạm để đóng';
     [canv, ph, dim, box, edge, tap].forEach((e) => layer.appendChild(e));
-    layer.addEventListener('click', () => { if (window.__idleClose) window.__idleClose(); });
+    layer.addEventListener('click', (e) => {
+      // 0.9.20 (#232): tap the moon → the big moon and its calendar; anywhere else closes the idle screen
+      const m = window.__skyMoonAt, onImg = e.target && e.target.closest && e.target.closest('.m3m img, .r3tile img');
+      const nearSky = m && canv.style.display !== 'none' && Math.hypot(e.clientX - m.x, e.clientY - m.y) < Math.max(40, m.r);
+      if ((onImg || nearSky) && window.__moonOpen && window.__moonOpen()) return;
+      if (window.__idleClose) window.__idleClose(); });
     document.body.appendChild(layer); shownAt = Date.now(); last = ''; fitBox();
   };
   addEventListener('resize', fitBox);
