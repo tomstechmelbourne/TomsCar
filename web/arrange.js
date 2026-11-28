@@ -17,14 +17,17 @@
   const el = (id) => { const it = ITEMS.find((x) => x[0] === id); return it ? document.querySelector(it[1]) : null; };
   let live = null, drag = null, sel = null, guides = null, bar = null;
   // the rectangle (stage px) an item has with offset o
-  const rectOf = (e, o) => { const r = e.getBoundingClientRect(), k = sc(), cur = (e.style.translate && e.__tcOff) || { x: 0, y: 0 };
+  const rectOf = (e, o) => { const id0 = ITEMS.find(([k0, sel]) => e.matches && e.matches(sel)), r = e.getBoundingClientRect(), k = sc(), cur = (id0 && CUR[id0[0]]) || { x: 0, y: 0 };
     const x = r.left / k - cur.x + (o ? o.x : cur.x), y = r.top / k - cur.y + (o ? o.y : cur.y); return { x, y, w: r.width / k, h: r.height / k }; };
   const hit = (a, b, pad) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
-  const setOff = (e, o) => { e.__tcOff = o; e.style.translate = o && (o.x || o.y) ? Math.round(o.x) + 'px ' + Math.round(o.y) + 'px' : ''; };
+  const SH = (() => { let st = document.getElementById('tclay'); if (!st) { st = document.createElement('style'); st.id = 'tclay'; document.head.appendChild(st); } return st; })();
+  const CUR = {};   // id -> offset now drawn
+  const writeSheet = () => { let css = ''; ITEMS.forEach(([id, sel]) => { const o = CUR[id]; if (o && (o.x || o.y)) css += sel + '{translate:' + Math.round(o.x) + 'px ' + Math.round(o.y) + 'px!important}'; }); if (SH.textContent !== css) SH.textContent = css; };
+  const setOff = (e, o, id) => { id = id || (e && e.getAttribute && e.getAttribute('data-arr')) || ITEMS.find(([k, sel]) => e && e.matches && e.matches(sel))?.[0]; if (!id) return; CUR[id] = o && (o.x || o.y) ? { x: o.x, y: o.y } : null; writeSheet(); };
   // after every draw: put each item where Tom left it (elements can be re-created by a redraw)
-  const apply = () => { const O = live || offs(); ITEMS.forEach(([id]) => { const e = el(id); if (!e) return; const o = O[id]; if (drag && drag.id === id) return;
-      if (!o || (!o.x && !o.y)) { if (e.style.translate) setOff(e, null); else e.__tcOff = null; return; }
-      if (e.style.translate !== Math.round(o.x) + 'px ' + Math.round(o.y) + 'px') setOff(e, o); });   // a redraw rewrites the style attribute
+  const apply = () => { const O = live || offs(); let ch = false; ITEMS.forEach(([id]) => { if (drag && drag.id === id) return; const o = O[id], c = CUR[id];
+      const want = o && (o.x || o.y) ? o : null; if ((want ? want.x + ',' + want.y : '') !== (c ? c.x + ',' + c.y : '')) { CUR[id] = want ? { x: want.x, y: want.y } : null; ch = true; } });
+    if (ch) writeSheet(); if (live) grips();
     dodgeBanner(); };
   // the direction banner moves down if an item was moved over it
   const dodgeBanner = () => { const b = document.querySelector('.nvb'); if (!b) return; b.style.marginTop = '';
@@ -51,50 +54,53 @@
     return { dx: bx ? bx.d : 0, dy: by ? by.d : 0, lines, eq };
   };
   const okAt = (id, r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => hit(r, q, 2));
-  const onDown = (ev) => { if (!live) return; const t = ev.target && ev.target.closest ? ev.target.closest('[data-arr]') : null; if (!t) return;
-    if (ev.target.closest('.arrbar')) return;
-    ev.preventDefault(); ev.stopPropagation(); const id = t.getAttribute('data-arr'); sel = id; mark();
+  const onDown = (ev) => { if (!live) return; if (!ev.target || !ev.target.closest || ev.target.closest('.arrbar')) return; let t = null, id = null; for (const [k, sel] of ITEMS) { const h = ev.target.closest(sel); if (h) { t = h; id = k; break; } } if (!t) return;
+    ev.preventDefault(); ev.stopPropagation(); sel = id; mark();
     const o = live[id] || { x: 0, y: 0 }; drag = { id, e: t, x0: ev.clientX, y0: ev.clientY, o0: { x: o.x, y: o.y }, pid: ev.pointerId };
-    try { t.setPointerCapture(ev.pointerId); } catch (e) {} t.classList.add('arr-lift'); };
+    try { t.setPointerCapture(ev.pointerId); } catch (e) {} document.body.setAttribute('data-arrlift', id); };
   const onMove = (ev) => { if (!drag || ev.pointerId !== drag.pid) return; ev.preventDefault(); const k = sc();
     let o = { x: drag.o0.x + (ev.clientX - drag.x0) / k, y: drag.o0.y + (ev.clientY - drag.y0) / k };
     let r = rectOf(drag.e, o); const sn = snapTo(drag.id, r, ev.shiftKey); o = { x: o.x + sn.dx, y: o.y + sn.dy }; r = rectOf(drag.e, o);
     // keep it on screen
     if (r.x < 4) o.x += 4 - r.x; if (r.y < 4) o.y += 4 - r.y; if (r.x + r.w > W() - 4) o.x -= r.x + r.w - W() + 4; if (r.y + r.h > H() - 4) o.y -= r.y + r.h - H() + 4;
-    drag.o = o; setOff(drag.e, o); drag.e.classList.toggle('arr-bad', !okAt(drag.id, rectOf(drag.e, o))); showGuides(sn.lines, sn.eq); };
-  const onUp = (ev) => { if (!drag || (ev && ev.pointerId !== drag.pid)) return; const d = drag; drag = null; d.e.classList.remove('arr-lift', 'arr-bad'); showGuides([]);
+    drag.o = o; setOff(drag.e, o, drag.id); document.body.classList.toggle('arr-bad', !okAt(drag.id, rectOf(drag.e, o))); showGuides(sn.lines, sn.eq); grips(); };
+  const onUp = (ev) => { if (!drag || (ev && ev.pointerId !== drag.pid)) return; const d = drag; drag = null; document.body.removeAttribute('data-arrlift'); document.body.classList.remove('arr-bad'); showGuides([]);
     const o = d.o || d.o0; if (okAt(d.id, rectOf(d.e, o))) live[d.id] = { x: Math.round(o.x), y: Math.round(o.y) };
-    else { setOff(d.e, live[d.id] || null); toast('Chỗ đó đụng thanh khác — đặt lại chỗ cũ'); } apply(); };
+    else { setOff(d.e, live[d.id] || null, d.id); toast('Chỗ đó đụng thanh khác — đặt lại chỗ cũ'); } apply(); };
   const onKey = (ev) => { if (!live) return; if (ev.key === 'Escape') { done(); return; } if (!sel) return;
     const st = ev.shiftKey ? 10 : 1, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[ev.key]; if (!mv) return;
     ev.preventDefault(); const e = el(sel); if (!e) return; const o0 = live[sel] || { x: 0, y: 0 }, o = { x: o0.x + mv[0], y: o0.y + mv[1] };
-    if (okAt(sel, rectOf(e, o))) { live[sel] = o; setOff(e, o); } };
+    if (okAt(sel, rectOf(e, o))) { live[sel] = o; setOff(e, o, sel); grips(); } };
   const toast = (t) => { const u = ui(); if (u && u.toast) u.toast(t); };
-  const mark = () => ITEMS.forEach(([id]) => { const e = el(id); if (e) e.classList.toggle('arr-sel', id === sel); });
+  const mark = () => { document.body.setAttribute('data-arrsel', sel || ''); grips(); };
   // "Canh đều thanh trên": the 3 top bars on one line (same top), the middle one centred between the other two
   const alignTop = () => { const ids = ['ckp', 'rdp', 'wxp'], E = ids.map(el); if (E.some((x) => !x)) return; const R = E.map((e) => rectOf(e)); const y = Math.min.apply(null, R.map((r) => r.y));
     ids.forEach((id, i) => { live[id] = { x: (live[id] || { x: 0 }).x, y: (live[id] || { y: 0 }).y + (y - R[i].y) }; });
     const a = R[0], c = R[2], b = R[1]; const mid = a.x + a.w + ((c.x - (a.x + a.w)) - b.w) / 2; live.rdp.x += mid - b.x;
     ids.forEach((id) => { const e = el(id); if (!okAt(id, rectOf(e, live[id]))) live[id] = { x: 0, y: 0 }; }); apply(); toast('Đã canh 3 thanh trên cùng một hàng'); };
-  const reset = () => { live = {}; ITEMS.forEach(([id]) => { const e = el(id); if (e) setOff(e, null); }); apply(); toast('Đã đưa về chỗ cũ'); };
+  const reset = () => { live = {}; ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); apply(); toast('Đã đưa về chỗ cũ'); };
   const done = () => { const u = ui(); if (!u || !live) return; const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
-    document.body.classList.remove('arranging'); ITEMS.forEach(([id]) => { const e = el(id); if (e) { e.removeAttribute('data-arr'); e.classList.remove('arr-sel'); } });
+    document.body.classList.remove('arranging'); document.body.removeAttribute('data-arrsel'); if (gripBox) { gripBox.remove(); gripBox = null; }
     if (guides) { guides.remove(); guides = null; } if (bar) { bar.remove(); bar = null; } u.setS('layXY', all); toast('Đã khoá chỗ các thanh'); };
-  const tag = () => ITEMS.forEach(([id, , nm]) => { const e = el(id); if (e && e.getAttribute('data-arr') !== id) { e.setAttribute('data-arr', id); e.setAttribute('data-arrname', nm); } });
+  let gripBox = null;
+  const grips = () => { if (!live) return; const root = document.getElementById('stage') || document.body; if (!gripBox) { gripBox = document.createElement('div'); gripBox.className = 'arrgrips'; root.appendChild(gripBox); }
+    let h = ''; ITEMS.forEach(([id]) => { const e = el(id); if (!e) return; const r = rectOf(e); h += '<i class="' + (id === sel ? 'on' : '') + '" style="left:' + Math.round(r.x - 11) + 'px;top:' + Math.round(r.y - 11) + 'px">⋮⋮</i>'; });
+    if (gripBox.innerHTML !== h) gripBox.innerHTML = h; };
+  const tag = () => {};
   window.tcArrange = () => { if (live) return; live = offs(); const root = document.getElementById('stage') || document.body;
     document.body.classList.add('arranging'); tag();
     guides = document.createElement('div'); guides.className = 'arrguides'; root.appendChild(guides);
     bar = document.createElement('div'); bar.className = 'arrbar pnl glb';
-    bar.innerHTML = '<span>Kéo các thanh tới chỗ Tom muốn · giữ Shift để thả tự do · phím mũi tên để nhích</span><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
+    bar.innerHTML = '<span>Kéo thanh tới chỗ mới · Shift: thả tự do · mũi tên: nhích</span><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
     bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'); if (a === 'align') alignTop(); else if (a === 'reset') reset(); else done(); });
     root.appendChild(bar); };
-  window.tcArrangeOn = () => !!live; window.__arrDbg = () => drag && { id: drag.id, o: drag.o, conn: drag.e.isConnected };
-  window.tcArrangeApply = () => { if (live) tag(); apply(); };
+  window.tcArrangeOn = () => !!live; 
+  window.tcArrangeApply = () => apply();
   document.addEventListener('pointerdown', onDown, true);
   document.addEventListener('pointermove', onMove, { capture: true, passive: false });
   document.addEventListener('pointerup', onUp, true);
   document.addEventListener('pointercancel', onUp, true);
   document.addEventListener('keydown', onKey, true);
   // a click inside arrange mode never presses the item's own button
-  document.addEventListener('click', (e) => { if (live && e.target.closest && e.target.closest('[data-arr]')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('click', (e) => { if (live && e.target.closest && !e.target.closest('.arrbar') && ITEMS.some(([k, sel]) => e.target.closest(sel))) { e.stopPropagation(); e.preventDefault(); } }, true);
 })();

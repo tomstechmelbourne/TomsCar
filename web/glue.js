@@ -140,7 +140,11 @@
     });
     const osm = best ? parseLim(best.w.tags || {}, now, limArea.built) : null, lab = best ? (best.w.tags.name || best.w.tags.ref || '') : '';
     if (best) limWay = best.w.id;
-    try { if (NV && NV.curRoad) NV.curRoad(best ? best.w.id : null, best ? best.w.geometry.map((g) => [g.lat, g.lon]) : null); } catch (e) {}
+    try { if (NV && NV.curRoad) { let near = null;
+      if (best) { const G = best.w.geometry; let bi = 0, bd = 1e9; G.forEach((g, i) => { const d = kmDist(g, { lat, lon }); if (d < bd) { bd = d; bi = i; } });
+        near = []; for (let i = bi; i >= 0 && kmDist(G[i], { lat, lon }) < 0.18; i--) near.unshift([G[i].lat, G[i].lon]); if (bi > 0 && near.length && kmDist(G[0], { lat, lon }) >= 0.18) { const i0 = Math.max(0, bi - near.length); if (i0 >= 0 && G[i0]) near.unshift([G[i0].lat, G[i0].lon]); }
+        for (let i = bi + 1; i < G.length; i++) { near.push([G[i].lat, G[i].lon]); if (kmDist(G[i], { lat, lon }) >= 0.18) break; } }
+      NV.curRoad(best ? best.w.id + ':' + Math.round(lat * 2000) + ':' + Math.round(lon * 2000) : null, near); } } catch (e) {}
     if (best && limFix[best.w.id]) return { v: limFix[best.w.id], est: false, school: false, mine: true, label: lab, way: best.w.id, ahead: null };
     if (nl && nl.v) {
       if (osm && osm.school) return Object.assign(osm, { label: lab, way: best.w.id, ahead: null });          // school zone in hours wins (safer)

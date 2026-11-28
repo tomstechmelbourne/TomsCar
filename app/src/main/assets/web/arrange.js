@@ -27,29 +27,50 @@
   };
   let live = null, drag = null, sel = null, guides = null, bar = null;
   const rectOf = (e, o) => {
-    const r = e.getBoundingClientRect(), k = sc(), cur = e.style.translate && e.__tcOff || { x: 0, y: 0 };
+    const id0 = ITEMS.find(([k0, sel2]) => e.matches && e.matches(sel2)), r = e.getBoundingClientRect(), k = sc(), cur = id0 && CUR[id0[0]] || { x: 0, y: 0 };
     const x = r.left / k - cur.x + (o ? o.x : cur.x), y = r.top / k - cur.y + (o ? o.y : cur.y);
     return { x, y, w: r.width / k, h: r.height / k };
   };
   const hit = (a, b, pad) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
-  const setOff = (e, o) => {
-    e.__tcOff = o;
-    e.style.translate = o && (o.x || o.y) ? Math.round(o.x) + "px " + Math.round(o.y) + "px" : "";
+  const SH = (() => {
+    let st = document.getElementById("tclay");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "tclay";
+      document.head.appendChild(st);
+    }
+    return st;
+  })();
+  const CUR = {};
+  const writeSheet = () => {
+    let css = "";
+    ITEMS.forEach(([id, sel2]) => {
+      const o = CUR[id];
+      if (o && (o.x || o.y)) css += sel2 + "{translate:" + Math.round(o.x) + "px " + Math.round(o.y) + "px!important}";
+    });
+    if (SH.textContent !== css) SH.textContent = css;
+  };
+  const setOff = (e, o, id) => {
+    var _a;
+    id = id || e && e.getAttribute && e.getAttribute("data-arr") || ((_a = ITEMS.find(([k, sel2]) => e && e.matches && e.matches(sel2))) == null ? void 0 : _a[0]);
+    if (!id) return;
+    CUR[id] = o && (o.x || o.y) ? { x: o.x, y: o.y } : null;
+    writeSheet();
   };
   const apply = () => {
     const O = live || offs();
+    let ch = false;
     ITEMS.forEach(([id]) => {
-      const e = el(id);
-      if (!e) return;
-      const o = O[id];
       if (drag && drag.id === id) return;
-      if (!o || !o.x && !o.y) {
-        if (e.style.translate) setOff(e, null);
-        else e.__tcOff = null;
-        return;
+      const o = O[id], c = CUR[id];
+      const want = o && (o.x || o.y) ? o : null;
+      if ((want ? want.x + "," + want.y : "") !== (c ? c.x + "," + c.y : "")) {
+        CUR[id] = want ? { x: want.x, y: want.y } : null;
+        ch = true;
       }
-      if (e.style.translate !== Math.round(o.x) + "px " + Math.round(o.y) + "px") setOff(e, o);
     });
+    if (ch) writeSheet();
+    if (live) grips();
     dodgeBanner();
   };
   const dodgeBanner = () => {
@@ -110,12 +131,19 @@
   const okAt = (id, r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => hit(r, q, 2));
   const onDown = (ev) => {
     if (!live) return;
-    const t = ev.target && ev.target.closest ? ev.target.closest("[data-arr]") : null;
+    if (!ev.target || !ev.target.closest || ev.target.closest(".arrbar")) return;
+    let t = null, id = null;
+    for (const [k, sel2] of ITEMS) {
+      const h = ev.target.closest(sel2);
+      if (h) {
+        t = h;
+        id = k;
+        break;
+      }
+    }
     if (!t) return;
-    if (ev.target.closest(".arrbar")) return;
     ev.preventDefault();
     ev.stopPropagation();
-    const id = t.getAttribute("data-arr");
     sel = id;
     mark();
     const o = live[id] || { x: 0, y: 0 };
@@ -124,7 +152,7 @@
       t.setPointerCapture(ev.pointerId);
     } catch (e) {
     }
-    t.classList.add("arr-lift");
+    document.body.setAttribute("data-arrlift", id);
   };
   const onMove = (ev) => {
     if (!drag || ev.pointerId !== drag.pid) return;
@@ -140,20 +168,22 @@
     if (r.x + r.w > W() - 4) o.x -= r.x + r.w - W() + 4;
     if (r.y + r.h > H() - 4) o.y -= r.y + r.h - H() + 4;
     drag.o = o;
-    setOff(drag.e, o);
-    drag.e.classList.toggle("arr-bad", !okAt(drag.id, rectOf(drag.e, o)));
+    setOff(drag.e, o, drag.id);
+    document.body.classList.toggle("arr-bad", !okAt(drag.id, rectOf(drag.e, o)));
     showGuides(sn.lines, sn.eq);
+    grips();
   };
   const onUp = (ev) => {
     if (!drag || ev && ev.pointerId !== drag.pid) return;
     const d = drag;
     drag = null;
-    d.e.classList.remove("arr-lift", "arr-bad");
+    document.body.removeAttribute("data-arrlift");
+    document.body.classList.remove("arr-bad");
     showGuides([]);
     const o = d.o || d.o0;
     if (okAt(d.id, rectOf(d.e, o))) live[d.id] = { x: Math.round(o.x), y: Math.round(o.y) };
     else {
-      setOff(d.e, live[d.id] || null);
+      setOff(d.e, live[d.id] || null, d.id);
       toast("Ch\u1ED7 \u0111\xF3 \u0111\u1EE5ng thanh kh\xE1c \u2014 \u0111\u1EB7t l\u1EA1i ch\u1ED7 c\u0169");
     }
     apply();
@@ -173,17 +203,18 @@
     const o0 = live[sel] || { x: 0, y: 0 }, o = { x: o0.x + mv[0], y: o0.y + mv[1] };
     if (okAt(sel, rectOf(e, o))) {
       live[sel] = o;
-      setOff(e, o);
+      setOff(e, o, sel);
+      grips();
     }
   };
   const toast = (t) => {
     const u = ui();
     if (u && u.toast) u.toast(t);
   };
-  const mark = () => ITEMS.forEach(([id]) => {
-    const e = el(id);
-    if (e) e.classList.toggle("arr-sel", id === sel);
-  });
+  const mark = () => {
+    document.body.setAttribute("data-arrsel", sel || "");
+    grips();
+  };
   const alignTop = () => {
     const ids = ["ckp", "rdp", "wxp"], E = ids.map(el);
     if (E.some((x) => !x)) return;
@@ -205,9 +236,9 @@
   const reset = () => {
     live = {};
     ITEMS.forEach(([id]) => {
-      const e = el(id);
-      if (e) setOff(e, null);
+      CUR[id] = null;
     });
+    writeSheet();
     apply();
     toast("\u0110\xE3 \u0111\u01B0a v\u1EC1 ch\u1ED7 c\u0169");
   };
@@ -220,13 +251,11 @@
     drag = null;
     sel = null;
     document.body.classList.remove("arranging");
-    ITEMS.forEach(([id]) => {
-      const e = el(id);
-      if (e) {
-        e.removeAttribute("data-arr");
-        e.classList.remove("arr-sel");
-      }
-    });
+    document.body.removeAttribute("data-arrsel");
+    if (gripBox) {
+      gripBox.remove();
+      gripBox = null;
+    }
     if (guides) {
       guides.remove();
       guides = null;
@@ -238,13 +267,26 @@
     u.setS("layXY", all);
     toast("\u0110\xE3 kho\xE1 ch\u1ED7 c\xE1c thanh");
   };
-  const tag = () => ITEMS.forEach(([id, , nm]) => {
-    const e = el(id);
-    if (e && e.getAttribute("data-arr") !== id) {
-      e.setAttribute("data-arr", id);
-      e.setAttribute("data-arrname", nm);
+  let gripBox = null;
+  const grips = () => {
+    if (!live) return;
+    const root = document.getElementById("stage") || document.body;
+    if (!gripBox) {
+      gripBox = document.createElement("div");
+      gripBox.className = "arrgrips";
+      root.appendChild(gripBox);
     }
-  });
+    let h = "";
+    ITEMS.forEach(([id]) => {
+      const e = el(id);
+      if (!e) return;
+      const r = rectOf(e);
+      h += '<i class="' + (id === sel ? "on" : "") + '" style="left:' + Math.round(r.x - 11) + "px;top:" + Math.round(r.y - 11) + 'px">\u22EE\u22EE</i>';
+    });
+    if (gripBox.innerHTML !== h) gripBox.innerHTML = h;
+  };
+  const tag = () => {
+  };
   window.tcArrange = () => {
     if (live) return;
     live = offs();
@@ -256,7 +298,7 @@
     root.appendChild(guides);
     bar = document.createElement("div");
     bar.className = "arrbar pnl glb";
-    bar.innerHTML = '<span>K\xE9o c\xE1c thanh t\u1EDBi ch\u1ED7 Tom mu\u1ED1n \xB7 gi\u1EEF Shift \u0111\u1EC3 th\u1EA3 t\u1EF1 do \xB7 ph\xEDm m\u0169i t\xEAn \u0111\u1EC3 nh\xEDch</span><button data-a="align" class="btn">Canh \u0111\u1EC1u thanh tr\xEAn</button><button data-a="reset" class="btn">V\u1EC1 ch\u1ED7 c\u0169</button><button data-a="done" class="btn btn-o">Xong</button>';
+    bar.innerHTML = '<span>K\xE9o thanh t\u1EDBi ch\u1ED7 m\u1EDBi \xB7 Shift: th\u1EA3 t\u1EF1 do \xB7 m\u0169i t\xEAn: nh\xEDch</span><button data-a="align" class="btn">Canh \u0111\u1EC1u thanh tr\xEAn</button><button data-a="reset" class="btn">V\u1EC1 ch\u1ED7 c\u0169</button><button data-a="done" class="btn btn-o">Xong</button>';
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -268,18 +310,14 @@
     root.appendChild(bar);
   };
   window.tcArrangeOn = () => !!live;
-  window.__arrDbg = () => drag && { id: drag.id, o: drag.o, conn: drag.e.isConnected };
-  window.tcArrangeApply = () => {
-    if (live) tag();
-    apply();
-  };
+  window.tcArrangeApply = () => apply();
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("pointermove", onMove, { capture: true, passive: false });
   document.addEventListener("pointerup", onUp, true);
   document.addEventListener("pointercancel", onUp, true);
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("click", (e) => {
-    if (live && e.target.closest && e.target.closest("[data-arr]")) {
+    if (live && e.target.closest && !e.target.closest(".arrbar") && ITEMS.some(([k, sel2]) => e.target.closest(sel2))) {
       e.stopPropagation();
       e.preventDefault();
     }

@@ -319,6 +319,9 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
+    boxBg: "auto",
+    setBg: "follow",
+    setOp: 72,
     idleFx: "all",
     fx3d: "modern",
     icSet: "den",
@@ -1323,6 +1326,9 @@ window.__AppComp = function() {
             self.setState({ scr: "home" });
             setTimeout(() => window.tcArrange && window.tcArrange(), 400);
           }),
+          ch("boxBg", "N\u1EC1n c\xE1c \xF4 m\xE0n h\xECnh ch\xEDnh", "Thanh tr\xEAn c\xF9ng, \xF4 \u0110i \u0111\xE2u?, n\xFAt, b\u1EA3ng t\u1ED1c \u0111\u1ED9, thanh nh\u1EA1c, b\u1EA3ng ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \xB7 T\u1EF1 \u0111\u1ED5i: b\u1EA3n \u0111\u1ED3 s\xE1ng th\xEC n\u1EC1n s\xE1ng, b\u1EA3n \u0111\u1ED3 t\u1ED1i th\xEC n\u1EC1n t\u1ED1i", [["auto", "T\u1EF1 \u0111\u1ED5i theo b\u1EA3n \u0111\u1ED3"], ["dark", "K\xEDnh t\u1ED1i"], ["light", "K\xEDnh s\xE1ng"], ["solid", "\u0110\u1EB7c"]]),
+          ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["black", "\u0110en"], ["dark", "K\xEDnh m\u1EDD t\u1ED1i"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
+          ...(C.setBg || "follow") !== "black" ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 40, 95, 72, "%")] : [],
           tg("tabsV", "4 tab d\u1ECDc b\xEAn tr\xE1i", "T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)"),
           tg("tabShrink", "4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y", "Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i"),
           ch("wxStyle", "Ki\u1EC3u thanh th\u1EDDi ti\u1EBFt", "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh th\u1EDDi ti\u1EBFt \u0111\u1EC3 \u0111\u1ED5i", [["glass", "K\xEDnh m\u1EDD"], ["sky", "B\u1EA7u tr\u1EDDi s\u1ED1ng"], ["compact", "G\u1ECDn"], ["hourly", "M\u1EA5y gi\u1EDD t\u1EDBi"], ["dash", "\u0110\u1ED3ng h\u1ED3 xe"], ["alert", "C\u1EA3nh b\xE1o"]]),
@@ -5499,14 +5505,25 @@ window.__AppComp = function() {
           if (e.target && e.target.closest && e.target.closest("[data-tcbar],[data-tcdisc]")) e.preventDefault();
         }, true));
       }
+      const mapLight = (() => {
+        const ms = C.mapStyle || "auto";
+        return ms === "light" || ms === "topo" || ms === "auto" && !night0;
+      })();
+      if (typeof window !== "undefined") window.__mapLight = mapLight;
+      const bxK = C.boxBg || "auto", bxLight = bxK === "light" || (bxK === "auto" || bxK === "solid") && mapLight;
+      const sbK0 = C.setBg || "follow", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbK0;
+      if (typeof document !== "undefined") {
+        const v = String(Math.max(40, Math.min(95, C.setOp || 72)) / 100);
+        if (document.body.style.getPropertyValue("--sbop") !== v) document.body.style.setProperty("--sbop", v);
+      }
       {
         const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : "") + (C.boxBg === "solid" ? " bx-solid" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
-          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-)/.test(c)).forEach((c) => b.classList.remove(c));
+          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-)/.test(c)).forEach((c) => b.classList.remove(c));
           cls.split(" ").filter(Boolean).forEach((c) => b.classList.add(c));
         }
       }
@@ -6374,19 +6391,21 @@ body:not(.fx-lite) .ifg{animation:tf-cloud 7s ease-in-out infinite alternate}
 @keyframes iglow{from{filter:drop-shadow(0 0 1px rgba(255,210,90,.3))}to{filter:drop-shadow(0 0 6px rgba(255,210,90,.75))}}
 @keyframes iflash{0%,88%,100%{opacity:1}90%,94%{opacity:.2}}
 body.fx-lite .wx-anim *{animation:none!important}
-/* 0.9.20 (#215): S\u1EAFp x\u1EBFp m\xE0n h\xECnh */
-body.arranging [data-arr]{animation:arrwig .45s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.75);outline-offset:5px;cursor:grab;touch-action:none}
-body.arranging [data-arr]:not(.tabrow){position:relative}
-body.arranging [data-arr]::before{content:"\u22EE\u22EE";position:absolute;left:-12px;top:-12px;z-index:5;width:22px;height:22px;border-radius:11px;background:#FBB040;color:#2A1A00;font:800 12px/22px sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
-body.arranging [data-arr].arr-sel{outline-color:#FFFFFF}
-body.arranging [data-arr].arr-lift{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
-body.arranging [data-arr].arr-bad{outline-color:#FF5A5F}
-@keyframes arrwig{from{rotate:-0.7deg}to{rotate:0.7deg}}
-.arrguides{position:absolute;top: 0; right: 0; bottom: 0; left: 0;pointer-events:none;z-index:40;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px}
-.arrbar{font-family:Overpass,'Segoe UI',sans-serif;color:#E8F1F5;position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:auto;max-width:1100px}
-.arrbar span{font-size:13px;color:#CFE6EE;padding:0 6px}
+/* 0.9.21 (#215/#235/#236): S\u1EAFp x\u1EBFp m\xE0n h\xECnh \u2014 wiggle by selector (a redraw can't restart it), grips in their own layer */
+body.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:arrwig .5s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.85);outline-offset:5px;cursor:grab;touch-action:none}
+body.arranging[data-arrlift="ckp"] .ckp,body.arranging[data-arrlift="rdp"] #tcdevpill,body.arranging[data-arrlift="wxp"] .wxp,body.arranging[data-arrlift="spp"] #tcspp,body.arranging[data-arrlift="asb"] #tcasb,body.arranging[data-arrlift="tabs"] .tabrow{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
+body.arranging.arr-bad[data-arrlift] :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){outline-color:#FF5A5F}
+body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevpill,body.arranging[data-arrsel="wxp"] .wxp,body.arranging[data-arrsel="spp"] #tcspp,body.arranging[data-arrsel="asb"] #tcasb,body.arranging[data-arrsel="tabs"] .tabrow{outline-color:#FFFFFF}
+@keyframes arrwig{from{rotate:-0.6deg}to{rotate:0.6deg}}
+.arrgrips{position:absolute;top: 0; right: 0; bottom: 0; left: 0;pointer-events:none;z-index:42}
+.arrgrips i{position:absolute;width:22px;height:22px;border-radius:11px;background:#FBB040;color:#2A1A00;font:800 12px/22px sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.arrgrips i.on{background:#FFFFFF}
+.arrguides{position:absolute;top: 0; right: 0; bottom: 0; left: 0;pointer-events:none;z-index:40;background-image:linear-gradient(rgba(30,40,50,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(30,40,50,.13) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px,40px 40px,40px 40px;background-position:0 0,0 0,0 1px}
+.arrbar{font-family:Overpass,'Segoe UI',sans-serif;color:#E8F1F5;position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:auto;white-space:nowrap}
+.arrbar span{font-size:13px;color:#CFE6EE;padding:0 6px;white-space:nowrap}
 .arrbar .btn{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-body.fx-lite.arranging [data-arr]{animation:none}
+body.fx-lite.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:none}
+body.arranging .gl::before{display:none!important}
 /* 0.9.20 (#233): new looks \u2014 K\xEDnh N\u1ED5i (One UI 9.5 spirit), K\xEDnh L\u1ECFng, Gi\u1EA5y X\u1EBFp L\u1EDBp, Carbon Th\u1EC3 Thao, G\u1ED7 & Da. While driving the glass is lighter (no blur). */
 body.fx-glass .pnl,body.fx-glass .glb,body.fx-glass .gl{border-radius:22px!important}
 body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
@@ -6433,11 +6452,76 @@ body.wxg-rain .gl.ckp::before,body.wxg-rain .gl.wxp::before,body.wxg-rain .gl.rd
 body.wxg-fog .gl.ckp::before,body.wxg-fog .gl.wxp::before,body.wxg-fog .gl.rdp:not(.rdp-sign)::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:4;background:linear-gradient(180deg,rgba(230,236,240,.16),rgba(230,236,240,.06))}
 body.wxg-clear.tod-day .gl.ckp::before,body.wxg-clear.tod-day .gl.wxp::before,body.wxg-clear.tod-day .gl.rdp:not(.rdp-sign)::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:4;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);background-size:300% 100%;animation:glare 9s ease-in-out infinite}
 @keyframes glare{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
-body.arranging [data-arr]::before{animation:none!important;background-image:none!important;inset:auto!important}
 .fcard{perspective:300px;background:linear-gradient(180deg,#2A3640 0,#1B252D 49%,#0F171D 51%,#1A242B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.5),0 3px 6px rgba(0,0,0,.45)!important;border-radius:5px;position:relative}
 .fcard::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
 .fcard.flip{animation:fcflip .45s ease-in}
 @keyframes fcflip{0%{transform:rotateX(0)}50%{transform:rotateX(-88deg)}100%{transform:rotateX(0)}}
+/* 0.9.21 (#234): nothing that can be moved uses real blur \u2014 WebView on DeX draws the blur in the wrong place once a bar moves; a "fake glass" gradient instead */
+.jbpill.sk-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.jbpill.sk-glass.gl,.jbpill.sk-glass{background:linear-gradient(180deg,rgba(44,66,82,.80),rgba(14,28,38,.86))!important}
+.gl.ckp,.gl.rdp,.gl.wxp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.gl.ckp,.gl.rdp:not(.rdp-sign),.gl.wxp{background:linear-gradient(180deg,rgba(46,66,80,.70),rgba(12,24,32,.78))!important}
+/* 0.9.21 (#239): background of the boxes on the main screen \u2014 K\xEDnh t\u1ED1i / K\xEDnh s\xE1ng / T\u1EF1 \u0111\u1ED5i theo b\u1EA3n \u0111\u1ED3 / \u0110\u1EB7c */
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-light .gl.ckp,body.bx-light .gl.rdp:not(.rdp-sign),body.bx-light .gl.wxp{background:linear-gradient(180deg,rgba(255,253,248,.90),rgba(244,240,230,.88))!important;color:#22303A!important;text-shadow:none!important;box-shadow:0 0 0 1px rgba(40,50,60,.14),inset 0 1px 0 #FFFFFF,0 6px 16px rgba(0,0,0,.18)!important}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+body.bx-light.fx-moving :is(.pnl,.glb,.glc),body.bx-light.fx-lite :is(.pnl,.glb,.glc){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.bx-solid.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid.bx-light .gl.ckp,body.bx-solid.bx-light .gl.rdp:not(.rdp-sign),body.bx-solid.bx-light .gl.wxp{background:#F7F4EC!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.bx-solid:not(.bx-light) :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid:not(.bx-light) .gl.ckp,body.bx-solid:not(.bx-light) .gl.rdp:not(.rdp-sign),body.bx-solid:not(.bx-light) .gl.wxp{background:#16222B!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: white"],[style*="color: #F2F6F8"],[style*="color: #EEF3F6"]){color:#22303A!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"],[style*="color: #AFC4D0"]){color:#3F4F5A!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #8FC3D3"],[style*="color: #9AAAB2"],[style*="color: #8FA9B6"],[style*="color: #7FA8B8"]),body.bx-light :is(.pnl,.glb,.gl) .lbl{color:#5A6B76!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #FBB040"],[style*="color: #FFC542"]){color:#A85A06!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #5FD4F0"],[style*="color: #48B0C8"]){color:#0B6E8A!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #7CE38B"],[style*="color: #6EE7A0"],[style*="color: #3FD27A"]){color:#1E7A3C!important}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) :is(.btn,.pill):not(.btn-o):not(.glr):not(.tab3):not(.jbbtn){background:#FFFFFF!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 2px 5px rgba(0,0,0,.12)!important;text-shadow:none!important}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input{background:#FFFFFF!important;color:#22303A!important;box-shadow:inset 0 0 0 1px rgba(40,50,60,.18)!important}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input::placeholder{color:#7A8A94!important}
+body.bx-light .navchip,body.bx-light .chiprow .pill{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 3px 8px rgba(0,0,0,.14)!important}
+body.bx-light .jbpill svg [stroke="#FFFFFF"],body.bx-light .jbpill svg [stroke="#E8F1F5"]{stroke:#22303A}
+/* 0.9.21 (#240): background of the C\xE0i \u0110\u1EB7t screen \u2014 \u0110en / K\xEDnh m\u1EDD t\u1ED1i / K\xEDnh m\u1EDD s\xE1ng / Theo m\xE0n h\xECnh ch\xEDnh, with "\u0110\u1ED9 m\u1EDD" */
+body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);color:#22303A}
+body.fx-moving:is(.sb-dark,.sb-light) .setscr,body.fx-lite:is(.sb-dark,.sb-light) .setscr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#0B1820!important}
+body.fx-moving.sb-light .setscr,body.fx-lite.sb-light .setscr{background:#F4F1E8!important}
+body.sb-light .setscr :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: #F2F6F8"]){color:#22303A!important}
+body.sb-light .setscr :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"]){color:#3F4F5A!important}
+body.sb-light .setscr :is([style*="color: #8FC3D3"],[style*="color: #9AAAB2"],[style*="color: #8FA9B6"],[style*="color: #7FA8B8"]),body.sb-light .setscr .lbl{color:#5A6B76!important}
+body.sb-light .setscr :is([style*="color: #FBB040"]){color:#A85A06!important}
+body.sb-light .setscr :is([style*="color: #5FD4F0"],[style*="color: #48B0C8"]){color:#0B6E8A!important}
+body.sb-light .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(255,255,255,.86)!important;box-shadow:0 0 0 1px rgba(40,50,60,.10)!important;color:#22303A!important}
+body.sb-light .setscr .btn:not(.btn-o),body.sb-light .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]){background:#FFFFFF!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.18)!important}
+body.sb-light .setscr input,body.sb-light .setscr select{background:#FFFFFF!important;color:#22303A!important}
+body.sb-light .setscr aside{border-right-color:rgba(40,50,60,.14)!important}
+body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(18,32,42,.88)!important}
+/* 0.9.21 (#238): light icon sets stand out from a light map \u2014 tinted face, darker edge and shadow, dark icons; the active tab is always dark with white text */
+body.ics-oneB .glr,body.ics-oneB .tab3,body.ics-oneB .jbbtn{background:linear-gradient(180deg,#E9EEF3,#D3DCE4)!important;color:var(--gd)!important;box-shadow:0 0 0 1.5px rgba(30,45,60,.32),inset 0 1px 0 #FFFFFF,inset 0 -2px 4px rgba(30,45,60,.12),0 6px 14px rgba(0,0,0,.32)!important}
+body.ics-gom .glr,body.ics-gom .tab3,body.ics-gom .jbbtn{background:radial-gradient(circle at 35% 25%,#FBF8F0 0 25%,#E6E1D4 65%,#CFC8B7)!important;color:var(--gd)!important;box-shadow:0 0 0 1.5px rgba(80,65,40,.38),inset 0 -3px 5px rgba(80,65,40,.18),inset 0 2px 2px #FFFFFF,0 6px 14px rgba(0,0,0,.32)!important}
+body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(214,226,236,.88),rgba(176,194,208,.84))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--gd)!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 0 2.5px rgba(30,45,60,.34),inset 0 1px 0 #FFFFFF,0 8px 18px rgba(0,0,0,.30)!important}
+body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(60,84,100,.72),rgba(24,40,52,.78))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.ics-oneA header .glr{background:linear-gradient(160deg,#7D8C96,#46535C)!important}
+:is(.tab3,.tabmini){--gd:#1A4F8F}
+header .glr{--gd:#3A4852}
+.glr{--gd:#0D5E57}
+.jbbtn{--gd:#9A3420}
+body[class*="ics-"] .tabrow .tab3[aria-pressed="true"]{background:linear-gradient(180deg,#2A6CC0,#18498A)!important;color:#FFFFFF!important;text-shadow:none!important}
+body.ics-neon .tabrow .tab3[aria-pressed="true"]{background:#4DA3FF!important;color:#04080E!important}
+body.ics-toi .tabrow .tab3[aria-pressed="true"]{background:linear-gradient(180deg,#3A3E44,#2B2E33)!important;color:#7DBBFF!important;box-shadow:0 4px 0 #141619,0 0 0 2px #4DA3FF,0 6px 10px rgba(0,0,0,.45)!important}
+body.ics-go .tabrow .tab3[aria-pressed="true"]{background:linear-gradient(180deg,#8A5A35,#6A4226)!important;color:#FFFFFF!important}
+body.ics-den .tabrow .tab3[aria-pressed="true"]{background:radial-gradient(circle at 50% 40%,#1D3446,#0A1620)!important;color:#7DBBFF!important;box-shadow:inset 0 0 0 1.5px #4DA3FF,0 0 12px rgba(77,163,255,.6)!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #CFF6FF"],[style*="color: #DDF7FF"],[style*="color: #E6FAFF"]){color:#0B4F66!important;text-shadow:none!important}
+body.bx-light .chip3{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.18),0 3px 8px rgba(0,0,0,.14)!important}
+body.bx-light #tcspp [style*="background: #0E1C24"]{background:#FBF8F0!important;color:#22303A!important;box-shadow:inset 0 0 0 1px rgba(40,50,60,.14)}
+body.bx-light .arrbar span{color:#3F4F5A}
+body.bx-light .arrbar{color:#22303A}
+body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) :is(.glr,.jbbtn,.tab3) svg :is([stroke="#FFFFFF"],[stroke="#fff"],[stroke="#E8F1F5"],[stroke="white"]){stroke:currentColor!important}
+body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) :is(.glr,.jbbtn,.tab3) svg :is([fill="#FFFFFF"],[fill="#fff"],[fill="#E8F1F5"],[fill="white"]){fill:currentColor!important}
+body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) :is(.glr,.jbbtn) svg[stroke="#FFFFFF"],body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) :is(.glr,.jbbtn) svg[fill="#FFFFFF"]{stroke:currentColor}
+body.sb-light .setscr :is([style*="color: #FFD08A"],[style*="color: #FFE2A8"]){color:#A85A06!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #7BD88F"],[style*="color: #7CE38B"]),body.sb-light .setscr :is([style*="color: #7BD88F"],[style*="color: #7CE38B"],[style*="color: #6EE7A0"]){color:#1E7A3C!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #FFD08A"],[style*="color: #FFE2A8"]){color:#A85A06!important}
+body.sb-light .setscr :is([style*="color: #CFF6FF"],[style*="color: #DDF7FF"]){color:#0B4F66!important;text-shadow:none!important}
+body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stroke="#CFF6FF"],[stroke="#5FD4F0"]){stroke:currentColor!important}
 </style>
 </helmet>
 <div onPointerDown="{{touch}}" style="position: relative; width: {{rootW}}; height: {{rootH}}; overflow: hidden; background: {{rootBg}}; color: #E8F1F5; font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif">
@@ -7218,7 +7302,7 @@ body.arranging [data-arr]::before{animation:none!important;background-image:none
 
     <!-- ========== 2. C\xC0I \u0110\u1EB6T TO\xC0N TRANG ========== -->
     <sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
-      <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; background: radial-gradient(ellipse at 70% 0%,rgba(95,212,240,0.12),transparent 60%),#03111C">
+      <div class="setscr" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; background: radial-gradient(ellipse at 70% 0%,rgba(95,212,240,0.12),transparent 60%),#03111C">
         <aside class="scrl" style="width: 300px; flex-shrink: 0; padding: 14px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid rgba(95,212,240,0.3)">
           <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px">
             <button onClick="{{goHome}}" aria-label="V\u1EC1 H\xE0nh Tr\xECnh" class="btn" style="width: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>

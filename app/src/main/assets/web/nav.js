@@ -786,21 +786,24 @@
       userAt = 0;
     }, ms + 150);
   };
-  let curRd = null, curRdId = null;
+  let curRd = null, curRdC = null, curRdKey = "";
   NAV.curRoad = (id, pts) => {
     if (!map || !Lf) return;
-    if (NAV.cfg.boldRoad === false) {
-      id = null;
-      pts = null;
-    }
-    if (id === curRdId) return;
-    curRdId = id;
-    const P = pts && pts.length > 1 ? pts : [];
+    if (NAV.cfg.boldRoad === false || NAV.st && NAV.st.active) pts = null;
+    const P = pts && pts.length > 1 ? pts : [], lt = window.__mapLight !== false, key = (id || "") + ":" + P.length + ":" + (P[0] || "") + ":" + lt;
+    if (key === curRdKey) return;
+    curRdKey = key;
     try {
-      if (!curRd) {
-        curRd = Lf.polyline(P, { color: "#0E88AA", weight: 12, opacity: 0.38, lineCap: "round", interactive: false }).addTo(map);
-      } else curRd.setLatLngs(P);
+      if (!curRdC) curRdC = Lf.polyline(P, { color: "#6F7E88", weight: 17, opacity: 0.28, lineCap: "round", lineJoin: "round", interactive: false }).addTo(map);
+      else curRdC.setLatLngs(P);
+      if (!curRd) curRd = Lf.polyline(P, { color: "#FFFFFF", weight: 12, opacity: 0.95, lineCap: "round", lineJoin: "round", interactive: false }).addTo(map);
+      else curRd.setLatLngs(P);
+      if (curRd.setStyle) {
+        curRd.setStyle({ color: lt ? "#FFFFFF" : "#8FA3B0", opacity: lt ? 0.95 : 0.45 });
+        curRdC.setStyle({ opacity: lt ? 0.28 : 0.2 });
+      }
       if (curRd.bringToBack) curRd.bringToBack();
+      if (curRdC.bringToBack) curRdC.bringToBack();
     } catch (e) {
     }
   };

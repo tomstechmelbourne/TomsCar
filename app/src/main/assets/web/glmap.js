@@ -30,6 +30,7 @@
     getBounds() { const b = new Bounds(); (this.pts || []).forEach((p) => b.extend(p)); return b; }
     on(ev, fn) { if (ev === 'click') this.clicks.push(fn); return this; }
     bringToBack() { if (this.map) this.map._toBack(this); return this; }
+    setStyle(o) { Object.assign(this.o, o || {}); const g = this.map && this.map.gl; try { if (g && g.getLayer(this.id)) { if (o.color) g.setPaintProperty(this.id, 'line-color', o.color); if (o.opacity != null) g.setPaintProperty(this.id, 'line-opacity', o.opacity); if (o.weight) g.setPaintProperty(this.id, 'line-width', o.weight); } } catch (e) {} return this; }   // 0.9.21
   }
 
   class Pin {

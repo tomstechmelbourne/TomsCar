@@ -273,10 +273,17 @@
     try { g.jumpTo({ center: [c[1], c[0] + 0.006], zoom: 13.4 }); g.easeTo({ center: [c[1], c[0]], zoom: 15, duration: ms, essential: true }); } catch (e) {}
     setTimeout(() => { follow = true; userAt = 0; }, ms + 150); };
   // #218: the road the car is on is drawn a little bolder (the OSM way under the car, from the speed-limit lookup)
-  let curRd = null, curRdId = null;
-  NAV.curRoad = (id, pts) => { if (!map || !Lf) return; if (NAV.cfg.boldRoad === false) { id = null; pts = null; } if (id === curRdId) return; curRdId = id;
-    const P = pts && pts.length > 1 ? pts : [];
-    try { if (!curRd) { curRd = Lf.polyline(P, { color: '#0E88AA', weight: 12, opacity: 0.38, lineCap: 'round', interactive: false }).addTo(map); } else curRd.setLatLngs(P); if (curRd.bringToBack) curRd.bringToBack(); } catch (e) {} };
+  // 0.9.21 (#237): the road under the car is drawn like a slightly wider road (white with a soft grey edge), only the stretch near the car —
+  // the old teal line over the whole street looked like a leftover route after directions were turned off
+  let curRd = null, curRdC = null, curRdKey = '';
+  NAV.curRoad = (id, pts) => { if (!map || !Lf) return; if (NAV.cfg.boldRoad === false || (NAV.st && NAV.st.active)) pts = null;
+    const P = pts && pts.length > 1 ? pts : [], lt = window.__mapLight !== false, key = (id || '') + ':' + P.length + ':' + (P[0] || '') + ':' + lt; if (key === curRdKey) return; curRdKey = key;
+    try {
+      if (!curRdC) curRdC = Lf.polyline(P, { color: '#6F7E88', weight: 17, opacity: 0.28, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map); else curRdC.setLatLngs(P);
+      if (!curRd) curRd = Lf.polyline(P, { color: '#FFFFFF', weight: 12, opacity: 0.95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map); else curRd.setLatLngs(P);
+      if (curRd.setStyle) { curRd.setStyle({ color: lt ? '#FFFFFF' : '#8FA3B0', opacity: lt ? 0.95 : 0.45 }); curRdC.setStyle({ opacity: lt ? 0.28 : 0.2 }); }
+      if (curRd.bringToBack) curRd.bringToBack(); if (curRdC.bringToBack) curRdC.bringToBack();
+    } catch (e) {} };
   NAV.locate = (z) => { follow = true; userAt = 0; Rot.free = false; if (map && lastVan) { const cz = map.getZoom(); map.setView(lastVan, z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (NAV.st.active ? cz : 15), { animate: true }); } redraw(); };   // 0.9.19 (#185): z = sensible zoom when coming back from a zoomed-out view
   NAV.following = () => follow;
   NAV.fitAll = () => { if (!map) return; const prv = !!(routeL && NAV.st.route && !NAV.st.active);   /* 0.9.19 (#189): previewing → fit the chosen route (and the car) only */ const ls = (prv ? [routeL] : [routeL, trailL].concat(altL)).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); if (!prv) marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 }); } };
