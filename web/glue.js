@@ -125,6 +125,7 @@
     return { v: built ? (h === 'living_street' ? 10 : h === 'service' ? 20 : 50) : (DEF_RURAL[h] || 100), est: true, school: false };
   };
   let wayName = null;
+  window.tcWayHw = () => (wayName && Date.now() - wayName.at < 15000 ? wayName.hw || '' : '');   // 0.9.23 (#251): road type for the coloured road bar
   window.tcWayName = () => (wayName && Date.now() - wayName.at < 15000 && !/_link$/.test(wayName.hw || '') ? wayName.name : '');
   const matchLimit = (lat, lon, brg, spd) => {
     const now = new Date();

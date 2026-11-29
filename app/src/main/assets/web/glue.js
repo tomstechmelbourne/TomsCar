@@ -192,6 +192,7 @@
     return { v: built ? h === "living_street" ? 10 : h === "service" ? 20 : 50 : DEF_RURAL[h] || 100, est: true, school: false };
   };
   let wayName = null;
+  window.tcWayHw = () => wayName && Date.now() - wayName.at < 15e3 ? wayName.hw || "" : "";
   window.tcWayName = () => wayName && Date.now() - wayName.at < 15e3 && !/_link$/.test(wayName.hw || "") ? wayName.name : "";
   const matchLimit = (lat, lon, brg, spd) => {
     const now = /* @__PURE__ */ new Date();

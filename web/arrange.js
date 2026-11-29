@@ -5,7 +5,7 @@
    Places are stored as offsets from where each item normally sits, so a new layout never pushes anything off screen. */
 (function () {
   const ITEMS = [
-    ['ckp', '.ckp', 'Đồng hồ'], ['rdp', '#tcdevpill', 'Thanh đường'], ['wxp', '.wxp', 'Thời tiết'],
+    ['ckp', '.samwx', 'Giờ & thời tiết'], ['rdp', '#tcdevpill', 'Thanh đường'],   // 0.9.23: clock + weather are one bar (keeps the old key so saved places stay)
     ['spp', '#tcspp', 'Bảng tốc độ'], ['asb', '#tcasb', 'Nút trợ lý'],
     // 0.9.22 (#245): the 4 tabs move one by one
     ['t0', '.tabrow > .tab-home', 'Hành Trình'], ['t1', '.tabrow > .tab-ws', 'Workspace'], ['t2', '.tabrow > .tab-rt', 'Road Trip'], ['t3', '.tabrow > .tab-search', 'Tìm Chỗ']
@@ -84,10 +84,9 @@
   const toast = (t) => { const u = ui(); if (u && u.toast) u.toast(t); };
   const mark = () => { document.body.setAttribute('data-arrsel', sel || ''); grips(); };
   // "Canh đều thanh trên": the 3 top bars on one line (same top), the middle one centred between the other two
-  const alignTop = () => { const ids = ['ckp', 'rdp', 'wxp'], E = ids.map(el); if (E.some((x) => !x)) return; const R = E.map((e) => rectOf(e)); const y = Math.min.apply(null, R.map((r) => r.y));
-    ids.forEach((id, i) => { live[id] = { x: (live[id] || { x: 0 }).x, y: (live[id] || { y: 0 }).y + (y - R[i].y) }; });
-    const a = R[0], c = R[2], b = R[1]; const mid = a.x + a.w + ((c.x - (a.x + a.w)) - b.w) / 2; live.rdp.x += mid - b.x;
-    ids.forEach((id) => { const e = el(id); if (!okAt(id, rectOf(e, live[id]))) live[id] = { x: 0, y: 0 }; }); apply(); toast('Đã canh 3 thanh trên cùng một hàng'); };
+  const alignTop = () => { const a = el('ckp'), b = el('rdp'); if (!a || !b) return; const ra = rectOf(a), rb = rectOf(b);
+    live.rdp = { x: (live.rdp || { x: 0 }).x, y: (live.rdp || { y: 0 }).y + (ra.y + (ra.h - rb.h) / 2 - rb.y) };
+    if (!okAt('rdp', rectOf(b, live.rdp))) live.rdp = { x: 0, y: 0 }; apply(); toast('Đã canh thanh đường cùng hàng thanh giờ'); };
   // "Gom 4 tab lại": the tabs go back into one row where Hành Trình is now
   const gather = () => { const t0 = live.t0 || { x: 0, y: 0 }; ['t1', 't2', 't3'].forEach((k) => { live[k] = { x: t0.x, y: t0.y }; });
     const bad = ['t0', 't1', 't2', 't3'].some((k) => { const e = el(k); return e && !okAtAll(k, rectOf(e, live[k]), ['t0', 't1', 't2', 't3']); });
@@ -97,6 +96,53 @@
   const done = () => { const u = ui(); if (!u || !live) return; ['t0', 't1', 't2', 't3'].forEach((k) => { const o = live[k], e = el(k); if (o && (o.x || o.y) && e) { const r = rectOf(e, o); o.ax = Math.round(r.x); o.ay = Math.round(r.y); } }); const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
     document.body.classList.remove('arranging'); document.body.removeAttribute('data-arrsel'); if (gripBox) { gripBox.remove(); gripBox = null; }
     if (guides) { guides.remove(); guides = null; } if (bar) { bar.remove(); bar = null; } u.setS('layXY', all); toast('Đã khoá chỗ các thanh'); };
+  // ---- 0.9.23 (#254): 12 ready layouts, 3 of Tom's own, and undo — then drag on as before ----
+  const PRESETS = [['samsung', 'Samsung'], ['wheel', 'Gần tay lái'], ['wide', 'Bản đồ rộng'], ['colL', 'Cột bên trái'], ['music', 'Nhạc là chính'], ['mini', 'Tối giản'],
+    ['colR', 'Cột bên phải'], ['nav', 'Chỉ đường'], ['dock', 'Hàng dưới'], ['split', 'Chia đôi'], ['sym', 'Đối xứng'], ['auto', 'Tự đổi theo lúc']];
+  const TABS = ['t0', 't1', 't2', 't3'];
+  const sizeOf = (id) => { const e = el(id); if (!e) return { w: 0, h: 0 }; const r = rectOf(e); return { w: r.w, h: r.h }; };
+  const plan = (name) => { const w = W(), h = H(), S0 = {}; ITEMS.forEach(([id]) => { S0[id] = sizeOf(id); });
+    const tabRow = (x, y, right) => { const out = {}; let cx = x; const ws = TABS.map((t) => S0[t].w || 110), tot = ws.reduce((a, b) => a + b, 0) + 8 * 3; if (right) cx = x - tot;
+      TABS.forEach((t, i) => { out[t] = [cx, y]; cx += ws[i] + 8; }); return out; };
+    const bw = 660, bh = 80, P = { pos: {}, mp: null, disc: false, mini: false };
+    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 };
+    switch (name) {
+      case 'samsung': break;
+      case 'wheel': P.pos = Object.assign(tabRow(w - 90, 190, true), { asb: [w - 20 - sp.w - 16 - as.w, h - 20 - bh - 20 - as.h] }); break;
+      case 'wide': P.pos = Object.assign(tabRow(20 + as.w + 16, h - 20 - 44), { rdp: [20 + ck.w + 10, 14 + (ck.h - rd.h) / 2] }); break;
+      case 'colL': P.pos = Object.assign(tabRow(20, 14 + ck.h + 10 + rd.h + 10), { rdp: [20, 14 + ck.h + 10], spp: [20, h - 20 - bh - 16 - sp.h], asb: [20 + sp.w + 16, h - 20 - bh - 16 - as.h] }); P.mp = [20, h - 20 - bh]; break;
+      case 'music': P.pos = tabRow(w - 90, 190, true); P.mp = [Math.round((w - bw) / 2), h - 20 - bh]; break;
+      case 'mini': P.mini = true; P.disc = true; break;
+      case 'colR': P.pos = Object.assign(tabRow(w - 90, 190, true), { ckp: [w - 20 - 54 - 10 - 54 - 12 - ck.w, 14], rdp: [w - 20 - 54 - 10 - 54 - 12 - ck.w - 10 - rd.w, 14 + (ck.h - rd.h) / 2], asb: [w - 20 - sp.w - 16 - as.w, h - 20 - bh - 20 - as.h] }); break;
+      case 'nav': P.mini = true; P.disc = true; break;
+      case 'dock': P.pos = tabRow(20 + as.w + 16, h - 20 - 44); break;
+      case 'split': P.pos = tabRow(w - 90, 190, true); P.mp = [Math.round(w / 2) + 20, Math.round(h / 2) - 20]; break;
+      case 'sym': P.pos = { ckp: [Math.round((w - ck.w) / 2), 14], rdp: [Math.round((w - rd.w) / 2), 14 + ck.h + 8] }; P.mp = [Math.round((w - bw) / 2), h - 20 - bh]; break;
+    }
+    return P; };
+  let undoSnap = null;
+  const snap = () => { const u = ui(), C = (u && u.state.set) || {}; return { lay: JSON.parse(JSON.stringify((C.layXY || {})[fk()] || {})), mp: (C.mpXY || {})[fk()] || null, disc: !!C.mpDisc, mini: !!C.tabsMini, preset: C.layPreset || 'samsung' }; };
+  const restore = (sn) => { const u = ui(); if (!u || !sn) return; const L = Object.assign({}, u.state.set.layXY || {}); L[fk()] = sn.lay; u.setS('layXY', L);
+    const M2 = Object.assign({}, u.state.set.mpXY || {}); if (sn.mp) M2[fk()] = sn.mp; else delete M2[fk()]; u.setS('mpXY', M2); u.setS('mpDisc', !!sn.disc); u.setS('tabsMini', !!sn.mini); u.setS('layPreset', sn.preset);
+    if (live) { live = JSON.parse(JSON.stringify(sn.lay)); ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); setTimeout(apply, 60); } };
+  const applyPreset = (name, quiet) => { const u = ui(); if (!u) return; if (!quiet) undoSnap = snap();
+    if (name === 'auto') { u.setS('layPreset', 'auto'); if (!quiet) toast('Tự đổi theo lúc: đậu xe, đang chạy, chỉ đường — chọn mẫu cho từng lúc trong Cài Đặt › Giao Diện'); return; }
+    ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet();   // measure from the normal spots
+    const mini0 = ['mini', 'nav'].indexOf(name) >= 0; u.setS('tabsMini', mini0); u.setS('mpDisc', mini0);   // tab size first, then measure
+    setTimeout(() => requestAnimationFrame(() => { const P = plan(name), lay = {};
+      Object.keys(P.pos).forEach((id) => { const e = el(id); if (!e) return; const b = rectOf(e, { x: 0, y: 0 }), t = P.pos[id]; const o = { x: Math.round(t[0] - b.x), y: Math.round(t[1] - b.y) };
+        if (o.x || o.y) { lay[id] = o; if (isTab(id)) { o.ax = Math.round(t[0]); o.ay = Math.round(t[1]); } } });
+      const L = Object.assign({}, u.state.set.layXY || {}); L[fk()] = lay; u.setS('layXY', L);
+      const M2 = Object.assign({}, u.state.set.mpXY || {}); if (P.mp) M2[fk()] = { x: P.mp[0], y: P.mp[1] }; else delete M2[fk()]; u.setS('mpXY', M2);
+      u.setS('mpDisc', !!P.disc); u.setS('tabsMini', !!P.mini); if (!quiet) u.setS('layPreset', name);
+      if (live) { live = JSON.parse(JSON.stringify(lay)); } setTimeout(apply, 60);
+      if (!quiet) toast('Bố cục: ' + (PRESETS.find((x) => x[0] === name) || [0, name])[1] + ' · bấm Hoàn tác để quay lại'); }), 120); };
+  const saveSlot = (i) => { const u = ui(); if (!u) return; const sn = snap(); if (live) sn.lay = JSON.parse(JSON.stringify(live)); const all = Object.assign({}, u.state.set.laySlots || {}), arr = (all[fk()] || [null, null, null]).slice(); arr[i] = sn; all[fk()] = arr; u.setS('laySlots', all); toast('Đã lưu vô Bố cục của Tom ' + (i + 1)); };
+  const loadSlot = (i) => { const u = ui(); if (!u) return; const arr = ((u.state.set.laySlots || {})[fk()] || []); if (!arr[i]) { toast('Ô ' + (i + 1) + ' còn trống — bấm giữ để lưu bố cục đang có'); return; } undoSnap = snap(); restore(arr[i]); toast('Đã mở Bố cục của Tom ' + (i + 1)); };
+  window.tcLayPreset = (name, quiet) => applyPreset(name, quiet);
+  window.tcLayUndo = () => { if (!undoSnap) { toast('Chưa có gì để hoàn tác'); return; } const s0 = undoSnap; undoSnap = snap(); restore(s0); toast('Đã quay lại bố cục trước'); };
+  window.tcLaySlot = (i, save) => (save ? saveSlot(i) : loadSlot(i));
+  window.tcLayPresets = PRESETS;
   let gripBox = null;
   const grips = () => { if (!live) return; const root = document.getElementById('stage') || document.body; if (!gripBox) { gripBox = document.createElement('div'); gripBox.className = 'arrgrips'; root.appendChild(gripBox); }
     let h = ''; ITEMS.forEach(([id]) => { const e = el(id); if (!e) return; const r = rectOf(e); h += '<i class="' + (id === sel ? 'on' : '') + '" style="left:' + Math.round(r.x - 11) + 'px;top:' + Math.round(r.y - 11) + 'px">⋮⋮</i>'; });
@@ -106,8 +152,14 @@
     document.body.classList.add('arranging'); tag();
     guides = document.createElement('div'); guides.className = 'arrguides'; root.appendChild(guides);
     bar = document.createElement('div'); bar.className = 'arrbar pnl glb';
-    bar.innerHTML = '<span>Kéo thanh tới chỗ mới · Shift: thả tự do · mũi tên: nhích</span><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="gom" class="btn">Gom 4 tab lại</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
-    bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'); if (a === 'align') alignTop(); else if (a === 'gom') gather(); else if (a === 'reset') reset(); else done(); });
+    bar.innerHTML = '<span>Kéo thanh tới chỗ mới · Shift: thả tự do · mũi tên: nhích</span><button data-a="presets" class="btn">Mẫu bố cục ▾</button><button data-a="undo" class="btn">Hoàn tác</button><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="gom" class="btn">Gom 4 tab lại</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
+    bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'); if (a === 'presets') { togglePresetBox(); return; } if (a === 'undo') { window.tcLayUndo(); return; } if (a && a.indexOf('p:') === 0) { applyPreset(a.slice(2)); return; } if (a && a.indexOf('s:') === 0) { loadSlot(+a.slice(2)); return; } if (a && a.indexOf('w:') === 0) { saveSlot(+a.slice(2)); return; }
+      if (a === 'align') alignTop(); else if (a === 'gom') gather(); else if (a === 'reset') reset(); else done(); });
+    const togglePresetBox = () => { let pb = bar.querySelector('.arrpresets'); if (pb) { pb.remove(); return; } pb = document.createElement('div'); pb.className = 'arrpresets';
+      const u = ui(), cur = (u && u.state.set.layPreset) || 'samsung', sl = ((u && u.state.set.laySlots) || {})[fk()] || [];
+      pb.innerHTML = PRESETS.map(([k, l]) => '<button data-a="p:' + k + '" class="btn' + (k === cur ? ' btn-o' : '') + '">' + l + '</button>').join('') +
+        '<div class="arrslots">Bố cục của Tom: ' + [0, 1, 2].map((i) => '<button data-a="s:' + i + '" class="btn">' + (sl[i] ? 'Ô ' + (i + 1) : 'Ô ' + (i + 1) + ' · trống') + '</button><button data-a="w:' + i + '" class="btn" title="Lưu bố cục đang có vô ô ' + (i + 1) + '">💾</button>').join('') + '</div>';
+      bar.appendChild(pb); };
     root.appendChild(bar); apply(); };
   window.tcArrangeOn = () => !!live; 
   window.tcArrangeApply = () => apply();

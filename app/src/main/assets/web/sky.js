@@ -64,8 +64,124 @@
     g.lineTo(w, h);
     g.fill();
   }
+  function drawSam(cv, ws, dt, t) {
+    const g = cv.getContext("2d"), st = prep(cv), w = cv.width, h = cv.height, K = Math.max(0.35, st.K * 2.4);
+    const tod = ws.tod || "day", kind = ws.kind || "clear", driz = kind === "drizzle", wet = kind === "rain" || kind === "storm" || driz;
+    g.clearRect(0, 0, w, h);
+    const key = kind + tod + (ws.wind ? "w" : "");
+    if (st.key !== key) {
+      st.key = key;
+      st.fadeAt = t;
+    }
+    cv.style.opacity = ws.drive ? 1 : Math.min(1, Math.max(0, (t - st.fadeAt) / 1500)).toFixed(2);
+    if (tod !== "night" && !wet && kind !== "fog" && kind !== "cloudy") {
+      const sx = w * 0.06, sy = -h * 0.2, sg = g.createRadialGradient(sx, sy, 0, sx, sy, h * 2.2);
+      sg.addColorStop(0, "rgba(255,240,190,0.55)");
+      sg.addColorStop(0.35, "rgba(255,230,160,0.18)");
+      sg.addColorStop(1, "rgba(255,230,160,0)");
+      g.fillStyle = sg;
+      g.fillRect(0, 0, w, h);
+      g.save();
+      g.globalAlpha = 0.1 + 0.05 * Math.sin(t * 8e-4);
+      g.fillStyle = "#FFF6D8";
+      g.translate(sx, sy);
+      g.rotate(t * 4e-5);
+      for (let k = 0; k < 7; k++) {
+        g.rotate(Math.PI / 7);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(h * 2.4, -h * 0.12);
+        g.lineTo(h * 2.4, h * 0.12);
+        g.fill();
+      }
+      g.restore();
+    }
+    if (tod === "night" && !wet) for (const s2 of st.stars) {
+      g.globalAlpha = 0.25 + 0.45 * Math.abs(Math.sin(t * 6e-4 + s2.p));
+      g.fillStyle = "#fff";
+      g.fillRect(s2.x, s2.y * 1.5, s2.r, s2.r);
+    }
+    g.globalAlpha = 1;
+    const wf = ws.wind ? 3.2 : 1, many = kind === "cloudy" || wet || kind === "fog";
+    const move = (arr) => {
+      for (const o of arr) {
+        o.x += o.v * wf * dt * st.dpr * (w / 1280 + 0.3) * 1.6;
+        if (o.x - 200 * o.s * K > w) o.x = -180 * o.s * K;
+      }
+    };
+    if (dt) {
+      move(st.far);
+      move(st.near);
+    }
+    const ca = tod === "night" ? 0.09 : wet ? 0.15 : many ? 0.17 : 0.11;
+    st.far.slice(0, many ? 4 : 2).forEach((o) => cloud(g, o.x, h * 0.3 + o.y % (h * 0.25), o.s * K * 0.45, ca, "#FFFFFF", false));
+    if (many) for (const o of st.near) cloud(g, o.x, h * 0.72, o.s * K * 0.5, ca * 1.1, wet ? "#E7EDF3" : "#FFFFFF", false);
+    if (kind === "fog") {
+      const fg = g.createLinearGradient(0, 0, 0, h);
+      fg.addColorStop(0, "rgba(235,240,244,0.05)");
+      fg.addColorStop(1, "rgba(235,240,244,0.45)");
+      g.fillStyle = fg;
+      g.fillRect(0, 0, w, h);
+    }
+    if (ws.wind) {
+      if (!st.leaves) {
+        const R = seeded(77);
+        st.leaves = Array.from({ length: 7 }, () => ({ x: R() * w, y: h * (0.3 + R() * 0.6), a: R() * 6, v: 0.25 + R() * 0.25 }));
+      }
+      g.fillStyle = tod === "night" ? "rgba(150,180,130,0.6)" : "rgba(150,210,100,0.85)";
+      for (const l of st.leaves) {
+        if (dt) {
+          l.x += l.v * dt * st.dpr;
+          l.y += Math.sin(t * 3e-3 + l.a) * 0.4 * st.dpr;
+          l.a += 0.05;
+          if (l.x > w + 20) l.x = -20;
+          if (l.y > h) l.y = h * 0.3;
+          if (l.y < 0) l.y = h * 0.6;
+        }
+        g.save();
+        g.translate(l.x, l.y);
+        g.rotate(l.a);
+        g.beginPath();
+        g.ellipse(0, 0, 4.5 * st.dpr, 2 * st.dpr, 0, 0, 6.2832);
+        g.fill();
+        g.restore();
+      }
+    }
+    if (wet) {
+      g.strokeStyle = driz ? "rgba(225,238,250,0.35)" : "rgba(225,238,250,0.55)";
+      g.lineWidth = (driz ? 0.9 : 1.3) * st.dpr;
+      g.beginPath();
+      const sl = ws.wind ? 0.55 : 0.15, vf = driz ? 0.55 : 1, lf = driz ? 0.4 : 0.7;
+      for (const d of st.drops) {
+        if (dt) {
+          d.y += d.v * vf * dt;
+          d.x -= d.v * dt * sl;
+          if (d.y > h) {
+            d.y = -d.l;
+            d.x = Math.random() * w * 1.1;
+          }
+          if (d.x < -20) d.x = w + 10;
+        }
+        g.moveTo(d.x, d.y);
+        g.lineTo(d.x - d.l * sl * lf, d.y + d.l * lf);
+      }
+      g.stroke();
+      if (kind === "storm" && dt && Math.random() < 3e-3) {
+        g.fillStyle = "rgba(240,244,255,0.45)";
+        g.fillRect(0, 0, w, h);
+      }
+    }
+    if (ws.calm) {
+      g.fillStyle = "rgba(0,0,0,0.08)";
+      g.fillRect(0, 0, w, h);
+    }
+  }
   function draw(cv, ws, dt, t) {
     if (!cv || !cv.isConnected) return;
+    if (cv.dataset && cv.dataset.sam) {
+      drawSam(cv, ws, dt, t);
+      return;
+    }
     const g = cv.getContext("2d"), st = prep(cv), w = cv.width, h = cv.height, K = st.K;
     const tod = ws.tod || "day", kind = ws.kind || "clear";
     const driz = kind === "drizzle", wet = kind === "rain" || kind === "storm" || driz, grey = wet || kind === "cloudy" || kind === "fog";

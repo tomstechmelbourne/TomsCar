@@ -319,19 +319,36 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
-    boxBg: "auto",
-    setBg: "follow",
+    layPreset: "samsung",
+    layPark: "music",
+    layDrive: "wide",
+    layNav: "nav",
+    tabsMini: false,
+    boxBg: "daynight",
+    boxOp: 94,
+    mpLook: "sam",
+    spPanel: "sam",
+    spTol: 2,
+    spCal: 0,
+    spCompass: true,
+    setBg: "sam",
     setOp: 88,
     idleFx: "all",
     fx3d: "modern",
-    icSet: "den",
-    icDay: "oneC",
-    icNight: "oneD",
+    icSet: "oneA",
     tabsV: false,
     tabShrink: true,
     wxStyle: "glass",
     clkPill: "analog",
-    roadPill: "text",
+    topNight: "navy",
+    topDrive: "pill",
+    topLunar: true,
+    topPlace: true,
+    topFx: true,
+    wmStyle: "wo",
+    wmPos: "tl",
+    wmDrive: "small",
+    roadPill: "blue",
     asVol: 100,
     asDuck: false,
     mpSkin: "cover",
@@ -447,7 +464,6 @@ window.__AppComp = function() {
     idleLayout: "htc",
     odoOn: true,
     stateRules: true,
-    spPanel: "a",
     parkMode: "auto",
     mapIcons: "blue",
     sunAuto: true,
@@ -455,7 +471,6 @@ window.__AppComp = function() {
     trafficOn: true,
     hazardOn: true,
     vicKey: "",
-    spTol: 0,
     callSty: "big",
     awayHide: true,
     quickReplies: ["\u0110ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha", "M\xECnh s\u1EAFp t\u1EDBi r\u1ED3i", "OK, c\u1EA3m \u01A1n"],
@@ -1053,22 +1068,13 @@ window.__AppComp = function() {
       const FX_ALL = ["off", "modern", "retro", "kinhnoi", "kinhlong", "giay", "carbon", "goda"], FX_GLASS = ["kinhnoi", "kinhlong"];
       const fxKey = (() => {
         const k = C.fx3d || "modern";
-        if (k === "auto") {
-          const h = (/* @__PURE__ */ new Date()).getHours();
-          return h >= 7 && h < 18 ? "giay" : "kinhnoi";
-        }
-        return FX_ALL.indexOf(k) >= 0 ? k : "modern";
+        return ["off", "modern", "retro", "carbon", "goda"].indexOf(k) >= 0 ? k : "modern";
       })();
-      const icSet = (() => {
-        const k = C.icSet || "den";
-        if (k === "auto") {
-          const h = (/* @__PURE__ */ new Date()).getHours();
-          return h >= 7 && h < 18 ? C.icDay || "oneC" : C.icNight || "oneD";
-        }
-        return k;
-      })();
+      const icSet = "oneA";
       const p2 = (n) => String(n).padStart(2, "0");
       const d = new Date(S.now);
+      const samTod = window.tcTod ? window.tcTod(d) : d.getHours() < 6 || d.getHours() >= 20 ? "night" : "day";
+      const samNight = samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
       const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
       const ON = { bg: "#FBB040", fg: "#2A1A00" }, OFF = { bg: "#0D2C40", fg: "#CFE6EE" };
       const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
@@ -1107,7 +1113,7 @@ window.__AppComp = function() {
       const spdRaw = !APP ? drive ? S.speed : 0 : C.spSrc === "obd" ? LV.obdSpeed != null ? LV.obdSpeed : LV.gpsSpeed : LV.gpsSpeed != null ? LV.gpsSpeed : LV.obdSpeed;
       const spd0 = spdRaw != null ? spdRaw < 5 && C.spSrc !== "obd" && LV.obdSpeed == null && (LV.acc == null || LV.acc > 12) || spdRaw < 3 ? 0 : spdRaw : APP && LV.fresh ? 0 : null;
       const lost = APP ? spd0 == null : drive && S.noGps;
-      const spd = Math.round(spd0 || 0);
+      const spd = Math.max(0, Math.round((spd0 || 0) + (spd0 > 3 ? C.spCal || 0 : 0)));
       const styKey = C.spAuto ? "neon" : C.spStyle;
       const st = STY[styKey] || STY.neon;
       const over = LM ? spd - lim : 0;
@@ -1169,19 +1175,54 @@ window.__AppComp = function() {
         } };
       });
       const prevSheet = !!(window.NAV && NAV.st.route && !NAV.st.active && S.scr === "home" && !(NAV.st.arrivedAt && Date.now() - NAV.st.arrivedAt < 45e3));
-      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = C.spPanel || "a", limOk = !!LM, tolr = C.spTol || 0;
+      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = ["sam", "au", "arc", "min", "off"].indexOf(C.spPanel) >= 0 ? C.spPanel : "sam", limOk = !!LM, tolr = [0, 2, 5].indexOf(C.spTol) >= 0 ? C.spTol : 2;
       const overP = limOk && !lost && spd > lim + tolr, nearP = limOk && !lost && !overP && spd >= lim - 5;
       if (APP && overP && !self.__overWas && C.spWarn !== false && S.now - (self.__tingAt || 0) > 2e4) {
         self.__tingAt = S.now;
         tcn("ting");
       }
       self.__overWas = overP;
+      const overBig = overP && spd > lim + tolr + 8, spState = overBig ? "red" : overP ? "orange" : "ok";
+      const parkedP = APP ? (LV.parkedMin || 0) >= 1 && !drive : !drive;
+      const schoolP = !!(LM && LM.school) && limOk, schoolT = LM && LM.schoolTimes ? LM.schoolTimes : "8:00\u20139:30 \xB7 14:30\u201316:00";
+      const hdgP = (() => {
+        try {
+          const n = window.NAV && NAV.debug ? NAV.debug().carBrg : null;
+          return n != null ? n : LV.bearing != null ? LV.bearing : 0;
+        } catch (e) {
+          return 0;
+        }
+      })();
+      const HD8 = C.lang === "en" ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] : ["B", "\u0110B", "\u0110", "\u0110N", "N", "TN", "T", "TB"];
+      const statsOn = !!S.spStats && S.now - S.spStats < 6e3;
       const spp = {
         k: (self.__sppK || 1).toFixed(3),
         mt: (self.__sppMT || 0).toFixed(1),
-        a: sppK === "a" && shl0,
-        b: sppK === "b" && shl0,
-        c: sppK === "c" && shl0,
+        a: false,
+        b: false,
+        c: false,
+        limTxt: limOk ? " \xB7 " + (est ? "--" : limDis ? "?" : LM.v) : "",
+        sam: sppK === "sam" && shl0,
+        au: sppK === "au" && shl0,
+        arcS: sppK === "arc" && shl0,
+        min: sppK === "min" && shl0,
+        st: spState,
+        fill: spState === "red" ? "#D7261E" : spState === "orange" ? "#F08C00" : samNight && samN !== "blue" ? "#123A6B" : "#2F7FE0",
+        numCol: spState === "red" ? "#D7261E" : spState === "orange" ? "#C96F00" : "",
+        dash: Math.round(Math.min(1, (lost ? 0 : spd) / 120) * 100) + " 100",
+        arcCol: spState === "red" ? "#D7261E" : spState === "orange" ? "#F08C00" : "#2F7FE0",
+        tkX1: (60 + 40 * Math.cos((135 + 270 * Math.min(lim < 999 ? lim : 60, 120) / 120) * Math.PI / 180)).toFixed(1),
+        tkY1: (57 + 40 * Math.sin((135 + 270 * Math.min(lim < 999 ? lim : 60, 120) / 120) * Math.PI / 180)).toFixed(1),
+        tkX2: (60 + 56 * Math.cos((135 + 270 * Math.min(lim < 999 ? lim : 60, 120) / 120) * Math.PI / 180)).toFixed(1),
+        tkY2: (57 + 56 * Math.sin((135 + 270 * Math.min(lim < 999 ? lim : 60, 120) / 120) * Math.PI / 180)).toFixed(1),
+        schoolOn: schoolP && shl0 && sppK !== "off",
+        schoolT,
+        cmpOn: parkedP && shl0 && sppK !== "off" && C.spCompass !== false && !statsOn,
+        cmpRot: (-hdgP).toFixed(0),
+        cmpL: HD8[Math.round((hdgP % 360 + 360) % 360 / 45) % 8] + " " + Math.round((hdgP % 360 + 360) % 360) + "\xB0",
+        statsOn: statsOn && shl0,
+        statsL: APP ? LV.today ? "Cao nh\u1EA5t " + LV.today.max + " \xB7 TB " + LV.today.avg + " km/g \xB7 " + String(LV.today.km).replace(".", ",") + " km" : "Ch\u01B0a c\xF3 chuy\u1EBFn h\xF4m nay" : "Cao nh\u1EA5t 82 \xB7 TB 47 km/g \xB7 38 ph\xFAt",
+        tapStats: tapNoHold("spp", () => self.setState({ spStats: S.spStats && S.now - S.spStats < 6e3 ? 0 : Date.now() })),
         limOn: limOk,
         lim: limOk ? est ? "--" : limDis ? "?" : LM.v : "",
         v: lost ? "\u2013\u2013" : String(spd),
@@ -1197,7 +1238,7 @@ window.__AppComp = function() {
         aheadOn: !!(LM && LM.ahead) && sppK !== "off" && shl0,
         ahead: LM && LM.ahead ? LM.ahead + " km/g" : "",
         aria: "T\u1ED1c \u0111\u1ED9 " + (lost ? "m\u1EA5t GPS" : spd + " km/g") + (limOk ? ", gi\u1EDBi h\u1EA1n " + lim : "") + " \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u b\u1EA3ng",
-        cycle: tapNoHold("spp", () => self.setS("spPanel", sppK === "a" ? "b" : sppK === "b" ? "c" : "a")),
+        cycle: tapNoHold("spp", () => self.setState({ spStats: S.spStats && S.now - S.spStats < 6e3 ? 0 : Date.now() })),
         down: holdDown("spp", () => {
           if (APP) self.setState({ dlg: "limfix" });
         }),
@@ -1216,7 +1257,7 @@ window.__AppComp = function() {
         const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
         return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
       };
-      const PEEK = { fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+      const PEEK = { fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
       self.preview = (k, v) => {
         clearTimeout(self.__pvT);
         if (k === "callSty" || k === "navBanner") {
@@ -1261,6 +1302,11 @@ window.__AppComp = function() {
       const ch = (k, label, hint, opts) => ({ isChoice: true, label, hint, opts: opts.map(([v, l]) => {
         const on = C[k] === v;
         return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
+          if (k === "layPreset" && window.tcLayPreset) {
+            self.setState({ scr: "home" });
+            setTimeout(() => window.tcLayPreset(v), 450);
+            return;
+          }
           self.setS(k, v);
           self.preview(k, v);
         } };
@@ -1319,21 +1365,37 @@ window.__AppComp = function() {
             const tn = (TGROUPS0.reduce((a, g) => a.concat(g[1]), []).find(([k]) => k === (C.lpTheme || "lp_au")) || [0, "\u0110ang d\xF9ng"])[1];
             return { isStatus: true, label: "Ki\u1EC3u giao di\u1EC7n", hint: "23 ki\u1EC3u + ki\u1EC3u \u0111\u1ED3ng h\u1ED3 bu\u1ED3ng l\xE1i", stL: "\u2713 " + tn, stC: "#7BD88F", hasAct: true, actL: "M\u1EDF Giao Di\u1EC7n", act: () => openTheme() };
           })(),
-          ch("fx3d", "Giao di\u1EC7n m\xE0n h\xECnh ch\xEDnh", "T\u1EF1 \u0111\u1ED5i: ban ng\xE0y Gi\u1EA5y, ban \u0111\xEAm K\xEDnh N\u1ED5i t\u1ED1i \xB7 m\xE1y n\xF3ng, pin y\u1EBFu ho\u1EB7c m\xE1y y\u1EBFu th\xEC t\u1EF1 v\u1EC1 Ph\u1EB3ng \xB7 \u0111ang ch\u1EA1y th\xEC k\xEDnh nh\u1EB9 h\u01A1n", [["auto", "T\u1EF1 \u0111\u1ED5i theo gi\u1EDD"], ["off", "Ph\u1EB3ng"], ["modern", "Modern"], ["retro", "Retro"], ["kinhnoi", "K\xEDnh N\u1ED5i"], ["kinhlong", "K\xEDnh L\u1ECFng"], ["giay", "Gi\u1EA5y"], ["carbon", "Carbon"], ["goda", "G\u1ED7 & Da"]]),
-          ch("icSet", "B\u1ED9 icon c\xE1c n\xFAt", "Ri\xEAng v\u1EDBi giao di\u1EC7n \u1EDF tr\xEAn \xB7 T\u1EF1 \u0111\u1ED5i: ng\xE0y m\u1ED9t b\u1ED9, \u0111\xEAm m\u1ED9t b\u1ED9", ICSETS.map(([k, l]) => [k, l]).concat([["auto", "T\u1EF1 \u0111\u1ED5i ng\xE0y/\u0111\xEAm"]])),
-          ...C.icSet === "auto" ? [ch("icDay", "B\u1ED9 icon ban ng\xE0y", "", ICSETS), ch("icNight", "B\u1ED9 icon ban \u0111\xEAm", "", ICSETS)] : [],
+          ch("fx3d", "Giao di\u1EC7n m\xE0n h\xECnh ch\xEDnh", "M\xE1y n\xF3ng, pin y\u1EBFu ho\u1EB7c m\xE1y y\u1EBFu th\xEC t\u1EF1 v\u1EC1 Ph\u1EB3ng \xB7 \u0111ang ch\u1EA1y th\xEC nh\u1EB9 h\u01A1n", [["off", "Ph\u1EB3ng"], ["modern", "Modern"], ["retro", "Retro"], ["carbon", "Carbon"], ["goda", "G\u1ED7 & Da"]]),
           sta("S\u1EAFp x\u1EBFp m\xE0n h\xECnh", "D\u1EDDi b\u1EA3ng t\u1ED1c \u0111\u1ED9, n\xFAt tr\u1EE3 l\xFD, 3 thanh tr\xEAn c\xF9ng v\xE0 4 tab \u2014 c\u0169ng m\u1EDF \u0111\u01B0\u1EE3c b\u1EB1ng c\xE1ch b\u1EA5m gi\u1EEF \u2699", "S\u1EAFp X\u1EBFp", () => {
             self.setState({ scr: "home" });
             setTimeout(() => window.tcArrange && window.tcArrange(), 400);
           }),
-          ch("boxBg", "N\u1EC1n c\xE1c \xF4 m\xE0n h\xECnh ch\xEDnh", "Thanh tr\xEAn c\xF9ng, \xF4 \u0110i \u0111\xE2u?, n\xFAt, b\u1EA3ng t\u1ED1c \u0111\u1ED9, thanh nh\u1EA1c, b\u1EA3ng ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \xB7 T\u1EF1 \u0111\u1ED5i: b\u1EA3n \u0111\u1ED3 s\xE1ng th\xEC n\u1EC1n s\xE1ng, b\u1EA3n \u0111\u1ED3 t\u1ED1i th\xEC n\u1EC1n t\u1ED1i", [["auto", "T\u1EF1 \u0111\u1ED5i theo b\u1EA3n \u0111\u1ED3"], ["dark", "K\xEDnh t\u1ED1i"], ["light", "K\xEDnh s\xE1ng"], ["solid", "\u0110\u1EB7c"]]),
-          ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["black", "\u0110en"], ["dark", "K\xEDnh m\u1EDD t\u1ED1i"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
-          ...(C.setBg || "follow") !== "black" ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 60, 98, 88, "%")] : [],
+          (() => {
+            const PR = (window.tcLayPresets || []).filter((x) => x[0] !== "auto");
+            return ch("layPreset", "M\u1EABu b\u1ED1 c\u1EE5c m\xE0n h\xECnh", "Ch\u1ECDn l\xE0 c\xE1c thanh t\u1EF1 v\u1EC1 ch\u1ED7 \xB7 v\u1EABn k\xE9o th\u1EA3 ch\u1EC9nh ti\u1EBFp \u0111\u01B0\u1EE3c \xB7 Ho\xE0n t\xE1c \u1EDF d\u01B0\u1EDBi", (window.tcLayPresets || [["samsung", "Samsung"]]).map((x) => [x[0], x[1]]));
+          })(),
+          ...(C.layPreset || "samsung") === "auto" ? [ch("layPark", "Khi \u0111\u1EADu xe d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layDrive", "Khi \u0111ang ch\u1EA1y d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layNav", "Khi ch\u1EC9 \u0111\u01B0\u1EDDng d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto"))] : [],
+          { isStatus: true, label: "B\u1ED1 c\u1EE5c c\u1EE7a Tom", hint: "B\u1EA5m \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 b\u1EA5m L\u01B0u \u0111\u1EC3 c\u1EA5t b\u1ED1 c\u1EE5c \u0111ang c\xF3 v\xF4 \xF4 \u0111\xF3", stL: "", hasAct: true, actL: "Ho\xE0n T\xE1c", act: () => window.tcLayUndo && window.tcLayUndo() },
+          ...[0, 1, 2].map((k) => {
+            const sl = ((C.laySlots || {})[LV.dex || !APP ? "d" : "p"] || [])[k];
+            return { isStatus: true, label: "\xD4 " + (k + 1), hint: sl ? "M\u1EABu g\u1ED1c: " + ((window.tcLayPresets || []).find((x) => x[0] === sl.preset) || [0, "t\u1EF1 s\u1EAFp"])[1] : "C\xF2n tr\u1ED1ng", stL: sl ? "\u2713" : "", stC: "#7BD88F", hasAct: true, actL: sl ? "M\u1EDF" : "L\u01B0u", act: () => window.tcLaySlot && window.tcLaySlot(k, !sl) };
+          }),
+          ch("boxBg", "N\u1EC1n c\xE1c \xF4 m\xE0n h\xECnh ch\xEDnh", "Thanh nh\u1EA1c ki\u1EC3u c\u0169, \xF4 \u0110i \u0111\xE2u? x\u1ED5 xu\u1ED1ng, n\xFAt, b\u1EA3ng t\u1ED1c \u0111\u1ED9, b\u1EA3ng ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 (thanh gi\u1EDD lu\xF4n xanh, \xF4 g\xF5 \u0111\u1ECBa ch\u1EC9 lu\xF4n tr\u1EAFng)", [["white", "Tr\u1EAFng"], ["grey", "X\xE1m \u0111\u1EADm"], ["blue", "Xanh One UI"], ["daynight", "T\u1EF1 \u0111\u1ED5i ng\xE0y/\u0111\xEAm"], ["map", "Theo b\u1EA3n \u0111\u1ED3"]]),
+          sld("boxOp", "\u0110\u1ED9 \u0111\u1EADm n\u1EC1n c\xE1c \xF4", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 ph\xEDa sau nhi\u1EC1u h\u01A1n", 80, 100, 94, "%"),
+          ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["sam", "Samsung (x\xE1m s\xE1ng)"], ["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["black", "\u0110en"], ["dark", "K\xEDnh m\u1EDD t\u1ED1i"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
+          ...["black", "sam"].indexOf(C.setBg || "sam") < 0 ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 60, 98, 88, "%")] : [],
           tg("tabsV", "4 tab d\u1ECDc b\xEAn tr\xE1i", "T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)"),
           tg("tabShrink", "4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y", "Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i"),
-          ch("wxStyle", "Ki\u1EC3u thanh th\u1EDDi ti\u1EBFt", "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh th\u1EDDi ti\u1EBFt \u0111\u1EC3 \u0111\u1ED5i", [["glass", "K\xEDnh m\u1EDD"], ["sky", "B\u1EA7u tr\u1EDDi s\u1ED1ng"], ["compact", "G\u1ECDn"], ["hourly", "M\u1EA5y gi\u1EDD t\u1EDBi"], ["dash", "\u0110\u1ED3ng h\u1ED3 xe"], ["alert", "C\u1EA3nh b\xE1o"]]),
-          ch("clkPill", "Ki\u1EC3u thanh \u0111\u1ED3ng h\u1ED3", "Ho\u1EB7c b\u1EA5m gi\u1EEF \u0111\u1ED3ng h\u1ED3 \u0111\u1EC3 \u0111\u1ED5i", [["analog", "Kim"], ["big", "S\u1ED1 l\u1EDBn"], ["dash", "T\xE1p l\xF4"], ["bloc", "L\u1ECBch t\u1EDD"], ["dual", "Hai m\xFAi gi\u1EDD"]]),
-          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i", [["text", "Ch\u1EEF"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"], ["compact", "G\u1ECDn"], ["compass", "La b\xE0n"], ["info", "Th\xF4ng tin xe"]]),
+          // 0.9.23 (#250/#258): one bar for the clock and the weather
+          ch("topNight", "Thanh gi\u1EDD & th\u1EDDi ti\u1EBFt \xB7 m\xE0u ban \u0111\xEAm", "Ban ng\xE0y lu\xF4n xanh Samsung \xB7 thanh nh\u1EA1c c\u0169ng theo m\xE0u n\xE0y", [["blue", "Xanh gi\u1EEF nguy\xEAn"], ["navy", "Navy"], ["edge", "Navy vi\u1EC1n s\xE1ng"], ["fade", "T\u1ED1i d\u1EA7n theo tr\u1EDDi"]]),
+          ch("topDrive", "Thanh gi\u1EDD & th\u1EDDi ti\u1EBFt \xB7 khi ch\u1EA1y xe", "Thu nh\u1ECF cho \u0111\u1EE1 che b\u1EA3n \u0111\u1ED3", [["none", "Kh\xF4ng thu nh\u1ECF"], ["pill", "Vi\xEAn g\u1ECDn"], ["time", "Gi\u1EDD l\xE0 ch\xEDnh"], ["two", "Hai d\xF2ng nh\u1ECF"], ["nav", "Ch\u1EC9 thu khi c\xF3 ch\u1EC9 \u0111\u01B0\u1EDDng"]]),
+          tg("topLunar", "Hi\u1EC7n ng\xE0y \xC2m l\u1ECBch", "vd T.2, 30 th\xE1ng 11 \xB7 \xC2L 11/10"),
+          tg("topPlace", "Hi\u1EC7n t\xEAn khu \u0111ang \u1EDF", "vd \u{1F4CD} Deanside"),
+          tg("topFx", "Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt tr\xEAn thanh", "M\xE2y tr\xF4i, n\u1EAFng, l\xE1 bay, m\u01B0a, s\u01B0\u01A1ng, sao ban \u0111\xEAm \xB7 tr\u1EDDi \u0111\u1ED5i th\xEC hi\u1EC7u \u1EE9ng chuy\u1EC3n d\u1EA7n"),
+          ch("wmStyle", "Ch\u1EEF TOM'S CAR tr\xEAn thanh", "", [["wo", "Tr\u1EAFng v\xE0 cam"], ["emb", "Ch\u1EEF kh\u1EAFc n\u1ED5i"], ["logo", "K\xE8m bi\u1EC3u t\u01B0\u1EE3ng"], ["tag", "Th\u1EBB cam"]]),
+          ch("wmPos", "Ch\u1ED7 \u0111\u1EB7t ch\u1EEF TOM'S CAR", "", [["tl", "G\xF3c tr\xE1i tr\xEAn"], ["mid", "Gi\u1EEFa thanh"], ["bl", "G\xF3c tr\xE1i d\u01B0\u1EDBi"]]),
+          ch("wmDrive", "Ch\u1EEF TOM'S CAR khi ch\u1EA1y xe", "", [["small", "Thu nh\u1ECF"], ["hide", "\u1EA8n"]]),
+          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i", [["blue", "N\u1EC1n xanh"], ["wblue", "Tr\u1EAFng vi\u1EC1n xanh"], ["stuck", "D\xEDnh li\u1EC1n thanh gi\u1EDD"], ["type", "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng"], ["glass", "K\xEDnh xanh trong"], ["txt", "Ch\u1EC9 c\xF3 ch\u1EEF"], ["speed", "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9"], ["dark", "T\u1ED1i vi\u1EC1n xanh"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"]]),
           ch("bootFx", "Hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1m \u0111\u1EC3 b\u1ECF qua \xB7 kho\u1EA3ng 1,5 gi\xE2y", [["glass", "K\xEDnh gh\xE9p l\u1EA1i"], ["logo", "Logo xoay"], ["sky", "B\u1EA7u tr\u1EDDi m\u1EDF ra"], ["random", "Ng\u1EABu nhi\xEAn"], ["off", "T\u1EAFt"]]),
           Object.assign(stt("Xem th\u1EED hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1y th\u1EED ngay, kh\xF4ng c\u1EA7n m\u1EDF l\u1EA1i app", false, "", "", "Xem Th\u1EED", () => {
             if (window.TCBoot) {
@@ -1341,10 +1403,6 @@ window.__AppComp = function() {
               window.TCBoot.play({ kind: !k || k === "off" || k === "full" || k === "short" ? "random" : k, mapFly: false });
             }
           }), { stL: "" }),
-          ch("clkStyle", "Ki\u1EC3u ch\u1EEF \u0111\u1ED3ng h\u1ED3", "Ch\u1EA1m \u0111\u1ED3ng h\u1ED3 \u0111\u1EC3 ph\xF3ng to ki\u1EC3u L\u1EADt", Object.keys(CLK).map((k) => [k, CLK[k].label])),
-          tg("clkAuto", "\u0110\u1ED3ng h\u1ED3 t\u1EF1 \u0111\u1ED5i theo giao di\u1EC7n", ""),
-          tg("clkDate", "Hi\u1EC7n th\u1EE9, ng\xE0y", "vd T7 14/11"),
-          tg("clkDual", "Hai m\xFAi gi\u1EDD SA / VIC", "Khi g\u1EA7n ho\u1EB7c qua bi\xEAn gi\u1EDBi SA"),
           tg("clkBlink", 'D\u1EA5u ":" nh\u1EA5p nh\xE1y', "Xe ch\u1EA1y th\xEC t\u1EF1 \u0111\u1EE9ng y\xEAn"),
           ch("dimBottom", "\u0110\u1ED9 r\xF5 thanh d\u01B0\u1EDBi c\xF9ng", "Tr\u1EE3 l\xFD, nhi\u1EC7t m\xE1y, b\xECnh \u0111i\u1EC7n, \xF4 S\u1EAFp T\u1EDBi", dimOpts),
           ch("dimMusic", "\u0110\u1ED9 r\xF5 thanh nh\u1EA1c", "Ch\u1EC9nh ri\xEAng v\u1EDBi thanh d\u01B0\u1EDBi", dimOpts),
@@ -1357,14 +1415,16 @@ window.__AppComp = function() {
           tg("edge", "Vi\u1EC1n s\xE1ng ch\u1EA1y (m\xE0n h\xECnh ch\xEDnh)", "T\u1EAFt cho \u0111\u1EE1 nh\u1EE9c m\u1EAFt khi l\xE1i")
         ] },
         toc: { label: "T\u1ED1c \u0110\u1ED9", icon: "M4 17a8 8 0 1 1 16 0M12 17l4.5-5.5", desc: "S\u1ED1 t\u1ED1c \u0111\u1ED9, b\u1EA3ng t\u1ED1c \u0111\u1ED9, nh\u1EAFc qu\xE1 t\u1ED1c \u0111\u1ED9", rows: [
-          ch("spPanel", "B\u1EA3ng t\u1ED1c \u0111\u1ED9 (d\u01B0\u1EDBi La B\xE0n)", "Ch\u1EA1m v\xE0o b\u1EA3ng tr\xEAn b\u1EA3n \u0111\u1ED3 c\u0169ng \u0111\u1ED5i ki\u1EC3u", [["a", "A \xB7 2 \xF4"], ["b", "B \xB7 V\xF2ng cung"], ["c", "C \xB7 S\u1ED1 trong bi\u1EC3n"], ["off", "T\u1EAFt"]]),
+          ch("spPanel", "B\u1EA3ng t\u1ED1c \u0111\u1ED9", "Ch\u1EA1m b\u1EA3ng \u0111\u1EC3 xem cao nh\u1EA5t, trung b\xECnh c\u1EE7a chuy\u1EBFn \xB7 b\u1EA5m gi\u1EEF \u0111\u1EC3 s\u1EEDa s\u1ED1 gi\u1EDBi h\u1EA1n", [["sam", "Tr\xF2n xanh One UI"], ["au", "Ki\u1EC3u bi\u1EC3n \xDAc"], ["arc", "\u0110\u1ED3ng h\u1ED3 cung"], ["min", "S\u1ED1 l\u1EDBn t\u1ED1i gi\u1EA3n"], ["off", "T\u1EAFt"]]),
+          sld("spCal", "B\xF9 sai s\u1ED1 \u0111\u1ED3ng h\u1ED3 xe", "\u0110\u1ED3ng h\u1ED3 xe th\u01B0\u1EDDng ch\u1EC9 cao h\u01A1n GPS v\xE0i km/g \u2014 c\u1ED9ng th\xEAm s\u1ED1 n\xE0y cho kh\u1EDBp", 0, 6, 0, " km/g"),
+          tg("spCompass", "La b\xE0n khi \u0111\u1EADu xe", "Hi\u1EC7n h\u01B0\u1EDBng xe \u0111ang quay m\u1EB7t d\u01B0\u1EDBi b\u1EA3ng t\u1ED1c \u0111\u1ED9"),
           ch("spStyle", "Ki\u1EC3u s\u1ED1 t\u1ED1c \u0111\u1ED9", "Ch\u1ECDn l\xE0 \u0111\u1ED5i ngay tr\xEAn m\xE0n h\xECnh H\xE0nh Tr\xECnh", Object.keys(STY).map((k) => [k, STY[k].label])),
           ch("spSize", "C\u1EE1 s\u1ED1 t\u1ED1c \u0111\u1ED9", "", [["S", "Nh\u1ECF"], ["M", "V\u1EEBa"], ["L", "To"]]),
           tg("spRing", "V\xF2ng cung gi\u1EDBi h\u1EA1n quanh s\u1ED1", "G\u1EA7n ch\u1EA1m gi\u1EDBi h\u1EA1n th\xEC v\xF2ng g\u1EA7n k\xEDn"),
           tg("spAuto", "Ki\u1EC3u s\u1ED1 t\u1EF1 \u0111\u1ED5i theo giao di\u1EC7n", "Giao di\u1EC7n \xDAc \u2192 Bi\u1EC3n B\xE1o \xDAc, Synthwave \u2192 Neon\u2026"),
           ch("spSrc", "Ngu\u1ED3n t\u1ED1c \u0111\u1ED9", "\u0110\u1ED3ng h\u1ED3 tapl\xF4 th\u01B0\u1EDDng ch\u1EC9 cao h\u01A1n th\u1EF1c t\u1EBF v\xE0i km/g", [["gps", "GPS (m\u1EB7c \u0111\u1ECBnh)"], ["obd", "OBD-II"]]),
           tg("spWarn", "Nh\u1EAFc khi ch\u1EA1y qu\xE1 t\u1ED1c \u0111\u1ED9", "Ch\u1EC9 nh\u1EAFc khi bi\u1EBFt ch\u1EAFc s\u1ED1 gi\u1EDBi h\u1EA1n, qu\xE1 3 km/g, m\u1ED7i \u0111o\u1EA1n \u0111\u01B0\u1EDDng 1 l\u1EA7n"),
-          ch("spTol", "V\u01B0\u1EE3t bao nhi\xEAu m\u1EDBi b\xE1o", "B\u1EA3ng \u0111\u1ECF + ti\u1EBFng ting khi v\u01B0\u1EE3t qu\xE1 m\u1EE9c n\xE0y", [[0, "0 km/g"], [3, "3 km/g"], [5, "5 km/g"]]),
+          ch("spTol", "Cho ph\xE9p v\u01B0\u1EE3t", "V\u01B0\u1EE3t qu\xE1 m\u1EE9c n\xE0y th\xEC s\u1ED1 \u0111\u1ED5i m\xE0u cam, v\u01B0\u1EE3t nhi\u1EC1u th\xEC \u0111\u1ECF v\xE0 c\xF3 ti\u1EBFng nh\u1EAFc", [[0, "0 km/g"], [2, "+2 km/g"], [5, "+5 km/g"]]),
           (() => {
             const I = window.tcSchoolHolInfo ? window.tcSchoolHolInfo() : { until: "" };
             const dd = String(I.until || "").split("-").reverse().join("/");
@@ -1467,7 +1527,7 @@ window.__AppComp = function() {
         nhac: { label: "Nh\u1EA1c", icon: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", desc: "Ngu\u1ED3n nh\u1EA1c, thanh nh\u1EA1c, s\xF3ng nh\u1EA1c", rows: [
           ch("musicApp", "Ngu\u1ED3n nh\u1EA1c", "Tom\u2019s Car: nh\u1EA1c trong m\xE1y, radio, podcast c\xF3 s\u1EB5n trong app \xB7 ho\u1EB7c \u0111i\u1EC1u khi\u1EC3n app nh\u1EA1c kh\xE1c", [["builtin", "Tom's Car (c\xF3 s\u1EB5n)"], ["jukebox", "Tom's Jukebox"], ["com.spotify.music", "Spotify"], ["com.google.android.apps.youtube.music", "YouTube Music"]]),
           tg("autoPlay", "T\u1EF1 ph\xE1t ti\u1EBFp khi l\xEAn xe", "M\u1EDF Tom\u2019s Car l\xE0 ph\xE1t ti\u1EBFp b\xE0i / \u0111\xE0i / t\u1EADp podcast \u0111ang nghe d\u1EDF (m\u1EB7c \u0111\u1ECBnh t\u1EAFt)"),
-          tg("jbFollow", "Theo Tom\u2019s Jukebox", "M\xE0u thanh th\u1EDDi gian, s\xF3ng nh\u1EA1c, n\xFAt\u2026 l\u1EA5y theo giao di\u1EC7n \u0111ang ch\u1ECDn b\xEAn Tom\u2019s Jukebox"),
+          ch("mpLook", "Ki\u1EC3u thanh nh\u1EA1c", "Samsung: xanh nh\u01B0 thanh gi\u1EDD, ban \u0111\xEAm theo m\xE0u ban \u0111\xEAm c\u1EE7a thanh gi\u1EDD", [["sam", "Samsung"], ["old", "Ki\u1EC3u c\u0169"], ["jb", "Theo Tom's Jukebox"]]),
           ch("mpSkin", "Giao di\u1EC7n thanh nh\u1EA1c", "Ch\u1ECDn l\xE0 th\u1EA5y li\u1EC1n \u1EDF khung xem tr\u01B0\u1EDBc", [["glass", "K\xEDnh m\u1EDD"], ["cover", "Theo m\xE0u b\xECa"], ["dark", "T\u1ED1i \u0111\u1EB7c"], ["wood", "G\u1ED7 & \u0111\u1ED3ng"], ["neon", "Neon"], ["theme", "Theo giao di\u1EC7n app"]]),
           ch("mpWave", "Hi\u1EC7u \u1EE9ng s\xF3ng", "S\xF3ng ch\u1EA1y \u0111\u1EC1u, kh\xF4ng theo nh\u1ECBp nh\u1EA1c \xB7 xe ch\u1EA1y th\xEC s\xF3ng ch\u1EADm l\u1EA1i", [["silk", "S\xF3ng l\u1EE5a"], ["sea", "S\xF3ng bi\u1EC3n"], ["eq", "V\u1EA1ch equalizer"], ["aurora", "D\u1EA3i c\u1EF1c quang"], ["dots", "H\u1EA1t s\xE1ng"], ["off", "T\u1EAFt s\xF3ng"]]),
           tg("mpDisc", "Thu thanh nh\u1EA1c th\xE0nh \u0111\u0129a", "Ho\u1EB7c ch\u1EA1m 2 l\u1EA7n v\xE0o ch\u1ED7 tr\u1ED1ng tr\xEAn thanh nh\u1EA1c \xB7 ch\u1EA1m 2 l\u1EA7n v\xE0o \u0111\u0129a \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\u1EF1 thu"),
@@ -1570,9 +1630,10 @@ window.__AppComp = function() {
         ] }
       };
       const warnOf = (g) => GRP[g].rows.some((r) => r.isStatus && r.stL.charAt(0) === "\u26A0");
+      const GCOL = { chung: "#6B7C93", cho: "#5E5CE6", gd: "#9B59D0", toc: "#E5484D", map: "#2FA84F", dd: "#3E82F7", trip: "#14A098", tl: "#F28C28", nhac: "#E8508A", goi: "#34B35A", xe: "#D9622B", ws: "#2E9BD6", khoa: "#C9A227", quyen: "#1F3F7A", gt: "#8E8E93", wx: "#38B6E8" };
       const groups = Object.keys(GRP).map((k) => {
         const on = S.grp === k, w = warnOf(k);
-        return { label: GRP[k].label, icon: GRP[k].icon, on: on ? "true" : "false", bg: on ? "rgba(251,176,64,0.16)" : "transparent", fg: on ? "#FFE2A8" : "#CFE6EE", ring: on ? "inset 0 0 0 1px #FBB040" : "none", mark: w ? "\u26A0" : "\u2713", markC: w ? "#FFD08A" : "#7BD88F", pick: () => self.setState({ grp: k, setQ: "" }) };
+        return { label: GRP[k].label, icon: GRP[k].icon, col: GCOL[k] || "#8E8E93", on: on ? "true" : "false", bg: on ? "rgba(251,176,64,0.16)" : "transparent", fg: on ? "#FFE2A8" : "#CFE6EE", ring: on ? "inset 0 0 0 1px #FBB040" : "none", mark: w ? "\u26A0" : "\u2713", markC: w ? "#FFD08A" : "#7BD88F", pick: () => self.setState({ grp: k, setQ: "" }) };
       });
       const sfold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
       const sq = sfold((S.setQ || "").trim());
@@ -3349,7 +3410,8 @@ window.__AppComp = function() {
         }),
         up: holdUp
       };
-      const rdst = C.roadPill || "text", RDN = { text: "Ch\u1EEF", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc", compact: "G\u1ECDn", compass: "La b\xE0n", info: "Th\xF4ng tin xe" };
+      const RDK = ["blue", "wblue", "stuck", "type", "glass", "txt", "speed", "dark", "sign"];
+      const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : "blue", RDN = { blue: "N\u1EC1n xanh", wblue: "Tr\u1EAFng vi\u1EC1n xanh", stuck: "D\xEDnh li\u1EC1n thanh gi\u1EDD", type: "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng", glass: "K\xEDnh xanh trong", txt: "Ch\u1EC9 c\xF3 ch\u1EEF", speed: "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9", dark: "T\u1ED1i vi\u1EC1n xanh", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc" };
       const rdRef = PL && (PL.ref || PL.road_ref) || (() => {
         const m = String(street).match(/\b([MABC]\d{1,3})\b/);
         return m ? m[1] : "";
@@ -3366,19 +3428,30 @@ window.__AppComp = function() {
       })();
       const HD = ["B\u1EAFc", "B\u1EAFc \u0110\xF4ng B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng \u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng \u0110\xF4ng Nam", "\u0110\xF4ng Nam", "Nam \u0110\xF4ng Nam", "Nam", "Nam T\xE2y Nam", "T\xE2y Nam", "T\xE2y T\xE2y Nam", "T\xE2y", "T\xE2y T\xE2y B\u1EAFc", "T\xE2y B\u1EAFc", "B\u1EAFc T\xE2y B\u1EAFc"];
       const drvM = window.NAV && NAV.driveMs ? Math.round(NAV.driveMs() / 6e4) : 0;
+      const rdHw = window.tcWayHw ? window.tcWayHw() : "", rdTour = /Great Ocean|Tourist|Scenic|Black Spur|Grampians/i.test(String(street));
+      const rdType = rdTour ? "tour" : /motorway|trunk/.test(rdHw) || /\b(Fwy|Freeway|Mwy|Motorway|Hwy|Highway|Ring Rd)\b/.test(String(street)) || /^M\d/.test(rdRef) ? "fwy" : "road";
+      const rdLim = LM && LM.v ? LM.v : null;
       const rdp = {
         st: rdst,
-        text: rdst === "text",
+        sam: rdst !== "sign",
+        text: false,
         sign: rdst === "sign",
-        compact: rdst === "compact",
-        compass: rdst === "compass",
-        info: rdst === "info",
-        pad: rdst === "sign" ? 6 : rdst === "text" ? 22 : 16,
-        dir: rdst === "text" ? "column" : "row",
-        al: rdst === "text" ? "stretch" : "center",
+        compact: false,
+        compass: false,
+        info: false,
+        cls: "rds-" + rdst + (rdst === "type" ? " rdt-" + rdType : "") + (samNight ? " rdn" : ""),
+        lbl: C.lang === "en" ? "Driving on" : "\u0110ang ch\u1EA1y tr\xEAn",
+        lblOn: rdst !== "stuck",
+        icon: rdType === "tour" && rdst === "type" ? "M4 7h4l2-2h4l2 2h4v12H4z M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4" : "M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2",
+        typeRef: rdst === "type" && rdType === "fwy" && !!rdRef,
+        limOn: rdst === "speed" && !!rdLim,
+        lim: rdLim || "",
+        pad: rdst === "sign" ? 6 : rdst === "speed" ? 6 : 18,
+        dir: "row",
+        al: "center",
         gap: 0,
-        maxW: rdst === "sign" ? 300 : 260,
-        bg: rdst === "sign" ? "transparent" : "rgba(3,17,28,0.82)",
+        maxW: rdst === "sign" ? 300 : rdst === "stuck" ? 380 : 300,
+        bg: "transparent",
         refOn: !!rdRef,
         ref: rdRef,
         name: rdName,
@@ -3400,12 +3473,66 @@ window.__AppComp = function() {
         infoL: [LV.today ? "H\xF4m nay " + String(LV.today.km).replace(".", ",") + " km" : APP ? "H\xF4m nay 0 km" : "H\xF4m nay 12,4 km", LV.today && LV.today.avg ? "TB " + LV.today.avg + " km/g" : "", "L\xE1i " + Math.floor(drvM / 60) + ":" + p2(drvM % 60)].filter(Boolean).join(" \xB7 "),
         tap: tapNoHold("rd", () => self.__rv.dev.open()),
         down: holdDown("rd", () => {
-          const L = ["text", "sign", "compact", "compass", "info"], nx = L[(L.indexOf(rdst) + 1) % L.length];
+          const L = RDK, nx = L[(L.indexOf(rdst) + 1) % L.length];
           self.setS("roadPill", nx);
           self.toast("Thanh \u0111ang ch\u1EA1y: " + RDN[nx]);
         }),
         up: holdUp
       };
+      const samNav = !!(window.NAV && window.NAV.st && window.NAV.st.active), samDK = C.topDrive || "pill";
+      const samSmall = drive && (samDK === "pill" || samDK === "time" || samDK === "two" || samDK === "nav" && samNav);
+      const samMode = samSmall ? samDK === "nav" ? "pill" : samDK : "full";
+      const samBg = (() => {
+        if (!samNight && !(samN === "fade" && (tod === "dusk" || tod === "dawn"))) return "#2F7FE0";
+        if (samN === "blue") return "#2F7FE0";
+        if (samN === "fade") return tod === "night" ? "#123A6B" : "#1F5CA8";
+        return samN === "edge" ? "#0F2F57" : "#123A6B";
+      })();
+      const samDark = samBg !== "#2F7FE0";
+      const wmSt = C.wmStyle || "wo", wmPos = C.wmPos || "tl", wmDr = C.wmDrive || "small";
+      const wmShow = !(samSmall && wmDr === "hide") && samMode !== "time";
+      const lunS = solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+      const dateS = (C.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", " + d.getDate() + " th\xE1ng " + (d.getMonth() + 1)) + (C.topLunar !== false ? " \xB7 " + (C.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
+      const samPlace = PL && (PL.suburb || PL.city) || (APP ? "" : "Deanside");
+      const sam = {
+        oldTop: false,
+        cls: "sam-" + samMode + (samDark ? " sam-dark" : "") + (samN === "edge" && samDark ? " sam-edge" : "") + (wmShow && wmSt === "tag" ? " sam-tagged" : ""),
+        h: samMode === "full" ? 58 : samMode === "two" ? 52 : 46,
+        w: samMode === "full" ? wmShow && wmPos === "mid" ? 470 : 420 : samMode === "two" ? 170 : samMode === "time" ? 196 : 210,
+        padL: samMode === "full" ? 18 : 14,
+        padR: samMode === "full" ? 20 : 14,
+        bg: samBg,
+        fg: samDark ? "#EDE6D6" : "#FFFFFF",
+        ring: samN === "edge" && samDark ? "inset 0 0 0 2px #3D8EF0, 0 4px 12px rgba(0,0,0,0.28)" : "0 4px 12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
+        fxOn: C.topFx !== false,
+        parts: WP[wk] || WP.cloudy,
+        icS: samMode === "full" ? 30 : 24,
+        temp: wxT,
+        tFs: samMode === "full" ? 22 : 18,
+        placeOn: samMode === "full" && C.topPlace !== false && !!samPlace,
+        place: samPlace,
+        wmSt,
+        wmLogo: wmSt === "logo",
+        logoSrc: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%228%2016%20292%2076%22%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M12%2074%20C60%2046%20104%2022%20160%2020%20C204%2018%20232%2030%20262%2054%20C236%2036%20206%2028%20162%2030%20C110%2032%2066%2052%2012%2074%20Z%22/%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M96%2058%20C120%2040%20150%2034%20178%2034%20C204%2034%20222%2042%20236%2054%20C214%2048%20190%2046%20166%2046%20C140%2046%20118%2050%2096%2058%20Z%22/%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M176%2058%20C214%2054%20256%2056%20290%2064%20C296%2066%20296%2071%20290%2071%20C254%2063%20216%2060%20176%2058%20Z%22/%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M296%2076%20C292%2082%20286%2086%20276%2088%20C282%2084%20288%2080%20296%2076%20Z%20M200%2086%20C176%2090%20150%2090%20128%2087%20C150%2087%20176%2087%20200%2086%20Z%20M54%2086%20C40%2086%2026%2082%2016%2076%20C28%2080%2040%2083%2054%2086%20Z%22/%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M58%2086%20C62%2070%2076%2062%2092%2062%20C108%2062%20120%2072%20124%2086%20C116%2076%20106%2070%2092%2070%20C78%2070%2066%2076%2058%2086%20Z%22/%3E%3Cpath%20fill%3D%22%23FBB040%22%20d%3D%22M206%2086%20C210%2070%20224%2062%20240%2062%20C256%2062%20268%2072%20272%2086%20C264%2076%20254%2070%20240%2070%20C226%2070%20214%2076%20206%2086%20Z%22/%3E%3Cpath%20fill%3D%22%23FFE9A8%22%20d%3D%22M281%2063%20L291%2066%20L282%2067%20Z%22/%3E%3C/svg%3E",
+        tagOn: wmShow && wmSt === "tag" && samMode === "full",
+        wmTop: wmShow && wmSt !== "tag" && (wmPos === "tl" || samMode !== "full"),
+        wmMid: wmShow && wmSt !== "tag" && wmPos === "mid" && samMode === "full",
+        wmBot: wmShow && wmSt !== "tag" && wmPos === "bl" && samMode === "full",
+        dateOn: samMode === "full",
+        date: dateS,
+        hFs: samMode === "full" ? 26 : samMode === "time" ? 28 : 22,
+        subOn: samMode === "two",
+        sub: wxT + (C.topLunar !== false ? " \xB7 \xC2L " + lunS[0] + "/" + lunS[1] : ""),
+        aria: wxT + " " + (WXVI[wk] || "") + (samPlace ? ", " + samPlace : "") + ", " + clk.h + ":" + clk.m,
+        wxTap: () => wxc.open(),
+        clkTap: () => clk.tap()
+      };
+      if (samMode === "two") {
+        sam.parts = [];
+        sam.icS = 0;
+        sam.tFs = 0;
+        sam.temp = "";
+      }
       const openTheme = () => self.setState({ scr: "theme", last: Date.now() });
       const BUILT = ["neon", "outback", "coast", "melb", "neonau", "sgcenter", "sgnight", "mekong", "rain"];
       const TGROUPS = TGROUPS0;
@@ -3620,7 +3747,7 @@ window.__AppComp = function() {
         return d2 + " L600 40 Z";
       };
       const JL = window.__jbLook || {};
-      const jbBar = C.jbFollow && /^#[0-9a-f]{6}$/i.test(JL.barColour || "") ? JL.barColour : "#FBB040";
+      const jbBar = (C.mpLook === "jb" || !C.mpLook && C.jbFollow) && /^#[0-9a-f]{6}$/i.test(JL.barColour || "") ? JL.barColour : "#FBB040";
       const barA = (C.barAlpha != null ? C.barAlpha : 90) / 100;
       const artC = MD && /^#[0-9a-f]{6}$/i.test(MD.col || "") ? MD.col : "";
       const artC2 = artC ? (() => {
@@ -5384,9 +5511,14 @@ window.__AppComp = function() {
         halo2: covC ? shade(covC, 1, 0.25) : "rgba(251,176,64,0.2)",
         ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
       });
+      const mpLook = ["sam", "old", "jb"].indexOf(C.mpLook) >= 0 ? C.mpLook : C.jbFollow ? "jb" : "sam";
+      if (mpLook === "sam") {
+        const nk = !samNight ? "" : samN === "blue" ? "" : samN === "edge" ? " sk-sam-n sk-sam-e" : " sk-sam-n";
+        Object.assign(jb, { skin: "sk-sam" + nk, wc1: samNight && samN !== "blue" ? "#7FB2F2" : "#FFF4DC", wc2: samNight && samN !== "blue" ? "#BFD8F7" : "#FFFFFF", bar: samNight && samN !== "blue" ? "#7FB2F2" : "#FFF4DC", ring: "transparent", covRing: "rgba(255,255,255,0.65)" });
+      }
       {
         const JH = (window.__jbLook || {}).hex;
-        if (C.jbFollow && JH && JH.top) {
+        if (mpLook === "jb" && JH && JH.top) {
           const hx2 = (h, a) => {
             const n = parseInt(String(h).slice(1, 7), 16);
             return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
@@ -5604,8 +5736,13 @@ window.__AppComp = function() {
         return ms === "light" || ms === "topo" || ms === "auto" && !night0;
       })();
       if (typeof window !== "undefined") window.__mapLight = mapLight;
-      const bxK = C.boxBg || "auto", bxLight = bxK === "light" || (bxK === "auto" || bxK === "solid") && mapLight;
-      const sbK0 = C.setBg || "follow", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbK0;
+      const bxK = ["white", "grey", "blue", "daynight", "map"].indexOf(C.boxBg) >= 0 ? C.boxBg : "daynight";
+      const bxLight = bxK === "white" || bxK === "blue" || bxK === "daynight" && !samNight || bxK === "map" && mapLight;
+      const sbK0 = C.setBg || "sam", sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbSam ? "light" : sbK0;
+      if (typeof document !== "undefined") {
+        const v2 = String(Math.max(80, Math.min(100, C.boxOp || 94)) / 100);
+        if (document.body.style.getPropertyValue("--bxop") !== v2) document.body.style.setProperty("--bxop", v2);
+      }
       if (typeof document !== "undefined") {
         const v = String(Math.max(60, Math.min(98, C.setOp || 88)) / 100);
         if (document.body.style.getPropertyValue("--sbop") !== v) document.body.style.setProperty("--sbop", v);
@@ -5613,13 +5750,22 @@ window.__AppComp = function() {
       {
         const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : "") + (C.boxBg === "solid" ? " bx-solid" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" ? " bx-blue" : "") + (samNight ? " sam-night" : "") + (rdst === "stuck" ? " rd-stuck" : "") + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
-          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-)/.test(c)).forEach((c) => b.classList.remove(c));
+          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-)/.test(c)).forEach((c) => b.classList.remove(c));
           cls.split(" ").filter(Boolean).forEach((c) => b.classList.add(c));
         }
+      }
+      if (APP || S.scr === "home") {
+        if ((C.layPreset || "samsung") === "auto" && window.tcLayPreset && S.scr === "home") {
+          const mk = window.NAV && window.NAV.st && window.NAV.st.active ? C.layNav || "nav" : drive ? C.layDrive || "wide" : C.layPark || "music";
+          if (self.__layAuto !== mk) {
+            self.__layAuto = mk;
+            setTimeout(() => window.tcLayPreset(mk, true), 50);
+          }
+        } else self.__layAuto = null;
       }
       if (typeof requestAnimationFrame !== "undefined" && !self.__layQ) {
         self.__layQ = 1;
@@ -5652,6 +5798,7 @@ window.__AppComp = function() {
         spp,
         ckp,
         rdp,
+        sam,
         rootW: nar || APP ? "100%" : "1280px",
         rootH: nar || APP ? "100%" : "720px",
         verL: window.TC_VERSION || "0.9.x-beta",
@@ -6397,7 +6544,7 @@ body.fx-moving .nvb,body.fx-lite .nvb{-webkit-backdrop-filter:none!important;bac
    Separate from the 3D look; press = shrink then bounce back; an orange dot under the active tab. */
 header .glr{--g:#B9C6CE;--gl:#E7EDF1;--gd:#5D6E78}
 .glr{--g:#2CC2B5;--gl:#D3F4F0;--gd:#137A72}
-.tab3,.tabmini{--g:#4DA3FF;--gl:#DCEBFF;--gd:#1F5FAE}
+.tab3,.tabmini{--g:#3E82F7;--gl:#DCEBFF;--gd:#1F5FAE}
 .jbbtn{--g:#FF7A66;--gl:#FFE1DB;--gd:#B4432F}
 body[class*="ics-"] .glr,body[class*="ics-"] .tab3,body[class*="ics-"] .jbbtn{transition:transform .28s cubic-bezier(.34,1.8,.5,1),box-shadow .2s;-webkit-backdrop-filter:none;backdrop-filter:none}
 body[class*="ics-"] .glr:active,body[class*="ics-"] .tab3:active,body[class*="ics-"] .jbbtn:active{transform:scale(.88)!important;transition-duration:.08s}
@@ -6588,6 +6735,26 @@ body.sb-light .setscr .btn:not(.btn-o),body.sb-light .setscr .pill:not([aria-pre
 body.sb-light .setscr input,body.sb-light .setscr select{background:#FFFFFF!important;color:#22303A!important}
 body.sb-light .setscr aside{border-right-color:rgba(40,50,60,.14)!important}
 body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(18,32,42,.88)!important}
+.setscr .sgic{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.18)}
+body.sb-sam .setscr,body.sb-sam.fx-moving .setscr,body.sb-sam.fx-lite .setscr{background:#F2F2F4!important;color:#1C1C1E}
+body.sb-sam .setscr aside{background:#F2F2F4;border-right:0!important}
+body.sb-sam .setscr aside button[aria-pressed]{clip-path:none!important;border-radius:14px;height:48px!important;color:#1C1C1E!important;box-shadow:none!important;background:transparent!important}
+body.sb-sam .setscr aside button[aria-pressed="true"]{background:#FFFFFF!important;box-shadow:0 1px 3px rgba(0,0,0,.08)!important;color:#3E82F7!important}
+body.sb-sam .setscr aside button[aria-pressed] span[style*="font-weight: 700"]:not(.sgic){font-weight:600!important}
+body.sb-sam .setscr aside > div span[style*="color: #FBB040"]{color:#1C1C1E!important;font-size:28px!important}
+body.sb-sam .setscr input[type="text"]{background:#E4E4E9!important;border-radius:22px!important;color:#1C1C1E!important}
+body.sb-sam .setscr main > div:first-child{color:#1C1C1E!important;font-size:30px!important}
+body.sb-sam .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:#FFFFFF!important;border-radius:18px!important;clip-path:none!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important;color:#1C1C1E!important}
+body.sb-sam:not(#x) .setscr .pill[aria-pressed="true"],body.sb-sam:not(#x) .setscr .pill[aria-checked="true"]{text-shadow:none!important;background:#3E82F7!important;color:#FFFFFF!important;box-shadow:none!important}
+body.sb-sam .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]){background:#F2F2F4!important;color:#1C1C1E!important;box-shadow:none!important}
+body.sb-sam .setscr .pill,body.sb-sam .setscr .btn{border-radius:18px!important;clip-path:none!important}
+body.sb-sam .setscr .sw2[aria-checked="true"]{background:#3E82F7!important}
+body.sb-sam .setscr .sw2 .kn{color:#3E82F7!important}
+body.sb-sam:not(#x) .setscr .btn-o{background:#3E82F7!important;color:#FFFFFF!important;text-shadow:none!important;box-shadow:0 1px 3px rgba(30,80,170,.25)!important;border-radius:20px!important}
+body.sb-sam .setscr input[type="text"]{box-shadow:none!important;border:0!important}
+body.sb-sam .setscr .sw2[aria-checked="false"]{background:#C7C7CC!important}
+body.sb-sam .setscr input[type="range"]{accent-color:#3E82F7}
+body.sb-sam .setscr [style*="color: #FFD08A"]{color:#3E82F7!important}
 /* 0.9.21 (#238): light icon sets stand out from a light map \u2014 tinted face, darker edge and shadow, dark icons; the active tab is always dark with white text */
 body.ics-oneB .glr,body.ics-oneB .tab3,body.ics-oneB .jbbtn{background:linear-gradient(180deg,#E9EEF3,#D3DCE4)!important;color:var(--gd)!important;box-shadow:0 0 0 1.5px rgba(30,45,60,.32),inset 0 1px 0 #FFFFFF,inset 0 -2px 4px rgba(30,45,60,.12),0 6px 14px rgba(0,0,0,.32)!important}
 body.ics-gom .glr,body.ics-gom .tab3,body.ics-gom .jbbtn{background:radial-gradient(circle at 35% 25%,#FBF8F0 0 25%,#E6E1D4 65%,#CFC8B7)!important;color:var(--gd)!important;box-shadow:0 0 0 1.5px rgba(80,65,40,.38),inset 0 -3px 5px rgba(80,65,40,.18),inset 0 2px 2px #FFFFFF,0 6px 14px rgba(0,0,0,.32)!important}
@@ -6652,6 +6819,110 @@ body.fx-lite .jbpill.jbedge::before,.jbpill.jbedge.calm::before{animation:none;o
 /* 0.9.22: list rows in the music / radio / podcast panel on light boxes */
 body.bx-light .pnl [style*="background: rgba(13,44,64,0.55)"]{background:rgba(255,255,255,.80)!important;box-shadow:0 0 0 1px rgba(40,50,60,.10)!important}
 body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(251,176,64,.30)!important}
+/* 0.9.23 (#250/#258): the Samsung-style clock + weather bar */
+.samwx{transition:width .35s ease,height .35s ease,background-color .6s ease}
+.samwx .samwm{font-family:Bahnschrift,'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:14px;letter-spacing:.5px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;color:#FFFFFF}
+.samwx .samcar{color:#FBB040}
+.samwx .samwm-emb{color:#F4F8FC;text-shadow:0 -1px 0 rgba(255,255,255,.75),0 1px 0 #164E96,0 2px 0 #164E96,0 3px 4px rgba(0,0,0,.35)}
+.samwx .samwm-emb .samcar{color:#FFC25A;text-shadow:0 -1px 0 rgba(255,255,255,.6),0 1px 0 #8A4E06,0 2px 0 #8A4E06,0 3px 4px rgba(0,0,0,.35)}
+.samwx.sam-dark .samwm-emb{text-shadow:0 -1px 0 rgba(255,255,255,.35),0 1px 0 #061A33,0 2px 0 #061A33,0 3px 4px rgba(0,0,0,.5)}
+.samwx .samlogo{height:13px;width:auto;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.samwx .samtag{position:absolute;left:22px;top:3px;z-index:2;background:#FBB040;color:#2A1A00;border-radius:7px;padding:2px 8px;font-family:Bahnschrift,'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.5px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.samwx.sam-tagged .samL{padding-top:12px}
+.samwx .samwm-wo .samcar{text-shadow:0 1px 0 #7A3F00,0 0 3px rgba(60,25,0,.55)}
+.samwx .samvl{width:1px;height:26px;background:rgba(255,255,255,.45)}
+.samwx .samic{position:relative;flex-shrink:0;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.samwx .samsub{opacity:.95}
+.samwx.sam-dark .samsub{opacity:.88}
+.samwx .samL,.samwx .samR{text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.samwx .samL:focus-visible,.samwx .samR:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px;border-radius:12px}
+/* 0.9.23 (#253): box backgrounds \u2014 solid colours, Tom sets how solid (80\u2013100 %) */
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(255,255,255,var(--bxop,.94))!important}
+body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(221,236,255,var(--bxop,.94))!important}
+body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"]){color:#0C3D7A!important}
+body.bx-grey :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(44,51,57,var(--bxop,.94))!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.28)!important}
+body.bx-grey .navchip,body.bx-grey .chiprow .pill,body.bx-grey .chip3{background:rgba(44,51,57,.96)!important;color:#EEF3F6!important}
+/* 0.9.23 (#251): the "\u0110ang ch\u1EA1y tr\xEAn" bar in Samsung looks; the address box is white (dark grey at night) */
+body:not(#x) #tcdevpill.rdp:not(.rds-sign){border-radius:999px;color:#FFFFFF!important;text-shadow:none!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:not(#x) #tcdevpill.rdp::after,body:not(#x) #tcdevpill.rdp::before{display:none!important}
+body:not(#x) #tcdevpill.rds-sign{box-shadow:none!important;background:transparent!important}
+#tcdevpill .rdlbl{font-size:10.5px;opacity:.88;white-space:nowrap}
+#tcdevpill .rdname{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcdevpill .rdic{flex-shrink:0}
+#tcdevpill .rdref{flex-shrink:0;background:#F2C230;color:#1B1B1B;font-weight:800;font-size:12px;padding:1px 6px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #1B1B1B}
+#tcdevpill .rdlim{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 4px #D7261E;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+body:not(#x) #tcdevpill.rds-blue{background:#2F7FE0!important}
+body:not(#x) #tcdevpill.rds-wblue{background:#FFFFFF!important;color:#0C3D7A!important;box-shadow:inset 0 0 0 2.5px #2F7FE0,0 4px 12px rgba(0,0,0,.18)!important}
+body:not(#x) #tcdevpill.rds-wblue .rdic{color:#2F7FE0}
+body:not(#x) #tcdevpill.rds-wblue .rdlbl{color:#4F6B79;opacity:1}
+body:not(#x) #tcdevpill.rds-stuck{background:#1F64BD!important;height:30px!important;border-radius:0 0 18px 18px!important;position:absolute!important;left:22px;top:50px;z-index:-1;padding-top:8px!important;box-sizing:content-box}
+body:not(#x) #tcdevpill.rds-stuck .rdname{font-size:13.5px}
+body.rd-stuck .tabrow{top:102px!important}
+body:not(#x) #tcdevpill.rds-type{background:#1F5FAE!important;box-shadow:inset 0 0 0 2px #FFFFFF,0 4px 12px rgba(0,0,0,.22)!important;border-radius:12px!important}
+body:not(#x) #tcdevpill.rds-type.rdt-fwy{background:#0E6B3A!important}
+body:not(#x) #tcdevpill.rds-type.rdt-tour{background:#7A4A25!important}
+body:not(#x) #tcdevpill.rds-glass{background:rgba(47,127,224,.62)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.18)!important}
+body:not(#x) #tcdevpill.rds-txt{background:transparent!important;box-shadow:none!important}
+body:not(#x) #tcdevpill.rds-txt{color:#FFFFFF!important}
+body:not(#x) #tcdevpill.rds-txt .rdname{font-size:18px;text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24,0 1px 2px #0B1A24}
+body:not(#x) #tcdevpill.rds-txt .rdlbl,body:not(#x) #tcdevpill.rds-txt .rdic{text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24;filter:drop-shadow(0 0 2px #0B1A24)}
+body:not(#x) #tcdevpill.rds-speed{background:#2F7FE0!important}
+body:not(#x) #tcdevpill.rds-dark{background:#1C252C!important;color:#F2F6F8!important;box-shadow:inset 0 0 0 2px #2F7FE0,0 4px 12px rgba(0,0,0,.25)!important}
+body:not(#x) #tcdevpill.rds-dark .rdic{color:#5FA2F0}
+body:not(#x) #tcdevpill.rdn.rds-blue,body:not(#x) #tcdevpill.rdn.rds-speed,body:not(#x) #tcdevpill.rdn.rds-stuck{background:#123A6B!important;color:#EDE6D6!important;box-shadow:inset 0 0 0 1.5px #3D8EF0,0 4px 12px rgba(0,0,0,.3)!important}
+body:not(#x) #tcdevpill.rdn.rds-wblue{background:#2E363D!important;color:#EEF3F6!important}
+body:not(#x) #tcdevpill.rdn.rds-wblue .rdlbl{color:#B9C6CE}
+body:not(#x) .pnl.glb.gobox{background:#FFFFFF!important;color:#14232D!important;box-shadow:0 2px 8px rgba(0,0,0,.22),0 0 0 1px rgba(20,40,60,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:999px!important}
+body:not(#x) .pnl.glb.gobox input{background:transparent!important;color:#14232D!important;box-shadow:none!important}
+body:not(#x) .pnl.glb.gobox input::placeholder{color:#5B6B75!important}
+body:not(#x) .pnl.glb.gobox .btn:not(.btn-o){background:transparent!important;color:#1B2A34!important;box-shadow:none!important}
+body:not(#x) .pnl.glb.gobox .btn-o{border-radius:999px!important}
+body.sam-night:not(#x) .pnl.glb.gobox{background:#2E363D!important;color:#EEF3F6!important;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12)!important}
+body.sam-night:not(#x) .pnl.glb.gobox input{color:#EEF3F6!important}
+body.sam-night:not(#x) .pnl.glb.gobox input::placeholder{color:#B9C6CE!important}
+body.sam-night:not(#x) .pnl.glb.gobox .btn:not(.btn-o){color:#E8F1F5!important}
+/* 0.9.23 (#256): the music bar in Samsung blue (navy at night, like the clock bar) */
+body:not(#x) #tcbar.sk-sam{background:#2F7FE0!important;color:#FFFFFF!important;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n{background:#123A6B!important;color:#EDE6D6!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-e{background:#0F2F57!important;box-shadow:inset 0 0 0 2px #3D8EF0,0 6px 16px rgba(0,0,0,.3)!important}
+body:not(#x) #tcbar.sk-sam::after,body:not(#x) #tcbar.sk-sam::before{display:none!important}
+body:not(#x) #tcbar.sk-sam [style*="color"]:not(button):not(.jbknob){color:inherit!important;text-shadow:none!important}
+body:not(#x) #tcbar.sk-sam [style*="color: #8FC3D3"],body:not(#x) #tcbar.sk-sam [style*="color: #CFE6EE"]{opacity:.9}
+body:not(#x) #tcbar.sk-sam .jbtrk{background:rgba(255,255,255,.3)!important}
+body:not(#x) #tcbar.sk-sam .jbbtn{background:#FFFFFF!important;color:#1F5FAE!important;border:0!important;box-shadow:inset 0 2px 0 #FFFFFF,inset 0 -3px 5px rgba(0,0,0,.16),0 3px 6px rgba(0,0,0,.28)!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n .jbbtn{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#E8F1F5"]{fill:currentColor}
+body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#E8F1F5"]{stroke:currentColor}
+body:not(#x) #tcbar.sk-sam [role="group"] button{color:inherit!important;border-radius:999px!important;padding:1px 7px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)!important;text-decoration:none!important}
+body:not(#x) #tcbar.sk-sam [role="group"] button[aria-pressed="true"]{background:#FFFFFF!important;color:#1F5FAE!important;box-shadow:none!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n [role="group"] button[aria-pressed="true"]{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam .jbcov{box-shadow:0 0 0 2px rgba(255,255,255,.65)!important}
+/* 0.9.23 (#255): speed panels */
+#tcspp .spsam{position:relative;width:96px;height:96px;border:0;border-radius:50%;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.28)}
+#tcspp .splim{position:absolute;left:-14px;top:-10px;width:40px;height:40px;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 4px #D7261E,0 2px 6px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+#tcspp .spau{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:18px;cursor:pointer;font-family:inherit}
+#tcspp .spausign{width:52px;height:52px;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 6px #D7261E;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+#tcspp .sparc{position:relative;padding:4px 6px 6px;border:0;border-radius:20px;cursor:pointer;font-family:inherit}
+#tcspp .spmin{border:0;background:transparent;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:flex-end;color:#14232D;text-shadow:0 0 3px #FFFFFF,0 0 3px #FFFFFF,0 0 6px #FFFFFF}
+body.sam-night #tcspp .spmin{color:#FFFFFF;text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24,0 0 6px #0B1A24}
+#tcspp .spschool{display:flex;flex-direction:column;align-items:center;gap:1px;background:#F5C518;color:#2A2000;border-radius:14px;padding:6px 12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#tcspp .spstats{background:#FFFFFF;color:#14232D;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+body.sam-night #tcspp .spstats{background:#2E363D;color:#EEF3F6}
+#tcspp .spcmp{display:flex;align-items:center;gap:6px;background:#FFFFFF;color:#14232D;border-radius:999px;padding:3px 10px 3px 3px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+body.sam-night #tcspp .spcmp{background:#2E363D;color:#EEF3F6}
+/* 0.9.23 (#252/#256): every round button in the Samsung blue N\u1ED5i 3D */
+body.ics-oneA .glr,body.ics-oneA header .glr{--g:#3778E0;--gd:#1F5FAE;background:linear-gradient(160deg,#3778E0,#1F5FAE)!important;color:#FFFFFF!important}
+body.ics-oneA .glr svg [stroke]:not([stroke="none"]){stroke:currentColor}
+body.ics-oneA .glr[aria-label^="Tho\xE1t"]{color:#FFE1E1!important}
+body.ics-oneA .asb .asball{background:radial-gradient(circle at 34% 26%,#5AA0F0 0,#2F7FE0 45%,#1F5FAE 100%)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.3)!important}
+body.ics-oneA .asb .asmic{fill:#FFFFFF;stroke:#FFFFFF}
+body.ics-oneA .asb .asmicl{stroke:#FFFFFF}
+body.ics-oneA.sam-night .glr,body.ics-oneA.sam-night header .glr{background:linear-gradient(160deg,#2C5C99,#123A6B)!important}
+body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26%,#3A6CAA 0,#1C4C88 45%,#123A6B 100%)!important}
+/* 0.9.23 (#254): layout presets in arrange mode */
+.arrbar .arrpresets{position:absolute;left:0;right:0;bottom:calc(100% + 8px);display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:16px;background:#FFFFFF;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.arrbar .arrpresets .btn{height:38px;font-size:13px}
+.arrbar .arrslots{width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#33414C;margin-top:4px}
 </style>
 </helmet>
 <div onPointerDown="{{touch}}" style="position: relative; width: {{rootW}}; height: {{rootH}}; overflow: hidden; background: {{rootBg}}; color: #E8F1F5; font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif">
@@ -6691,6 +6962,27 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
 
       <!-- thanh tr\xEAn c\xF9ng -->
       <header data-zone="1" style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
+        <!-- 0.9.23 (#250/#258): one Samsung-style bar \u2014 TOM'S CAR, weather with its moving sky, date, \xC2m l\u1ECBch and time -->
+        <div data-fly="tl" class="samwx {{sam.cls}}" role="group" aria-label="{{sam.aria}}" style="position: relative; flex-shrink: 0; height: {{sam.h}}px; width: {{sam.w}}px; border-radius: 999px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 {{sam.padR}}px 0 {{sam.padL}}px; box-sizing: border-box; color: {{sam.fg}}; background: {{sam.bg}}; box-shadow: {{sam.ring}}">
+          <sc-if value="{{sam.fxOn}}" hint-placeholder-val="{{ true }}"><canvas id="wxmini" data-sam="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas></sc-if>
+          <sc-if value="{{sam.tagOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="samtag">TOM'S CAR</span></sc-if>
+          <button onClick="{{sam.wxTap}}" aria-label="Th\u1EDDi ti\u1EBFt {{sam.aria}}" class="samL" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 100%">
+            <sc-if value="{{sam.wmTop}}" hint-placeholder-val="{{ true }}"><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
+            <span style="display: flex; align-items: center; gap: 6px; min-width: 0">
+              <span aria-hidden="true" class="samic" style="width: {{sam.icS}}px; height: {{sam.icS}}px"><svg viewBox="0 0 48 48" aria-hidden="true" style="width: 100%; height: 100%"><sc-for list="{{sam.parts}}" as="pp" hint-placeholder-count="3"><path d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg></span>
+              <span class="tnum" style="font-size: {{sam.tFs}}px; font-weight: 600; line-height: 1">{{sam.temp}}</span>
+              <sc-if value="{{sam.placeOn}}" hint-placeholder-val="{{ true }}"><span class="samsub" style="font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px">\u{1F4CD} {{sam.place}}</span></sc-if>
+            </span>
+            <sc-if value="{{sam.wmBot}}" hint-placeholder-val="{{ false }}"><span class="samwm samwm-{{sam.wmSt}}" style="margin-top: 2px"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
+          </button>
+          <sc-if value="{{sam.wmMid}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 8px"><span class="samvl"></span><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span><span class="samvl"></span></span></sc-if>
+          <button onClick="{{sam.clkTap}}" aria-label="{{clk.aria}}" class="samR" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 100%; flex-shrink: 0">
+            <sc-if value="{{sam.dateOn}}" hint-placeholder-val="{{ true }}"><span class="samsub" style="font-size: 11px; white-space: nowrap; line-height: 1.2">{{sam.date}}</span></sc-if>
+            <span class="tnum" style="font-size: {{sam.hFs}}px; font-weight: 600; line-height: 1.02; letter-spacing: 0.5px">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 2px">{{clk.ap}}</span></span>
+            <sc-if value="{{sam.subOn}}" hint-placeholder-val="{{ false }}"><span class="samsub" style="font-size: 11px; white-space: nowrap">{{sam.sub}}</span></sc-if>
+          </button>
+        </div>
+        <sc-if value="{{sam.oldTop}}" hint-placeholder-val="{{ false }}"><span style="display: contents">
         <div style="display: flex; flex-direction: column; gap: 2px; flex-shrink: 0">
           <div style="font-size: 28px; font-weight: 700; line-height: 1; font-family: Bahnschrift, 'Barlow Semi Condensed', sans-serif; text-shadow: 0 0 12px rgba(95,212,240,0.6)"><span style="color: #48B0C8">TOM'S</span> <span style="position: relative; display: inline-block; color: #FBB040">CAR<svg aria-hidden="true" viewBox="0 10 300 90" style="position: absolute; left: -0.5em; top: -0.56em; width: 2.7em; height: 1.1em; overflow: visible; pointer-events: none"><path d="M12 74 C60 46 104 22 160 20 C204 18 232 30 262 54 C236 36 206 28 162 30 C110 32 66 52 12 74 Z" fill="#FBB040"></path><path d="M96 58 C120 40 150 34 178 34 C204 34 222 42 236 54 C214 48 190 46 166 46 C140 46 118 50 96 58 Z" fill="#FBB040"></path><path d="M176 58 C214 54 256 56 290 64 C296 66 296 71 290 71 C254 63 216 60 176 58 Z" fill="#FBB040"></path><path d="M296 76 C292 82 286 86 276 88 C282 84 288 80 296 76 Z M200 86 C176 90 150 90 128 87 C150 87 176 87 200 86 Z M54 86 C40 86 26 82 16 76 C28 80 40 83 54 86 Z" fill="#FBB040"></path><path d="M58 86 C62 70 76 62 92 62 C108 62 120 72 124 86 C116 76 106 70 92 70 C78 70 66 76 58 86 Z" fill="#FBB040"></path><path d="M206 86 C210 70 224 62 240 62 C256 62 268 72 272 86 C264 76 254 70 240 70 C226 70 214 76 206 86 Z" fill="#FBB040"></path><path d="M281 63 L291 66 L282 67 Z" fill="#FFE9A8"></path></svg></span></div>
           <div style="font-size: 11px; color: #CFE6EE">Focus On One Thing And Do It Well</div>
@@ -6711,7 +7003,14 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
           </span>
           </span></sc-if>
         </button>
-        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}}" style="margin: 0; height: 58px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+        </span></sc-if>
+        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: 58px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+          <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
+            <sc-if value="{{rdp.typeRef}}" hint-placeholder-val="{{ false }}"><span class="rdref">{{rdp.ref}}</span></sc-if>
+            <svg class="rdic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rdp.icon}}"></path></svg>
+            <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15"><sc-if value="{{rdp.lblOn}}" hint-placeholder-val="{{ true }}"><span class="rdlbl">{{rdp.lbl}}</span></sc-if><span class="rdname">{{street}}</span></span>
+            <sc-if value="{{rdp.limOn}}" hint-placeholder-val="{{ false }}"><span class="rdlim tnum" aria-label="Gi\u1EDBi h\u1EA1n {{rdp.lim}} km/g">{{rdp.lim}}</span></sc-if>
+          </span></sc-if>
           <sc-if value="{{rdp.text}}" hint-placeholder-val="{{ true }}"><span style="display: contents"><span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
           <span role="group" aria-label="Pin thi\u1EBFt b\u1ECB" style="display: flex; gap: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden"><sc-for list="{{devList}}" as="dv" hint-placeholder-count="2"><span style="color: {{dv.c}}">{{dv.l}}</span></sc-for></span></span></sc-if>
           <sc-if value="{{rdp.sign}}" hint-placeholder-val="{{ false }}"><span class="aussign" style="display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 12px; border-radius: 7px; background: #0B6E3A; color: #FFFFFF; box-shadow: inset 0 0 0 2px #F4F4F4, inset 0 0 0 3px rgba(0,0,0,0.35)"><sc-if value="{{rdp.refOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; background: #F2C200; color: #1A1A1A; font-weight: 800; font-size: 13px; padding: 1px 7px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #1A1A1A">{{rdp.ref}}</span></sc-if><span style="font-size: {{rdp.nameFs}}px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rdp.name}}</span></span></sc-if>
@@ -6719,6 +7018,7 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
           <sc-if value="{{rdp.compass}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px; min-width: 0"><svg class="rdcmp" width="42" height="42" viewBox="-21 -21 42 42" aria-hidden="true"><circle r="19" fill="#0E1A22" stroke="#B8C7CF" stroke-width="1.6"></circle><g transform="rotate({{rdp.rot}})"><text y="-10" text-anchor="middle" font-size="8" font-weight="700" fill="#FF7A6B">{{rdp.cN}}</text><text y="15" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cS}}</text><text x="13" y="3" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cE}}</text><text x="-13" y="3" text-anchor="middle" font-size="7" fill="#9FB5C1">{{rdp.cW}}</text></g><path d="M0 -9 L4 6 L0 3 L-4 6Z" fill="#FBB040"></path></svg><span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.2"><span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span><span style="font-size: 11px; color: #B9C9D2; white-space: nowrap">{{rdp.hdL}}</span></span></span></sc-if>
           <sc-if value="{{rdp.info}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25"><span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span><span class="tnum" style="font-size: 11px; color: #B9C9D2; white-space: nowrap">{{rdp.infoL}}</span></span></sc-if>
         </div>
+        <sc-if value="{{sam.oldTop}}" hint-placeholder-val="{{ false }}">
         <button data-fly="tr" onClick="{{wxc.open}}" onPointerDown="{{wxc.down}}" onPointerUp="{{wxc.up}}" aria-label="Th\u1EDDi ti\u1EBFt: {{wxc.aria}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl wxp wxs-{{wxc.st}} {{wxc.cls}} {{wxc.alertC}}" style="margin-left: auto; position: relative; border: 0; cursor: pointer; font-family: inherit; color: #FFFFFF; height: 58px; width: {{wxc.w}}px; min-width: {{wxc.minW}}px; flex-shrink: 1; padding: 0 {{wxc.padX}}px; overflow: hidden; display: flex; align-items: center; gap: 10px; background: {{wxc.sky}}; touch-action: none">
           <sc-if value="{{wxc.canvasOn}}" hint-placeholder-val="{{ true }}"><canvas id="wxmini" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas></sc-if><span aria-hidden="true" class="wxshade" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: {{wxc.shade}}; pointer-events: none"></span>
           <span aria-hidden="true" class="wxic" onClick="{{wxc.moonTap}}" style="position: relative; flex-shrink: 0; width: {{wxc.icS}}px; height: {{wxc.icS}}px; display: block">
@@ -6735,6 +7035,8 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
           <sc-if value="{{wxc.alertOn}}" hint-placeholder-val="{{ false }}"><span style="position: relative; display: flex; flex-direction: column; line-height: 1.15; min-width: 0"><span style="font-size: 13px; font-weight: 800; color: #FFD08A; white-space: nowrap">{{wxc.alertT}}</span><span style="font-size: 11px; color: #FDE3B3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{wxc.alertS}}</span></span></sc-if>
           <sc-if value="{{wxc.descOn}}" hint-placeholder-val="{{ true }}"><span style="position: relative; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; max-width: 104px"><span style="font-size: 11px">{{wxc.desc}}</span><sc-if value="{{wxc.moonOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; color: #F3EFDC; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 104px">{{wxc.moonL}}</span></sc-if></span></sc-if>
         </button>
+        </sc-if>
+        <span aria-hidden="true" style="flex: 1 1 0; min-width: 0"></span>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
         <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 s\u1EAFp x\u1EBFp m\xE0n h\xECnh" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         <button data-fly="tr" onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
@@ -7018,6 +7320,24 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
           <button id="tccompass" onClick="{{nv.compass}}" aria-label="La b\xE0n \u2014 v\u1EC1 v\u1ECB tr\xED xe, theo h\u01B0\u1EDBng xe ch\u1EA1y" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
           <!-- 0.9.15 (#146): b\u1EA3ng t\u1ED1c \u0111\u1ED9 d\u01B0\u1EDBi La B\xE0n \u2014 3 ki\u1EC3u (b\u1EA5m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u) \xB7 0.9.16 (#151): t\u1EF1 thu nh\u1ECF, kh\xF4ng \u0111\xE8 thanh nh\u1EA1c -->
           <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right; transform: scale({{spp.k}}); margin-top: {{spp.mt}}px">
+          <sc-if value="{{spp.schoolOn}}" hint-placeholder-val="{{ false }}"><span class="spschool" role="status"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px">V\xD9NG TR\u01AF\u1EDCNG</span><span class="tnum" style="font-size: 26px; font-weight: 800; line-height: 1">40</span><span style="font-size: 10px">{{spp.schoolT}}</span></span></sc-if>
+          <sc-if value="{{spp.statsOn}}" hint-placeholder-val="{{ false }}"><span class="spstats">{{spp.statsL}}</span></sc-if>
+          <sc-if value="{{spp.sam}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="spsam {{spp.blink}}" style="background: {{spp.fill}}"><span class="tnum" style="font-size: 36px; font-weight: 700; line-height: 1">{{spp.v}}</span><span style="font-size: 11px">km/g</span>
+              <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span class="splim tnum">{{spp.lim}}</span></sc-if></button>
+          </sc-if>
+          <sc-if value="{{spp.au}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="spau pnl {{spp.blink}}"><span style="display: flex; flex-direction: column; align-items: center"><span class="tnum spnum" style="font-size: 36px; font-weight: 700; line-height: 1; color: {{spp.numCol}}">{{spp.v}}</span><span style="font-size: 11px; opacity: 0.8">km/g</span></span>
+              <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span class="spausign tnum">{{spp.lim}}</span></sc-if></button>
+          </sc-if>
+          <sc-if value="{{spp.arcS}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="sparc pnl {{spp.blink}}"><svg width="132" height="104" viewBox="0 0 120 94" aria-hidden="true"><path d="M15 80 A48 48 0 1 1 105 80" fill="none" stroke="rgba(120,140,160,0.28)" stroke-width="10" stroke-linecap="round"></path><path d="M15 80 A48 48 0 1 1 105 80" fill="none" stroke="{{spp.arcCol}}" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="{{spp.dash}}"></path><sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><line x1="{{spp.tkX1}}" y1="{{spp.tkY1}}" x2="{{spp.tkX2}}" y2="{{spp.tkY2}}" stroke="#D7261E" stroke-width="3.5"></line></sc-if></svg>
+              <span style="position: absolute; left: 0; right: 0; top: 38px; display: flex; flex-direction: column; align-items: center"><span class="tnum spnum" style="font-size: 30px; font-weight: 700; line-height: 1; color: {{spp.numCol}}">{{spp.v}}</span><span style="font-size: 11px; opacity: 0.8">km/g{{spp.limTxt}}</span></span></button>
+          </sc-if>
+          <sc-if value="{{spp.min}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="spmin {{spp.blink}}"><span class="tnum spnum" style="font-size: 52px; font-weight: 700; line-height: 1; color: {{spp.numCol}}">{{spp.v}}</span><span style="font-size: 12px">km/g{{spp.limTxt}}</span></button>
+          </sc-if>
+          <sc-if value="{{spp.cmpOn}}" hint-placeholder-val="{{ false }}"><span class="spcmp" aria-label="H\u01B0\u1EDBng xe {{spp.cmpL}}"><svg width="44" height="44" viewBox="-22 -22 44 44" aria-hidden="true"><g transform="rotate({{spp.cmpRot}})"><path d="M0 -17 L6 2 L0 -2 L-6 2 Z" fill="#D7261E"></path><path d="M0 17 L6 -2 L0 2 L-6 -2 Z" fill="#9AA8B3"></path></g></svg><span style="font-size: 11px; font-weight: 700">{{spp.cmpL}}</span></span></sc-if>
           <sc-if value="{{spp.a}}" hint-placeholder-val="{{ false }}">
             <button onClick="{{spp.cycle}}" onPointerDown="{{spp.down}}" onPointerUp="{{spp.up}}" onPointerLeave="{{spp.up}}" aria-label="{{spp.aria}}" class="{{spp.blink}}" style="border: 0; padding: 0; cursor: pointer; font-family: inherit; width: 116px; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 8px 22px rgba(0,0,0,0.45); display: flex; flex-direction: column; align-items: center">
               <sc-if value="{{spp.limOn}}" hint-placeholder-val="{{ true }}"><span style="padding: 9px 0 7px"><span style="width: 80px; height: 80px; border-radius: 40px; border: 9px solid #D6202A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; color: #111111; font-family: Overpass, sans-serif">{{spp.lim}}</span></span></sc-if>
@@ -7441,7 +7761,7 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
           <div style="position: relative; margin-bottom: 6px; flex-shrink: 0"><input type="text" aria-label="T\xECm trong C\xE0i \u0110\u1EB7t" value="{{setQ}}" placeholder="\u{1F50D} T\xECm trong C\xE0i \u0110\u1EB7t" onInput="{{setFind}}" style="width: 100%; box-sizing: border-box; height: 42px; border: 0; border-radius: 10px; padding: 0 40px 0 12px; font-family: inherit; font-size: 15px; background: rgba(13,44,64,0.92); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(95,212,240,0.45); outline: none"><sc-if value="{{setQOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{setQX}}" aria-label="Xo\xE1 ch\u1EEF t\xECm" class="btn" style="position: absolute; right: 3px; top: 3px; width: 36px; height: 36px; padding: 0">\u2715</button></sc-if></div>
           <sc-for list="{{groups}}" as="g" hint-placeholder-count="8">
             <button onClick="{{g.pick}}" aria-pressed="{{g.on}}" style="border: 0; cursor: pointer; font-family: inherit; height: 42px; flex-shrink: 0; padding: 0 12px; display: flex; align-items: center; gap: 12px; text-align: left; background: {{g.bg}}; color: {{g.fg}}; box-shadow: {{g.ring}}; clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"></path></svg>
+              <span class="sgic" aria-hidden="true" style="background: {{g.col}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{g.icon}}"></path></svg></span>
               <span style="flex: 1; font-size: 15px; font-weight: 700">{{g.label}}</span>
               <span style="font-size: 14px; font-weight: 700; color: {{g.markC}}">{{g.mark}}</span>
             </button>
