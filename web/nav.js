@@ -36,8 +36,28 @@
     const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
     return [la2 * 180 / Math.PI, lo2 * 180 / Math.PI]; };
   // 0.9.17 (#169): lane arrows for a turn — OSRM/HERE give them on the turn's crossing ({indications:[...], valid})
-  const laneInfo = (s) => { const x = (s.intersections || [])[0]; if (!x || !x.lanes || x.lanes.length < 2) return null;
-    return x.lanes.map((l) => ({ ind: (l.indications || ['straight'])[0] || 'straight', ok: !!l.valid })); };
+  const laneInfo = (s, prev) => {
+    // 0.9.22 (#248): every lane keeps all its arrows; the lanes come from the road the car is on before the turn (the freeway), not from
+    // a crossing after it (the end of the exit ramp, where M80 → Princes Fwy showed "1 left, 1 right" instead of the 2 right lanes);
+    // and a sign whose lit lanes point the other way from the turn is not shown at all
+    const side = /right/.test(s.maneuver.modifier || '') ? 'right' : /left/.test(s.maneuver.modifier || '') ? 'left' : '';
+    const mk = (x) => x.lanes.map((l) => { const ind = (l.indications && l.indications.length ? l.indications : ['straight']).map((t) => t === 'none' ? 'straight' : t);
+      const pickI = l.valid ? (ind.find((t) => side && t.indexOf(side) >= 0) || ind.find((t) => t === 'straight') || ind[0]) : ind[0];
+      return { ind: pickI, all: ind, ok: !!l.valid }; });
+    const useful = (x) => x && x.lanes && x.lanes.length >= 2 && x.lanes.some((l) => l.valid) && !x.lanes.every((l) => l.valid);
+    const x0 = (s.intersections || [])[0]; let best = useful(x0) ? x0 : null;
+    // approach: crossings on the step before, within the last 1 km, with more lanes than the turn point itself
+    const P = prev && prev.intersections, pg = prev && prev.geometry && prev.geometry.coordinates;
+    if (P && P.length && pg && pg.length > 1 && s.maneuver.location) { const end = s.maneuver.location;
+      for (let i = P.length - 1; i >= 0; i--) { const y = P[i]; if (!y.location || dist([y.location[1], y.location[0]], [end[1], end[0]]) > 1000) break;
+        if (useful(y) && (!best || y.lanes.length > best.lanes.length)) best = y; } }
+    if (!best) return (x0 && x0.lanes && x0.lanes.length >= 2) ? mk(x0) : null;
+    const L = mk(best);
+    if (side) { const bad = L.some((l) => l.ok && l.ind.indexOf(side === 'right' ? 'left' : 'right') >= 0 && l.all.every((t) => t.indexOf(side) < 0 && t !== 'straight'));
+      const okIdx = L.map((l, i) => l.ok ? i : -1).filter((i) => i >= 0), mid = (L.length - 1) / 2;
+      const wrongSide = okIdx.length && (side === 'right' ? okIdx.every((i) => i < mid) : okIdx.every((i) => i > mid));
+      if (bad || wrongSide) return null; }
+    return L; };
   const say = (t) => { t = spk(t); if (NAV.logEvt) NAV.logEvt('say', t); try { if (window.TCN && !(NAV.cfg && NAV.cfg.mute)) window.TCN.call('say', t); } catch (e) {} };
   const toast = (t) => { if (window.__ui && window.__ui.toast) window.__ui.toast(t); };
   const redraw = () => { if (window.__ui) window.__ui.setState({ navAt: Date.now() }); };
@@ -464,11 +484,13 @@
     if (ts - lastFrame < 1000 / fps - 2) return;
     const dt = Math.min(0.25, lastFrame ? (ts - lastFrame) / 1000 : 0.03); lastFrame = ts;
     // weaker phones: if frames keep coming slowly while driving, drop the 3D tilt (S10-class phones stay smooth)
+    { const nw = Date.now(); if ((Car.spd || 0) < 3) Cam.stopT = Cam.stopT || nw; else Cam.stopT = 0; }
     if (busy) { Cam.n++; if (dt > 0.075) Cam.slow++; if (Cam.n >= 150) { const now2 = Date.now();
       if (Cam.slow > 60 && !NAV.lowFx) { NAV.lowFx = true; NAV.lowFxAt = now2; NAV.logEvt && NAV.logEvt('lowfx'); }
       // 0.9.20 (#226): it used to stay flat for the rest of the drive — once frames are smooth again for a while, the 3D look comes back
       // (each time it has to drop again, it waits twice as long before trying, so it never flickers)
-      else if (NAV.lowFx && Cam.slow < 15 && now2 - (NAV.lowFxAt || 0) > 120000 * Math.pow(2, NAV.lowFxFlips || 0)) { NAV.lowFx = false; NAV.lowFxFlips = (NAV.lowFxFlips || 0) + 1; NAV.logEvt && NAV.logEvt('fxback'); }
+      else if (NAV.lowFx && Cam.slow < 15 && Cam.stopT && now2 - Cam.stopT > 90000 && now2 - (NAV.lowFxAt || 0) > 60000) {   // 0.9.22: once flat while driving it stays flat until the car is stopped (it flapped 4–5 times a trip)
+        NAV.lowFx = false; NAV.lowFxFlips = (NAV.lowFxFlips || 0) + 1; NAV.logEvt && NAV.logEvt('fxback'); }
       Cam.n = Cam.slow = 0; } }
     const k = Math.min(Car.spd >= 5 ? 1.2 : 1, (ts - Car.t0) / (Car.iv || 1000));
     Car.cur = [Car.from[0] + (Car.to[0] - Car.from[0]) * k, Car.from[1] + (Car.to[1] - Car.from[1]) * k];
@@ -602,8 +624,15 @@
     if (L < 6) return null;
     let half = L / 2, acc = 0, mid = arc[0]; for (let i = 1; i < arc.length; i++) { const d = dist(arc[i - 1], arc[i]); if (acc + d >= half) { const t = (half - acc) / (d || 1); mid = [arc[i - 1][0] + (arc[i][0] - arc[i - 1][0]) * t, arc[i - 1][1] + (arc[i][1] - arc[i - 1][1]) * t]; break; } acc += d; }
     const C = circ3(arc[0], mid, arc[arc.length - 1]); if (!C) return null;
-    const phi = angDiff(bearingOf(arc[0], C), bearingOf(C, arc[arc.length - 1]));
-    m.__phi = Math.round(phi);
+    const phiPos = angDiff(bearingOf(arc[0], C), bearingOf(C, arc[arc.length - 1]));
+    // 0.9.21: we drive on the left, so the car enters left of the centre line and leaves left of it too — measured on the
+    // circle that makes "straight on" look up to ~40° to the left (Merton St, Westwood Dr were announced "quẹo trái").
+    // Take that offset out, then average with the way the exit road actually points (from the approach direction).
+    const rr = dist(C, arc[0]), lane = 3.3, bias = rr > 4 ? -2 * Math.atan(lane / rr) / RAD : 0, phiP = phiPos - bias;
+    let phiD = null; if (m.bearing_before != null && i1 < P.length - 1) { const rest = P.slice(i1), at = (mm) => { let acc2 = 0; for (let i = 1; i < rest.length; i++) { const dd = dist(rest[i - 1], rest[i]); if (acc2 + dd >= mm) { const t = (mm - acc2) / (dd || 1); return [rest[i - 1][0] + (rest[i][0] - rest[i - 1][0]) * t, rest[i - 1][1] + (rest[i][1] - rest[i - 1][1]) * t]; } acc2 += dd; } return null; };
+      const a = at(3), b = at(20) || rest[rest.length - 1]; if (a && b && dist(a, b) > 5) phiD = angDiff(m.bearing_before, bearingOf(a, b)); }
+    const phi = phiD == null ? phiP : phiP * 0.6 + phiD * 0.4;
+    m.__phi = Math.round(phi); m.__phiP = Math.round(phiP); m.__phiD = phiD == null ? null : Math.round(phiD);
     // the arc length also tells a near-full loop (U-turn) from a short left exit when both land near the entry
     const turned = L / (dist(C, arc[0]) * 2 * Math.PI);
     if (turned > 0.88) return 'u';
@@ -631,12 +660,41 @@
       else if (/right/.test(m.modifier) && d < -30) m.modifier = d < -120 ? 'sharp left' : d < -55 ? 'left' : 'slight left';
     }
   };
+  // 0.9.22 (#244c): a real turn at a crossing inside one step (the road keeps its name around the corner) had no
+  // instruction, so the next one was spoken during that turn and sounded reversed — split the step there into a turn
+  const splitHidden = (steps) => { const out = [];
+    steps.forEach((s) => { const X = s.intersections || [], g = (s.geometry && s.geometry.coordinates) || [];
+      if (X.length < 2 || g.length < 3 || /roundabout|rotary|arrive|depart/.test(s.maneuver.type) || s.mode === 'ferry') { out.push(s); return; }
+      let cur = s, cutFrom = 0;
+      for (let k = 1; k < X.length; k++) { const x = X[k]; if (!x.bearings || x.bearings.length < 3 || x.in == null || x.out == null) continue;
+        const inB = (x.bearings[x.in] + 180) % 360, outB = x.bearings[x.out], d = angDiff(inB, outB), a = Math.abs(d); if (a < 45 || a > 160) continue;
+        let gi = -1, bd = 1e9; for (let i = cutFrom + 1; i < g.length - 1; i++) { const dd = dist([g[i][1], g[i][0]], [x.location[1], x.location[0]]); if (dd < bd) { bd = dd; gi = i; } }
+        if (gi < 0 || bd > 8) continue;
+        const gA = g.slice(cutFrom, gi + 1), gB = g.slice(gi), lenA = gA.reduce((t, c, i) => i ? t + dist([gA[i - 1][1], gA[i - 1][0]], [c[1], c[0]]) : 0, 0);
+        const head = Object.assign({}, cur, { geometry: { type: 'LineString', coordinates: gA }, distance: lenA, duration: (cur.duration || 0) * lenA / (cur.distance || 1), intersections: (cur.intersections || []).filter((y) => X.indexOf(y) < k) });
+        const sd = d > 0 ? 'right' : 'left', mod = a >= 135 ? 'sharp ' + sd : a >= 60 ? sd : 'slight ' + sd;
+        const tail = Object.assign({}, s, { geometry: { type: 'LineString', coordinates: gB }, distance: Math.max(0, (cur.distance || 0) - lenA), duration: Math.max(0, (cur.duration || 0) * (1 - lenA / (cur.distance || 1))), intersections: X.slice(k),
+          maneuver: { type: 'turn', modifier: mod, bearing_before: inB, bearing_after: outB, location: x.location }, __synth: true });
+        out.push(head); cur = tail; cutFrom = gi; }
+      out.push(cur); });
+    return out; };
+  // 0.9.22 (#244c): "continue / new name" where the road really turns ≥ 40° is said as a turn
+  const fixContinue = (s) => { const m = s.maneuver, g = (s.geometry && s.geometry.coordinates) || [];
+    if (!/^(continue|new name)$/.test(m.type) || m.bearing_before == null || g.length < 2) return;
+    const len = s.distance || 0, d = len > 50 ? angDiff(m.bearing_before, bearingOf(along(g, 12), along(g, 45))) : (m.bearing_after != null ? angDiff(m.bearing_before, m.bearing_after) : 0), a = Math.abs(d);
+    if (a >= 40 && a <= 160) { const sd = d > 0 ? 'right' : 'left'; m.type = 'turn'; m.modifier = a >= 135 ? 'sharp ' + sd : a >= 60 ? sd : 'slight ' + sd; } };
+  // 0.9.22 (#244d): the step list of each route goes into the trip file (in pieces — one event holds 160 letters)
+  const logSteps = (R) => { if (!NAV.logEvt || !R || !R.steps) return; let buf = '';
+    R.steps.forEach((st, i) => { const it = i + ':' + Math.round(st.at) + ':' + (st.mtype || '') + ':' + (st.mod || '') + ':' + String(st.name || '').slice(0, 24) + ';';
+      if ((buf + it).length > 155) { NAV.logEvt('steps', buf); buf = ''; } buf += it; }); if (buf) NAV.logEvt('steps', buf); };
+  NAV._splitHidden = (st) => splitHidden(st); NAV._laneInfo = (s, p) => laneInfo(s, p);
   const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
   const build = (r, wps, noEx) => {
     const pts = [], steps = [], cum = [0]; let tolls = []; let legI = 0, uturns = 0;
+    r.legs.forEach((leg) => { if (!leg.__split) { leg.steps = splitHidden(leg.steps || []); leg.__split = true; } });
     r.legs.forEach((leg, li) => leg.steps.forEach((s, si) => {
       const g = (s.geometry && s.geometry.coordinates) || [];
-      fixStep(s);
+      fixContinue(s); fixStep(s);
       if (s.maneuver.type !== 'depart' && s.maneuver.type !== 'arrive' && (s.maneuver.modifier === 'uturn' || s.maneuver.__way === 'u')) uturns++;   // #224
       const startIdx = Math.max(0, pts.length - 1);
       g.forEach((c, k) => { if (pts.length && k === 0) return; pts.push([c[1], c[0]]); if (pts.length > 1) cum.push(cum[cum.length - 1] + dist(pts[pts.length - 2], pts[pts.length - 1])); });
@@ -646,7 +704,7 @@
       if (/^exit (roundabout|rotary)$/.test(s.maneuver.type) || (rb && prev && prev.rb && (cum[startIdx] || 0) - prev.at < 45)) { legI = li; return; }
       const rd = nm(s), tx0 = viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : ''));
       const cut = rd && !/^(arrive|off ramp)$/.test(s.maneuver.type) ? Math.max(tx0.lastIndexOf(' vô ' + rd), tx0.lastIndexOf(' theo ' + rd)) : -1;
-      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tEn: enText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tVi: viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive', ut: /uturn/.test(s.maneuver.modifier || ''), lanes: laneInfo(s), mtype: s.maneuver.type, mod: s.maneuver.modifier || '', dest: s.destinations || '', exitNo: s.exits || '', ref: s.ref || '' });
+      steps.push({ road: cut > 0 ? rd.replace(/\s*\(.*\)$/, '') : '', pre: cut > 0 ? tx0.slice(0, cut) + (tx0.indexOf(' theo ' + rd, cut) === cut ? ' theo' : ' vô') : '', rb, idx: startIdx, at: cum[startIdx] || 0, plain: viText0(Object.assign({}, s, { name: '', ref: '', destinations: '', exits: '' }), ''), text: viText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tEn: enText(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), tVi: viText0(s, isWp ? (wps[li + 1] && wps[li + 1].name) : (s.maneuver.type === 'arrive' ? (wps[wps.length - 1] && wps[wps.length - 1].name) : '')), ico: iconKey(s), name: nm(s), dist: s.distance, leg: li, wp: s.maneuver.type === 'arrive', ut: /uturn/.test(s.maneuver.modifier || ''), lanes: laneInfo(s, leg.steps[si - 1]), mtype: s.maneuver.type, mod: s.maneuver.modifier || '', dest: s.destinations || '', exitNo: s.exits || '', ref: s.ref || '' });
       (s.intersections || []).forEach((x) => { if ((x.classes || []).indexOf('toll') >= 0 && s.name && tolls.indexOf(s.name) < 0) tolls.push(s.name); });
       legI = li;
     }));
@@ -657,7 +715,10 @@
       const og = r.geometry.coordinates; let gi = 0, acc = 0;
       r.legs.forEach((l) => { const ms = (l.annotation && l.annotation.maxspeed) || []; ms.forEach((m) => { const a2 = og[gi], b2 = og[gi + 1]; if (!b2) return; const v = m && m.speed ? (m.unit === 'mph' ? Math.round(m.speed * 1.609) : m.speed) : null; if (!lim.length || lim[lim.length - 1].v !== v) lim.push({ at: acc, v }); acc += dist([a2[1], a2[0]], [b2[1], b2[0]]); gi++; }); });
     } catch (e) {}
-    return { id: Math.random().toString(36).slice(2, 8), lim, limSrc: r.limSrc || 'osm', pts, cum, steps, dist: r.distance, dur: r.duration, uturns, tolls, noEx: !!noEx, legs: r.legs.map((l) => ({ dist: l.distance, dur: l.duration })) };
+    // 0.9.22: onto a ramp and off again back to the same road within 3 km (Robinsons Rd) — a route like that is pushed down the list
+    let loops = 0; steps.forEach((st, i) => { if (!/on ramp/.test(st.mtype) || i < 1) return; const before = rdKey(steps[i - 1].name);
+      for (let j = i + 1; j < steps.length && steps[j].at - st.at < 3000; j++) if (/off ramp/.test(steps[j].mtype)) { const after = rdKey((steps[j + 1] || {}).name || steps[j].name); if (before && after === before) loops++; break; } });
+    return { id: Math.random().toString(36).slice(2, 8), lim, limSrc: r.limSrc || 'osm', pts, cum, steps, dist: r.distance, dur: r.duration, uturns, loops, tolls, noEx: !!noEx, legs: r.legs.map((l) => ({ dist: l.distance, dur: l.duration })) };
   };
   // 0.9.12 (#113): every routing call has a time limit, and a second server answers when the first is slow or busy
   const OSRM2 = 'https://routing.openstreetmap.de/routed-car/route/v1/driving/';
@@ -685,7 +746,11 @@
       let allC = [], D = 0, T = 0;
       const legs = rt.sections.map((sec) => {
         const pts = fpDecode(sec.polyline), C = pts.map((q) => [q[1], q[0]]), acts = sec.turnByTurnActions || sec.actions || [], steps = [];
-        const brgAt = (o, back) => { const a = pts[Math.max(0, Math.min(pts.length - 1, o + (back ? -1 : 0)))], b = pts[Math.max(0, Math.min(pts.length - 1, o + (back ? 0 : 1)))]; return a && b && (a[0] !== b[0] || a[1] !== b[1]) ? bearingOf(a, b) : null; };
+        // 0.9.22: road direction before / after a manoeuvre measured over ~20 m — HERE often puts points 1–2 m apart at a corner,
+        // and the bearing of such a tiny piece can point anywhere (a straight was sometimes read as a turn)
+        const brgAt = (o, back) => { o = Math.max(0, Math.min(pts.length - 1, o)); let j = o, d = 0;
+          if (back) { while (j > 0 && d < 20) { d += dist(pts[j - 1], pts[j]); j--; } return j < o && d > 2 ? bearingOf(pts[j], pts[o]) : null; }
+          while (j < pts.length - 1 && d < 20) { d += dist(pts[j], pts[j + 1]); j++; } return j > o && d > 2 ? bearingOf(pts[o], pts[j]) : null; };
         for (let i = 0; i < acts.length; i++) {
           const a = acts[i]; let k = i, type = 'turn', mod = 'straight', exit;
           const dir = a.direction || '', sev = a.severity || '';
@@ -745,7 +810,7 @@
     return out; };
   // 0.9.20 (#224): a route that makes Tom turn around (U-turn, or all the way round a roundabout) counts 2½ minutes slower,
   // so a right turn that is allowed wins over "left, then U-turn on Taylors Road"
-  const rScore = (r) => r.dur + (r.uturns || 0) * 150;
+  const rScore = (r) => r.dur + (r.uturns || 0) * 150 + (r.loops || 0) * 600;
   NAV._rScore = rScore;
   NAV.route = (wps, avoid, startBrg) => {
     const O = osrmRoute(wps, avoid, startBrg).catch(() => []);
@@ -812,8 +877,9 @@
   NAV.cancel = () => { const S = NAV.st; S.active = false; S.route = null; S.alts = []; S.wps = []; S.dest = null; S.err = ''; fittedSig = ''; redraw(); };
   NAV.start = () => {
     const S = NAV.st; if (!S.route) return;
-    S.active = true; S.idx = 0; S.along = null; S.moved = false; S.fixedStart = false; S.said = { 1: { far: 1 } }; S.saidPts = []; S.startFix = null; S.off = 0; S.offRoute = false; S.rerouting = false; S.snap = null; Car.headInit = false; S.startAt = Date.now(); S.alts = [S.route]; S.next = 1; S.toNext = S.route.steps[1] ? S.route.steps[1].at : S.route.dist;
+    S.active = true; S.nearDest = null; S.idx = 0; S.along = null; S.moved = false; S.fixedStart = false; S.said = { 1: { far: 1 } }; S.saidPts = []; S.startFix = null; S.off = 0; S.offRoute = false; S.rerouting = false; S.snap = null; Car.headInit = false; S.startAt = Date.now(); S.alts = [S.route]; S.next = 1; S.toNext = S.route.steps[1] ? S.route.steps[1].at : S.route.dist;
     S.remain = S.route.dist; S.remainDur = S.route.dur; follow = true; userAt = 0;
+    NAV.logEvt && NAV.logEvt('route', (S.route.src || '') + ' ' + Math.round(S.route.dist) + 'm start'); logSteps(S.route);
     const first = (() => { const R0 = S.route; for (let i = 1; i < R0.steps.length; i++) if (!vStraightRb(R0, i)) return R0.steps[i]; return R0.steps[1]; })();   // #192: skip go-straight roundabouts
     if (VEN()) say('Starting directions to ' + (S.dest ? S.dest.name : 'your destination') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' In ' + sayDist(first.at) + ', ' + (first.tEn || first.text).toLowerCase() + '.' : '')); else if (NAV.cfg.clip) say('Bắt đầu chỉ đường.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + lowFirst(stepSay(first)) + '.' : '')); else say('Bắt đầu chỉ đường tới ' + (S.dest ? S.dest.name : 'nơi đến') + '. ' + durV(S.route.dur) + ', ' + sayDist(S.route.dist) + '.' + (first ? ' ' + sayDist(first.at) + ' nữa, ' + lowFirst(first.tVi || first.text) + '.' : ''));
     if (S.route.tolls.length && (NAV.cfg.avoid || []).indexOf('toll') < 0) toast('Đường này có đoạn thu phí: ' + S.route.tolls.slice(0, 2).join(', '));
@@ -897,6 +963,18 @@
     if (f.still) return;   // 0.9.16 (#151): parked — no countdown, no grey, no reroute from a wandering fix
     const p = [f.lat, f.lon], spd0 = f.spd || 0, slow = spd0 < 10; S.lastSpd = spd0;
     habTrace(p, spd0);
+    // 0.9.22: within ~150 m of the end (car park, side entry) no new routes — the trip ends when the car stops or moves away again
+    { const endP = S.dest && S.dest.lat != null ? [+S.dest.lat, +S.dest.lon] : R.pts[R.pts.length - 1], dE = endP ? Math.min(dist(p, endP), dist(p, R.pts[R.pts.length - 1])) : 1e9;
+      const lastLeg = !R.steps.slice(S.next || 1, -1).some((x) => x.wp);
+      if (S.moved && lastLeg && ((dE < 150 && (S.remain == null || S.remain < 600)) || S.nearDest)) {
+        if (!S.nearDest) { S.nearDest = { min: dE, at: Date.now() }; NAV.logEvt && NAV.logEvt('near-dest', Math.round(dE)); }
+        const Z = S.nearDest; Z.min = Math.min(Z.min, dE);
+        const offLine = (() => { let b = 1e9; for (let i = Math.max(0, (S.idx || 0) - 5); i < R.pts.length - 1; i++) b = Math.min(b, segProj(p, R.pts[i], R.pts[i + 1]).d); return b; })();
+        if (offLine > 30 && !Z.said) { Z.said = 1; say(VEN() ? 'You are near ' + (S.dest && S.dest.name ? S.dest.name : 'your destination') + '.' : 'Đã tới gần ' + (S.dest && S.dest.name && !NAV.cfg.clip ? S.dest.name : 'nơi đến') + '.'); }
+        if (spd0 < 4) { Z.stopAt = Z.stopAt || Date.now(); if (Date.now() - Z.stopAt > 8000) { arrive(); return; } } else Z.stopAt = 0;
+        if (dE > Z.min + 60 && dE > 120) { arrive(); return; }
+        if (offLine > 30) { S.off = 0; S.offRoute = false; redraw(); return; }
+      } }
     if (!S.startFix && (f.acc || 99) <= 25) S.startFix = p;
     if ((spd0 >= 10 && (f.acc || 99) <= 35) || (S.startFix && (f.acc || 99) <= 25 && dist(p, S.startFix) > 30)) S.moved = true;
     // 0.9.13 (#120): right after "Đi", once GPS is accurate, start the route from the car's real spot (quietly, once)
@@ -942,7 +1020,8 @@
       // #192: before turning off a road Tom has been on for a while, name it once ("Sắp hết Taylors Road, 500 mét nữa quẹo trái vô …")
       const cur = vCurRoad(R, n), onLong = cur && (st.at - vRoadSince(R, n)) > 1200 && !last;
       const farD = onLong && spd <= 75 ? 500 : far;
-      if (!said.far && S.toNext <= farD && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid();
+      const pastPrev = n <= 1 || along - R.steps[n - 1].at >= 20;   // 0.9.22 (#244c): not while still in the last corner
+      if (!said.far && pastPrev && S.toNext <= farD && S.toNext > near * 1.6 && (R.steps[n].at - R.steps[n - 1].at) > near * 2) { said.far = 1; markSaid();
         const body = VEN() ? 'in ' + sayDist(S.toNext) + ', ' + (st.tEn || st.text).toLowerCase() + laneSay(st) : sayDist(S.toNext) + ' nữa' + laneSay(st) + ', ' + lowFirst(stepSay(st));
         say(onLong ? (VEN() ? 'Leaving ' + cur + ' — ' + body : 'Sắp hết§' + cur + '¶' + body) : (VEN() ? body.charAt(0).toUpperCase() + body.slice(1) : body)); }
       if (!said.near && S.toNext <= near) { said.near = 1; markSaid();
@@ -963,12 +1042,21 @@
     const R = S.route; const passedLegs = R.steps.slice(0, S.next).filter((s) => s.wp).length;
     const rest = S.wps.slice(1 + passedLegs);
     if (!rest.length) { S.rerouting = false; return; }
-    NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, brg).then((rs) => { if (!S.active) return; const u0 = rs[0].steps.slice(0, 3).find((x) => x.ut && x.at < 400);
-      if (u0 && (S.lastSpd || 0) >= 50 && !S.utRetry && brg != null) { S.utRetry = 1; S.rerouting = false; NAV.logEvt && NAV.logEvt('reroute', 'u-turn at speed — retry further ahead'); reroute(destPt(p, brg, 600), brg, true); return; }
-      S.utRetry = 0;
-      S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); redraw(); })
+    NAV.route([{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest), NAV.cfg.avoid, brg).then((rs) => { if (!S.active) return;
+      // 0.9.22: a new route that sends the moving car back (U-turn, or two same-side turns round the block — "quẹo trái rồi quẹo trái"
+      // near Merton St) is not taken: another choice going the car's way, or one more try a little further ahead
+      const backT = (r) => { if (r.steps.slice(1, 4).some((x) => x.ut && x.at < 400)) return true; const t = r.steps.slice(1, 5).filter((x) => x.at < 450 && !x.rb && /^(sharp )?(left|right)$/.test(x.mod || ''));
+        return t.length >= 2 && (t[0].mod || '').replace('sharp ', '') === (t[1].mod || '').replace('sharp ', ''); };
+      const moving = (S.lastSpd || 0) >= 15 && brg != null; let pickR = rs[0];
+      if (moving && backT(rs[0])) { const ok = rs.find((r) => !backT(r) && r.dur < rs[0].dur * 1.5);
+        if (ok) pickR = ok; else if (!S.utRetry) { S.utRetry = 1; S.rerouting = false; NAV.logEvt && NAV.logEvt('reroute', 'goes back — retry further ahead'); reroute(destPt(p, brg, (S.lastSpd || 0) >= 50 ? 600 : 250), brg, true); return; } }
+      S.utRetry = 0; rs = [pickR].concat(rs.filter((r) => r !== pickR));
+      S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); logSteps(rs[0]); redraw(); })
       .catch(() => { S.rerouting = false; S.rerouteOk = false; S.rerouteAt = Date.now(); if (Date.now() - (S.netToast || 0) > 30000) { S.netToast = Date.now(); toast(EN() ? 'Slow network — trying again…' : 'Mạng chậm — đang thử lại…'); } redraw(); });
   };
+  // 0.9.22 (#242): name of the road the car is on while following the route — the step it is driving along, not a nearby address
+  NAV.roadNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.steps || S.rerouting || S.offRoute) return '';
+    const n = vCurRoad(R, Math.max(1, S.next || 1)); return n && !/\//.test(n) ? n : ''; };
   NAV.limitNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.lim || !R.lim.length) return null; const along = R.dist - (S.remain || R.dist); let v = null, ahead = null; for (let i = 0; i < R.lim.length; i++) { if (R.lim[i].at <= along + 5) v = R.lim[i].v; else { if (R.lim[i].at - along < 300) ahead = R.lim[i].v; break; } } return v ? { v, ahead: ahead && ahead !== v ? ahead : null, src: R.limSrc || 'osm' } : null; };
   NAV.navView = () => {
     const S = NAV.st, R = S.route; if (!R) return null;

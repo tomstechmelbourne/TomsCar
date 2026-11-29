@@ -94,7 +94,7 @@ body.fx-modern [data-call]{background-image:radial-gradient(circle at 35% 25%,rg
 .jbgrip.dg{position:absolute;left:50%;top:-12px;margin:0 0 0 -14px;width:28px;height:16px;flex-direction:row;gap:3px;background:rgba(8,22,34,.75);box-shadow:0 0 0 1px rgba(255,255,255,.25);z-index:3}
 .jbgrip.dg i{width:3px;height:8px}
 .jbpill{clip-path:none!important}
-.jbpill.sk-glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.jbpill.sk-glass{}
 .jbpill.sk-glass.gl{background:rgba(20,44,60,.28)!important}
 .jbpill.sk-wood{background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),linear-gradient(180deg,#6B4426,#3E2614)!important}
 .jbpill.sk-neon{box-shadow:inset 0 0 0 1.5px #7CF3FF,0 0 14px rgba(124,243,255,.55),0 0 28px rgba(160,90,255,.35)!important}
@@ -129,11 +129,11 @@ body.fx-modern [data-call]{background-image:radial-gradient(circle at 35% 25%,rg
 .tcdisc.slow .disc-on{animation-duration:14s}
 @keyframes tf-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes tf-jump{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
-.gl{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
-.glc{background:rgba(8,22,34,.5);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22);border-radius:26px}
-.glr{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:50%!important;clip-path:none!important}
-.glt{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.glb{background:rgba(8,22,34,.55)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:18px!important;clip-path:none!important}
+.gl{background:rgba(8,22,34,.5)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
+.glc{background:rgba(8,22,34,.5);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22);border-radius:26px}
+.glr{background:rgba(8,22,34,.5)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:50%!important;clip-path:none!important}
+.glt{}
+.glb{background:rgba(8,22,34,.55)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:18px!important;clip-path:none!important}
 #ui .lbl{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .flipc{position:relative;width:250px;height:230px;border-radius:22px;background:linear-gradient(#1d2a36 0 50%,#16212b 50%);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:Overpass,sans-serif;font-size:190px;font-weight:300;line-height:1;letter-spacing:-6px;color:#fff}
 .flipc:after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(0,0,0,.55)}
@@ -200,7 +200,7 @@ input[type=range]{accent-color:#FBB040}
 @keyframes tf-fb{from{transform:perspective(200px) rotateX(-80deg)}to{transform:none}}
 .ph{background:linear-gradient(135deg,#2B4A5E,#132A38);display:flex;align-items:center;justify-content:center;color:#8FC3D3}
 /* 0.9.20 (#210): the three top bars are soft frosted glass; the road sign is green with a thin white edge, one line */
-.gl.ckp,.gl.rdp,.gl.wxp{background:rgba(14,30,40,0.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.20),inset 0 1px 0 rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.22)!important}
+.gl.ckp,.gl.rdp,.gl.wxp{background:rgba(14,30,40,0.34)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.20),inset 0 1px 0 rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.22)!important}
 .gl.ckp.ckp-dash{background:linear-gradient(180deg,rgba(38,44,48,0.72),rgba(10,14,16,0.72))!important}
 .gl.rdp.rdp-sign,body .gl.rdp.rdp-sign::after{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important}
 .rdp-sign .aussign{box-shadow:inset 0 0 0 1.5px #FFFFFF,0 3px 10px rgba(0,0,0,0.28)!important;justify-content:center;text-align:center;max-width:300px}
@@ -211,7 +211,7 @@ body.fx-moving .gl.ckp,body.fx-moving .gl.rdp:not(.rdp-sign),body.fx-moving .gl.
 .wxp .wxt{position:relative;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,0.55)}
 .wxp > span:not(.wxic):not(.wxshade){z-index:2}
 /* 0.9.20 (#212): direction banner style 4 — frosted glass, the arrow on a green tile */
-.nvb{background:rgba(10,34,30,0.42)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+.nvb{background:rgba(10,34,30,0.42)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
 .nvb .nvbic{background:linear-gradient(180deg,#14A06E,#0B6E4B);border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.3)}
 body.fx-moving .nvb,body.fx-lite .nvb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,34,30,0.82)!important}
 /* 0.9.20 (#217): 12 icon sets for the main buttons — tabs (blue), map (teal), system (silver), music (coral).
@@ -233,7 +233,7 @@ body.ics-den .tab3[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--g),in
 body.ics-kimloai .glr,body.ics-kimloai .tab3,body.ics-kimloai .jbbtn{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(180deg,#E9EEF1,#AEB9C0 55%,#8E9AA2)!important;color:#1E2A30!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 1px #6C7880,0 5px 12px rgba(0,0,0,.35)!important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 body.ics-kimloai .tab3[aria-pressed="true"]{color:var(--gd)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 2px var(--g),0 5px 12px rgba(0,0,0,.35)!important}
 /* Kính nổi */
-body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;-webkit-backdrop-filter:blur(12px) saturate(1.4)!important;backdrop-filter:blur(12px) saturate(1.4)!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 body.ics-kinh .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important}
 body.fx-moving.ics-kinh .glr,body.fx-moving.ics-kinh .tab3,body.fx-moving.ics-kinh .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(40,60,72,.75)!important}
 /* Đất sét mềm */
@@ -261,7 +261,7 @@ body.ics-oneA .tab3:not([aria-pressed="true"]){opacity:.82}
 body.ics-oneB .glr,body.ics-oneB .tab3,body.ics-oneB .jbbtn{background:#F2F5F8!important;color:var(--gd)!important;box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 -2px 4px rgba(0,0,0,.06)!important;border-radius:22px!important}
 body.ics-oneB .jbbtn,body.ics-oneB .glr{border-radius:50%!important}
 body.ics-oneB .tab3[aria-pressed="true"]{background:var(--g)!important;color:#fff!important}
-body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45))!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important;backdrop-filter:blur(14px) saturate(1.5)!important;color:var(--gd)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)!important}
+body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45))!important;color:var(--gd)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)!important}
 body.ics-oneC .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important;color:#fff!important}
 body.fx-moving.ics-oneC .glr,body.fx-moving.ics-oneC .tab3,body.fx-moving.ics-oneC .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(240,244,247,.92)!important}
 body.ics-oneD .glr,body.ics-oneD .tab3,body.ics-oneD .jbbtn{background:#000000!important;color:var(--g)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 14px rgba(0,0,0,.5)!important}
@@ -307,10 +307,10 @@ body:not(.fx-lite) .ifg{animation:tf-cloud 7s ease-in-out infinite alternate}
 @keyframes iflash{0%,88%,100%{opacity:1}90%,94%{opacity:.2}}
 body.fx-lite .wx-anim *{animation:none!important}
 /* 0.9.21 (#215/#235/#236): Sắp xếp màn hình — wiggle by selector (a redraw can't restart it), grips in their own layer */
-body.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:arrwig .5s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.85);outline-offset:5px;cursor:grab;touch-action:none}
-body.arranging[data-arrlift="ckp"] .ckp,body.arranging[data-arrlift="rdp"] #tcdevpill,body.arranging[data-arrlift="wxp"] .wxp,body.arranging[data-arrlift="spp"] #tcspp,body.arranging[data-arrlift="asb"] #tcasb,body.arranging[data-arrlift="tabs"] .tabrow{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
-body.arranging.arr-bad[data-arrlift] :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){outline-color:#FF5A5F}
-body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevpill,body.arranging[data-arrsel="wxp"] .wxp,body.arranging[data-arrsel="spp"] #tcspp,body.arranging[data-arrsel="asb"] #tcasb,body.arranging[data-arrsel="tabs"] .tabrow{outline-color:#FFFFFF}
+body.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){animation:arrwig .5s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.85);outline-offset:5px;cursor:grab;touch-action:none}
+body.arranging[data-arrlift="ckp"] .ckp,body.arranging[data-arrlift="rdp"] #tcdevpill,body.arranging[data-arrlift="wxp"] .wxp,body.arranging[data-arrlift="spp"] #tcspp,body.arranging[data-arrlift="asb"] #tcasb,body.arranging[data-arrlift="t0"] .tabrow > .tab-home,body.arranging[data-arrlift="t1"] .tabrow > .tab-ws,body.arranging[data-arrlift="t2"] .tabrow > .tab-rt,body.arranging[data-arrlift="t3"] .tabrow > .tab-search{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
+body.arranging.arr-bad[data-arrlift] :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){outline-color:#FF5A5F}
+body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevpill,body.arranging[data-arrsel="wxp"] .wxp,body.arranging[data-arrsel="spp"] #tcspp,body.arranging[data-arrsel="asb"] #tcasb,body.arranging[data-arrsel="t0"] .tabrow > .tab-home,body.arranging[data-arrsel="t1"] .tabrow > .tab-ws,body.arranging[data-arrsel="t2"] .tabrow > .tab-rt,body.arranging[data-arrsel="t3"] .tabrow > .tab-search{outline-color:#FFFFFF}
 @keyframes arrwig{from{rotate:-0.6deg}to{rotate:0.6deg}}
 .arrgrips{position:absolute;inset:0;pointer-events:none;z-index:42}
 .arrgrips i{position:absolute;width:22px;height:22px;border-radius:11px;background:#FBB040;color:#2A1A00;font:800 12px/22px sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -319,23 +319,23 @@ body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevp
 .arrbar{font-family:Overpass,'Segoe UI',sans-serif;color:#E8F1F5;position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:auto;white-space:nowrap}
 .arrbar span{font-size:13px;color:#CFE6EE;padding:0 6px;white-space:nowrap}
 .arrbar .btn{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-body.fx-lite.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:none}
+body.fx-lite.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){animation:none}
 body.arranging .gl::before{display:none!important}
 /* 0.9.20 (#233): new looks — Kính Nổi (One UI 9.5 spirit), Kính Lỏng, Giấy Xếp Lớp, Carbon Thể Thao, Gỗ & Da. While driving the glass is lighter (no blur). */
 body.fx-glass .pnl,body.fx-glass .glb,body.fx-glass .gl{border-radius:22px!important}
-body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
+body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
 body.fx-kinhnoi .btn,body.fx-kinhnoi .pill{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.25)!important;border-radius:14px;transition:transform .3s cubic-bezier(.34,1.9,.5,1)}
 body.fx-kinhnoi .btn:active,body.fx-kinhnoi .pill:active{transform:scale(.92);transition-duration:.08s}
 body.fx-kinhnoi .btn-o{background:linear-gradient(180deg,#FFC870,#F29A1E)!important;color:#2A1A00!important}
 /* Kính Nổi: the 4 tabs sit in a floating glass pill at the bottom; the bottom edge of the screen fades into blur */
-body.fx-kinhnoi:not(.obd-on) .tabrow{top:auto!important;bottom:22px!important;left:112px!important;flex-direction:row!important;padding:6px;border-radius:30px;background:rgba(16,28,38,.42);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(0,0,0,.36);pointer-events:auto}
+body.fx-kinhnoi:not(.obd-on) .tabrow{top:auto!important;bottom:22px!important;left:112px!important;flex-direction:row!important;padding:6px;border-radius:30px;background:rgba(16,28,38,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(0,0,0,.36);pointer-events:auto}
 body.fx-kinhnoi:not(.obd-on) .tabrow .tab3{border-radius:24px!important;flex-direction:row!important;width:auto;height:44px;font-size:14px}
 body.fx-kinhnoi.tabs-mini:not(.obd-on) .tabrow .tab3{width:48px!important;height:48px!important;border-radius:24px!important}
 body.fx-kinhnoi.tabs-v:not(.obd-on) section[aria-label="Workspace"]{left:20px!important}
 body.fx-kinhnoi:not(.obd-on) .limpop{display:none!important}
-body.fx-kinhnoi #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+body.fx-kinhnoi #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 /* Kính Lỏng: thicker, less see-through so words stay readable */
-body.fx-kinhlong .pnl,body.fx-kinhlong .glb{background:linear-gradient(160deg,rgba(40,58,72,.72),rgba(14,24,32,.70))!important;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4)!important}
+body.fx-kinhlong .pnl,body.fx-kinhlong .glb{background:linear-gradient(160deg,rgba(40,58,72,.72),rgba(14,24,32,.70))!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4)!important}
 body.fx-kinhlong .btn,body.fx-kinhlong .pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 60%,rgba(0,0,0,.12))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 2px 1px rgba(255,255,255,.4),0 4px 10px rgba(0,0,0,.3)!important;border-radius:16px}
 body.fx-moving.fx-glass .pnl,body.fx-moving.fx-glass .glb,body.fx-moving.fx-kinhnoi .tabrow{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,28,38,.84)!important}
 body.fx-moving.fx-kinhnoi #stage::after{display:none}
@@ -378,7 +378,7 @@ body.wxg-clear.tod-day .gl.ckp::before,body.wxg-clear.tod-day .gl.wxp::before,bo
 .gl.ckp,.gl.rdp:not(.rdp-sign),.gl.wxp{background:linear-gradient(180deg,rgba(46,66,80,.70),rgba(12,24,32,.78))!important}
 /* 0.9.21 (#239): background of the boxes on the main screen — Kính tối / Kính sáng / Tự đổi theo bản đồ / Đặc */
 body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-light .gl.ckp,body.bx-light .gl.rdp:not(.rdp-sign),body.bx-light .gl.wxp{background:linear-gradient(180deg,rgba(255,253,248,.90),rgba(244,240,230,.88))!important;color:#22303A!important;text-shadow:none!important;box-shadow:0 0 0 1px rgba(40,50,60,.14),inset 0 1px 0 #FFFFFF,0 6px 16px rgba(0,0,0,.18)!important}
-body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *){}
 body.bx-light.fx-moving :is(.pnl,.glb,.glc),body.bx-light.fx-lite :is(.pnl,.glb,.glc){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.bx-solid.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid.bx-light .gl.ckp,body.bx-solid.bx-light .gl.rdp:not(.rdp-sign),body.bx-solid.bx-light .gl.wxp{background:#F7F4EC!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.bx-solid:not(.bx-light) :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid:not(.bx-light) .gl.ckp,body.bx-solid:not(.bx-light) .gl.rdp:not(.rdp-sign),body.bx-solid:not(.bx-light) .gl.wxp{background:#16222B!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -394,8 +394,8 @@ body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input::placeholder
 body.bx-light .navchip,body.bx-light .chiprow .pill{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 3px 8px rgba(0,0,0,.14)!important}
 body.bx-light .jbpill svg [stroke="#FFFFFF"],body.bx-light .jbpill svg [stroke="#E8F1F5"]{stroke:#22303A}
 /* 0.9.21 (#240): background of the Cài Đặt screen — Đen / Kính mờ tối / Kính mờ sáng / Theo màn hình chính, with "Độ mờ" */
-body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
-body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);color:#22303A}
+body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
+body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
 body.fx-moving:is(.sb-dark,.sb-light) .setscr,body.fx-lite:is(.sb-dark,.sb-light) .setscr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#0B1820!important}
 body.fx-moving.sb-light .setscr,body.fx-lite.sb-light .setscr{background:#F4F1E8!important}
@@ -437,6 +437,42 @@ body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :
 body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #FFD08A"],[style*="color: #FFE2A8"]){color:#A85A06!important}
 body.sb-light .setscr :is([style*="color: #CFF6FF"],[style*="color: #DDF7FF"]){color:#0B4F66!important;text-shadow:none!important}
 body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stroke="#CFF6FF"],[stroke="#5FD4F0"]){stroke:currentColor!important}
+/* 0.9.22 (#241): Android WebView on Samsung (Mali GPU) draws backdrop-filter black or shifted on DeX — no real blur anywhere, fake glass only */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* #247: the box classes (.pnl in Kính sáng / Đặc) out-ranked the sign rule and drew a dark frame — an id rule wins over all of them */
+#tcdevpill.rdp-sign .aussign,#tcdevpill.rdp-sign .aussign *{color:#FFFFFF!important;text-shadow:none!important}
+#tcdevpill.rdp-sign,#tcdevpill.rdp-sign::before,#tcdevpill.rdp-sign::after{padding:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;outline:0!important;filter:none!important}
+/* 0.9.22 (#241): the chosen option must stand out in every look, and text must suit the Cài Đặt background */
+body.fx-carbon .pill[aria-pressed="true"],body.fx-carbon .pill[aria-checked="true"]{background:linear-gradient(180deg,#F0473F,#B51E18)!important;color:#FFFFFF!important;text-shadow:none!important}
+body.fx-goda .pill[aria-pressed="true"],body.fx-goda .pill[aria-checked="true"]{background:linear-gradient(180deg,#F2C778,#C48A2C)!important;color:#2A1A00!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #FFF3D6,0 3px 0 #5E3E22,0 5px 10px rgba(0,0,0,.4)!important}
+body.fx-giay .pnl .pill[aria-pressed="true"],body.fx-giay .glb .pill[aria-pressed="true"],body.fx-giay .pnl .pill[aria-checked="true"],body.fx-giay .glb .pill[aria-checked="true"]{background:#FBB040!important;color:#2A1A00!important}
+body.sb-light .setscr .pill[aria-pressed="true"],body.sb-light .setscr .pill[aria-checked="true"]{color:#2A1A00!important;text-shadow:none!important}
+body.fx-carbon.sb-light .setscr .pill[aria-pressed="true"],body.fx-carbon.sb-light .setscr .pill[aria-checked="true"]{color:#FFFFFF!important}
+body.sb-dark .setscr .pnl,body.sb-dark .setscr .glb,body.sb-dark .setscr .glc{color:#E8F1F5!important}
+body.sb-dark .setscr [style*="color: #E8F1F5"],body.sb-dark .setscr [style*="color: #FFFFFF"]{color:#E8F1F5!important}
+body.sb-dark .setscr [style*="color: #CFE6EE"],body.sb-dark .setscr [style*="color: #CFE3EA"],body.sb-dark .setscr [style*="color: #B9CCD6"]{color:#CFE3EA!important}
+body.sb-dark .setscr [style*="color: #8FC3D3"],body.sb-dark .setscr [style*="color: #9AAAB2"],body.sb-dark .setscr [style*="color: #8FA9B6"],body.sb-dark .setscr .lbl{color:#9FB4C0!important}
+body.fx-giay .pnl [style*="color: #CFF6FF"],body.fx-giay .glb [style*="color: #CFF6FF"],body.fx-giay .pnl [style*="color: #DDF7FF"],body.fx-giay .glb [style*="color: #DDF7FF"]{color:#0B4F66!important;text-shadow:none!important}
+body.fx-giay .pnl [style*="color: #7BD88F"],body.fx-giay .glb [style*="color: #7BD88F"],body.fx-giay .pnl [style*="color: #7CE38B"],body.fx-giay .glb [style*="color: #7CE38B"]{color:#1E7A3C!important}
+body.fx-giay.sb-dark .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.fx-giay.sb-dark .setscr .btn:not(.btn-o),body.fx-giay.sb-dark .setscr input{background:rgba(255,255,255,.10)!important;color:#E8F1F5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+body.sb-dark .setscr [style*="color: #CFF6FF"],body.sb-dark .setscr [style*="color: #DDF7FF"]{color:#CFF6FF!important}
+body.sb-dark .setscr [style*="color: #7BD88F"],body.sb-dark .setscr [style*="color: #7CE38B"]{color:#7BD88F!important}
+/* 0.9.22 (#246): music bar following Tom's Jukebox */
+.jbpill.sk-jb .jbbtn{color:var(--jbbtn,#FFFFFF)!important}
+.jbpill.sk-jb .jbbtn svg [stroke="#FFFFFF"]{stroke:var(--jbbtn,#FFFFFF)}
+#tcbar.sk-jb{background:var(--jbbg)!important}
+#tcbar.sk-jb:not(.sk-jblight),#tcbar.sk-jb:not(.sk-jblight) [style*="color: #E8F1F5"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #FFFFFF"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #fff;"]{color:#F4F7F9!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #CFE6EE"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #CFE3EA"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #B9CCD6"]{color:#DCE6EC!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #8FC3D3"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #9AAAB2"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #8FA9B6"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #7FA8B8"]{color:#B8C8D2!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #FBB040"]{color:#FBB040!important}
+#tcbar.sk-jblight,#tcbar.sk-jblight [style*="color: #E8F1F5"],#tcbar.sk-jblight [style*="color: #FFFFFF"],#tcbar.sk-jblight [style*="color: #fff;"]{color:#1B2A34!important;text-shadow:none!important}
+#tcbar.sk-jblight [style*="color: #9FB4C0"],#tcbar.sk-jblight [style*="color: #8FA9B6"],#tcbar.sk-jblight [style*="color: #8FC3D3"],#tcbar.sk-jblight [style*="color: #CFE6EE"]{color:#4F6B79!important}
+.jbpill.jbedge::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px var(--jbedge,#FBB040),0 0 10px var(--jbedge,#FBB040);animation:jbedge 3.2s ease-in-out infinite}
+@keyframes jbedge{0%,100%{opacity:.35}50%{opacity:1}}
+body.fx-lite .jbpill.jbedge::before,.jbpill.jbedge.calm::before{animation:none;opacity:.7}
+/* 0.9.22: list rows in the music / radio / podcast panel on light boxes */
+body.bx-light .pnl [style*="background: rgba(13,44,64,0.55)"]{background:rgba(255,255,255,.80)!important;box-shadow:0 0 0 1px rgba(40,50,60,.10)!important}
+body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(251,176,64,.30)!important}
 </style>
 </helmet>
 <div onPointerDown="{{touch}}" style="position: relative; width: {{rootW}}; height: {{rootH}}; overflow: hidden; background: {{rootBg}}; color: #E8F1F5; font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif">
@@ -673,7 +709,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
         </div>
         </sc-if>
         <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
-        <div id="tcchipall" data-zone="1" role="group" aria-label="Tất cả nút tìm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
+        <div id="tcchipall" data-zone="1" role="group" aria-label="Tất cả nút tìm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26);   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
           <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt chip3" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" style="width: 22px; height: 22px; margin-left: -6px"><span>{{c.t}}</span></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
           <button onClick="{{nv.chipLess}}" aria-label="Thu gọn nút tìm nhanh" class="pill" style="flex-shrink: 0; width: 38px; height: 30px; padding: 0; margin-left: auto; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">▴</button>
         </div>
@@ -1063,7 +1099,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
       </sc-if>
       <!-- thanh nhạc: viên thuốc kiểu Tom's Jukebox (đĩa than trái, tên giữa, ⏮ ▶ ⏭ bên phải, thanh thời gian trong viên thuốc, sóng lụa ở mép dưới) -->
       <sc-if value="{{mpBarOn}}" hint-placeholder-val="{{ true }}">
-      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; touch-action: none; z-index: 7">
+      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; --jbbtn: {{jb.btnC}}; --jbedge: {{jb.edgeC}}; --jbbg: {{jb.jbBg}}; touch-action: none; z-index: 7">
         <span data-grip="1" class="jbgrip" aria-label="Kéo để dời thanh nhạc" title="Kéo để dời"><i></i><i></i><i></i></span>
         <sc-if value="{{jb.wSilk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg></sc-if>
         <sc-if value="{{jb.wSea}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbwave jbsea" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH2}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w2" d="{{jb.s2}}" fill="{{jb.wc2}}" opacity="0.55"></path><path class="w1" d="{{jb.s1}}" fill="{{jb.wc1}}" opacity="0.8"></path><path class="crest" d="{{jb.s1c}}" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.7"></path></svg></sc-if>
@@ -1155,7 +1191,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
       </sc-if>
       <!-- bảng chọn bài / đài (trượt lên từ thanh nhạc) — 0.9.15 (#141): nhỏ gọn, chỉnh độ mờ, bấm ra ngoài là đóng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section id="tcmp" aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); backdrop-filter: blur(8px)">
+        <section id="tcmp" aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
             <label title="Độ mờ bảng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">◐<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="Độ mờ bảng" style="width: 70px"></label>
@@ -2122,7 +2158,7 @@ function rnd(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.
 const DROPS = Array.from({ length: 46 }, (_, i) => ({ x: Math.round(rnd(i + 1) * 1270), dur: (5 + rnd(i + 50) * 4).toFixed(2), del: (-rnd(i + 99) * 9).toFixed(2), op: (0.3 + rnd(i + 7) * 0.5).toFixed(2) }));
 const GLASS = Array.from({ length: 12 }, (_, i) => { const s = Math.round(6 + rnd(i + 200) * 9); return { x: Math.round(rnd(i + 300) * 1260), y: Math.round(60 + rnd(i + 400) * 420), s, dur: (9 + rnd(i + 500) * 8).toFixed(1), del: (-rnd(i + 600) * 16).toFixed(1) }; });
 const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
-const DEFAULTS = { boxBg: 'auto', setBg: 'follow', setOp: 72, idleFx: 'all', fx3d: 'modern', icSet: 'den', icDay: 'oneC', icNight: 'oneD', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', roadPill: 'text', asVol: 100, asDuck: false, mpSkin: 'cover', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
+const DEFAULTS = { boxBg: 'auto', setBg: 'follow', setOp: 88, idleFx: 'all', fx3d: 'modern', icSet: 'den', icDay: 'oneC', icNight: 'oneD', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', roadPill: 'text', asVol: 100, asDuck: false, mpSkin: 'cover', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
   privacy: false, autoPrivacy: true, autoSms: true, msgKeep: 30, spStyle: 'neon', spSize: 'M', spRing: true, spAuto: false, spSrc: 'gps', kmUnder: true, kmSeg: true, kmPost: true, limitEst: true, placePhotos: true, clkStyle: 'neon', clkDate: true, clkLunar: true, clkVN: false, clkDual: true, clkBlink: true, clkAuto: false, mapApp2: 'waze',
   musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, spPanel: 'a', parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', spTol: 0, callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
 // app mẫu trong máy (ô chữ cái chỉ là hình mẫu, không phải logo)
@@ -2469,7 +2505,7 @@ class Component extends DCLogic {
         sta('Sắp xếp màn hình', 'Dời bảng tốc độ, nút trợ lý, 3 thanh trên cùng và 4 tab — cũng mở được bằng cách bấm giữ ⚙', 'Sắp Xếp', () => { self.setState({ scr: 'home' }); setTimeout(() => window.tcArrange && window.tcArrange(), 400); }),
         ch('boxBg', 'Nền các ô màn hình chính', 'Thanh trên cùng, ô Đi đâu?, nút, bảng tốc độ, thanh nhạc, bảng chỉ đường… · Tự đổi: bản đồ sáng thì nền sáng, bản đồ tối thì nền tối', [['auto', 'Tự đổi theo bản đồ'], ['dark', 'Kính tối'], ['light', 'Kính sáng'], ['solid', 'Đặc']]),
         ch('setBg', 'Nền màn hình Cài Đặt', 'Thấy bản đồ mờ phía sau · khi xe chạy hoặc máy nóng thì nền đặc cho nhẹ máy', [['follow', 'Theo màn hình chính'], ['black', 'Đen'], ['dark', 'Kính mờ tối'], ['light', 'Kính mờ sáng']]),
-        ...((C.setBg || 'follow') !== 'black' ? [sld('setOp', 'Độ mờ nền Cài Đặt', 'Thấp: thấy bản đồ nhiều hơn · Cao: nền đậm hơn', 40, 95, 72, '%')] : []),
+        ...((C.setBg || 'follow') !== 'black' ? [sld('setOp', 'Độ mờ nền Cài Đặt', 'Thấp: thấy bản đồ nhiều hơn · Cao: nền đậm hơn', 60, 98, 88, '%')] : []),
         tg('tabsV', '4 tab dọc bên trái', 'Tắt = nằm ngang dưới đồng hồ (như cũ)'),
         tg('tabShrink', '4 tab tự thu nhỏ khi xe chạy', 'Chạy trên ~10 km/g 3 giây thì thành 4 nút icon vuông, đậu ~5 giây thì hiện chữ lại'),
         ch('wxStyle', 'Kiểu thanh thời tiết', 'Hoặc bấm giữ thanh thời tiết để đổi', [['glass', 'Kính mờ'], ['sky', 'Bầu trời sống'], ['compact', 'Gọn'], ['hourly', 'Mấy giờ tới'], ['dash', 'Đồng hồ xe'], ['alert', 'Cảnh báo']]),
@@ -2577,7 +2613,7 @@ class Component extends DCLogic {
         tg('vizOn', 'Sóng nhạc trên viên thuốc', 'Xe chạy thì sóng tự dịu lại · màu sóng theo hình bìa album'),
         sld('waveOp', 'Độ đậm sóng nhạc', 'Sóng ở mép dưới thanh nhạc', 20, 100, 90, '%'),
         sld('waveH', 'Độ cao sóng nhạc', 'Sóng thấp hay cao lên trong thanh nhạc', 12, 70, 34, ' px'),
-        info("Tom's Jukebox", 'Cần bản 0.9.5 trở lên để Tom’s Car phát ngầm và xem thư viện', window.__jbLook ? 'Đã nối ✓' : (APP ? 'Chưa thấy' : 'Bản mẫu')),
+        info("Tom's Jukebox", 'Phát ngầm, thư viện, đài, podcast, thâu và giao diện lấy từ Tom’s Jukebox', window.__jbLib ? 'Đã nối Jukebox ' + String(window.__jbLib.version || '').replace(/-beta$/, '') + ' ✓' : (APP ? 'Chưa thấy — mở Tom’s Jukebox một lần' : 'Bản mẫu')),
         stt('Quyền đọc bài đang phát', 'Để hiện tên bài, thời gian', APP ? !!PM.notif : S.perm, 'Đã cấp', 'Chưa cấp', 'Cấp Quyền', () => { if (APP) tcn('perm', 'notif'); else self.setState({ perm: true }); })] },
       goi: { label: 'Cuộc Gọi & Tin Nhắn', icon: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', desc: 'Kiểu băng gọi, riêng tư, tự nhắn lại', rows: [
         ch('callSty', 'Kiểu băng cuộc gọi tới', 'Tin nhắn mới dùng cùng kiểu', [['big', 'Nút Lớn'], ['oneui', 'One UI 9'], ['tom', "Tom's Car"], ['island', 'Đảo Nhỏ'], ['ios6', 'iOS 6']]),
@@ -2982,7 +3018,7 @@ class Component extends DCLogic {
     const nextAbc = isGo ? (REGION_ABC[rIdx + 1] || [])[1] : (REGION_ABC[3 - rIdx] || [])[1];
     const NEAR = [['abcm', regAbc, 'Đài ABC vùng này · tin tức, giao thông, thời tiết', 'A', '#2B2B2B']].concat(nextAbc ? [['abcnext', nextAbc, 'Vùng kế tiếp — app tự chuyển khi tới', 'A', '#2B2B2B']] : []).concat([['comm', 'Đài cộng đồng địa phương', 'Tuỳ thị trấn (mẫu)', 'C', '#3A5A3A']]);
     const allRadio = NEAR.concat(RADIO.au, RADIO.vn);
-    const TABS = { music: [['queue', 'Đang Phát'], ['lists', 'Danh Sách Phát'], ['albums', 'Album / Nghệ Sĩ'], ['radio', 'Radio']], radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['au', 'Úc'], ['vn', 'Việt Nam']], podcast: [['pnew', 'Tập Mới'], ['psub', 'Đã Theo Dõi']] };
+    const TABS = { music: [['queue', 'Đang Phát'], ['lists', 'Danh Sách Phát'], ['albums', 'Album / Nghệ Sĩ'], ['radio', 'Radio']], radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['au', 'Úc'], ['vn', 'Việt Nam']].concat(window.__jbLib && (window.__jbLib.stations || []).length ? [['jb', 'Jukebox']] : []), podcast: [['pnew', 'Tập Mới'], ['psub', 'Đã Theo Dõi']] };
     const tabOk = TABS[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : TABS[S.src][0][0];
     const play = (t, sub, src, url) => () => { if (APP && (src || S.src) === 'radio') tcn('radio', JSON.stringify({ url: url || '', name: t })); self.setState({ nowT: t, nowS: sub, src: src || S.src, playing: true, perm: true, panelAt: Date.now() }); };
     let rowsRaw = [];
@@ -3002,7 +3038,14 @@ class Component extends DCLogic {
           } else rowsRaw = [{ t: 'Mở trong ' + ((MD && MD.app) || 'app nhạc'), s: (C.musicApp || 'jukebox') === 'jukebox' ? 'Cần Tom’s Jukebox 0.9.5 để xem thư viện ngay đây' : 'Danh sách phát / album chọn bên app nhạc', letter: '↗', tile: '#1B3A52', rad: '6px', open: true }];
         }
       }
-      if (S.src === 'radio') rowsRaw = tabOk === 'fav' ? toRows([].concat(RL.near || [], RL.au || [], RL.vn || []).filter((r) => S.favs[r.id])) : toRows(RL[tabOk]);
+      // 0.9.22 (#246): the stations of Tom's Jukebox (Tiếng Việt Ở Úc, VOH, VOV Mê Kông, Cần Thơ, Vĩnh Long, Kênh Nhạc, stations Tom added himself)
+      if (S.src === 'radio' && tabOk === 'jb') { const LB = window.__jbLib || {}, GN = { MINE: 'Tom tự thêm', OS: 'Tiếng Việt ở hải ngoại', AUVN: 'Tiếng Việt ở Úc', VOV: 'VOV', VOH: 'VOH', HN: 'Hà Nội', PROV: 'Đài tỉnh', MUSIC: 'Kênh nhạc', NAT: 'Úc · toàn quốc' };
+        const gname = (x) => x.mine || x.group === 'MINE' ? GN.MINE : GN[x.group] || (x.country === 'AU' ? 'Úc · ' + x.group : x.group || 'Khác');
+        const order = (x) => x.mine || x.group === 'MINE' ? 0 : x.fav ? 1 : x.group === 'AUVN' ? 2 : x.country === 'VN' ? 3 : x.group === 'OS' ? 4 : x.group === 'MUSIC' ? 5 : 6;
+        const st = (LB.stations || []).slice().sort((a, b) => order(a) - order(b)); let lastG = ''; rowsRaw = [];
+        st.forEach((x) => { const g = x.fav && !(x.mine || x.group === 'MINE') ? 'Yêu thích bên Jukebox' : gname(x); if (g !== lastG) { rowsRaw.push({ t: g.toUpperCase(), s: '', letter: '', tile: 'transparent', rad: '0', hdr: true }); lastG = g; }
+          rowsRaw.push(x.url && (C.musicApp || 'builtin') !== 'jukebox' ? { id: 'jb:' + x.name, t: x.name, s: x.genre || '', url: x.url, letter: (x.name || '?').charAt(0), tile: '#2B2B2B', rad: '50%', isRadio: true } : { t: x.name, s: (x.genre || '') + ' · qua Tom’s Jukebox', letter: (x.name || '?').charAt(0), tile: '#2B2B2B', rad: '50%', jb: { kind: 'station', name: x.name } }); }); }
+      else if (S.src === 'radio') rowsRaw = tabOk === 'fav' ? toRows([].concat(RL.near || [], RL.au || [], RL.vn || []).filter((r) => S.favs[r.id])) : toRows(RL[tabOk]);
       if (S.src === 'podcast') {   // #50: subscribed channels + Tom's Jukebox's built-in directory
         const LB = window.__jbLib;
         if (!LB) rowsRaw = [{ t: 'Chưa nối được Tom’s Jukebox', s: 'Bấm để thử lại · cần Tom’s Jukebox 0.9.6 trở lên', letter: '↻', tile: '#5A3A10', rad: '50%', retry: true }];
@@ -3034,11 +3077,12 @@ class Component extends DCLogic {
     const auSt = ST_CODE[(LV.place && LV.place.state) || ''] || (LV.place && /^[A-Z]{2,3}$/.test(LV.place.state || '') ? LV.place.state : '') || 'VIC';
     if (APP && BI && self.__musSt !== auSt) { if (self.__musSt) tcn('mus', JSON.stringify({ cmd: 'radioState', state: auSt })); self.__musSt = auSt; }
     let biTabs = null, biBack = null, biActs = [], biSearch = true, biFoot = '';
+    const JBL = window.__jbLib;   // 0.9.22 (#246): Tom's Jukebox's own stations and podcast directory, also in Tom's Car's player
     if (BI) {
       const pg = APP ? (musReq({ cmd: 'podGroups' }) || []) : [{ k: 'follow', t: '⭐ Theo Dõi' }, { k: 'vnnews', t: 'Tin Tức Việt Nam' }];
       biTabs = { music: [['songs', 'Bài Hát'], ['albums', 'Album'], ['artists', 'Nghệ Sĩ'], ['folders', 'Thư Mục'], ['favs', 'Yêu Thích'], ['queue', 'Đang Phát'], ['lyr', 'Lời Bài Hát']],
-        radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['au', 'Úc'], ['vn', 'Việt Nam'], ['recs', 'Thâu Radio']],
-        podcast: [['follow', 'Theo Dõi']].concat(pg.filter((g) => g.k !== 'follow').map((g) => [g.k, g.t]), [['psearch', 'Tìm'], ['dl', 'Đã Tải']]) };
+        radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['au', 'Úc'], ['vn', 'Việt Nam']].concat(JBL && (JBL.stations || []).length ? [['jb', 'Jukebox']] : [], [['recs', 'Thâu Radio']]),
+        podcast: [['follow', 'Theo Dõi']].concat(JBL && ((JBL.podGroups || []).length || (JBL.podcasts || []).length) ? [['jbp', 'Jukebox']] : [], pg.filter((g) => g.k !== 'follow').map((g) => [g.k, g.t]), [['psearch', 'Tìm'], ['dl', 'Đã Tải']]) };
     }
     const biTab = BI ? (biTabs[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : biTabs[S.src][0][0]) : '';
     if (BI && APP) {
@@ -3072,6 +3116,23 @@ class Component extends DCLogic {
           : { t: r.t, s: r.s + (r.d ? ' · ' + r.d : ''), letter: '♪', tile: '#3A2A10', rad: '6px', cur: r.t === curTitle, run: () => tcn('mus', JSON.stringify({ cmd: 'playLib', view: biTab, id: r.id })),
               a2L: r.fav ? '★' : '☆', a2C: r.fav ? '#FBB040' : '#5E8496', a2: () => { tcn('mus', JSON.stringify({ cmd: 'fav', id: String(r.id) })); musDrop({ cmd: 'lib', view: biTab }); musDrop({ cmd: 'lib', view: 'favs' }); } });
         if (!isGrp && L) biFoot = L.length + ' bài trong máy';
+      } else if (S.src === 'radio' && biTab === 'jb') {
+        const GN = { MINE: 'Tom tự thêm', OS: 'Tiếng Việt ở hải ngoại', AUVN: 'Tiếng Việt ở Úc', VOV: 'VOV', VOH: 'VOH', HN: 'Hà Nội', PROV: 'Đài tỉnh', MUSIC: 'Kênh nhạc', NAT: 'Úc · toàn quốc' };
+        const isMine = (x) => x.mine || x.group === 'MINE', order = (x) => isMine(x) ? 0 : x.fav ? 1 : x.group === 'AUVN' ? 2 : x.country === 'VN' ? 3 : x.group === 'OS' ? 4 : x.group === 'MUSIC' ? 5 : 6;
+        const curSt = MD && MD.builtin && MD.kind === 'radio' ? MD.station : ''; let lastG = ''; rowsRaw = [];
+        flt((JBL.stations || []).map((x) => Object.assign({ t: x.name, s: x.genre || '' }, x))).sort((a, b) => order(a) - order(b)).forEach((x) => {
+          const g = !isMine(x) && x.fav ? 'Yêu thích bên Jukebox' : isMine(x) ? GN.MINE : GN[x.group] || (x.country === 'AU' ? 'Úc · ' + x.group : x.group || 'Khác');
+          if (g !== lastG && !fq) { rowsRaw.push({ t: g.toUpperCase(), s: '', letter: '', tile: 'transparent', rad: '0', hdr: true }); lastG = g; }
+          rowsRaw.push({ id: 'jb:' + x.name, t: x.name, s: x.genre || '', letter: (x.name || '?').charAt(0), tile: '#2B2B2B', rad: '50%', cur: x.name === curSt, run: () => tcn('mus', JSON.stringify({ cmd: 'radioPlay', name: x.name, url: x.url || '' })) }); });
+        if (!rowsRaw.length) rowsRaw = [{ t: 'Không thấy đài', s: '', letter: '–', tile: '#2B2B2B', rad: '50%' }];
+        biFoot = 'Danh sách đài của Tom’s Jukebox ' + String(JBL.version || '').replace(/-beta$/, '') + ' · phát ngay trong Tom’s Car';
+      } else if (S.src === 'podcast' && !P && biTab === 'jbp') {
+        const hdr = (t) => ({ t: t.toUpperCase(), s: '', letter: '', tile: 'transparent', rad: '0', hdr: true });
+        const pc = (x, g) => ({ t: x.name, s: g + (x.author ? ' · ' + x.author : ''), letter: (x.name || 'P').charAt(0), tile: '#7A4BB5', rad: '8px', run: () => self.setState({ musPod: { feed: x.feed || '', id: x.id || '', t: x.name, s: x.author || '', img: x.image || '' }, mpQ: '', panelAt: Date.now() }) });
+        const subs = flt((JBL.podcasts || []).map((x) => pc(x, 'Đã theo dõi bên Jukebox')));
+        rowsRaw = (subs.length ? [hdr('Kênh Tom theo dõi bên Jukebox')].concat(subs) : []).concat(...(JBL.podGroups || []).map((g) => { const it = flt(g.items.map((x) => pc(x, g.name))); return it.length ? [hdr(g.name)].concat(it) : []; }));
+        if (!rowsRaw.length) rowsRaw = [{ t: 'Chưa có danh mục podcast từ Tom’s Jukebox', s: 'Bấm để hỏi lại', letter: '↻', tile: '#5A3A10', rad: '50%', retry: true }];
+        biFoot = 'Danh mục podcast của Tom’s Jukebox · bấm vô kênh để xem tập';
       } else if (S.src === 'radio' && biTab === 'recs') {
         const o = { cmd: 'recs' }; const L = musReq(o);
         rowsRaw = wait(L, 'Chưa có bản thâu — đang nghe radio thì bấm ⏺ trên thanh nhạc') || flt(L.filter((r) => r.type !== 'pod')).map((r) => ({ t: r.t, s: r.s, letter: '⏺', tile: '#5A1A1A', rad: '50%', run: () => tcn('mus', JSON.stringify({ cmd: 'playFile', path: r.path, t: r.t })), a2L: '🗑', a2C: '#FF9A9E', a2: () => { tcn('mus', JSON.stringify({ cmd: 'delFile', path: r.path, req: JSON.stringify(o) })); } }));
@@ -3266,7 +3327,15 @@ class Component extends DCLogic {
 
     // ---- thanh trên: tên đường, pin thiết bị, thời tiết (số thật) ----
     const PL = LV.place || null;
-    const street = APP ? (PL && PL.street ? PL.street : (LV.gps === false ? 'Đang dò GPS…' : 'Đang dò vị trí…')) : 'Western Hwy (A8)';
+    if (APP && Date.now() - (self.__jbQ || 0) > 600000) { self.__jbQ = Date.now(); if (self.__jbQ0) tcn('media', 'jbquery'); self.__jbQ0 = 1; }   // 0.9.22 (#246): ask Jukebox again every 10 min (new stations, look)
+    const goodSt = (n) => !!n && !/\//.test(n) && !/\b(station|stop|platform|interchange)\b/i.test(n) && !/^\d+[a-z]?$/i.test(n);
+    const rNav = APP && window.NAV && window.NAV.roadNow ? window.NAV.roadNow() : '', rWay = APP && window.tcWayName ? window.tcWayName() : '';
+    const street0 = APP ? (goodSt(rNav) ? rNav : goodSt(rWay) ? rWay : PL && goodSt(PL.street) ? PL.street : PL && PL.street ? (self.__lastRoad || PL.street) : (LV.gps === false ? 'Đang dò GPS…' : 'Đang dò vị trí…')) : 'Western Hwy (A8)';
+    // 0.9.22 (#242): a new road name shows only after it has stayed 3 s (GPS near a corner made it flick 50–70 times a trip)
+    const street = (() => { if (!APP) return street0; const nowT = Date.now(), shown = self.__stShown;
+      if (!shown || /^Đang dò/.test(shown) || street0 === shown || rNav && street0 === rNav) { self.__stShown = street0; self.__stCand = null; return street0; }
+      if (!self.__stCand || self.__stCand.n !== street0) self.__stCand = { n: street0, at: nowT };
+      if (nowT - self.__stCand.at >= 3000) { self.__stShown = street0; self.__stCand = null; } return self.__stShown; })();
     if (APP && PL && PL.street && PL.street !== self.__lastRoad) { self.__lastRoad = PL.street; try { window.NAV && window.NAV.logEvt('road', PL.street); } catch (e) {} }   // #220: trip search by road
     const devList = APP ? [{ l: 'Điện thoại ' + ((LV.bat && LV.bat.level) != null ? LV.bat.level + '%' : '--') + (LV.bat && LV.bat.charging ? ' ⚡' : ''), c: LV.bat && LV.bat.hot ? '#FF9A9E' : (LV.bat && LV.bat.level < 20 ? '#FFC46B' : '#7BD88F') }].concat((LV.devs || []).slice(0, 1).map((dv) => ({ l: dv.name + (dv.level != null && dv.level >= 0 ? ' ' + dv.level + '%' : ''), c: '#CFE6EE' })))
       : [{ l: 'Điện thoại 82% ⚡', c: '#7BD88F' }, { l: 'Tai nghe 60%', c: '#CFE6EE' }];
@@ -3491,7 +3560,7 @@ class Component extends DCLogic {
     const fmtT = (ms) => { if (!ms || ms < 0) return '0:00'; const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
     const silk = (amp, ph) => { let d = 'M0 40 L0 ' + (24 - amp * Math.sin(ph)).toFixed(1); for (let x = 0; x <= 600; x += 25) d += ' L' + x + ' ' + (24 - amp * Math.sin(ph + x / 200 * 6.2832)).toFixed(1); return d + ' L600 40 Z'; };
     const JL = window.__jbLook || {};
-    const jbBar = C.jbFollow && JL.barColour ? JL.barColour : '#FBB040';
+    const jbBar = C.jbFollow && /^#[0-9a-f]{6}$/i.test(JL.barColour || '') ? JL.barColour : '#FBB040';
     // 0.9.15 (#144): thanh nhạc mờ được, sóng đậm hơn, màu sóng theo hình bìa album
     const barA = (C.barAlpha != null ? C.barAlpha : 90) / 100;
     const artC = MD && /^#[0-9a-f]{6}$/i.test(MD.col || '') ? MD.col : '';
@@ -3500,8 +3569,8 @@ class Component extends DCLogic {
       posL: fmtT(MD && MD.pos), durL: fmtT(MD && MD.dur),
       ring: '#FBB040', bg: 'linear-gradient(180deg, rgba(40,62,80,' + barA.toFixed(2) + '), rgba(9,26,38,' + Math.min(1, barA + 0.04).toFixed(2) + '))',
       w1: silk(11, 0), w2: silk(8, 2.1), wc1: artC || '#5FD4F0', wc2: artC ? artC2 : '#FBB040', waveOp: (C.vizOn === false) ? 0 : ((C.waveOp != null ? C.waveOp : 90) / 100) * (drive ? 0.6 : 1), waveH: C.waveH != null ? C.waveH : 34,
-      discCls: playing && !drive ? 'disc-on' : '', bar: jbBar,
-      rec: APP && BI && !!MD && MD.builtin && MD.kind === 'radio' && playing || APP && playing && !!MD && MD.pkg === 'com.tomstechsolutions.jukebox' && /radio|trực tiếp|live/i.test((MD.artist || '') + ' ' + (MD.title || '')), recTap: () => { if (!APP) return; if (BI && MD && MD.builtin) { tcn('mus', JSON.stringify({ cmd: 'rec' })); self.toast(MD.rec ? 'Đã dừng thâu' : 'Bắt đầu thâu đài ' + (MD.station || '')); } else tcn('media', 'jb:' + JSON.stringify({ kind: 'record', name: '' })); }, recOn: !!(MD && MD.rec)
+      discCls: playing && !drive ? 'disc-on' : '', bar: jbBar, btnC: '', edgeC: '', jbBg: 'none',
+      rec: APP && BI && !!MD && MD.builtin && MD.kind === 'radio' && playing || APP && playing && !!MD && MD.pkg === 'com.tomstechsolutions.jukebox' && (/radio|podcast/.test(((window.__jbLib || {}).now || {}).kind || '') || S.src === 'podcast' || S.src === 'radio' || /radio|trực tiếp|live|podcast|tập /i.test((MD.artist || '') + ' ' + (MD.title || ''))), recTap: () => { if (!APP) return; if (BI && MD && MD.builtin) { tcn('mus', JSON.stringify({ cmd: 'rec' })); self.toast(MD.rec ? 'Đã dừng thâu' : 'Bắt đầu thâu đài ' + (MD.station || '')); } else { const wasRec = !!((window.__jbLib || {}).now || {}).recording; tcn('media', 'jb:' + JSON.stringify({ kind: 'record', name: '' })); self.toast(wasRec ? 'Đã dừng thâu (Tom’s Jukebox)' : 'Tom’s Jukebox bắt đầu thâu'); setTimeout(() => tcn('media', 'jbquery'), 1500); } }, recOn: !!(MD && MD.rec) || !!(MD && MD.pkg === 'com.tomstechsolutions.jukebox' && ((window.__jbLib || {}).now || {}).recording)
     };
 
     // ---- màn hình chờ (mục 20): kiểu đồng hồ chọn được, chỉ khi đậu xe, chống in hình ----
@@ -3756,7 +3825,7 @@ class Component extends DCLogic {
       self.setState({ scr, dlg: null, nq: '', nRes: null, nField: '', goOpen: false, goAdd: false, ntOpen: scr === 'rt' ? S.ntOpen : false, wsOpen: scr === 'home' ? false : S.wsOpen });
       if (fromRt || scr === 'home') backToCar(); };
     const TABIC = { home: 'M12 3l7 18-7-4-7 4z', ws: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', rt: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', search: 'M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21' };
-    const tabs = [['home', 'Hành Trình'], ['ws', 'Workspace'], ['rt', 'Road Trip'], ['search', 'Tìm Chỗ']].map(([k, l]) => { const on = k === 'ws' ? (S.scr === 'home' && !!S.wsOpen && !S.qc) : k === 'home' ? (S.scr === 'home' && !(S.wsOpen && !S.qc)) : S.scr === k; return { ic: TABIC[k], label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : 'rgba(8,22,34,0.62)', fg: on ? '#2A1A00' : '#FFFFFF', ring: on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,0.22)', cls: on ? '' : 'glt', badge: unread0, badgeOn: k === 'contacts' && unread0 > 0, go: k === 'ws' ? () => { const fromRt = S.scr === 'rt'; if (S.scr === 'home') self.setState({ wsOpen: !S.wsOpen, qc: null }); else self.setState({ scr: 'home', wsOpen: true, dlg: null, qc: null }); if (fromRt) backToCar(); } : k === 'contacts' ? () => { tabGo('contacts')(); if (APP) { tcn('calllog'); tcn('msgs'); } } : tabGo(k) }; });
+    const tabs = [['home', 'Hành Trình'], ['ws', 'Workspace'], ['rt', 'Road Trip'], ['search', 'Tìm Chỗ']].map(([k, l]) => { const on = k === 'ws' ? (S.scr === 'home' && !!S.wsOpen && !S.qc) : k === 'home' ? (S.scr === 'home' && !(S.wsOpen && !S.qc)) : S.scr === k; return { ic: TABIC[k], label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : 'rgba(8,22,34,0.62)', fg: on ? '#2A1A00' : '#FFFFFF', ring: on ? 'none' : 'inset 0 0 0 1px rgba(255,255,255,0.22)', cls: 'tab-' + k + (on ? '' : ' glt'), badge: unread0, badgeOn: k === 'contacts' && unread0 > 0, go: k === 'ws' ? () => { const fromRt = S.scr === 'rt'; if (S.scr === 'home') self.setState({ wsOpen: !S.wsOpen, qc: null }); else self.setState({ scr: 'home', wsOpen: true, dlg: null, qc: null }); if (fromRt) backToCar(); } : k === 'contacts' ? () => { tabGo('contacts')(); if (APP) { tcn('calllog'); tcn('msgs'); } } : tabGo(k) }; });
     const togglePnl = () => self.setState({ pnlMin: Object.assign({}, S.pnlMin || {}, { [S.scr]: !pnlMin }) });
     // ---- Hành Trình panel (#63, #66) ----
     const dowS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -4086,6 +4155,13 @@ class Component extends DCLogic {
       halo: covC ? shade(covC, 1, 0.85) : 'rgba(251,176,64,0.75)', halo2: covC ? shade(covC, 1, 0.25) : 'rgba(251,176,64,0.2)',
       ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
     });
+    // 0.9.22 (#246): "Theo giao diện Tom's Jukebox" — the music bar takes Jukebox 0.9.9's real colours (theme, time bar, buttons, edge light)
+    { const JH = (window.__jbLook || {}).hex; if (C.jbFollow && JH && JH.top) {
+      const hx = (h, a) => { const n = parseInt(String(h).slice(1, 7), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+      const bars = (JH.bar && JH.bar.length ? JH.bar : [JH.accent || '#FBB040']);
+      const jbg = 'linear-gradient(180deg, ' + hx(JH.top, barA.toFixed(2)) + ', ' + hx(JH.bottom || JH.top, Math.min(1, barA + 0.04).toFixed(2)) + ')';
+      Object.assign(jb, { skin: 'sk-jb' + (JH.light ? ' sk-jblight' : '') + (JH.edgeOn ? ' jbedge' : ''), bg: jbg, jbBg: jbg,
+        ring: JH.accent || '#FBB040', wc1: bars[0], wc2: bars[1] || JH.accent || bars[0], bar: bars.length > 1 ? 'linear-gradient(90deg, ' + bars.join(', ') + ')' : bars[0], btnC: JH.btn || '', edgeC: JH.accent || bars[0] }); } }
     const mpLay = barXY ? { L: Math.round(barXY.x) + 'px', R: 'auto', T: Math.round(barXY.y) + 'px', B: 'auto' } : { L: mpPos ? mpPos.L : 'auto', R: mpPos ? mpPos.R : '20px', T: 'auto', B: (mpPos ? 16 : 10) + 'px' };
     // gestures on the bar and the disc (hold to drag, swipe for next/previous, double tap folds/unfolds) — plain DOM listeners, set up once
     if (!self.__mpGest && typeof document !== 'undefined') { self.__mpGest = 1;
@@ -4145,7 +4221,7 @@ class Component extends DCLogic {
     if (typeof window !== 'undefined') window.__mapLight = mapLight;
     const bxK = C.boxBg || 'auto', bxLight = bxK === 'light' || ((bxK === 'auto' || bxK === 'solid') && mapLight);
     const sbK0 = C.setBg || 'follow', sbK = sbK0 === 'follow' ? (bxK === 'dark' ? 'dark' : bxLight ? 'light' : 'dark') : sbK0 === 'black' ? '' : sbK0;
-    if (typeof document !== 'undefined') { const v = String(Math.max(40, Math.min(95, C.setOp || 72)) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
+    if (typeof document !== 'undefined') { const v = String(Math.max(60, Math.min(98, C.setOp || 88)) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
     { const fxK = fxKey; const lite = fxLite;
       const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + (moving && C.tabShrink !== false ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : '') + (C.boxBg === 'solid' ? ' bx-solid' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');
       if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; (b.className || '').split(' ').filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-)/.test(c)).forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }

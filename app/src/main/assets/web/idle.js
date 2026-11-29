@@ -4,7 +4,7 @@
 #tcidle .ph{position:absolute;inset:0;background-size:cover;background-position:center}
 #tcidle .phd{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}
 #tcidle .sh{text-shadow:0 2px 14px rgba(0,0,0,.45)}
-#tcidle .glass{background:rgba(10,30,50,.34);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border-radius:24px}
+#tcidle .glass{background:rgba(10,30,50,.34);border:1px solid rgba(255,255,255,.18);border-radius:24px}
 #tcidle .pl{font-weight:800;letter-spacing:.5px;line-height:1}
 #tcidle .flip{display:flex;gap:6px;padding:14px;border-radius:22px;background:rgba(8,14,20,.6);box-shadow:0 20px 50px rgba(0,0,0,.4)}
 #tcidle .dg{position:relative;width:118px;height:200px;border-radius:14px;background:linear-gradient(#26323d 0 50%,#1b252e 50%);display:flex;align-items:center;justify-content:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:170px;line-height:1;color:#f4f7f9;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}

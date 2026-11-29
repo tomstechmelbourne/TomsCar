@@ -172,7 +172,7 @@
     const fed = star(u / 2, y0 + v * 1.5, 77, 34, 7);
     const sc = [[0.75 * W, y0 + H * 0.833, 34], [0.625 * W, y0 + H * 0.4375, 34], [0.75 * W, y0 + H * 0.1667, 34], [0.875 * W, y0 + H * 0.375, 34]].map((s) => star(s[0], s[1], s[2], s[2] * 0.4, 7)).join('') + star(0.8125 * W, y0 + H * 0.5625, 19, 9, 5);
     return '<div style="position:absolute;inset:0;background:#012169"></div><svg width="1280" height="720" style="position:absolute;inset:0"><rect width="1280" height="720" fill="#012169"/>' + union + fed + sc + '</svg>' +
-      '<div style="position:absolute;left:500px;top:360px;width:400px;height:190px;border-radius:22px;background:rgba(1,20,70,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:2px solid rgba(255,255,255,.35)"></div>' +
+      '<div style="position:absolute;left:500px;top:360px;width:400px;height:190px;border-radius:22px;background:rgba(1,20,70,.55);border:2px solid rgba(255,255,255,.35)"></div>' +
       '<div class="sh" style="position:absolute;left:500px;top:385px;width:400px;text-align:center;font:700 130px/1 \'Barlow Semi Condensed\',sans-serif;color:#fff;letter-spacing:2px">' + d.H + ':' + d.M + '</div>' +
       '<div class="sh" style="position:absolute;left:60px;top:600px;color:#fff;font-size:26px;font-weight:700;white-space:nowrap">' + esc(d.date + (d.place ? ' · ' + d.place : '') + ' · ' + d.temp + ' ' + d.desc) + '</div>'; };
   BG.flag = '#012169';

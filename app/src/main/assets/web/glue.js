@@ -191,6 +191,8 @@
     if (/motorway/.test(h)) return { v: 100, est: true, school: false };
     return { v: built ? h === "living_street" ? 10 : h === "service" ? 20 : 50 : DEF_RURAL[h] || 100, est: true, school: false };
   };
+  let wayName = null;
+  window.tcWayName = () => wayName && Date.now() - wayName.at < 15e3 && !/_link$/.test(wayName.hw || "") ? wayName.name : "";
   const matchLimit = (lat, lon, brg, spd) => {
     const now = /* @__PURE__ */ new Date();
     const NV = window.NAV, nl = NV && NV.limitNow && NV.limitNow();
@@ -212,6 +214,10 @@
     });
     const osm = best ? parseLim(best.w.tags || {}, now, limArea.built) : null, lab = best ? best.w.tags.name || best.w.tags.ref || "" : "";
     if (best) limWay = best.w.id;
+    if (best && best.score < 45) {
+      const t = best.w.tags || {}, nm = t.name || "", rf = t.ref ? String(t.ref).split(";")[0] : "";
+      wayName = { name: nm && rf && /motorway|trunk/.test(t.highway) ? nm + " (" + rf + ")" : nm || rf, at: Date.now(), hw: t.highway };
+    }
     try {
       if (NV && NV.curRoad) {
         let near = null;

@@ -6,14 +6,18 @@
 (function () {
   const ITEMS = [
     ['ckp', '.ckp', 'Đồng hồ'], ['rdp', '#tcdevpill', 'Thanh đường'], ['wxp', '.wxp', 'Thời tiết'],
-    ['spp', '#tcspp', 'Bảng tốc độ'], ['asb', '#tcasb', 'Nút trợ lý'], ['tabs', '.tabrow', '4 tab']
+    ['spp', '#tcspp', 'Bảng tốc độ'], ['asb', '#tcasb', 'Nút trợ lý'],
+    // 0.9.22 (#245): the 4 tabs move one by one
+    ['t0', '.tabrow > .tab-home', 'Hành Trình'], ['t1', '.tabrow > .tab-ws', 'Workspace'], ['t2', '.tabrow > .tab-rt', 'Road Trip'], ['t3', '.tabrow > .tab-search', 'Tìm Chỗ']
   ];
   const SNAP = 8, M = 12;
   const ui = () => window.__ui;
   const sc = () => window.__stageScale || 1;
   const W = () => window.__stageW || 1280, H = () => window.__stageH || 720;
   const fk = () => { const u = ui(); const LV = (u && u.state.live) || {}; return LV.dex || !window.TCNative ? 'd' : 'p'; };
-  const offs = () => { const u = ui(); const L = (u && u.state.set.layXY) || {}; return Object.assign({}, L[fk()] || {}); };
+  const offs = () => { const u = ui(); const L = (u && u.state.set.layXY) || {}; const o = Object.assign({}, L[fk()] || {});
+    // 0.9.21 kept one place for the whole tab row — carry it over to each tab
+    if (o.tabs) { ['t0', 't1', 't2', 't3'].forEach((k) => { if (!o[k]) o[k] = { x: o.tabs.x, y: o.tabs.y }; }); delete o.tabs; } return o; };
   const el = (id) => { const it = ITEMS.find((x) => x[0] === id); return it ? document.querySelector(it[1]) : null; };
   let live = null, drag = null, sel = null, guides = null, bar = null;
   // the rectangle (stage px) an item has with offset o
@@ -25,8 +29,13 @@
   const writeSheet = () => { let css = ''; ITEMS.forEach(([id, sel]) => { const o = CUR[id]; if (o && (o.x || o.y)) css += sel + '{translate:' + Math.round(o.x) + 'px ' + Math.round(o.y) + 'px!important}'; }); if (SH.textContent !== css) SH.textContent = css; };
   const setOff = (e, o, id) => { id = id || (e && e.getAttribute && e.getAttribute('data-arr')) || ITEMS.find(([k, sel]) => e && e.matches && e.matches(sel))?.[0]; if (!id) return; CUR[id] = o && (o.x || o.y) ? { x: o.x, y: o.y } : null; writeSheet(); };
   // after every draw: put each item where Tom left it (elements can be re-created by a redraw)
-  const apply = () => { const O = live || offs(); let ch = false; ITEMS.forEach(([id]) => { if (drag && drag.id === id) return; const o = O[id], c = CUR[id];
-      const want = o && (o.x || o.y) ? o : null; if ((want ? want.x + ',' + want.y : '') !== (c ? c.x + ',' + c.y : '')) { CUR[id] = want ? { x: want.x, y: want.y } : null; ch = true; } });
+  const isTab = (id) => /^t[0-3]$/.test(id);
+  const apply = () => { const O = live || offs(); let ch = false; const mini = !live && document.body.classList.contains('tabs-mini');
+    ITEMS.forEach(([id]) => { if (drag && drag.id === id) return; const o = O[id], c = CUR[id];
+      let want = o && (o.x || o.y) ? o : null;
+      // #245: small 56 px tabs while driving sit at the same top-left Tom chose (their normal spot moves when the tabs shrink)
+      if (want && mini && isTab(id) && want.ax != null) { const e = el(id); if (e) { const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
+        const bx = r.left / k - cc.x, by = r.top / k - cc.y; want = { x: Math.round(want.ax - bx), y: Math.round(want.ay - by) }; } } if ((want ? want.x + ',' + want.y : '') !== (c ? c.x + ',' + c.y : '')) { CUR[id] = want ? { x: want.x, y: want.y } : null; ch = true; } });
     if (ch) writeSheet(); if (live) grips();
     dodgeBanner(); };
   // the direction banner moves down if an item was moved over it
@@ -53,6 +62,7 @@
       if (Math.abs(g1 - g2) <= 4) eq.push({ x: a.x + a.w + g1 / 2, y: b.y + b.h / 2 }, { x: b.x + b.w + g2 / 2, y: b.y + b.h / 2 }); }
     return { dx: bx ? bx.d : 0, dy: by ? by.d : 0, lines, eq };
   };
+  const okAtAll = (id, r, skip) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => skip.indexOf(q.id) < 0 && hit(r, q, 2));
   const okAt = (id, r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => hit(r, q, 2));
   const onDown = (ev) => { if (!live) return; if (!ev.target || !ev.target.closest || ev.target.closest('.arrbar')) return; let t = null, id = null; for (const [k, sel] of ITEMS) { const h = ev.target.closest(sel); if (h) { t = h; id = k; break; } } if (!t) return;
     ev.preventDefault(); ev.stopPropagation(); sel = id; mark();
@@ -78,8 +88,13 @@
     ids.forEach((id, i) => { live[id] = { x: (live[id] || { x: 0 }).x, y: (live[id] || { y: 0 }).y + (y - R[i].y) }; });
     const a = R[0], c = R[2], b = R[1]; const mid = a.x + a.w + ((c.x - (a.x + a.w)) - b.w) / 2; live.rdp.x += mid - b.x;
     ids.forEach((id) => { const e = el(id); if (!okAt(id, rectOf(e, live[id]))) live[id] = { x: 0, y: 0 }; }); apply(); toast('Đã canh 3 thanh trên cùng một hàng'); };
+  // "Gom 4 tab lại": the tabs go back into one row where Hành Trình is now
+  const gather = () => { const t0 = live.t0 || { x: 0, y: 0 }; ['t1', 't2', 't3'].forEach((k) => { live[k] = { x: t0.x, y: t0.y }; });
+    const bad = ['t0', 't1', 't2', 't3'].some((k) => { const e = el(k); return e && !okAtAll(k, rectOf(e, live[k]), ['t0', 't1', 't2', 't3']); });
+    if (bad) ['t0', 't1', 't2', 't3'].forEach((k) => { live[k] = { x: 0, y: 0 }; });
+    apply(); toast(bad ? 'Chỗ đó chật — đưa 4 tab về chỗ cũ' : 'Đã gom 4 tab lại một hàng'); };
   const reset = () => { live = {}; ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); apply(); toast('Đã đưa về chỗ cũ'); };
-  const done = () => { const u = ui(); if (!u || !live) return; const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
+  const done = () => { const u = ui(); if (!u || !live) return; ['t0', 't1', 't2', 't3'].forEach((k) => { const o = live[k], e = el(k); if (o && (o.x || o.y) && e) { const r = rectOf(e, o); o.ax = Math.round(r.x); o.ay = Math.round(r.y); } }); const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
     document.body.classList.remove('arranging'); document.body.removeAttribute('data-arrsel'); if (gripBox) { gripBox.remove(); gripBox = null; }
     if (guides) { guides.remove(); guides = null; } if (bar) { bar.remove(); bar = null; } u.setS('layXY', all); toast('Đã khoá chỗ các thanh'); };
   let gripBox = null;
@@ -91,9 +106,9 @@
     document.body.classList.add('arranging'); tag();
     guides = document.createElement('div'); guides.className = 'arrguides'; root.appendChild(guides);
     bar = document.createElement('div'); bar.className = 'arrbar pnl glb';
-    bar.innerHTML = '<span>Kéo thanh tới chỗ mới · Shift: thả tự do · mũi tên: nhích</span><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
-    bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'); if (a === 'align') alignTop(); else if (a === 'reset') reset(); else done(); });
-    root.appendChild(bar); };
+    bar.innerHTML = '<span>Kéo thanh tới chỗ mới · Shift: thả tự do · mũi tên: nhích</span><button data-a="align" class="btn">Canh đều thanh trên</button><button data-a="gom" class="btn">Gom 4 tab lại</button><button data-a="reset" class="btn">Về chỗ cũ</button><button data-a="done" class="btn btn-o">Xong</button>';
+    bar.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = b.getAttribute('data-a'); if (a === 'align') alignTop(); else if (a === 'gom') gather(); else if (a === 'reset') reset(); else done(); });
+    root.appendChild(bar); apply(); };
   window.tcArrangeOn = () => !!live; 
   window.tcArrangeApply = () => apply();
   document.addEventListener('pointerdown', onDown, true);

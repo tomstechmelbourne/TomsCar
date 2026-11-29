@@ -124,6 +124,8 @@
     if (/motorway/.test(h)) return { v: 100, est: true, school: false };
     return { v: built ? (h === 'living_street' ? 10 : h === 'service' ? 20 : 50) : (DEF_RURAL[h] || 100), est: true, school: false };
   };
+  let wayName = null;
+  window.tcWayName = () => (wayName && Date.now() - wayName.at < 15000 && !/_link$/.test(wayName.hw || '') ? wayName.name : '');
   const matchLimit = (lat, lon, brg, spd) => {
     const now = new Date();
     // navigating → the route's own limits (HERE or OSM); the OSM road under the car is still looked up, to compare and to remember Tom's own number (#218)
@@ -140,6 +142,9 @@
     });
     const osm = best ? parseLim(best.w.tags || {}, now, limArea.built) : null, lab = best ? (best.w.tags.name || best.w.tags.ref || '') : '';
     if (best) limWay = best.w.id;
+    // 0.9.22 (#242): the OSM road that matches the car's heading — the road bar uses this instead of the phone's nearest address
+    if (best && best.score < 45) { const t = best.w.tags || {}, nm = t.name || '', rf = t.ref ? String(t.ref).split(';')[0] : '';
+      wayName = { name: nm && rf && /motorway|trunk/.test(t.highway) ? nm + ' (' + rf + ')' : (nm || rf), at: Date.now(), hw: t.highway }; }
     try { if (NV && NV.curRoad) { let near = null;
       if (best) { const G = best.w.geometry; let bi = 0, bd = 1e9; G.forEach((g, i) => { const d = kmDist(g, { lat, lon }); if (d < bd) { bd = d; bi = i; } });
         near = []; for (let i = bi; i >= 0 && kmDist(G[i], { lat, lon }) < 0.18; i--) near.unshift([G[i].lat, G[i].lon]); if (bi > 0 && near.length && kmDist(G[0], { lat, lon }) >= 0.18) { const i0 = Math.max(0, bi - near.length); if (i0 >= 0 && G[i0]) near.unshift([G[i0].lat, G[i0].lon]); }

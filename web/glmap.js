@@ -95,6 +95,10 @@
       } catch (e) { /* style still loading — style.load applies it again */ }
     }
     setStyle(key, style) { if (this.styleKey === key) return; this.styleKey = key; this.gl.setStyle(style, { diff: false }); }
+    // 0.9.22 (#243): our route / traffic lines go above every road and bridge layer (the first label can sit before the bridges, which then hid the route under the M1)
+    _routeBefore() { const L = (this.gl.getStyle() || {}).layers || []; let last = -1;
+      L.forEach((l, i) => { if (l.type !== 'symbol' && !/^tc-|^tcl|^tcr/.test(l.id) && (l['source-layer'] === 'transportation' || /bridge|road|highway|motorway|tunnel|street|rail|aeroway/i.test(l.id))) last = i; });
+      for (let i = last + 1; i < L.length; i++) if (L[i].type === 'symbol') return L[i].id; return undefined; }
     _firstSymbol() { const L = (this.gl.getStyle() || {}).layers || []; const s = L.find((l) => l.type === 'symbol'); return s ? s.id : undefined; }
     _addLine(l) {
       const g = this.gl; if (!g.isStyleLoaded() && !g.getStyle()) return;
@@ -102,11 +106,11 @@
         if (g.getLayer(l.id + '-ar')) g.removeLayer(l.id + '-ar'); if (g.getLayer(l.id)) g.removeLayer(l.id); if (g.getSource(l.id)) g.removeSource(l.id);
         g.addSource(l.id, { type: 'geojson', data: l.geo() });
         g.addLayer({ id: l.id, type: 'line', source: l.id, layout: { 'line-cap': l.o.lineCap === 'round' || !l.o.lineCap ? 'round' : l.o.lineCap, 'line-join': 'round' },
-          paint: Object.assign({ 'line-color': l.o.color || '#2fd0f5', 'line-width': l.o.weight || 6, 'line-opacity': l.o.opacity == null ? 1 : l.o.opacity }, l.o.blur ? { 'line-blur': l.o.blur } : {}) }, this._firstSymbol());
+          paint: Object.assign({ 'line-color': l.o.color || '#2fd0f5', 'line-width': l.o.weight || 6, 'line-opacity': l.o.opacity == null ? 1 : l.o.opacity }, l.o.blur ? { 'line-blur': l.o.blur } : {}) }, this._routeBefore());
         // 0.9.17 (#170): direction arrows along the route
         if (l.o.arrows) { if (!g.hasImage('tcarrow')) { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.strokeStyle = '#ffffff'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(9, 8); x.lineTo(21, 16); x.lineTo(9, 24); x.stroke(); g.addImage('tcarrow', x.getImageData(0, 0, 32, 32)); }
           if (g.getLayer(l.id + '-ar')) g.removeLayer(l.id + '-ar');
-          g.addLayer({ id: l.id + '-ar', type: 'symbol', source: l.id, layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'tcarrow', 'icon-size': 0.55, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map' }, paint: { 'icon-opacity': 0.9 } }, this._firstSymbol()); }
+          g.addLayer({ id: l.id + '-ar', type: 'symbol', source: l.id, layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'tcarrow', 'icon-size': 0.55, 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map' }, paint: { 'icon-opacity': 0.9 } }, this._routeBefore()); }
       } catch (e) { /* style still loading — style.load adds it */ }
     }
     _toBack(l) { const g = this.gl; const ours = this._lines.filter((x) => x !== l && g.getLayer(x.id)); if (ours.length && g.getLayer(l.id)) { try { g.moveLayer(l.id, ours[0].id); } catch (e) {} } }

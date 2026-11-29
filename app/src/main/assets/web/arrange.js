@@ -5,7 +5,11 @@
     ["wxp", ".wxp", "Th\u1EDDi ti\u1EBFt"],
     ["spp", "#tcspp", "B\u1EA3ng t\u1ED1c \u0111\u1ED9"],
     ["asb", "#tcasb", "N\xFAt tr\u1EE3 l\xFD"],
-    ["tabs", ".tabrow", "4 tab"]
+    // 0.9.22 (#245): the 4 tabs move one by one
+    ["t0", ".tabrow > .tab-home", "H\xE0nh Tr\xECnh"],
+    ["t1", ".tabrow > .tab-ws", "Workspace"],
+    ["t2", ".tabrow > .tab-rt", "Road Trip"],
+    ["t3", ".tabrow > .tab-search", "T\xECm Ch\u1ED7"]
   ];
   const SNAP = 8, M = 12;
   const ui = () => window.__ui;
@@ -19,7 +23,14 @@
   const offs = () => {
     const u = ui();
     const L = u && u.state.set.layXY || {};
-    return Object.assign({}, L[fk()] || {});
+    const o = Object.assign({}, L[fk()] || {});
+    if (o.tabs) {
+      ["t0", "t1", "t2", "t3"].forEach((k) => {
+        if (!o[k]) o[k] = { x: o.tabs.x, y: o.tabs.y };
+      });
+      delete o.tabs;
+    }
+    return o;
   };
   const el = (id) => {
     const it = ITEMS.find((x) => x[0] === id);
@@ -57,13 +68,23 @@
     CUR[id] = o && (o.x || o.y) ? { x: o.x, y: o.y } : null;
     writeSheet();
   };
+  const isTab = (id) => /^t[0-3]$/.test(id);
   const apply = () => {
     const O = live || offs();
     let ch = false;
+    const mini = !live && document.body.classList.contains("tabs-mini");
     ITEMS.forEach(([id]) => {
       if (drag && drag.id === id) return;
       const o = O[id], c = CUR[id];
-      const want = o && (o.x || o.y) ? o : null;
+      let want = o && (o.x || o.y) ? o : null;
+      if (want && mini && isTab(id) && want.ax != null) {
+        const e = el(id);
+        if (e) {
+          const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
+          const bx = r.left / k - cc.x, by = r.top / k - cc.y;
+          want = { x: Math.round(want.ax - bx), y: Math.round(want.ay - by) };
+        }
+      }
       if ((want ? want.x + "," + want.y : "") !== (c ? c.x + "," + c.y : "")) {
         CUR[id] = want ? { x: want.x, y: want.y } : null;
         ch = true;
@@ -128,6 +149,7 @@
     }
     return { dx: bx ? bx.d : 0, dy: by ? by.d : 0, lines, eq };
   };
+  const okAtAll = (id, r, skip) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => skip.indexOf(q.id) < 0 && hit(r, q, 2));
   const okAt = (id, r) => r.x >= 4 && r.y >= 4 && r.x + r.w <= W() - 4 && r.y + r.h <= H() - 4 && !others(id).some((q) => hit(r, q, 2));
   const onDown = (ev) => {
     if (!live) return;
@@ -233,6 +255,21 @@
     apply();
     toast("\u0110\xE3 canh 3 thanh tr\xEAn c\xF9ng m\u1ED9t h\xE0ng");
   };
+  const gather = () => {
+    const t0 = live.t0 || { x: 0, y: 0 };
+    ["t1", "t2", "t3"].forEach((k) => {
+      live[k] = { x: t0.x, y: t0.y };
+    });
+    const bad = ["t0", "t1", "t2", "t3"].some((k) => {
+      const e = el(k);
+      return e && !okAtAll(k, rectOf(e, live[k]), ["t0", "t1", "t2", "t3"]);
+    });
+    if (bad) ["t0", "t1", "t2", "t3"].forEach((k) => {
+      live[k] = { x: 0, y: 0 };
+    });
+    apply();
+    toast(bad ? "Ch\u1ED7 \u0111\xF3 ch\u1EADt \u2014 \u0111\u01B0a 4 tab v\u1EC1 ch\u1ED7 c\u0169" : "\u0110\xE3 gom 4 tab l\u1EA1i m\u1ED9t h\xE0ng");
+  };
   const reset = () => {
     live = {};
     ITEMS.forEach(([id]) => {
@@ -245,6 +282,14 @@
   const done = () => {
     const u = ui();
     if (!u || !live) return;
+    ["t0", "t1", "t2", "t3"].forEach((k) => {
+      const o = live[k], e = el(k);
+      if (o && (o.x || o.y) && e) {
+        const r = rectOf(e, o);
+        o.ax = Math.round(r.x);
+        o.ay = Math.round(r.y);
+      }
+    });
     const all = Object.assign({}, u.state.set.layXY || {});
     all[fk()] = live;
     live = null;
@@ -298,16 +343,18 @@
     root.appendChild(guides);
     bar = document.createElement("div");
     bar.className = "arrbar pnl glb";
-    bar.innerHTML = '<span>K\xE9o thanh t\u1EDBi ch\u1ED7 m\u1EDBi \xB7 Shift: th\u1EA3 t\u1EF1 do \xB7 m\u0169i t\xEAn: nh\xEDch</span><button data-a="align" class="btn">Canh \u0111\u1EC1u thanh tr\xEAn</button><button data-a="reset" class="btn">V\u1EC1 ch\u1ED7 c\u0169</button><button data-a="done" class="btn btn-o">Xong</button>';
+    bar.innerHTML = '<span>K\xE9o thanh t\u1EDBi ch\u1ED7 m\u1EDBi \xB7 Shift: th\u1EA3 t\u1EF1 do \xB7 m\u0169i t\xEAn: nh\xEDch</span><button data-a="align" class="btn">Canh \u0111\u1EC1u thanh tr\xEAn</button><button data-a="gom" class="btn">Gom 4 tab l\u1EA1i</button><button data-a="reset" class="btn">V\u1EC1 ch\u1ED7 c\u0169</button><button data-a="done" class="btn btn-o">Xong</button>';
     bar.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       const a = b.getAttribute("data-a");
       if (a === "align") alignTop();
+      else if (a === "gom") gather();
       else if (a === "reset") reset();
       else done();
     });
     root.appendChild(bar);
+    apply();
   };
   window.tcArrangeOn = () => !!live;
   window.tcArrangeApply = () => apply();

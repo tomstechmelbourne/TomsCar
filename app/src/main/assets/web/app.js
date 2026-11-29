@@ -321,7 +321,7 @@ window.__AppComp = function() {
   const DEFAULTS = {
     boxBg: "auto",
     setBg: "follow",
-    setOp: 72,
+    setOp: 88,
     idleFx: "all",
     fx3d: "modern",
     icSet: "den",
@@ -1328,7 +1328,7 @@ window.__AppComp = function() {
           }),
           ch("boxBg", "N\u1EC1n c\xE1c \xF4 m\xE0n h\xECnh ch\xEDnh", "Thanh tr\xEAn c\xF9ng, \xF4 \u0110i \u0111\xE2u?, n\xFAt, b\u1EA3ng t\u1ED1c \u0111\u1ED9, thanh nh\u1EA1c, b\u1EA3ng ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \xB7 T\u1EF1 \u0111\u1ED5i: b\u1EA3n \u0111\u1ED3 s\xE1ng th\xEC n\u1EC1n s\xE1ng, b\u1EA3n \u0111\u1ED3 t\u1ED1i th\xEC n\u1EC1n t\u1ED1i", [["auto", "T\u1EF1 \u0111\u1ED5i theo b\u1EA3n \u0111\u1ED3"], ["dark", "K\xEDnh t\u1ED1i"], ["light", "K\xEDnh s\xE1ng"], ["solid", "\u0110\u1EB7c"]]),
           ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["black", "\u0110en"], ["dark", "K\xEDnh m\u1EDD t\u1ED1i"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
-          ...(C.setBg || "follow") !== "black" ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 40, 95, 72, "%")] : [],
+          ...(C.setBg || "follow") !== "black" ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 60, 98, 88, "%")] : [],
           tg("tabsV", "4 tab d\u1ECDc b\xEAn tr\xE1i", "T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)"),
           tg("tabShrink", "4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y", "Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i"),
           ch("wxStyle", "Ki\u1EC3u thanh th\u1EDDi ti\u1EBFt", "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh th\u1EDDi ti\u1EBFt \u0111\u1EC3 \u0111\u1ED5i", [["glass", "K\xEDnh m\u1EDD"], ["sky", "B\u1EA7u tr\u1EDDi s\u1ED1ng"], ["compact", "G\u1ECDn"], ["hourly", "M\u1EA5y gi\u1EDD t\u1EDBi"], ["dash", "\u0110\u1ED3ng h\u1ED3 xe"], ["alert", "C\u1EA3nh b\xE1o"]]),
@@ -1483,7 +1483,7 @@ window.__AppComp = function() {
           tg("vizOn", "S\xF3ng nh\u1EA1c tr\xEAn vi\xEAn thu\u1ED1c", "Xe ch\u1EA1y th\xEC s\xF3ng t\u1EF1 d\u1ECBu l\u1EA1i \xB7 m\xE0u s\xF3ng theo h\xECnh b\xECa album"),
           sld("waveOp", "\u0110\u1ED9 \u0111\u1EADm s\xF3ng nh\u1EA1c", "S\xF3ng \u1EDF m\xE9p d\u01B0\u1EDBi thanh nh\u1EA1c", 20, 100, 90, "%"),
           sld("waveH", "\u0110\u1ED9 cao s\xF3ng nh\u1EA1c", "S\xF3ng th\u1EA5p hay cao l\xEAn trong thanh nh\u1EA1c", 12, 70, 34, " px"),
-          info("Tom's Jukebox", "C\u1EA7n b\u1EA3n 0.9.5 tr\u1EDF l\xEAn \u0111\u1EC3 Tom\u2019s Car ph\xE1t ng\u1EA7m v\xE0 xem th\u01B0 vi\u1EC7n", window.__jbLook ? "\u0110\xE3 n\u1ED1i \u2713" : APP ? "Ch\u01B0a th\u1EA5y" : "B\u1EA3n m\u1EABu"),
+          info("Tom's Jukebox", "Ph\xE1t ng\u1EA7m, th\u01B0 vi\u1EC7n, \u0111\xE0i, podcast, th\xE2u v\xE0 giao di\u1EC7n l\u1EA5y t\u1EEB Tom\u2019s Jukebox", window.__jbLib ? "\u0110\xE3 n\u1ED1i Jukebox " + String(window.__jbLib.version || "").replace(/-beta$/, "") + " \u2713" : APP ? "Ch\u01B0a th\u1EA5y \u2014 m\u1EDF Tom\u2019s Jukebox m\u1ED9t l\u1EA7n" : "B\u1EA3n m\u1EABu"),
           stt("Quy\u1EC1n \u0111\u1ECDc b\xE0i \u0111ang ph\xE1t", "\u0110\u1EC3 hi\u1EC7n t\xEAn b\xE0i, th\u1EDDi gian", APP ? !!PM.notif : S.perm, "\u0110\xE3 c\u1EA5p", "Ch\u01B0a c\u1EA5p", "C\u1EA5p Quy\u1EC1n", () => {
             if (APP) tcn("perm", "notif");
             else self.setState({ perm: true });
@@ -2376,7 +2376,7 @@ window.__AppComp = function() {
       const nextAbc = isGo ? (REGION_ABC[rIdx + 1] || [])[1] : (REGION_ABC[3 - rIdx] || [])[1];
       const NEAR = [["abcm", regAbc, "\u0110\xE0i ABC v\xF9ng n\xE0y \xB7 tin t\u1EE9c, giao th\xF4ng, th\u1EDDi ti\u1EBFt", "A", "#2B2B2B"]].concat(nextAbc ? [["abcnext", nextAbc, "V\xF9ng k\u1EBF ti\u1EBFp \u2014 app t\u1EF1 chuy\u1EC3n khi t\u1EDBi", "A", "#2B2B2B"]] : []).concat([["comm", "\u0110\xE0i c\u1ED9ng \u0111\u1ED3ng \u0111\u1ECBa ph\u01B0\u01A1ng", "Tu\u1EF3 th\u1ECB tr\u1EA5n (m\u1EABu)", "C", "#3A5A3A"]]);
       const allRadio = NEAR.concat(RADIO.au, RADIO.vn);
-      const TABS = { music: [["queue", "\u0110ang Ph\xE1t"], ["lists", "Danh S\xE1ch Ph\xE1t"], ["albums", "Album / Ngh\u1EC7 S\u0129"], ["radio", "Radio"]], radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]], podcast: [["pnew", "T\u1EADp M\u1EDBi"], ["psub", "\u0110\xE3 Theo D\xF5i"]] };
+      const TABS = { music: [["queue", "\u0110ang Ph\xE1t"], ["lists", "Danh S\xE1ch Ph\xE1t"], ["albums", "Album / Ngh\u1EC7 S\u0129"], ["radio", "Radio"]], radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat(window.__jbLib && (window.__jbLib.stations || []).length ? [["jb", "Jukebox"]] : []), podcast: [["pnew", "T\u1EADp M\u1EDBi"], ["psub", "\u0110\xE3 Theo D\xF5i"]] };
       const tabOk = TABS[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : TABS[S.src][0][0];
       const play = (t, sub, src, url) => () => {
         if (APP && (src || S.src) === "radio") tcn("radio", JSON.stringify({ url: url || "", name: t }));
@@ -2399,7 +2399,22 @@ window.__AppComp = function() {
             } else rowsRaw = [{ t: "M\u1EDF trong " + (MD && MD.app || "app nh\u1EA1c"), s: (C.musicApp || "jukebox") === "jukebox" ? "C\u1EA7n Tom\u2019s Jukebox 0.9.5 \u0111\u1EC3 xem th\u01B0 vi\u1EC7n ngay \u0111\xE2y" : "Danh s\xE1ch ph\xE1t / album ch\u1ECDn b\xEAn app nh\u1EA1c", letter: "\u2197", tile: "#1B3A52", rad: "6px", open: true }];
           }
         }
-        if (S.src === "radio") rowsRaw = tabOk === "fav" ? toRows([].concat(RL.near || [], RL.au || [], RL.vn || []).filter((r) => S.favs[r.id])) : toRows(RL[tabOk]);
+        if (S.src === "radio" && tabOk === "jb") {
+          const LB = window.__jbLib || {}, GN = { MINE: "Tom t\u1EF1 th\xEAm", OS: "Ti\u1EBFng Vi\u1EC7t \u1EDF h\u1EA3i ngo\u1EA1i", AUVN: "Ti\u1EBFng Vi\u1EC7t \u1EDF \xDAc", VOV: "VOV", VOH: "VOH", HN: "H\xE0 N\u1ED9i", PROV: "\u0110\xE0i t\u1EC9nh", MUSIC: "K\xEAnh nh\u1EA1c", NAT: "\xDAc \xB7 to\xE0n qu\u1ED1c" };
+          const gname = (x) => x.mine || x.group === "MINE" ? GN.MINE : GN[x.group] || (x.country === "AU" ? "\xDAc \xB7 " + x.group : x.group || "Kh\xE1c");
+          const order = (x) => x.mine || x.group === "MINE" ? 0 : x.fav ? 1 : x.group === "AUVN" ? 2 : x.country === "VN" ? 3 : x.group === "OS" ? 4 : x.group === "MUSIC" ? 5 : 6;
+          const st2 = (LB.stations || []).slice().sort((a, b) => order(a) - order(b));
+          let lastG = "";
+          rowsRaw = [];
+          st2.forEach((x) => {
+            const g = x.fav && !(x.mine || x.group === "MINE") ? "Y\xEAu th\xEDch b\xEAn Jukebox" : gname(x);
+            if (g !== lastG) {
+              rowsRaw.push({ t: g.toUpperCase(), s: "", letter: "", tile: "transparent", rad: "0", hdr: true });
+              lastG = g;
+            }
+            rowsRaw.push(x.url && (C.musicApp || "builtin") !== "jukebox" ? { id: "jb:" + x.name, t: x.name, s: x.genre || "", url: x.url, letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", isRadio: true } : { t: x.name, s: (x.genre || "") + " \xB7 qua Tom\u2019s Jukebox", letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", jb: { kind: "station", name: x.name } });
+          });
+        } else if (S.src === "radio") rowsRaw = tabOk === "fav" ? toRows([].concat(RL.near || [], RL.au || [], RL.vn || []).filter((r) => S.favs[r.id])) : toRows(RL[tabOk]);
         if (S.src === "podcast") {
           const LB = window.__jbLib;
           if (!LB) rowsRaw = [{ t: "Ch\u01B0a n\u1ED1i \u0111\u01B0\u1EE3c Tom\u2019s Jukebox", s: "B\u1EA5m \u0111\u1EC3 th\u1EED l\u1EA1i \xB7 c\u1EA7n Tom\u2019s Jukebox 0.9.6 tr\u1EDF l\xEAn", letter: "\u21BB", tile: "#5A3A10", rad: "50%", retry: true }];
@@ -2464,12 +2479,13 @@ window.__AppComp = function() {
         self.__musSt = auSt;
       }
       let biTabs = null, biBack = null, biActs = [], biSearch = true, biFoot = "";
+      const JBL = window.__jbLib;
       if (BI) {
         const pg = APP ? musReq({ cmd: "podGroups" }) || [] : [{ k: "follow", t: "\u2B50 Theo D\xF5i" }, { k: "vnnews", t: "Tin T\u1EE9c Vi\u1EC7t Nam" }];
         biTabs = {
           music: [["songs", "B\xE0i H\xE1t"], ["albums", "Album"], ["artists", "Ngh\u1EC7 S\u0129"], ["folders", "Th\u01B0 M\u1EE5c"], ["favs", "Y\xEAu Th\xEDch"], ["queue", "\u0110ang Ph\xE1t"], ["lyr", "L\u1EDDi B\xE0i H\xE1t"]],
-          radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"], ["recs", "Th\xE2u Radio"]],
-          podcast: [["follow", "Theo D\xF5i"]].concat(pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]), [["psearch", "T\xECm"], ["dl", "\u0110\xE3 T\u1EA3i"]])
+          radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat(JBL && (JBL.stations || []).length ? [["jb", "Jukebox"]] : [], [["recs", "Th\xE2u Radio"]]),
+          podcast: [["follow", "Theo D\xF5i"]].concat(JBL && ((JBL.podGroups || []).length || (JBL.podcasts || []).length) ? [["jbp", "Jukebox"]] : [], pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]), [["psearch", "T\xECm"], ["dl", "\u0110\xE3 T\u1EA3i"]])
         };
       }
       const biTab = BI ? biTabs[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : biTabs[S.src][0][0] : "";
@@ -2527,6 +2543,32 @@ window.__AppComp = function() {
             }
           });
           if (!isGrp && L) biFoot = L.length + " b\xE0i trong m\xE1y";
+        } else if (S.src === "radio" && biTab === "jb") {
+          const GN = { MINE: "Tom t\u1EF1 th\xEAm", OS: "Ti\u1EBFng Vi\u1EC7t \u1EDF h\u1EA3i ngo\u1EA1i", AUVN: "Ti\u1EBFng Vi\u1EC7t \u1EDF \xDAc", VOV: "VOV", VOH: "VOH", HN: "H\xE0 N\u1ED9i", PROV: "\u0110\xE0i t\u1EC9nh", MUSIC: "K\xEAnh nh\u1EA1c", NAT: "\xDAc \xB7 to\xE0n qu\u1ED1c" };
+          const isMine = (x) => x.mine || x.group === "MINE", order = (x) => isMine(x) ? 0 : x.fav ? 1 : x.group === "AUVN" ? 2 : x.country === "VN" ? 3 : x.group === "OS" ? 4 : x.group === "MUSIC" ? 5 : 6;
+          const curSt2 = MD && MD.builtin && MD.kind === "radio" ? MD.station : "";
+          let lastG = "";
+          rowsRaw = [];
+          flt((JBL.stations || []).map((x) => Object.assign({ t: x.name, s: x.genre || "" }, x))).sort((a, b) => order(a) - order(b)).forEach((x) => {
+            const g = !isMine(x) && x.fav ? "Y\xEAu th\xEDch b\xEAn Jukebox" : isMine(x) ? GN.MINE : GN[x.group] || (x.country === "AU" ? "\xDAc \xB7 " + x.group : x.group || "Kh\xE1c");
+            if (g !== lastG && !fq) {
+              rowsRaw.push({ t: g.toUpperCase(), s: "", letter: "", tile: "transparent", rad: "0", hdr: true });
+              lastG = g;
+            }
+            rowsRaw.push({ id: "jb:" + x.name, t: x.name, s: x.genre || "", letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", cur: x.name === curSt2, run: () => tcn("mus", JSON.stringify({ cmd: "radioPlay", name: x.name, url: x.url || "" })) });
+          });
+          if (!rowsRaw.length) rowsRaw = [{ t: "Kh\xF4ng th\u1EA5y \u0111\xE0i", s: "", letter: "\u2013", tile: "#2B2B2B", rad: "50%" }];
+          biFoot = "Danh s\xE1ch \u0111\xE0i c\u1EE7a Tom\u2019s Jukebox " + String(JBL.version || "").replace(/-beta$/, "") + " \xB7 ph\xE1t ngay trong Tom\u2019s Car";
+        } else if (S.src === "podcast" && !P && biTab === "jbp") {
+          const hdr = (t) => ({ t: t.toUpperCase(), s: "", letter: "", tile: "transparent", rad: "0", hdr: true });
+          const pc = (x, g) => ({ t: x.name, s: g + (x.author ? " \xB7 " + x.author : ""), letter: (x.name || "P").charAt(0), tile: "#7A4BB5", rad: "8px", run: () => self.setState({ musPod: { feed: x.feed || "", id: x.id || "", t: x.name, s: x.author || "", img: x.image || "" }, mpQ: "", panelAt: Date.now() }) });
+          const subs = flt((JBL.podcasts || []).map((x) => pc(x, "\u0110\xE3 theo d\xF5i b\xEAn Jukebox")));
+          rowsRaw = (subs.length ? [hdr("K\xEAnh Tom theo d\xF5i b\xEAn Jukebox")].concat(subs) : []).concat(...(JBL.podGroups || []).map((g) => {
+            const it = flt(g.items.map((x) => pc(x, g.name)));
+            return it.length ? [hdr(g.name)].concat(it) : [];
+          }));
+          if (!rowsRaw.length) rowsRaw = [{ t: "Ch\u01B0a c\xF3 danh m\u1EE5c podcast t\u1EEB Tom\u2019s Jukebox", s: "B\u1EA5m \u0111\u1EC3 h\u1ECFi l\u1EA1i", letter: "\u21BB", tile: "#5A3A10", rad: "50%", retry: true }];
+          biFoot = "Danh m\u1EE5c podcast c\u1EE7a Tom\u2019s Jukebox \xB7 b\u1EA5m v\xF4 k\xEAnh \u0111\u1EC3 xem t\u1EADp";
         } else if (S.src === "radio" && biTab === "recs") {
           const o = { cmd: "recs" };
           const L = musReq(o);
@@ -3069,7 +3111,29 @@ window.__AppComp = function() {
         go(scr)();
       } }));
       const PL = LV.place || null;
-      const street = APP ? PL && PL.street ? PL.street : LV.gps === false ? "\u0110ang d\xF2 GPS\u2026" : "\u0110ang d\xF2 v\u1ECB tr\xED\u2026" : "Western Hwy (A8)";
+      if (APP && Date.now() - (self.__jbQ || 0) > 6e5) {
+        self.__jbQ = Date.now();
+        if (self.__jbQ0) tcn("media", "jbquery");
+        self.__jbQ0 = 1;
+      }
+      const goodSt = (n) => !!n && !/\//.test(n) && !/\b(station|stop|platform|interchange)\b/i.test(n) && !/^\d+[a-z]?$/i.test(n);
+      const rNav = APP && window.NAV && window.NAV.roadNow ? window.NAV.roadNow() : "", rWay = APP && window.tcWayName ? window.tcWayName() : "";
+      const street0 = APP ? goodSt(rNav) ? rNav : goodSt(rWay) ? rWay : PL && goodSt(PL.street) ? PL.street : PL && PL.street ? self.__lastRoad || PL.street : LV.gps === false ? "\u0110ang d\xF2 GPS\u2026" : "\u0110ang d\xF2 v\u1ECB tr\xED\u2026" : "Western Hwy (A8)";
+      const street = (() => {
+        if (!APP) return street0;
+        const nowT = Date.now(), shown = self.__stShown;
+        if (!shown || /^Đang dò/.test(shown) || street0 === shown || rNav && street0 === rNav) {
+          self.__stShown = street0;
+          self.__stCand = null;
+          return street0;
+        }
+        if (!self.__stCand || self.__stCand.n !== street0) self.__stCand = { n: street0, at: nowT };
+        if (nowT - self.__stCand.at >= 3e3) {
+          self.__stShown = street0;
+          self.__stCand = null;
+        }
+        return self.__stShown;
+      })();
       if (APP && PL && PL.street && PL.street !== self.__lastRoad) {
         self.__lastRoad = PL.street;
         try {
@@ -3556,7 +3620,7 @@ window.__AppComp = function() {
         return d2 + " L600 40 Z";
       };
       const JL = window.__jbLook || {};
-      const jbBar = C.jbFollow && JL.barColour ? JL.barColour : "#FBB040";
+      const jbBar = C.jbFollow && /^#[0-9a-f]{6}$/i.test(JL.barColour || "") ? JL.barColour : "#FBB040";
       const barA = (C.barAlpha != null ? C.barAlpha : 90) / 100;
       const artC = MD && /^#[0-9a-f]{6}$/i.test(MD.col || "") ? MD.col : "";
       const artC2 = artC ? (() => {
@@ -3577,15 +3641,23 @@ window.__AppComp = function() {
         waveH: C.waveH != null ? C.waveH : 34,
         discCls: playing && !drive ? "disc-on" : "",
         bar: jbBar,
-        rec: APP && BI && !!MD && MD.builtin && MD.kind === "radio" && playing || APP && playing && !!MD && MD.pkg === "com.tomstechsolutions.jukebox" && /radio|trực tiếp|live/i.test((MD.artist || "") + " " + (MD.title || "")),
+        btnC: "",
+        edgeC: "",
+        jbBg: "none",
+        rec: APP && BI && !!MD && MD.builtin && MD.kind === "radio" && playing || APP && playing && !!MD && MD.pkg === "com.tomstechsolutions.jukebox" && (/radio|podcast/.test(((window.__jbLib || {}).now || {}).kind || "") || S.src === "podcast" || S.src === "radio" || /radio|trực tiếp|live|podcast|tập /i.test((MD.artist || "") + " " + (MD.title || ""))),
         recTap: () => {
           if (!APP) return;
           if (BI && MD && MD.builtin) {
             tcn("mus", JSON.stringify({ cmd: "rec" }));
             self.toast(MD.rec ? "\u0110\xE3 d\u1EEBng th\xE2u" : "B\u1EAFt \u0111\u1EA7u th\xE2u \u0111\xE0i " + (MD.station || ""));
-          } else tcn("media", "jb:" + JSON.stringify({ kind: "record", name: "" }));
+          } else {
+            const wasRec = !!((window.__jbLib || {}).now || {}).recording;
+            tcn("media", "jb:" + JSON.stringify({ kind: "record", name: "" }));
+            self.toast(wasRec ? "\u0110\xE3 d\u1EEBng th\xE2u (Tom\u2019s Jukebox)" : "Tom\u2019s Jukebox b\u1EAFt \u0111\u1EA7u th\xE2u");
+            setTimeout(() => tcn("media", "jbquery"), 1500);
+          }
         },
-        recOn: !!(MD && MD.rec)
+        recOn: !!(MD && MD.rec) || !!(MD && MD.pkg === "com.tomstechsolutions.jukebox" && ((window.__jbLib || {}).now || {}).recording)
       };
       const idleMs = (C.idleMin == null ? 3 : C.idleMin) * 6e4;
       const NV0 = window.NAV, navOn0 = !!(NV0 && NV0.st && (NV0.st.active || NV0.st.route));
@@ -4261,7 +4333,7 @@ window.__AppComp = function() {
       const TABIC = { home: "M12 3l7 18-7-4-7 4z", ws: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", rt: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14", search: "M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21" };
       const tabs = [["home", "H\xE0nh Tr\xECnh"], ["ws", "Workspace"], ["rt", "Road Trip"], ["search", "T\xECm Ch\u1ED7"]].map(([k, l]) => {
         const on = k === "ws" ? S.scr === "home" && !!S.wsOpen && !S.qc : k === "home" ? S.scr === "home" && !(S.wsOpen && !S.qc) : S.scr === k;
-        return { ic: TABIC[k], label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: on ? "" : "glt", badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "ws" ? () => {
+        return { ic: TABIC[k], label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "rgba(8,22,34,0.62)", fg: on ? "#2A1A00" : "#FFFFFF", ring: on ? "none" : "inset 0 0 0 1px rgba(255,255,255,0.22)", cls: "tab-" + k + (on ? "" : " glt"), badge: unread0, badgeOn: k === "contacts" && unread0 > 0, go: k === "ws" ? () => {
           const fromRt = S.scr === "rt";
           if (S.scr === "home") self.setState({ wsOpen: !S.wsOpen, qc: null });
           else self.setState({ scr: "home", wsOpen: true, dlg: null, qc: null });
@@ -5312,6 +5384,28 @@ window.__AppComp = function() {
         halo2: covC ? shade(covC, 1, 0.25) : "rgba(251,176,64,0.2)",
         ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
       });
+      {
+        const JH = (window.__jbLook || {}).hex;
+        if (C.jbFollow && JH && JH.top) {
+          const hx2 = (h, a) => {
+            const n = parseInt(String(h).slice(1, 7), 16);
+            return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+          };
+          const bars = JH.bar && JH.bar.length ? JH.bar : [JH.accent || "#FBB040"];
+          const jbg = "linear-gradient(180deg, " + hx2(JH.top, barA.toFixed(2)) + ", " + hx2(JH.bottom || JH.top, Math.min(1, barA + 0.04).toFixed(2)) + ")";
+          Object.assign(jb, {
+            skin: "sk-jb" + (JH.light ? " sk-jblight" : "") + (JH.edgeOn ? " jbedge" : ""),
+            bg: jbg,
+            jbBg: jbg,
+            ring: JH.accent || "#FBB040",
+            wc1: bars[0],
+            wc2: bars[1] || JH.accent || bars[0],
+            bar: bars.length > 1 ? "linear-gradient(90deg, " + bars.join(", ") + ")" : bars[0],
+            btnC: JH.btn || "",
+            edgeC: JH.accent || bars[0]
+          });
+        }
+      }
       const mpLay = barXY ? { L: Math.round(barXY.x) + "px", R: "auto", T: Math.round(barXY.y) + "px", B: "auto" } : { L: mpPos ? mpPos.L : "auto", R: mpPos ? mpPos.R : "20px", T: "auto", B: (mpPos ? 16 : 10) + "px" };
       if (!self.__mpGest && typeof document !== "undefined") {
         self.__mpGest = 1;
@@ -5513,7 +5607,7 @@ window.__AppComp = function() {
       const bxK = C.boxBg || "auto", bxLight = bxK === "light" || (bxK === "auto" || bxK === "solid") && mapLight;
       const sbK0 = C.setBg || "follow", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbK0;
       if (typeof document !== "undefined") {
-        const v = String(Math.max(40, Math.min(95, C.setOp || 72)) / 100);
+        const v = String(Math.max(60, Math.min(98, C.setOp || 88)) / 100);
         if (document.body.style.getPropertyValue("--sbop") !== v) document.body.style.setProperty("--sbop", v);
       }
       {
@@ -6179,7 +6273,7 @@ body.fx-modern [data-call]{background-image:radial-gradient(circle at 35% 25%,rg
 .jbgrip.dg{position:absolute;left:50%;top:-12px;margin:0 0 0 -14px;width:28px;height:16px;flex-direction:row;gap:3px;background:rgba(8,22,34,.75);box-shadow:0 0 0 1px rgba(255,255,255,.25);z-index:3}
 .jbgrip.dg i{width:3px;height:8px}
 .jbpill{clip-path:none!important}
-.jbpill.sk-glass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.jbpill.sk-glass{}
 .jbpill.sk-glass.gl{background:rgba(20,44,60,.28)!important}
 .jbpill.sk-wood{background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),linear-gradient(180deg,#6B4426,#3E2614)!important}
 .jbpill.sk-neon{box-shadow:inset 0 0 0 1.5px #7CF3FF,0 0 14px rgba(124,243,255,.55),0 0 28px rgba(160,90,255,.35)!important}
@@ -6214,11 +6308,11 @@ body.fx-modern [data-call]{background-image:radial-gradient(circle at 35% 25%,rg
 .tcdisc.slow .disc-on{animation-duration:14s}
 @keyframes tf-breathe{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes tf-jump{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.25)}}
-.gl{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
-.glc{background:rgba(8,22,34,.5);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22);border-radius:26px}
-.glr{background:rgba(8,22,34,.5)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:50%!important;clip-path:none!important}
-.glt{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.glb{background:rgba(8,22,34,.55)!important;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:18px!important;clip-path:none!important}
+.gl{background:rgba(8,22,34,.5)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:999px!important;clip-path:none!important}
+.glc{background:rgba(8,22,34,.5);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22);border-radius:26px}
+.glr{background:rgba(8,22,34,.5)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:50%!important;clip-path:none!important}
+.glt{}
+.glb{background:rgba(8,22,34,.55)!important;box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.22)!important;border-radius:18px!important;clip-path:none!important}
 #ui .lbl{text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .flipc{position:relative;width:250px;height:230px;border-radius:22px;background:linear-gradient(#1d2a36 0 50%,#16212b 50%);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:Overpass,sans-serif;font-size:190px;font-weight:300;line-height:1;letter-spacing:-6px;color:#fff}
 .flipc:after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(0,0,0,.55)}
@@ -6285,7 +6379,7 @@ input[type=range]{accent-color:#FBB040}
 @keyframes tf-fb{from{transform:perspective(200px) rotateX(-80deg)}to{transform:none}}
 .ph{background:linear-gradient(135deg,#2B4A5E,#132A38);display:flex;align-items:center;justify-content:center;color:#8FC3D3}
 /* 0.9.20 (#210): the three top bars are soft frosted glass; the road sign is green with a thin white edge, one line */
-.gl.ckp,.gl.rdp,.gl.wxp{background:rgba(14,30,40,0.34)!important;-webkit-backdrop-filter:blur(14px) saturate(1.35);backdrop-filter:blur(14px) saturate(1.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.20),inset 0 1px 0 rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.22)!important}
+.gl.ckp,.gl.rdp,.gl.wxp{background:rgba(14,30,40,0.34)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.20),inset 0 1px 0 rgba(255,255,255,0.28),0 6px 18px rgba(0,0,0,0.22)!important}
 .gl.ckp.ckp-dash{background:linear-gradient(180deg,rgba(38,44,48,0.72),rgba(10,14,16,0.72))!important}
 .gl.rdp.rdp-sign,body .gl.rdp.rdp-sign::after{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0!important}
 .rdp-sign .aussign{box-shadow:inset 0 0 0 1.5px #FFFFFF,0 3px 10px rgba(0,0,0,0.28)!important;justify-content:center;text-align:center;max-width:300px}
@@ -6296,7 +6390,7 @@ body.fx-moving .gl.ckp,body.fx-moving .gl.rdp:not(.rdp-sign),body.fx-moving .gl.
 .wxp .wxt{position:relative;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,0.55)}
 .wxp > span:not(.wxic):not(.wxshade){z-index:2}
 /* 0.9.20 (#212): direction banner style 4 \u2014 frosted glass, the arrow on a green tile */
-.nvb{background:rgba(10,34,30,0.42)!important;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+.nvb{background:rgba(10,34,30,0.42)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
 .nvb .nvbic{background:linear-gradient(180deg,#14A06E,#0B6E4B);border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.3)}
 body.fx-moving .nvb,body.fx-lite .nvb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,34,30,0.82)!important}
 /* 0.9.20 (#217): 12 icon sets for the main buttons \u2014 tabs (blue), map (teal), system (silver), music (coral).
@@ -6318,7 +6412,7 @@ body.ics-den .tab3[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--g),in
 body.ics-kimloai .glr,body.ics-kimloai .tab3,body.ics-kimloai .jbbtn{background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.05) 1px 3px),linear-gradient(180deg,#E9EEF1,#AEB9C0 55%,#8E9AA2)!important;color:#1E2A30!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 1px #6C7880,0 5px 12px rgba(0,0,0,.35)!important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 body.ics-kimloai .tab3[aria-pressed="true"]{color:var(--gd)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 0 0 2px var(--g),0 5px 12px rgba(0,0,0,.35)!important}
 /* K\xEDnh n\u1ED5i */
-body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;-webkit-backdrop-filter:blur(12px) saturate(1.4)!important;backdrop-filter:blur(12px) saturate(1.4)!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+body.ics-kinh .glr,body.ics-kinh .tab3,body.ics-kinh .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08))!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 body.ics-kinh .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important}
 body.fx-moving.ics-kinh .glr,body.fx-moving.ics-kinh .tab3,body.fx-moving.ics-kinh .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(40,60,72,.75)!important}
 /* \u0110\u1EA5t s\xE9t m\u1EC1m */
@@ -6346,7 +6440,7 @@ body.ics-oneA .tab3:not([aria-pressed="true"]){opacity:.82}
 body.ics-oneB .glr,body.ics-oneB .tab3,body.ics-oneB .jbbtn{background:#F2F5F8!important;color:var(--gd)!important;box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 -2px 4px rgba(0,0,0,.06)!important;border-radius:22px!important}
 body.ics-oneB .jbbtn,body.ics-oneB .glr{border-radius:50%!important}
 body.ics-oneB .tab3[aria-pressed="true"]{background:var(--g)!important;color:#fff!important}
-body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45))!important;-webkit-backdrop-filter:blur(14px) saturate(1.5)!important;backdrop-filter:blur(14px) saturate(1.5)!important;color:var(--gd)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)!important}
+body.ics-oneC .glr,body.ics-oneC .tab3,body.ics-oneC .jbbtn{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.45))!important;color:var(--gd)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 1px 0 #fff,0 10px 22px rgba(0,0,0,.25)!important}
 body.ics-oneC .tab3[aria-pressed="true"]{background:linear-gradient(180deg,var(--g),var(--gd))!important;color:#fff!important}
 body.fx-moving.ics-oneC .glr,body.fx-moving.ics-oneC .tab3,body.fx-moving.ics-oneC .jbbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(240,244,247,.92)!important}
 body.ics-oneD .glr,body.ics-oneD .tab3,body.ics-oneD .jbbtn{background:#000000!important;color:var(--g)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 14px rgba(0,0,0,.5)!important}
@@ -6392,10 +6486,10 @@ body:not(.fx-lite) .ifg{animation:tf-cloud 7s ease-in-out infinite alternate}
 @keyframes iflash{0%,88%,100%{opacity:1}90%,94%{opacity:.2}}
 body.fx-lite .wx-anim *{animation:none!important}
 /* 0.9.21 (#215/#235/#236): S\u1EAFp x\u1EBFp m\xE0n h\xECnh \u2014 wiggle by selector (a redraw can't restart it), grips in their own layer */
-body.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:arrwig .5s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.85);outline-offset:5px;cursor:grab;touch-action:none}
-body.arranging[data-arrlift="ckp"] .ckp,body.arranging[data-arrlift="rdp"] #tcdevpill,body.arranging[data-arrlift="wxp"] .wxp,body.arranging[data-arrlift="spp"] #tcspp,body.arranging[data-arrlift="asb"] #tcasb,body.arranging[data-arrlift="tabs"] .tabrow{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
-body.arranging.arr-bad[data-arrlift] :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){outline-color:#FF5A5F}
-body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevpill,body.arranging[data-arrsel="wxp"] .wxp,body.arranging[data-arrsel="spp"] #tcspp,body.arranging[data-arrsel="asb"] #tcasb,body.arranging[data-arrsel="tabs"] .tabrow{outline-color:#FFFFFF}
+body.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){animation:arrwig .5s ease-in-out infinite alternate;outline:2px dashed rgba(251,176,64,.85);outline-offset:5px;cursor:grab;touch-action:none}
+body.arranging[data-arrlift="ckp"] .ckp,body.arranging[data-arrlift="rdp"] #tcdevpill,body.arranging[data-arrlift="wxp"] .wxp,body.arranging[data-arrlift="spp"] #tcspp,body.arranging[data-arrlift="asb"] #tcasb,body.arranging[data-arrlift="t0"] .tabrow > .tab-home,body.arranging[data-arrlift="t1"] .tabrow > .tab-ws,body.arranging[data-arrlift="t2"] .tabrow > .tab-rt,body.arranging[data-arrlift="t3"] .tabrow > .tab-search{animation:none;scale:1.04;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));cursor:grabbing;z-index:30}
+body.arranging.arr-bad[data-arrlift] :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){outline-color:#FF5A5F}
+body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevpill,body.arranging[data-arrsel="wxp"] .wxp,body.arranging[data-arrsel="spp"] #tcspp,body.arranging[data-arrsel="asb"] #tcasb,body.arranging[data-arrsel="t0"] .tabrow > .tab-home,body.arranging[data-arrsel="t1"] .tabrow > .tab-ws,body.arranging[data-arrsel="t2"] .tabrow > .tab-rt,body.arranging[data-arrsel="t3"] .tabrow > .tab-search{outline-color:#FFFFFF}
 @keyframes arrwig{from{rotate:-0.6deg}to{rotate:0.6deg}}
 .arrgrips{position:absolute;top: 0; right: 0; bottom: 0; left: 0;pointer-events:none;z-index:42}
 .arrgrips i{position:absolute;width:22px;height:22px;border-radius:11px;background:#FBB040;color:#2A1A00;font:800 12px/22px sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -6404,23 +6498,23 @@ body.arranging[data-arrsel="ckp"] .ckp,body.arranging[data-arrsel="rdp"] #tcdevp
 .arrbar{font-family:Overpass,'Segoe UI',sans-serif;color:#E8F1F5;position:absolute;left:50%;bottom:104px;transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:auto;white-space:nowrap}
 .arrbar span{font-size:13px;color:#CFE6EE;padding:0 6px;white-space:nowrap}
 .arrbar .btn{height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
-body.fx-lite.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow){animation:none}
+body.fx-lite.arranging :is(.ckp,#tcdevpill,.wxp,#tcspp,#tcasb,.tabrow > .tab3){animation:none}
 body.arranging .gl::before{display:none!important}
 /* 0.9.20 (#233): new looks \u2014 K\xEDnh N\u1ED5i (One UI 9.5 spirit), K\xEDnh L\u1ECFng, Gi\u1EA5y X\u1EBFp L\u1EDBp, Carbon Th\u1EC3 Thao, G\u1ED7 & Da. While driving the glass is lighter (no blur). */
 body.fx-glass .pnl,body.fx-glass .glb,body.fx-glass .gl{border-radius:22px!important}
-body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
+body.fx-kinhnoi .pnl,body.fx-kinhnoi .glb{background:rgba(16,28,38,.40)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.45),0 18px 40px rgba(0,0,0,.36)!important}
 body.fx-kinhnoi .btn,body.fx-kinhnoi .pill{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 6px 14px rgba(0,0,0,.25)!important;border-radius:14px;transition:transform .3s cubic-bezier(.34,1.9,.5,1)}
 body.fx-kinhnoi .btn:active,body.fx-kinhnoi .pill:active{transform:scale(.92);transition-duration:.08s}
 body.fx-kinhnoi .btn-o{background:linear-gradient(180deg,#FFC870,#F29A1E)!important;color:#2A1A00!important}
 /* K\xEDnh N\u1ED5i: the 4 tabs sit in a floating glass pill at the bottom; the bottom edge of the screen fades into blur */
-body.fx-kinhnoi:not(.obd-on) .tabrow{top:auto!important;bottom:22px!important;left:112px!important;flex-direction:row!important;padding:6px;border-radius:30px;background:rgba(16,28,38,.42);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(0,0,0,.36);pointer-events:auto}
+body.fx-kinhnoi:not(.obd-on) .tabrow{top:auto!important;bottom:22px!important;left:112px!important;flex-direction:row!important;padding:6px;border-radius:30px;background:rgba(16,28,38,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px rgba(0,0,0,.36);pointer-events:auto}
 body.fx-kinhnoi:not(.obd-on) .tabrow .tab3{border-radius:24px!important;flex-direction:row!important;width:auto;height:44px;font-size:14px}
 body.fx-kinhnoi.tabs-mini:not(.obd-on) .tabrow .tab3{width:48px!important;height:48px!important;border-radius:24px!important}
 body.fx-kinhnoi.tabs-v:not(.obd-on) section[aria-label="Workspace"]{left:20px!important}
 body.fx-kinhnoi:not(.obd-on) .limpop{display:none!important}
-body.fx-kinhnoi #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+body.fx-kinhnoi #stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:86px;pointer-events:none;z-index:1;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 /* K\xEDnh L\u1ECFng: thicker, less see-through so words stay readable */
-body.fx-kinhlong .pnl,body.fx-kinhlong .glb{background:linear-gradient(160deg,rgba(40,58,72,.72),rgba(14,24,32,.70))!important;-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4)!important}
+body.fx-kinhlong .pnl,body.fx-kinhlong .glb{background:linear-gradient(160deg,rgba(40,58,72,.72),rgba(14,24,32,.70))!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 2px 1px rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.4)!important}
 body.fx-kinhlong .btn,body.fx-kinhlong .pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 60%,rgba(0,0,0,.12))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 2px 1px rgba(255,255,255,.4),0 4px 10px rgba(0,0,0,.3)!important;border-radius:16px}
 body.fx-moving.fx-glass .pnl,body.fx-moving.fx-glass .glb,body.fx-moving.fx-kinhnoi .tabrow{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(16,28,38,.84)!important}
 body.fx-moving.fx-kinhnoi #stage::after{display:none}
@@ -6463,7 +6557,7 @@ body.wxg-clear.tod-day .gl.ckp::before,body.wxg-clear.tod-day .gl.wxp::before,bo
 .gl.ckp,.gl.rdp:not(.rdp-sign),.gl.wxp{background:linear-gradient(180deg,rgba(46,66,80,.70),rgba(12,24,32,.78))!important}
 /* 0.9.21 (#239): background of the boxes on the main screen \u2014 K\xEDnh t\u1ED1i / K\xEDnh s\xE1ng / T\u1EF1 \u0111\u1ED5i theo b\u1EA3n \u0111\u1ED3 / \u0110\u1EB7c */
 body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-light .gl.ckp,body.bx-light .gl.rdp:not(.rdp-sign),body.bx-light .gl.wxp{background:linear-gradient(180deg,rgba(255,253,248,.90),rgba(244,240,230,.88))!important;color:#22303A!important;text-shadow:none!important;box-shadow:0 0 0 1px rgba(40,50,60,.14),inset 0 1px 0 #FFFFFF,0 6px 16px rgba(0,0,0,.18)!important}
-body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *){-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}
+body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *){}
 body.bx-light.fx-moving :is(.pnl,.glb,.glc),body.bx-light.fx-lite :is(.pnl,.glb,.glc){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.bx-solid.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid.bx-light .gl.ckp,body.bx-solid.bx-light .gl.rdp:not(.rdp-sign),body.bx-solid.bx-light .gl.wxp{background:#F7F4EC!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.bx-solid:not(.bx-light) :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *),body.bx-solid:not(.bx-light) .gl.ckp,body.bx-solid:not(.bx-light) .gl.rdp:not(.rdp-sign),body.bx-solid:not(.bx-light) .gl.wxp{background:#16222B!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -6479,8 +6573,8 @@ body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input::placeholder
 body.bx-light .navchip,body.bx-light .chiprow .pill{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 3px 8px rgba(0,0,0,.14)!important}
 body.bx-light .jbpill svg [stroke="#FFFFFF"],body.bx-light .jbpill svg [stroke="#E8F1F5"]{stroke:#22303A}
 /* 0.9.21 (#240): background of the C\xE0i \u0110\u1EB7t screen \u2014 \u0110en / K\xEDnh m\u1EDD t\u1ED1i / K\xEDnh m\u1EDD s\xE1ng / Theo m\xE0n h\xECnh ch\xEDnh, with "\u0110\u1ED9 m\u1EDD" */
-body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
-body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.72))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);color:#22303A}
+body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
+body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
 body.fx-moving:is(.sb-dark,.sb-light) .setscr,body.fx-lite:is(.sb-dark,.sb-light) .setscr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#0B1820!important}
 body.fx-moving.sb-light .setscr,body.fx-lite.sb-light .setscr{background:#F4F1E8!important}
@@ -6522,6 +6616,42 @@ body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :
 body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #FFD08A"],[style*="color: #FFE2A8"]){color:#A85A06!important}
 body.sb-light .setscr :is([style*="color: #CFF6FF"],[style*="color: #DDF7FF"]){color:#0B4F66!important;text-shadow:none!important}
 body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stroke="#CFF6FF"],[stroke="#5FD4F0"]){stroke:currentColor!important}
+/* 0.9.22 (#241): Android WebView on Samsung (Mali GPU) draws backdrop-filter black or shifted on DeX \u2014 no real blur anywhere, fake glass only */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* #247: the box classes (.pnl in K\xEDnh s\xE1ng / \u0110\u1EB7c) out-ranked the sign rule and drew a dark frame \u2014 an id rule wins over all of them */
+#tcdevpill.rdp-sign .aussign,#tcdevpill.rdp-sign .aussign *{color:#FFFFFF!important;text-shadow:none!important}
+#tcdevpill.rdp-sign,#tcdevpill.rdp-sign::before,#tcdevpill.rdp-sign::after{padding:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;outline:0!important;filter:none!important}
+/* 0.9.22 (#241): the chosen option must stand out in every look, and text must suit the C\xE0i \u0110\u1EB7t background */
+body.fx-carbon .pill[aria-pressed="true"],body.fx-carbon .pill[aria-checked="true"]{background:linear-gradient(180deg,#F0473F,#B51E18)!important;color:#FFFFFF!important;text-shadow:none!important}
+body.fx-goda .pill[aria-pressed="true"],body.fx-goda .pill[aria-checked="true"]{background:linear-gradient(180deg,#F2C778,#C48A2C)!important;color:#2A1A00!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #FFF3D6,0 3px 0 #5E3E22,0 5px 10px rgba(0,0,0,.4)!important}
+body.fx-giay .pnl .pill[aria-pressed="true"],body.fx-giay .glb .pill[aria-pressed="true"],body.fx-giay .pnl .pill[aria-checked="true"],body.fx-giay .glb .pill[aria-checked="true"]{background:#FBB040!important;color:#2A1A00!important}
+body.sb-light .setscr .pill[aria-pressed="true"],body.sb-light .setscr .pill[aria-checked="true"]{color:#2A1A00!important;text-shadow:none!important}
+body.fx-carbon.sb-light .setscr .pill[aria-pressed="true"],body.fx-carbon.sb-light .setscr .pill[aria-checked="true"]{color:#FFFFFF!important}
+body.sb-dark .setscr .pnl,body.sb-dark .setscr .glb,body.sb-dark .setscr .glc{color:#E8F1F5!important}
+body.sb-dark .setscr [style*="color: #E8F1F5"],body.sb-dark .setscr [style*="color: #FFFFFF"]{color:#E8F1F5!important}
+body.sb-dark .setscr [style*="color: #CFE6EE"],body.sb-dark .setscr [style*="color: #CFE3EA"],body.sb-dark .setscr [style*="color: #B9CCD6"]{color:#CFE3EA!important}
+body.sb-dark .setscr [style*="color: #8FC3D3"],body.sb-dark .setscr [style*="color: #9AAAB2"],body.sb-dark .setscr [style*="color: #8FA9B6"],body.sb-dark .setscr .lbl{color:#9FB4C0!important}
+body.fx-giay .pnl [style*="color: #CFF6FF"],body.fx-giay .glb [style*="color: #CFF6FF"],body.fx-giay .pnl [style*="color: #DDF7FF"],body.fx-giay .glb [style*="color: #DDF7FF"]{color:#0B4F66!important;text-shadow:none!important}
+body.fx-giay .pnl [style*="color: #7BD88F"],body.fx-giay .glb [style*="color: #7BD88F"],body.fx-giay .pnl [style*="color: #7CE38B"],body.fx-giay .glb [style*="color: #7CE38B"]{color:#1E7A3C!important}
+body.fx-giay.sb-dark .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.fx-giay.sb-dark .setscr .btn:not(.btn-o),body.fx-giay.sb-dark .setscr input{background:rgba(255,255,255,.10)!important;color:#E8F1F5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)!important}
+body.sb-dark .setscr [style*="color: #CFF6FF"],body.sb-dark .setscr [style*="color: #DDF7FF"]{color:#CFF6FF!important}
+body.sb-dark .setscr [style*="color: #7BD88F"],body.sb-dark .setscr [style*="color: #7CE38B"]{color:#7BD88F!important}
+/* 0.9.22 (#246): music bar following Tom's Jukebox */
+.jbpill.sk-jb .jbbtn{color:var(--jbbtn,#FFFFFF)!important}
+.jbpill.sk-jb .jbbtn svg [stroke="#FFFFFF"]{stroke:var(--jbbtn,#FFFFFF)}
+#tcbar.sk-jb{background:var(--jbbg)!important}
+#tcbar.sk-jb:not(.sk-jblight),#tcbar.sk-jb:not(.sk-jblight) [style*="color: #E8F1F5"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #FFFFFF"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #fff;"]{color:#F4F7F9!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #CFE6EE"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #CFE3EA"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #B9CCD6"]{color:#DCE6EC!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #8FC3D3"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #9AAAB2"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #8FA9B6"],#tcbar.sk-jb:not(.sk-jblight) [style*="color: #7FA8B8"]{color:#B8C8D2!important}
+#tcbar.sk-jb:not(.sk-jblight) [style*="color: #FBB040"]{color:#FBB040!important}
+#tcbar.sk-jblight,#tcbar.sk-jblight [style*="color: #E8F1F5"],#tcbar.sk-jblight [style*="color: #FFFFFF"],#tcbar.sk-jblight [style*="color: #fff;"]{color:#1B2A34!important;text-shadow:none!important}
+#tcbar.sk-jblight [style*="color: #9FB4C0"],#tcbar.sk-jblight [style*="color: #8FA9B6"],#tcbar.sk-jblight [style*="color: #8FC3D3"],#tcbar.sk-jblight [style*="color: #CFE6EE"]{color:#4F6B79!important}
+.jbpill.jbedge::before{content:"";position:absolute;top: 0; right: 0; bottom: 0; left: 0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 0 0 2px var(--jbedge,#FBB040),0 0 10px var(--jbedge,#FBB040);animation:jbedge 3.2s ease-in-out infinite}
+@keyframes jbedge{0%,100%{opacity:.35}50%{opacity:1}}
+body.fx-lite .jbpill.jbedge::before,.jbpill.jbedge.calm::before{animation:none;opacity:.7}
+/* 0.9.22: list rows in the music / radio / podcast panel on light boxes */
+body.bx-light .pnl [style*="background: rgba(13,44,64,0.55)"]{background:rgba(255,255,255,.80)!important;box-shadow:0 0 0 1px rgba(40,50,60,.10)!important}
+body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(251,176,64,.30)!important}
 </style>
 </helmet>
 <div onPointerDown="{{touch}}" style="position: relative; width: {{rootW}}; height: {{rootH}}; overflow: hidden; background: {{rootBg}}; color: #E8F1F5; font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif">
@@ -6758,7 +6888,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
         </div>
         </sc-if>
         <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
-        <div id="tcchipall" data-zone="1" role="group" aria-label="T\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
+        <div id="tcchipall" data-zone="1" role="group" aria-label="T\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" style="position: absolute; right: {{nv.chipAllR}}px; top: 148px; width: {{nv.chipAllW}}px; box-sizing: border-box; padding: 8px 8px 8px 8px; border-radius: 14px; background: rgba(8,22,34,0.26);   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.20), 0 6px 18px rgba(0,0,0,0.18); display: flex; flex-wrap: wrap; gap: 6px; z-index: 7">
           <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt chip3" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" style="width: 22px; height: 22px; margin-left: -6px"><span>{{c.t}}</span></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
           <button onClick="{{nv.chipLess}}" aria-label="Thu g\u1ECDn n\xFAt t\xECm nhanh" class="pill" style="flex-shrink: 0; width: 38px; height: 30px; padding: 0; margin-left: auto; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">\u25B4</button>
         </div>
@@ -7148,7 +7278,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
       </sc-if>
       <!-- thanh nh\u1EA1c: vi\xEAn thu\u1ED1c ki\u1EC3u Tom's Jukebox (\u0111\u0129a than tr\xE1i, t\xEAn gi\u1EEFa, \u23EE \u25B6 \u23ED b\xEAn ph\u1EA3i, thanh th\u1EDDi gian trong vi\xEAn thu\u1ED1c, s\xF3ng l\u1EE5a \u1EDF m\xE9p d\u01B0\u1EDBi) -->
       <sc-if value="{{mpBarOn}}" hint-placeholder-val="{{ true }}">
-      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; touch-action: none; z-index: 7">
+      <div id="tcbar" data-tcbar="1" data-fly="br" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: absolute; left: {{mpL}}; right: {{mpR}}; top: {{mpT}}; bottom: {{mpB}}; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; --jbbtn: {{jb.btnC}}; --jbedge: {{jb.edgeC}}; --jbbg: {{jb.jbBg}}; touch-action: none; z-index: 7">
         <span data-grip="1" class="jbgrip" aria-label="K\xE9o \u0111\u1EC3 d\u1EDDi thanh nh\u1EA1c" title="K\xE9o \u0111\u1EC3 d\u1EDDi"><i></i><i></i><i></i></span>
         <sc-if value="{{jb.wSilk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" class="jbwave" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w1" d="{{jb.w1}}" fill="{{jb.wc1}}" opacity="0.75"></path><path class="w2" d="{{jb.w2}}" fill="{{jb.wc2}}" opacity="0.6"></path></svg></sc-if>
         <sc-if value="{{jb.wSea}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" class="jbwave jbsea" viewBox="0 0 400 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: {{jb.waveH2}}px; pointer-events: none; opacity: {{jb.waveOp}}"><path class="w2" d="{{jb.s2}}" fill="{{jb.wc2}}" opacity="0.55"></path><path class="w1" d="{{jb.s1}}" fill="{{jb.wc1}}" opacity="0.8"></path><path class="crest" d="{{jb.s1c}}" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.7"></path></svg></sc-if>
@@ -7240,7 +7370,7 @@ body:is(.ics-oneB,.ics-gom,.ics-oneC,.ics-kimloai,.ics-datset) .glr svg:is([stro
       </sc-if>
       <!-- b\u1EA3ng ch\u1ECDn b\xE0i / \u0111\xE0i (tr\u01B0\u1EE3t l\xEAn t\u1EEB thanh nh\u1EA1c) \u2014 0.9.15 (#141): nh\u1ECF g\u1ECDn, ch\u1EC9nh \u0111\u1ED9 m\u1EDD, b\u1EA5m ra ngo\xE0i l\xE0 \u0111\xF3ng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); backdrop-filter: blur(8px)">
+        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
             <label title="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">\u25D0<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="width: 70px"></label>
