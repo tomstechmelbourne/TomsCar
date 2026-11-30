@@ -34,7 +34,7 @@
     ITEMS.forEach(([id]) => { if (drag && drag.id === id) return; const o = O[id], c = CUR[id];
       let want = o && (o.x || o.y) ? o : null;
       // #245: small 56 px tabs while driving sit at the same top-left Tom chose (their normal spot moves when the tabs shrink)
-      if (want && mini && isTab(id) && want.ax != null) { const e = el(id); if (e) { const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
+      if (want && want.ax != null && ((mini && isTab(id)) || id === 'rdp')) { const e = el(id); if (e) { const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
         const bx = r.left / k - cc.x, by = r.top / k - cc.y; want = { x: Math.round(want.ax - bx), y: Math.round(want.ay - by) }; } } if ((want ? want.x + ',' + want.y : '') !== (c ? c.x + ',' + c.y : '')) { CUR[id] = want ? { x: want.x, y: want.y } : null; ch = true; } });
     if (ch) writeSheet(); if (live) grips();
     dodgeBanner(); };
@@ -93,11 +93,11 @@
     if (bad) ['t0', 't1', 't2', 't3'].forEach((k) => { live[k] = { x: 0, y: 0 }; });
     apply(); toast(bad ? 'Chỗ đó chật — đưa 4 tab về chỗ cũ' : 'Đã gom 4 tab lại một hàng'); };
   const reset = () => { live = {}; ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); apply(); toast('Đã đưa về chỗ cũ'); };
-  const done = () => { const u = ui(); if (!u || !live) return; ['t0', 't1', 't2', 't3'].forEach((k) => { const o = live[k], e = el(k); if (o && (o.x || o.y) && e) { const r = rectOf(e, o); o.ax = Math.round(r.x); o.ay = Math.round(r.y); } }); const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
+  const done = () => { const u = ui(); if (!u || !live) return; ['t0', 't1', 't2', 't3', 'rdp'].forEach((k) => { const o = live[k], e = el(k); if (o && (o.x || o.y) && e) { const r = rectOf(e, o); o.ax = Math.round(r.x); o.ay = Math.round(r.y); } }); const all = Object.assign({}, u.state.set.layXY || {}); all[fk()] = live; live = null; drag = null; sel = null;
     document.body.classList.remove('arranging'); document.body.removeAttribute('data-arrsel'); if (gripBox) { gripBox.remove(); gripBox = null; }
     if (guides) { guides.remove(); guides = null; } if (bar) { bar.remove(); bar = null; } u.setS('layXY', all); toast('Đã khoá chỗ các thanh'); };
   // ---- 0.9.23 (#254): 12 ready layouts, 3 of Tom's own, and undo — then drag on as before ----
-  const PRESETS = [['samsung', 'Samsung'], ['wheel', 'Gần tay lái'], ['wide', 'Bản đồ rộng'], ['colL', 'Cột bên trái'], ['music', 'Nhạc là chính'], ['mini', 'Tối giản'],
+  const PRESETS = [['mauA', 'Mẫu A (ô địa chỉ hàng trên)'], ['samsung', 'Samsung'], ['wheel', 'Gần tay lái'], ['wide', 'Bản đồ rộng'], ['colL', 'Cột bên trái'], ['music', 'Nhạc là chính'], ['mini', 'Tối giản'],
     ['colR', 'Cột bên phải'], ['nav', 'Chỉ đường'], ['dock', 'Hàng dưới'], ['split', 'Chia đôi'], ['sym', 'Đối xứng'], ['auto', 'Tự đổi theo lúc']];
   const TABS = ['t0', 't1', 't2', 't3'];
   const sizeOf = (id) => { const e = el(id); if (!e) return { w: 0, h: 0 }; const r = rectOf(e); return { w: r.w, h: r.h }; };
@@ -105,25 +105,26 @@
     const tabRow = (x, y, right) => { const out = {}; let cx = x; const ws = TABS.map((t) => S0[t].w || 110), tot = ws.reduce((a, b) => a + b, 0) + 8 * 3; if (right) cx = x - tot;
       TABS.forEach((t, i) => { out[t] = [cx, y]; cx += ws[i] + 8; }); return out; };
     const bw = 660, bh = 80, P = { pos: {}, mp: null, disc: false, mini: false };
-    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 };
+    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 }, ckB = (() => { const e = el('ckp'); if (!e) return 14 + ck.h; const r = rectOf(e); return Math.max(14 + ck.h, Math.round(r.y + r.h)); })() + 6;
     switch (name) {
+      case 'mauA': break;
       case 'samsung': break;
       case 'wheel': P.pos = Object.assign(tabRow(w - 90, 190, true), { asb: [w - 20 - sp.w - 16 - as.w, h - 20 - bh - 20 - as.h] }); break;
       case 'wide': P.pos = Object.assign(tabRow(20 + as.w + 16, h - 20 - 44), { rdp: [20 + ck.w + 10, 14 + (ck.h - rd.h) / 2] }); break;
-      case 'colL': P.pos = Object.assign(tabRow(20, 14 + ck.h + 10 + rd.h + 10), { rdp: [20, 14 + ck.h + 10], spp: [20, h - 20 - bh - 16 - sp.h], asb: [20 + sp.w + 16, h - 20 - bh - 16 - as.h] }); P.mp = [20, h - 20 - bh]; break;
+      case 'colL': P.pos = Object.assign(tabRow(20, ckB + 10 + rd.h + 10), { rdp: [20, ckB + 10], spp: [20, h - 20 - bh - 16 - sp.h], asb: [20 + sp.w + 16, h - 20 - bh - 16 - as.h] }); P.mp = [20, h - 20 - bh]; break;
       case 'music': P.pos = tabRow(w - 90, 190, true); P.mp = [Math.round((w - bw) / 2), h - 20 - bh]; break;
       case 'mini': P.mini = true; P.disc = true; break;
       case 'colR': P.pos = Object.assign(tabRow(w - 90, 190, true), { ckp: [w - 20 - 54 - 10 - 54 - 12 - ck.w, 14], rdp: [w - 20 - 54 - 10 - 54 - 12 - ck.w - 10 - rd.w, 14 + (ck.h - rd.h) / 2], asb: [w - 20 - sp.w - 16 - as.w, h - 20 - bh - 20 - as.h] }); break;
       case 'nav': P.mini = true; P.disc = true; break;
       case 'dock': P.pos = tabRow(20 + as.w + 16, h - 20 - 44); break;
       case 'split': P.pos = tabRow(w - 90, 190, true); P.mp = [Math.round(w / 2) + 20, Math.round(h / 2) - 20]; break;
-      case 'sym': P.pos = { ckp: [Math.round((w - ck.w) / 2), 14], rdp: [Math.round((w - rd.w) / 2), 14 + ck.h + 8] }; P.mp = [Math.round((w - bw) / 2), h - 20 - bh]; break;
+      case 'sym': P.pos = { ckp: [Math.round((w - ck.w) / 2), 14], rdp: [Math.round((w - rd.w) / 2), ckB + 8] }; P.mp = [Math.round((w - bw) / 2), h - 20 - bh]; break;
     }
     return P; };
   let undoSnap = null;
-  const snap = () => { const u = ui(), C = (u && u.state.set) || {}; return { lay: JSON.parse(JSON.stringify((C.layXY || {})[fk()] || {})), mp: (C.mpXY || {})[fk()] || null, disc: !!C.mpDisc, mini: !!C.tabsMini, preset: C.layPreset || 'samsung' }; };
+  const snap = () => { const u = ui(), C = (u && u.state.set) || {}; return { hdrGo: C.hdrGo !== false, lay: JSON.parse(JSON.stringify((C.layXY || {})[fk()] || {})), mp: (C.mpXY || {})[fk()] || null, disc: !!C.mpDisc, mini: !!C.tabsMini, preset: C.layPreset || 'samsung' }; };
   const restore = (sn) => { const u = ui(); if (!u || !sn) return; const L = Object.assign({}, u.state.set.layXY || {}); L[fk()] = sn.lay; u.setS('layXY', L);
-    const M2 = Object.assign({}, u.state.set.mpXY || {}); if (sn.mp) M2[fk()] = sn.mp; else delete M2[fk()]; u.setS('mpXY', M2); u.setS('mpDisc', !!sn.disc); u.setS('tabsMini', !!sn.mini); u.setS('layPreset', sn.preset);
+    const M2 = Object.assign({}, u.state.set.mpXY || {}); if (sn.mp) M2[fk()] = sn.mp; else delete M2[fk()]; u.setS('mpXY', M2); u.setS('mpDisc', !!sn.disc); u.setS('tabsMini', !!sn.mini); u.setS('layPreset', sn.preset); if (sn.hdrGo != null) u.setS('hdrGo', !!sn.hdrGo);
     if (live) { live = JSON.parse(JSON.stringify(sn.lay)); ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); setTimeout(apply, 60); } };
   const applyPreset = (name, quiet) => { const u = ui(); if (!u) return; if (!quiet) undoSnap = snap();
     if (name === 'auto') { u.setS('layPreset', 'auto'); if (!quiet) toast('Tự đổi theo lúc: đậu xe, đang chạy, chỉ đường — chọn mẫu cho từng lúc trong Cài Đặt › Giao Diện'); return; }
@@ -131,10 +132,10 @@
     const mini0 = ['mini', 'nav'].indexOf(name) >= 0; u.setS('tabsMini', mini0); u.setS('mpDisc', mini0);   // tab size first, then measure
     setTimeout(() => requestAnimationFrame(() => { const P = plan(name), lay = {};
       Object.keys(P.pos).forEach((id) => { const e = el(id); if (!e) return; const b = rectOf(e, { x: 0, y: 0 }), t = P.pos[id]; const o = { x: Math.round(t[0] - b.x), y: Math.round(t[1] - b.y) };
-        if (o.x || o.y) { lay[id] = o; if (isTab(id)) { o.ax = Math.round(t[0]); o.ay = Math.round(t[1]); } } });
+        if (o.x || o.y) { lay[id] = o; if (isTab(id) || id === 'rdp') { o.ax = Math.round(t[0]); o.ay = Math.round(t[1]); } } });
       const L = Object.assign({}, u.state.set.layXY || {}); L[fk()] = lay; u.setS('layXY', L);
       const M2 = Object.assign({}, u.state.set.mpXY || {}); if (P.mp) M2[fk()] = { x: P.mp[0], y: P.mp[1] }; else delete M2[fk()]; u.setS('mpXY', M2);
-      u.setS('mpDisc', !!P.disc); u.setS('tabsMini', !!P.mini); if (!quiet) u.setS('layPreset', name);
+      u.setS('mpDisc', !!P.disc); u.setS('tabsMini', !!P.mini); u.setS('hdrGo', name === 'mauA'); if (!quiet) u.setS('layPreset', name);
       if (live) { live = JSON.parse(JSON.stringify(lay)); } setTimeout(apply, 60);
       if (!quiet) toast('Bố cục: ' + (PRESETS.find((x) => x[0] === name) || [0, name])[1] + ' · bấm Hoàn tác để quay lại'); }), 120); };
   const saveSlot = (i) => { const u = ui(); if (!u) return; const sn = snap(); if (live) sn.lay = JSON.parse(JSON.stringify(live)); const all = Object.assign({}, u.state.set.laySlots || {}), arr = (all[fk()] || [null, null, null]).slice(); arr[i] = sn; all[fk()] = arr; u.setS('laySlots', all); toast('Đã lưu vô Bố cục của Tom ' + (i + 1)); };
@@ -161,6 +162,34 @@
         '<div class="arrslots">Bố cục của Tom: ' + [0, 1, 2].map((i) => '<button data-a="s:' + i + '" class="btn">' + (sl[i] ? 'Ô ' + (i + 1) : 'Ô ' + (i + 1) + ' · trống') + '</button><button data-a="w:' + i + '" class="btn" title="Lưu bố cục đang có vô ô ' + (i + 1) + '">💾</button>').join('') + '</div>';
       bar.appendChild(pb); };
     root.appendChild(bar); apply(); };
+
+  // 0.9.24 (#273): Mẫu A becomes the start-up layout once — whatever Tom had arranged is kept in "Bố cục của Tom" first
+  const migrate24 = () => { const u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(migrate24, 400); return; }
+    const C = u.state.set, k = fk(), done = Object.assign({}, C.migr24 || {}); if (done[k]) return;
+    const had = Object.keys((C.layXY || {})[k] || {}).length || (C.mpXY || {})[k] || C.tabsMini || C.mpDisc || ((C.layPreset || 'samsung') !== 'samsung' && C.layPreset !== 'mauA');
+    if (had) { const sn = snap(); sn.hdrGo = false; const all = Object.assign({}, C.laySlots || {}), arr = (all[k] || [null, null, null]).slice(); let i = arr.findIndex((x) => !x); if (i < 0) i = 0; arr[i] = sn; all[k] = arr; u.setS('laySlots', all); done.slot = i; }
+    const L = Object.assign({}, C.layXY || {}); delete L[k]; u.setS('layXY', L); const M2 = Object.assign({}, C.mpXY || {}); delete M2[k]; u.setS('mpXY', M2);
+    u.setS('tabsMini', false); u.setS('mpDisc', false); u.setS('layPreset', 'mauA'); u.setS('hdrGo', true); done[k] = 1; u.setS('migr24', done);
+    if (had) setTimeout(() => toast('Màn hình chính đổi qua Mẫu A · cách sắp xếp cũ của Tom nằm ở Bố cục của Tom ' + ((done.slot || 0) + 1)), 2500); };
+  setTimeout(migrate24, 1500); window.tcMigr24 = migrate24;
+
+  // 0.9.24 (#270): the round "along the route" buttons always sit right under the tab row, wherever the tabs are,
+  // and move out of the way of anything else on screen
+  const placeNavChips = () => { const nc = document.getElementById('tcnavchips'); if (!nc || !nc.offsetParent) return;
+    const tr = document.querySelector('.tabrow'); if (!tr) return; const par = nc.offsetParent.getBoundingClientRect(), sc = par.width / (nc.offsetParent.offsetWidth || par.width) || 1;
+    const tb = [...tr.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0); if (!tb.length) return;
+    const top = Math.min(...tb.map((r) => r.top)), bot = Math.max(...tb.map((r) => r.bottom)), left = Math.min(...tb.map((r) => r.left));
+    const ncr = nc.getBoundingClientRect(), hh = ncr.height || 46, H0 = par.height;
+    const others = [...document.querySelectorAll('#tcspp, #tcasb, .samwx, #tcdevpill, .gobox, #tcbar, .tcdisc, [data-fly="r"], .navcard, [role="status"], header > .glr')].filter((e) => e.offsetParent && !nc.contains(e)).map((e) => e.getBoundingClientRect());
+    const hit = (y, x) => others.some((r) => r.width && x < r.right + 6 && x + ncr.width > r.left - 6 && y < r.bottom + 6 && y + hh > r.top - 6) || tb.some((r) => x < r.right && x + ncr.width > r.left && y < r.bottom && y + hh > r.top);
+    const right = Math.max(...tb.map((r) => r.right)), W0 = par.width, cand = [];
+    if (bot < H0 * 0.6 + par.top) { cand.push([left, bot + 10 * sc], [right - ncr.width, bot + 10 * sc]); } else { cand.push([left, top - 10 * sc - hh], [right - ncr.width, top - 10 * sc - hh]); }
+    for (let k = 1; k < 8; k++) cand.push([par.left + 20 * sc, par.top + (86 + k * 54) * sc]);
+    const okC = cand.find(([cx, cy]) => cx >= par.left && cx + ncr.width <= par.left + W0 && cy >= par.top && cy + hh <= par.top + H0 && !hit(cy, cx)) || cand[0];
+    const x = okC[0], y = okC[1];
+    const ty = Math.round((y - par.top) / sc), tx = Math.round((x - par.left) / sc);
+    const bs = document.body.style; if (bs.getPropertyValue('--ncT') !== ty + 'px') bs.setProperty('--ncT', ty + 'px'); if (bs.getPropertyValue('--ncL') !== tx + 'px') bs.setProperty('--ncL', tx + 'px'); };
+  setInterval(placeNavChips, 400);
   window.tcArrangeOn = () => !!live; 
   window.tcArrangeApply = () => apply();
   document.addEventListener('pointerdown', onDown, true);

@@ -50,6 +50,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -141,6 +143,11 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
+        // 0.9.24 (#259): never let Android / Samsung "dark mode for apps" repaint the UI (white boxes turned black, text unreadable)
+        try { if (Build.VERSION.SDK_INT >= 29) web.isForceDarkAllowed = false } catch (_: Throwable) {}
+        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, false) } catch (_: Throwable) {}
+        @Suppress("DEPRECATION")
+        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) WebSettingsCompat.setForceDark(web.settings, WebSettingsCompat.FORCE_DARK_OFF) } catch (_: Throwable) {}
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
@@ -430,7 +437,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.23")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.24")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode

@@ -77,7 +77,7 @@
       if (drag && drag.id === id) return;
       const o = O[id], c = CUR[id];
       let want = o && (o.x || o.y) ? o : null;
-      if (want && mini && isTab(id) && want.ax != null) {
+      if (want && want.ax != null && (mini && isTab(id) || id === "rdp")) {
         const e = el(id);
         if (e) {
           const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
@@ -273,7 +273,7 @@
   const done = () => {
     const u = ui();
     if (!u || !live) return;
-    ["t0", "t1", "t2", "t3"].forEach((k) => {
+    ["t0", "t1", "t2", "t3", "rdp"].forEach((k) => {
       const o = live[k], e = el(k);
       if (o && (o.x || o.y) && e) {
         const r = rectOf(e, o);
@@ -304,6 +304,7 @@
     toast("\u0110\xE3 kho\xE1 ch\u1ED7 c\xE1c thanh");
   };
   const PRESETS = [
+    ["mauA", "M\u1EABu A (\xF4 \u0111\u1ECBa ch\u1EC9 h\xE0ng tr\xEAn)"],
     ["samsung", "Samsung"],
     ["wheel", "G\u1EA7n tay l\xE1i"],
     ["wide", "B\u1EA3n \u0111\u1ED3 r\u1ED9ng"],
@@ -341,8 +342,15 @@
       return out;
     };
     const bw = 660, bh = 80, P = { pos: {}, mp: null, disc: false, mini: false };
-    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 };
+    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 }, ckB = (() => {
+      const e = el("ckp");
+      if (!e) return 14 + ck.h;
+      const r = rectOf(e);
+      return Math.max(14 + ck.h, Math.round(r.y + r.h));
+    })() + 6;
     switch (name) {
+      case "mauA":
+        break;
       case "samsung":
         break;
       case "wheel":
@@ -352,7 +360,7 @@
         P.pos = Object.assign(tabRow(20 + as.w + 16, h - 20 - 44), { rdp: [20 + ck.w + 10, 14 + (ck.h - rd.h) / 2] });
         break;
       case "colL":
-        P.pos = Object.assign(tabRow(20, 14 + ck.h + 10 + rd.h + 10), { rdp: [20, 14 + ck.h + 10], spp: [20, h - 20 - bh - 16 - sp.h], asb: [20 + sp.w + 16, h - 20 - bh - 16 - as.h] });
+        P.pos = Object.assign(tabRow(20, ckB + 10 + rd.h + 10), { rdp: [20, ckB + 10], spp: [20, h - 20 - bh - 16 - sp.h], asb: [20 + sp.w + 16, h - 20 - bh - 16 - as.h] });
         P.mp = [20, h - 20 - bh];
         break;
       case "music":
@@ -378,7 +386,7 @@
         P.mp = [Math.round(w / 2) + 20, Math.round(h / 2) - 20];
         break;
       case "sym":
-        P.pos = { ckp: [Math.round((w - ck.w) / 2), 14], rdp: [Math.round((w - rd.w) / 2), 14 + ck.h + 8] };
+        P.pos = { ckp: [Math.round((w - ck.w) / 2), 14], rdp: [Math.round((w - rd.w) / 2), ckB + 8] };
         P.mp = [Math.round((w - bw) / 2), h - 20 - bh];
         break;
     }
@@ -387,7 +395,7 @@
   let undoSnap = null;
   const snap = () => {
     const u = ui(), C = u && u.state.set || {};
-    return { lay: JSON.parse(JSON.stringify((C.layXY || {})[fk()] || {})), mp: (C.mpXY || {})[fk()] || null, disc: !!C.mpDisc, mini: !!C.tabsMini, preset: C.layPreset || "samsung" };
+    return { hdrGo: C.hdrGo !== false, lay: JSON.parse(JSON.stringify((C.layXY || {})[fk()] || {})), mp: (C.mpXY || {})[fk()] || null, disc: !!C.mpDisc, mini: !!C.tabsMini, preset: C.layPreset || "samsung" };
   };
   const restore = (sn) => {
     const u = ui();
@@ -402,6 +410,7 @@
     u.setS("mpDisc", !!sn.disc);
     u.setS("tabsMini", !!sn.mini);
     u.setS("layPreset", sn.preset);
+    if (sn.hdrGo != null) u.setS("hdrGo", !!sn.hdrGo);
     if (live) {
       live = JSON.parse(JSON.stringify(sn.lay));
       ITEMS.forEach(([id]) => {
@@ -436,7 +445,7 @@
         const o = { x: Math.round(t[0] - b.x), y: Math.round(t[1] - b.y) };
         if (o.x || o.y) {
           lay[id] = o;
-          if (isTab(id)) {
+          if (isTab(id) || id === "rdp") {
             o.ax = Math.round(t[0]);
             o.ay = Math.round(t[1]);
           }
@@ -451,6 +460,7 @@
       u.setS("mpXY", M2);
       u.setS("mpDisc", !!P.disc);
       u.setS("tabsMini", !!P.mini);
+      u.setS("hdrGo", name === "mauA");
       if (!quiet) u.setS("layPreset", name);
       if (live) {
         live = JSON.parse(JSON.stringify(lay));
@@ -571,6 +581,69 @@
     root.appendChild(bar);
     apply();
   };
+  const migrate24 = () => {
+    const u = ui();
+    if (!u || !u.state || !u.state.set) {
+      setTimeout(migrate24, 400);
+      return;
+    }
+    const C = u.state.set, k = fk(), done2 = Object.assign({}, C.migr24 || {});
+    if (done2[k]) return;
+    const had = Object.keys((C.layXY || {})[k] || {}).length || (C.mpXY || {})[k] || C.tabsMini || C.mpDisc || (C.layPreset || "samsung") !== "samsung" && C.layPreset !== "mauA";
+    if (had) {
+      const sn = snap();
+      sn.hdrGo = false;
+      const all = Object.assign({}, C.laySlots || {}), arr = (all[k] || [null, null, null]).slice();
+      let i = arr.findIndex((x) => !x);
+      if (i < 0) i = 0;
+      arr[i] = sn;
+      all[k] = arr;
+      u.setS("laySlots", all);
+      done2.slot = i;
+    }
+    const L = Object.assign({}, C.layXY || {});
+    delete L[k];
+    u.setS("layXY", L);
+    const M2 = Object.assign({}, C.mpXY || {});
+    delete M2[k];
+    u.setS("mpXY", M2);
+    u.setS("tabsMini", false);
+    u.setS("mpDisc", false);
+    u.setS("layPreset", "mauA");
+    u.setS("hdrGo", true);
+    done2[k] = 1;
+    u.setS("migr24", done2);
+    if (had) setTimeout(() => toast("M\xE0n h\xECnh ch\xEDnh \u0111\u1ED5i qua M\u1EABu A \xB7 c\xE1ch s\u1EAFp x\u1EBFp c\u0169 c\u1EE7a Tom n\u1EB1m \u1EDF B\u1ED1 c\u1EE5c c\u1EE7a Tom " + ((done2.slot || 0) + 1)), 2500);
+  };
+  setTimeout(migrate24, 1500);
+  window.tcMigr24 = migrate24;
+  const placeNavChips = () => {
+    const nc = document.getElementById("tcnavchips");
+    if (!nc || !nc.offsetParent) return;
+    const tr = document.querySelector(".tabrow");
+    if (!tr) return;
+    const par = nc.offsetParent.getBoundingClientRect(), sc2 = par.width / (nc.offsetParent.offsetWidth || par.width) || 1;
+    const tb = [...tr.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+    if (!tb.length) return;
+    const top = Math.min(...tb.map((r) => r.top)), bot = Math.max(...tb.map((r) => r.bottom)), left = Math.min(...tb.map((r) => r.left));
+    const ncr = nc.getBoundingClientRect(), hh = ncr.height || 46, H0 = par.height;
+    const others2 = [...document.querySelectorAll('#tcspp, #tcasb, .samwx, #tcdevpill, .gobox, #tcbar, .tcdisc, [data-fly="r"], .navcard, [role="status"], header > .glr')].filter((e) => e.offsetParent && !nc.contains(e)).map((e) => e.getBoundingClientRect());
+    const hit2 = (y2, x2) => others2.some((r) => r.width && x2 < r.right + 6 && x2 + ncr.width > r.left - 6 && y2 < r.bottom + 6 && y2 + hh > r.top - 6) || tb.some((r) => x2 < r.right && x2 + ncr.width > r.left && y2 < r.bottom && y2 + hh > r.top);
+    const right = Math.max(...tb.map((r) => r.right)), W0 = par.width, cand = [];
+    if (bot < H0 * 0.6 + par.top) {
+      cand.push([left, bot + 10 * sc2], [right - ncr.width, bot + 10 * sc2]);
+    } else {
+      cand.push([left, top - 10 * sc2 - hh], [right - ncr.width, top - 10 * sc2 - hh]);
+    }
+    for (let k = 1; k < 8; k++) cand.push([par.left + 20 * sc2, par.top + (86 + k * 54) * sc2]);
+    const okC = cand.find(([cx, cy]) => cx >= par.left && cx + ncr.width <= par.left + W0 && cy >= par.top && cy + hh <= par.top + H0 && !hit2(cy, cx)) || cand[0];
+    const x = okC[0], y = okC[1];
+    const ty = Math.round((y - par.top) / sc2), tx = Math.round((x - par.left) / sc2);
+    const bs = document.body.style;
+    if (bs.getPropertyValue("--ncT") !== ty + "px") bs.setProperty("--ncT", ty + "px");
+    if (bs.getPropertyValue("--ncL") !== tx + "px") bs.setProperty("--ncL", tx + "px");
+  };
+  setInterval(placeNavChips, 400);
   window.tcArrangeOn = () => !!live;
   window.tcArrangeApply = () => apply();
   document.addEventListener("pointerdown", onDown, true);

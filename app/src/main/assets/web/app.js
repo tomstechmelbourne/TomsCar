@@ -319,7 +319,10 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
-    layPreset: "samsung",
+    hdrGo: true,
+    rdFx: "lane",
+    rdHeat: true,
+    layPreset: "mauA",
     layPark: "music",
     layDrive: "wide",
     layNav: "nav",
@@ -1075,6 +1078,7 @@ window.__AppComp = function() {
       const d = new Date(S.now);
       const samTod = window.tcTod ? window.tcTod(d) : d.getHours() < 6 || d.getHours() >= 20 ? "night" : "day";
       const samNight = samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
+      const stW = window.__stageW || 1280, layA = C.hdrGo !== false && stW >= 1180, goW = Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10)));
       const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
       const ON = { bg: "#FBB040", fg: "#2A1A00" }, OFF = { bg: "#0D2C40", fg: "#CFE6EE" };
       const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
@@ -1257,7 +1261,7 @@ window.__AppComp = function() {
         const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
         return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
       };
-      const PEEK = { fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+      const PEEK = { rdFx: 1, rdHeat: 1, fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
       self.preview = (k, v) => {
         clearTimeout(self.__pvT);
         if (k === "callSty" || k === "navBanner") {
@@ -1374,6 +1378,7 @@ window.__AppComp = function() {
             const PR = (window.tcLayPresets || []).filter((x) => x[0] !== "auto");
             return ch("layPreset", "M\u1EABu b\u1ED1 c\u1EE5c m\xE0n h\xECnh", "Ch\u1ECDn l\xE0 c\xE1c thanh t\u1EF1 v\u1EC1 ch\u1ED7 \xB7 v\u1EABn k\xE9o th\u1EA3 ch\u1EC9nh ti\u1EBFp \u0111\u01B0\u1EE3c \xB7 Ho\xE0n t\xE1c \u1EDF d\u01B0\u1EDBi", (window.tcLayPresets || [["samsung", "Samsung"]]).map((x) => [x[0], x[1]]));
           })(),
+          tg("hdrGo", "\xD4 g\xF5 \u0111\u1ECBa ch\u1EC9 \u1EDF h\xE0ng tr\xEAn c\xF9ng (M\u1EABu A)", "C\xE0i \u0110\u1EB7t v\xE0 T\u1EAFt app n\u1EB1m \u1EDF c\u1ED9t n\xFAt tr\xF2n b\xEAn ph\u1EA3i \xB7 m\xE0n h\xECnh h\u1EB9p t\u1EF1 \u0111\u1EC3 \xF4 \u0111\u1ECBa ch\u1EC9 xu\u1ED1ng h\xE0ng th\u1EE9 hai"),
           ...(C.layPreset || "samsung") === "auto" ? [ch("layPark", "Khi \u0111\u1EADu xe d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layDrive", "Khi \u0111ang ch\u1EA1y d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layNav", "Khi ch\u1EC9 \u0111\u01B0\u1EDDng d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto"))] : [],
           { isStatus: true, label: "B\u1ED1 c\u1EE5c c\u1EE7a Tom", hint: "B\u1EA5m \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 b\u1EA5m L\u01B0u \u0111\u1EC3 c\u1EA5t b\u1ED1 c\u1EE5c \u0111ang c\xF3 v\xF4 \xF4 \u0111\xF3", stL: "", hasAct: true, actL: "Ho\xE0n T\xE1c", act: () => window.tcLayUndo && window.tcLayUndo() },
           ...[0, 1, 2].map((k) => {
@@ -1392,10 +1397,12 @@ window.__AppComp = function() {
           tg("topLunar", "Hi\u1EC7n ng\xE0y \xC2m l\u1ECBch", "vd T.2, 30 th\xE1ng 11 \xB7 \xC2L 11/10"),
           tg("topPlace", "Hi\u1EC7n t\xEAn khu \u0111ang \u1EDF", "vd \u{1F4CD} Deanside"),
           tg("topFx", "Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt tr\xEAn thanh", "M\xE2y tr\xF4i, n\u1EAFng, l\xE1 bay, m\u01B0a, s\u01B0\u01A1ng, sao ban \u0111\xEAm \xB7 tr\u1EDDi \u0111\u1ED5i th\xEC hi\u1EC7u \u1EE9ng chuy\u1EC3n d\u1EA7n"),
-          ch("wmStyle", "Ch\u1EEF TOM'S CAR tr\xEAn thanh", "", [["wo", "Tr\u1EAFng v\xE0 cam"], ["emb", "Ch\u1EEF kh\u1EAFc n\u1ED5i"], ["logo", "K\xE8m bi\u1EC3u t\u01B0\u1EE3ng"], ["tag", "Th\u1EBB cam"]]),
+          ch("wmStyle", "Ch\u1EEF TOM'S CAR tr\xEAn thanh", "", [["wo", "Tr\u1EAFng v\xE0 cam"], ["emb", "Ch\u1EEF kh\u1EAFc n\u1ED5i"], ["logo", "K\xE8m bi\u1EC3u t\u01B0\u1EE3ng"]]),
           ch("wmPos", "Ch\u1ED7 \u0111\u1EB7t ch\u1EEF TOM'S CAR", "", [["tl", "G\xF3c tr\xE1i tr\xEAn"], ["mid", "Gi\u1EEFa thanh"], ["bl", "G\xF3c tr\xE1i d\u01B0\u1EDBi"]]),
           ch("wmDrive", "Ch\u1EEF TOM'S CAR khi ch\u1EA1y xe", "", [["small", "Thu nh\u1ECF"], ["hide", "\u1EA8n"]]),
-          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i", [["blue", "N\u1EC1n xanh"], ["wblue", "Tr\u1EAFng vi\u1EC1n xanh"], ["stuck", "D\xEDnh li\u1EC1n thanh gi\u1EDD"], ["type", "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng"], ["glass", "K\xEDnh xanh trong"], ["txt", "Ch\u1EC9 c\xF3 ch\u1EEF"], ["speed", "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9"], ["dark", "T\u1ED1i vi\u1EC1n xanh"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"]]),
+          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i", [["blue", "N\u1EC1n xanh"], ["stuck", "D\xEDnh li\u1EC1n thanh gi\u1EDD"], ["type", "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng"], ["glass", "K\xEDnh xanh trong"], ["txt", "Ch\u1EC9 c\xF3 ch\u1EEF"], ["speed", "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9"], ["dark", "T\u1ED1i vi\u1EC1n xanh"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"]]),
+          ch("rdFx", 'Hi\u1EC7u \u1EE9ng n\u1EC1n thanh "\u0110ang ch\u1EA1y tr\xEAn"', "Ch\u1EA1y theo t\u1ED1c \u0111\u1ED9 xe, \u0111\u1EADu xe th\xEC \u0111\u1EE9ng y\xEAn", [["lane", "V\u1EA1ch k\u1EBB \u0111\u01B0\u1EDDng ch\u1EA1y"], ["wind", "Gi\xF3 l\u01B0\u1EDBt"], ["trees", "H\xE0ng c\xE2y, c\u1ED9t \u0111\xE8n"], ["type", "Theo lo\u1EA1i \u0111\u01B0\u1EDDng"], ["off", "Kh\xF4ng c\xF3"]]),
+          tg("rdHeat", "M\xE0u b\xE1o t\u1ED1c \u0111\u1ED9", "Thanh \u1EEDng cam khi g\u1EA7n gi\u1EDBi h\u1EA1n, \u0111\u1ECF khi ch\u1EA1y qu\xE1"),
           ch("bootFx", "Hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1m \u0111\u1EC3 b\u1ECF qua \xB7 kho\u1EA3ng 1,5 gi\xE2y", [["glass", "K\xEDnh gh\xE9p l\u1EA1i"], ["logo", "Logo xoay"], ["sky", "B\u1EA7u tr\u1EDDi m\u1EDF ra"], ["random", "Ng\u1EABu nhi\xEAn"], ["off", "T\u1EAFt"]]),
           Object.assign(stt("Xem th\u1EED hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1y th\u1EED ngay, kh\xF4ng c\u1EA7n m\u1EDF l\u1EA1i app", false, "", "", "Xem Th\u1EED", () => {
             if (window.TCBoot) {
@@ -3410,7 +3417,7 @@ window.__AppComp = function() {
         }),
         up: holdUp
       };
-      const RDK = ["blue", "wblue", "stuck", "type", "glass", "txt", "speed", "dark", "sign"];
+      const RDK = ["blue", "stuck", "type", "glass", "txt", "speed", "dark", "sign"];
       const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : "blue", RDN = { blue: "N\u1EC1n xanh", wblue: "Tr\u1EAFng vi\u1EC1n xanh", stuck: "D\xEDnh li\u1EC1n thanh gi\u1EDD", type: "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng", glass: "K\xEDnh xanh trong", txt: "Ch\u1EC9 c\xF3 ch\u1EEF", speed: "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9", dark: "T\u1ED1i vi\u1EC1n xanh", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc" };
       const rdRef = PL && (PL.ref || PL.road_ref) || (() => {
         const m = String(street).match(/\b([MABC]\d{1,3})\b/);
@@ -3431,6 +3438,20 @@ window.__AppComp = function() {
       const rdHw = window.tcWayHw ? window.tcWayHw() : "", rdTour = /Great Ocean|Tourist|Scenic|Black Spur|Grampians/i.test(String(street));
       const rdType = rdTour ? "tour" : /motorway|trunk/.test(rdHw) || /\b(Fwy|Freeway|Mwy|Motorway|Hwy|Highway|Ring Rd)\b/.test(String(street)) || /^M\d/.test(rdRef) ? "fwy" : "road";
       const rdLim = LM && LM.v ? LM.v : null;
+      const hdg0 = (() => {
+        try {
+          const n = window.NAV && NAV.debug ? NAV.debug().carBrg : null;
+          return n != null ? n : LV.bearing != null ? LV.bearing : 0;
+        } catch (e) {
+          return 0;
+        }
+      })();
+      const rdSub = [PL && PL.suburb ? PL.suburb : "", rdRef, (C.lang === "en" ? "Heading " : "H\u01B0\u1EDBng ") + ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"][Math.round((hdg0 % 360 + 360) % 360 / 45) % 8]].filter(Boolean).join(" \xB7 ");
+      const rdFxK = ["lane", "wind", "trees", "type", "off"].indexOf(C.rdFx) >= 0 ? C.rdFx : "lane";
+      const rdHeat = C.rdHeat === false || !rdLim ? 0 : (() => {
+        const v = LV.gpsSpeed != null ? LV.gpsSpeed : LV.speed || 0;
+        return v > rdLim + (C.spTol != null ? +C.spTol : 2) ? 2 : v >= rdLim - 3 ? 1 : 0;
+      })();
       const rdp = {
         st: rdst,
         sam: rdst !== "sign",
@@ -3439,19 +3460,29 @@ window.__AppComp = function() {
         compact: false,
         compass: false,
         info: false,
-        cls: "rds-" + rdst + (rdst === "type" ? " rdt-" + rdType : "") + (samNight ? " rdn" : ""),
+        cls: "rds-" + rdst + (rdst === "type" ? " rdt-" + rdType : "") + (samNight ? " rdn" : "") + (rdHeat && rdst !== "sign" && rdst !== "txt" ? " rdh" + rdHeat : ""),
         lbl: C.lang === "en" ? "Driving on" : "\u0110ang ch\u1EA1y tr\xEAn",
         lblOn: rdst !== "stuck",
         icon: rdType === "tour" && rdst === "type" ? "M4 7h4l2-2h4l2 2h4v12H4z M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4" : "M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2",
         typeRef: rdst === "type" && rdType === "fwy" && !!rdRef,
-        limOn: rdst === "speed" && !!rdLim,
+        limOn: rdst !== "stuck" && !!rdLim,
         lim: rdLim || "",
         pad: rdst === "sign" ? 6 : rdst === "speed" ? 6 : 18,
         dir: "row",
         al: "center",
         gap: 0,
-        maxW: rdst === "sign" ? 300 : rdst === "stuck" ? 380 : 300,
+        maxW: rdst === "sign" ? 300 : rdst === "stuck" ? 380 : 420,
         bg: "transparent",
+        h: rdst === "stuck" || rdst === "sign" ? 58 : 72,
+        nameFs2: (() => {
+          const n = String(street).length;
+          return rdst === "stuck" ? 14 : n <= 18 ? 20 : n <= 24 ? 18 : n <= 30 ? 16 : 14.5;
+        })(),
+        subOn: rdst !== "stuck" && rdst !== "sign" && !!rdSub,
+        sub: rdSub,
+        fxOn: rdFxK !== "off" && rdst !== "sign" && rdst !== "txt",
+        fxK: rdFxK,
+        heat: rdHeat,
         refOn: !!rdRef,
         ref: rdRef,
         name: rdName,
@@ -3489,7 +3520,7 @@ window.__AppComp = function() {
         return samN === "edge" ? "#0F2F57" : "#123A6B";
       })();
       const samDark = samBg !== "#2F7FE0";
-      const wmSt = C.wmStyle || "wo", wmPos = C.wmPos || "tl", wmDr = C.wmDrive || "small";
+      const wmSt = ["wo", "emb", "logo"].indexOf(C.wmStyle) >= 0 ? C.wmStyle : "wo", wmPos = C.wmPos || "tl", wmDr = C.wmDrive || "small";
       const wmShow = !(samSmall && wmDr === "hide") && samMode !== "time";
       const lunS = solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
       const dateS = (C.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", " + d.getDate() + " th\xE1ng " + (d.getMonth() + 1)) + (C.topLunar !== false ? " \xB7 " + (C.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
@@ -3497,7 +3528,7 @@ window.__AppComp = function() {
       const sam = {
         oldTop: false,
         cls: "sam-" + samMode + (samDark ? " sam-dark" : "") + (samN === "edge" && samDark ? " sam-edge" : "") + (wmShow && wmSt === "tag" ? " sam-tagged" : ""),
-        h: samMode === "full" ? 58 : samMode === "two" ? 52 : 46,
+        h: samMode === "full" ? layA ? 72 : 58 : samMode === "two" ? 52 : 46,
         w: samMode === "full" ? wmShow && wmPos === "mid" ? 470 : 420 : samMode === "two" ? 170 : samMode === "time" ? 196 : 210,
         padL: samMode === "full" ? 18 : 14,
         padR: samMode === "full" ? 20 : 14,
@@ -3524,8 +3555,26 @@ window.__AppComp = function() {
         subOn: samMode === "two",
         sub: wxT + (C.topLunar !== false ? " \xB7 \xC2L " + lunS[0] + "/" + lunS[1] : ""),
         aria: wxT + " " + (WXVI[wk] || "") + (samPlace ? ", " + samPlace : "") + ", " + clk.h + ":" + clk.m,
-        wxTap: () => wxc.open(),
-        clkTap: () => clk.tap()
+        wxTap: tapNoHold("sam", () => wxc.open()),
+        clkTap: tapNoHold("sam", () => clk.tap()),
+        // 0.9.24 (#265): hold the bar → next look (at night: next night colour)
+        down: holdDown("sam", () => {
+          if (samNight) {
+            const N = ["blue", "navy", "edge", "fade"], NN = { blue: "Xanh gi\u1EEF nguy\xEAn", navy: "Navy", edge: "Navy vi\u1EC1n s\xE1ng", fade: "T\u1ED1i d\u1EA7n theo tr\u1EDDi" }, nx = N[(N.indexOf(samN) + 1) % N.length];
+            self.setS("topNight", nx);
+            self.toast("M\xE0u \u0111\xEAm " + (N.indexOf(nx) + 1) + "/4 \xB7 " + NN[nx]);
+            return;
+          }
+          const K = [["wo", "tl", true, true, "Tr\u1EAFng v\xE0 cam \xB7 g\xF3c tr\xE1i"], ["wo", "mid", true, true, "Tr\u1EAFng v\xE0 cam \xB7 gi\u1EEFa"], ["emb", "tl", true, true, "Ch\u1EEF kh\u1EAFc n\u1ED5i"], ["logo", "tl", true, true, "K\xE8m bi\u1EC3u t\u01B0\u1EE3ng \xB7 g\xF3c tr\xE1i"], ["logo", "mid", true, true, "K\xE8m bi\u1EC3u t\u01B0\u1EE3ng \xB7 gi\u1EEFa"], ["wo", "bl", false, false, "G\u1ECDn"]];
+          const cur = K.findIndex((k2) => k2[0] === wmSt && k2[1] === wmPos && k2[2] === (C.topLunar !== false) && k2[3] === (C.topPlace !== false));
+          const i = (cur + 1) % K.length, k = K[i];
+          self.setS("wmStyle", k[0]);
+          self.setS("wmPos", k[1]);
+          self.setS("topLunar", k[2]);
+          self.setS("topPlace", k[3]);
+          self.toast("Ki\u1EC3u " + (i + 1) + "/6 \xB7 " + k[4]);
+        }),
+        up: holdUp
       };
       if (samMode === "two") {
         sam.parts = [];
@@ -4198,10 +4247,11 @@ window.__AppComp = function() {
         return { name: p.name, lat: p.lat, lon: p.lon, icon: S.qc ? QC[S.qc][0] : "", logo: p.logo || (pg ? pg.url : ""), raw: p };
       });
       const pnlMin = !!(S.pnlMin || {})[S.scr];
-      const ctlTop = navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
+      const goTop = layA && shell && S.scr === "home" && !navAct && !arrived && mapShow;
+      const ctlTop = layA ? navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : goTop ? 140 : 100 : navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
       {
         const spOn = (C.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
-        const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
+        const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0) + (layA ? 2 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
         if (h > 0) {
           const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14);
           spp.k = k.toFixed(3);
@@ -4487,7 +4537,7 @@ window.__AppComp = function() {
       } });
       let hjRows = [];
       if (hjTab === "saved") {
-        (H0.saved || []).forEach((s, i) => s.role === "work" ? null : hjRows.push(placeRow(Object.assign({ icon: s.icon || "\u2B50" }, s), () => NV.unstar(i), "\u2715", "B\u1ECF l\u01B0u " + s.name)));
+        (H0.saved || []).forEach((s, i) => s.role === "work" ? null : hjRows.push(placeRow(Object.assign({ icon: s.icon || "\u2B50" }, s), () => self.setState({ dlg: "rename", rnIdx: i, rnTxt: null }), "\u270E", "\u0110\u1EB7t t\xEAn ho\u1EB7c b\u1ECF l\u01B0u " + s.name)));
       } else if (hjTab === "freq") {
         hjRows = (NV ? NV.frequent() : []).map((p) => placeRow(Object.assign({ icon: "\u{1F4CD}" }, p), () => NV.star(p), "\u2B50", "L\u01B0u " + p.name));
       } else if (hjTab === "recent") {
@@ -5083,6 +5133,24 @@ window.__AppComp = function() {
           if (window.tcLimitFix) window.tcLimitFix(0);
           self.setState({ dlg: null });
           self.toast("\u0110\xE3 b\u1ECF s\u1ED1 Tom s\u1EEDa \u2014 l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3");
+        }
+      };
+      const rnI = S.rnIdx, rnP = rnI != null && window.NAV && NAV.savedList ? NAV.savedList()[rnI] : null;
+      const rn = {
+        open: S.dlg === "rename" && !!rnP,
+        sub: rnP ? 'L\u1EA7n sau g\xF5 t\xEAn n\xE0y v\xF4 \xF4 "\u0110i \u0111\xE2u?" l\xE0 ra li\u1EC1n' : "",
+        txt: S.rnTxt != null ? S.rnTxt : rnP ? rnP.name : "",
+        type: (e) => self.setState({ rnTxt: e.target.value }),
+        close: () => self.setState({ dlg: null, rnIdx: null, rnTxt: null }),
+        save: () => {
+          const t = String(S.rnTxt != null ? S.rnTxt : "").trim();
+          if (t && window.NAV && NAV.renameSaved) NAV.renameSaved(rnI, t);
+          self.setState({ dlg: null, rnIdx: null, rnTxt: null });
+          if (t) self.toast("\u0110\xE3 \u0111\u1EB7t t\xEAn: " + t);
+        },
+        del: () => {
+          if (window.NAV && rnI != null) NAV.unstar(rnI);
+          self.setState({ dlg: null, rnIdx: null, rnTxt: null });
         }
       };
       const mb = {
@@ -5740,21 +5808,27 @@ window.__AppComp = function() {
       const bxLight = bxK === "white" || bxK === "blue" || bxK === "daynight" && !samNight || bxK === "map" && mapLight;
       const sbK0 = C.setBg || "sam", sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbSam ? "light" : sbK0;
       if (typeof document !== "undefined") {
-        const v2 = String(Math.max(80, Math.min(100, C.boxOp || 94)) / 100);
-        if (document.body.style.getPropertyValue("--bxop") !== v2) document.body.style.setProperty("--bxop", v2);
+        const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100);
+        if (document.body.style.getPropertyValue("--bxop") !== v2) {
+          document.body.style.setProperty("--bxop", v2);
+          document.body.style.setProperty("--bxW", "rgba(255,255,255," + v2 + ")");
+          document.body.style.setProperty("--bxB", "rgba(221,236,255," + v2 + ")");
+          document.body.style.setProperty("--bxG", "rgba(44,51,57," + v2 + ")");
+        }
+        if (document.body.style.getPropertyValue("--gow") !== goW + "px") document.body.style.setProperty("--gow", goW + "px");
       }
       if (typeof document !== "undefined") {
-        const v = String(Math.max(60, Math.min(98, C.setOp || 88)) / 100);
+        const so = Number(C.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100);
         if (document.body.style.getPropertyValue("--sbop") !== v) document.body.style.setProperty("--sbop", v);
       }
       {
         const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" ? " bx-blue" : "") + (samNight ? " sam-night" : "") + (rdst === "stuck" ? " rd-stuck" : "") + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" ? " bx-blue" : "") + (samNight ? " sam-night" : "") + (layA ? " lay-a" : "") + (goTop ? " go-top" : "") + (rdst === "stuck" ? " rd-stuck" : "") + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
-          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-)/.test(c)).forEach((c) => b.classList.remove(c));
+          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-)/.test(c)).forEach((c) => b.classList.remove(c));
           cls.split(" ").filter(Boolean).forEach((c) => b.classList.add(c));
         }
       }
@@ -6100,6 +6174,10 @@ window.__AppComp = function() {
           };
         })(),
         pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === "navBanner"), navL: { auto: "G\u1ECCN, T\u1EF0 TO KHI G\u1EA6N CH\u1ED6 QU\u1EB8O", big: "LU\xD4N L\u1EDAN", hide: "\u1EA8N, CH\u1EC8 \u0110\u1ECCC GI\u1ECCNG" }[C.navBanner || "auto"], navBig: (C.navBanner || "auto") !== "hide", navMini: (C.navBanner || "auto") === "auto", navHide: C.navBanner === "hide" },
+        rn,
+        layA,
+        hdrBtns: !layA,
+        hdrR: goTop ? 20 + goW + 12 : 20,
         isHome: shell,
         isSettings: !nar && S.scr === "settings",
         isTheme: !nar && S.scr === "theme",
@@ -6337,6 +6415,7 @@ window.__AppComp = function() {
 window.__APP_TPL = `
 <helmet>
 <style>
+:root{color-scheme:only light}
 .jbbtn{border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:rgba(3,17,28,0.55);box-shadow:inset 0 0 0 2.5px #48C8C0,inset 0 0 0 3.5px rgba(251,176,64,0.75),0 0 10px rgba(72,200,192,0.35)}
 .jbbtn:active{transform:scale(.94)}
 @keyframes tf-spin{to{transform:rotate(360deg)}}
@@ -6719,6 +6798,40 @@ body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input{background:#
 body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input::placeholder{color:#7A8A94!important}
 body.bx-light .navchip,body.bx-light .chiprow .pill{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 3px 8px rgba(0,0,0,.14)!important}
 body.bx-light .jbpill svg [stroke="#FFFFFF"],body.bx-light .jbpill svg [stroke="#E8F1F5"]{stroke:#22303A}
+body:not(#x) .setscr .pvlbl{color:#FFFFFF!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important}
+/* 0.9.24 (#271/#273) M\u1EABu A: address box in the top row, same height as the clock bar and the road bar */
+body.go-top .gobox{top:14px!important;height:72px!important;width:var(--gow,440px)!important;border-radius:24px!important;padding:0 10px 0 16px!important}
+body.go-top .gobox input{height:56px!important;font-size:17px!important}
+body.go-top .gobox .btn-o{height:48px!important;border-radius:16px!important}
+body.go-top :is(#tcchiprow,#tcchipall){top:94px!important}
+body.go-top .gobox ~ [role="menu"],body.go-top section[aria-label="Ch\u1ED7 hay \u0111i"],body.go-top .pnl[role="listbox"]{top:94px!important}
+body.lay-a .tabrow{top:96px}
+body.lay-a.rd-stuck .tabrow{top:102px!important}
+/* 0.9.24 (#259 #260 #266 #274): one rule for every box, menu and pop-up \u2014 day: white with dark text, night: dark grey with white
+   text, the same as the address box. Background and text come from the same switch so they can never disagree. */
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxW,rgba(255,255,255,.96))!important;color:#1C1C1E!important;text-shadow:none!important;box-shadow:0 0 0 1px rgba(40,50,60,.12),0 6px 16px rgba(0,0,0,.16)!important}
+body.bx-light.bx-blue :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxB,rgba(221,236,255,.96))!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: white"],[style*="color: #F2F6F8"],[style*="color: #EEF3F6"],[style*="color: #DDEAF0"],[style*="color: #E6EEF2"]){color:#1C1C1E!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"],[style*="color: #AFC4D0"],[style*="color: #8FC3D3"],[style*="color: #9AAAB2"],[style*="color: #8FA9B6"],[style*="color: #7FA8B8"],[style*="color: #FFD08A"]){color:#55636D!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .scrl[style*="background: rgba("],body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) [style*="background: rgba(255,255,255,0.0"]{background:#F2F2F4!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.btn,.pill):not(.btn-o):not(.glr):not(.tab3):not(.jbbtn):not([aria-pressed="true"]):not([aria-selected="true"]){background:#F2F2F4!important;color:#1C1C1E!important;box-shadow:none!important;text-shadow:none!important}
+body:not(#x):is(.bx-light,.bx-grey) :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.pill,.btn)[aria-pressed="true"],body:not(#x):is(.bx-light,.bx-grey) :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .pill[aria-selected="true"]{background:#3E82F7!important;color:#FFFFFF!important;box-shadow:none!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxG,rgba(44,51,57,.96))!important;color:#F2F4F6!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3)!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.btn,.pill):not(.btn-o):not(.glr):not(.tab3):not(.jbbtn):not([aria-pressed="true"]):not([aria-selected="true"]){background:rgba(255,255,255,.10)!important;color:#F2F4F6!important;box-shadow:none!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .scrl[style*="background: rgba("]{background:rgba(255,255,255,.06)!important}
+body.bx-light .scrpage{background:#F2F2F4!important;box-shadow:none!important}
+body.bx-grey .scrpage{background:#1E2328!important;box-shadow:none!important}
+body.bx-light .scrpage [style*="color: #FBB040"]{color:#1C1C1E!important}
+body:not(#x) .scrpage .cattile,body:not(#x) .scrpage .cattile *{color:#FFFFFF!important}
+body:not(#x).bx-light .scrpage [style*="color: #7BD88F"]{color:#1E7A3C!important}
+body:not(#x).bx-light .scrpage .lbl{color:#55636D!important}
+body.bx-light .scrpage input{background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:inset 0 0 0 1px rgba(40,50,60,.18)!important}
+body:not(#x).bx-light .chipmore{background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}
+body:not(#x).bx-grey .chipmore{background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important}
+/* chips under the address box and the round "along the route" buttons: same colours, emoji untouched */
+body.bx-light :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important;text-shadow:none!important;filter:none!important;opacity:1!important}
+body.bx-grey :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important;filter:none!important;opacity:1!important}
+body:not(#x):is(.bx-light,.bx-grey) :is(.navchip,.chip3,.chiprow .pill)[aria-pressed="true"]{background:#3E82F7!important;color:#FFFFFF!important}
 /* 0.9.21 (#240): background of the C\xE0i \u0110\u1EB7t screen \u2014 \u0110en / K\xEDnh m\u1EDD t\u1ED1i / K\xEDnh m\u1EDD s\xE1ng / Theo m\xE0n h\xECnh ch\xEDnh, with "\u0110\u1ED9 m\u1EDD" */
 body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
 body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
@@ -6837,20 +6950,22 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
 .samwx .samL,.samwx .samR{text-shadow:0 1px 2px rgba(0,0,0,.18)}
 .samwx .samL:focus-visible,.samwx .samR:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px;border-radius:12px}
 /* 0.9.23 (#253): box backgrounds \u2014 solid colours, Tom sets how solid (80\u2013100 %) */
-body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(255,255,255,var(--bxop,.94))!important}
-body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(221,236,255,var(--bxop,.94))!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxW,rgba(255,255,255,.94))!important}
+body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxB,rgba(221,236,255,.94))!important}
 body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"]){color:#0C3D7A!important}
-body.bx-grey :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(44,51,57,var(--bxop,.94))!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.28)!important}
+body.bx-grey :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxG,rgba(44,51,57,.94))!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.28)!important}
 body.bx-grey .navchip,body.bx-grey .chiprow .pill,body.bx-grey .chip3{background:rgba(44,51,57,.96)!important;color:#EEF3F6!important}
 /* 0.9.23 (#251): the "\u0110ang ch\u1EA1y tr\xEAn" bar in Samsung looks; the address box is white (dark grey at night) */
 body:not(#x) #tcdevpill.rdp:not(.rds-sign){border-radius:999px;color:#FFFFFF!important;text-shadow:none!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body:not(#x) #tcdevpill.rdp::after,body:not(#x) #tcdevpill.rdp::before{display:none!important}
 body:not(#x) #tcdevpill.rds-sign{box-shadow:none!important;background:transparent!important}
-#tcdevpill .rdlbl{font-size:10.5px;opacity:.88;white-space:nowrap}
-#tcdevpill .rdname{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcdevpill .rdlbl{font-size:13px;opacity:.88;white-space:nowrap}
+#tcdevpill .rdsub{font-size:12.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(#x) #tcdevpill.rdp{position:relative;overflow:hidden}
+#tcdevpill .rdname{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tcdevpill .rdic{flex-shrink:0}
 #tcdevpill .rdref{flex-shrink:0;background:#F2C230;color:#1B1B1B;font-weight:800;font-size:12px;padding:1px 6px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #1B1B1B}
-#tcdevpill .rdlim{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 4px #D7261E;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+#tcdevpill .rdlim{flex-shrink:0;width:52px;height:52px;font-size:19px!important;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 5px #D7261E;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative}
 body:not(#x) #tcdevpill.rds-blue{background:#2F7FE0!important}
 body:not(#x) #tcdevpill.rds-wblue{background:#FFFFFF!important;color:#0C3D7A!important;box-shadow:inset 0 0 0 2.5px #2F7FE0,0 4px 12px rgba(0,0,0,.18)!important}
 body:not(#x) #tcdevpill.rds-wblue .rdic{color:#2F7FE0}
@@ -6867,6 +6982,9 @@ body:not(#x) #tcdevpill.rds-txt{color:#FFFFFF!important}
 body:not(#x) #tcdevpill.rds-txt .rdname{font-size:18px;text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24,0 1px 2px #0B1A24}
 body:not(#x) #tcdevpill.rds-txt .rdlbl,body:not(#x) #tcdevpill.rds-txt .rdic{text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24;filter:drop-shadow(0 0 2px #0B1A24)}
 body:not(#x) #tcdevpill.rds-speed{background:#2F7FE0!important}
+body:not(#x) #tcdevpill.rdp:not(.rds-sign){transition:background-color .8s ease}
+body:not(#x) #tcdevpill.rdp.rdh1{background:#E8862A!important}
+body:not(#x) #tcdevpill.rdp.rdh2{background:#D7262E!important}
 body:not(#x) #tcdevpill.rds-dark{background:#1C252C!important;color:#F2F6F8!important;box-shadow:inset 0 0 0 2px #2F7FE0,0 4px 12px rgba(0,0,0,.25)!important}
 body:not(#x) #tcdevpill.rds-dark .rdic{color:#5FA2F0}
 body:not(#x) #tcdevpill.rdn.rds-blue,body:not(#x) #tcdevpill.rdn.rds-speed,body:not(#x) #tcdevpill.rdn.rds-stuck{background:#123A6B!important;color:#EDE6D6!important;box-shadow:inset 0 0 0 1.5px #3D8EF0,0 4px 12px rgba(0,0,0,.3)!important}
@@ -6961,12 +7079,12 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       </sc-if>
 
       <!-- thanh tr\xEAn c\xF9ng -->
-      <header data-zone="1" style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
+      <header data-zone="1" style="position: absolute; left: 20px; right: {{hdrR}}px; top: 14px; display: flex; align-items: center; gap: 10px">
         <!-- 0.9.23 (#250/#258): one Samsung-style bar \u2014 TOM'S CAR, weather with its moving sky, date, \xC2m l\u1ECBch and time -->
         <div data-fly="tl" class="samwx {{sam.cls}}" role="group" aria-label="{{sam.aria}}" style="position: relative; flex-shrink: 0; height: {{sam.h}}px; width: {{sam.w}}px; border-radius: 999px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 {{sam.padR}}px 0 {{sam.padL}}px; box-sizing: border-box; color: {{sam.fg}}; background: {{sam.bg}}; box-shadow: {{sam.ring}}">
           <sc-if value="{{sam.fxOn}}" hint-placeholder-val="{{ true }}"><canvas id="wxmini" data-sam="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas></sc-if>
           <sc-if value="{{sam.tagOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="samtag">TOM'S CAR</span></sc-if>
-          <button onClick="{{sam.wxTap}}" aria-label="Th\u1EDDi ti\u1EBFt {{sam.aria}}" class="samL" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 100%">
+          <button onClick="{{sam.wxTap}}" onPointerDown="{{sam.down}}" onPointerUp="{{sam.up}}" aria-label="Th\u1EDDi ti\u1EBFt {{sam.aria}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="samL" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 100%">
             <sc-if value="{{sam.wmTop}}" hint-placeholder-val="{{ true }}"><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
             <span style="display: flex; align-items: center; gap: 6px; min-width: 0">
               <span aria-hidden="true" class="samic" style="width: {{sam.icS}}px; height: {{sam.icS}}px"><svg viewBox="0 0 48 48" aria-hidden="true" style="width: 100%; height: 100%"><sc-for list="{{sam.parts}}" as="pp" hint-placeholder-count="3"><path d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg></span>
@@ -6976,7 +7094,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
             <sc-if value="{{sam.wmBot}}" hint-placeholder-val="{{ false }}"><span class="samwm samwm-{{sam.wmSt}}" style="margin-top: 2px"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
           </button>
           <sc-if value="{{sam.wmMid}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 8px"><span class="samvl"></span><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span><span class="samvl"></span></span></sc-if>
-          <button onClick="{{sam.clkTap}}" aria-label="{{clk.aria}}" class="samR" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 100%; flex-shrink: 0">
+          <button onClick="{{sam.clkTap}}" onPointerDown="{{sam.down}}" onPointerUp="{{sam.up}}" aria-label="{{clk.aria}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="samR" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 100%; flex-shrink: 0">
             <sc-if value="{{sam.dateOn}}" hint-placeholder-val="{{ true }}"><span class="samsub" style="font-size: 11px; white-space: nowrap; line-height: 1.2">{{sam.date}}</span></sc-if>
             <span class="tnum" style="font-size: {{sam.hFs}}px; font-weight: 600; line-height: 1.02; letter-spacing: 0.5px">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 2px">{{clk.ap}}</span></span>
             <sc-if value="{{sam.subOn}}" hint-placeholder-val="{{ false }}"><span class="samsub" style="font-size: 11px; white-space: nowrap">{{sam.sub}}</span></sc-if>
@@ -7004,11 +7122,12 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           </span></sc-if>
         </button>
         </span></sc-if>
-        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: 58px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
-          <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
+        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+          <sc-if value="{{rdp.fxOn}}" hint-placeholder-val="{{ false }}"><canvas id="rdfx" aria-hidden="true" data-k="{{rdp.fxK}}" data-heat="{{rdp.heat}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit"></canvas></sc-if>
+          <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
             <sc-if value="{{rdp.typeRef}}" hint-placeholder-val="{{ false }}"><span class="rdref">{{rdp.ref}}</span></sc-if>
             <svg class="rdic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rdp.icon}}"></path></svg>
-            <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15"><sc-if value="{{rdp.lblOn}}" hint-placeholder-val="{{ true }}"><span class="rdlbl">{{rdp.lbl}}</span></sc-if><span class="rdname">{{street}}</span></span>
+            <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15"><sc-if value="{{rdp.lblOn}}" hint-placeholder-val="{{ true }}"><span class="rdlbl">{{rdp.lbl}}</span></sc-if><span class="rdname" style="font-size: {{rdp.nameFs2}}px">{{street}}</span><sc-if value="{{rdp.subOn}}" hint-placeholder-val="{{ true }}"><span class="rdsub">{{rdp.sub}}</span></sc-if></span>
             <sc-if value="{{rdp.limOn}}" hint-placeholder-val="{{ false }}"><span class="rdlim tnum" aria-label="Gi\u1EDBi h\u1EA1n {{rdp.lim}} km/g">{{rdp.lim}}</span></sc-if>
           </span></sc-if>
           <sc-if value="{{rdp.text}}" hint-placeholder-val="{{ true }}"><span style="display: contents"><span class="lbl">\u0110ANG CH\u1EA0Y TR\xCAN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
@@ -7038,8 +7157,10 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         </sc-if>
         <span aria-hidden="true" style="flex: 1 1 0; min-width: 0"></span>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
+        <sc-if value="{{hdrBtns}}" hint-placeholder-val="{{ true }}">
         <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 s\u1EAFp x\u1EBFp m\xE0n h\xECnh" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         <button data-fly="tr" onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        </sc-if>
       </header>
 
       <!-- tab: H\xE0nh Tr\xECnh \xB7 Road Trip \xB7 Li\xEAn L\u1EA1c \xB7 T\xECm Ch\u1ED7 -->
@@ -7186,7 +7307,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           <div style="flex: 0 1 {{nv.chipRowW}}px; max-width: 426px; min-width: 0; height: 30px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; position: relative; pointer-events: auto">
             <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt chip3" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" style="width: 22px; height: 22px; margin-left: -6px"><span>{{c.t}}</span></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
           </div>
-          <button onClick="{{nv.chipMore}}" aria-label="Hi\u1EC7n t\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" class="pill" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">\u25BE</button>
+          <button onClick="{{nv.chipMore}}" aria-label="Hi\u1EC7n t\u1EA5t c\u1EA3 n\xFAt t\xECm nhanh" class="pill chipmore" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">\u25BE</button>
         </div>
         </sc-if>
         <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
@@ -7197,7 +7318,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         </sc-if>
       </sc-if>
       <sc-if value="{{nv.navChipsOn}}" hint-placeholder-val="{{ false }}">
-        <div class="navchiprow" style="position: absolute; left: 20px; top: 186px; display: flex; gap: 6px; z-index: 6">
+        <div class="navchiprow" id="tcnavchips" style="position: absolute; left: var(--ncL, 20px); top: var(--ncT, 186px); display: flex; gap: 6px; z-index: 6">
           <sc-for list="{{nv.navChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.go}}" aria-label="{{c.a}}" aria-pressed="{{c.on}}" class="btn glr navchip" style="width: 46px; height: 46px; padding: 0; font-size: 20px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img class="rico" src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
         </div>
       </sc-if>
@@ -7307,6 +7428,10 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       <!-- n\xFAt b\u1EA3n \u0111\u1ED3: + \u2212 v\u1ECB tr\xED, c\u1EA3 chuy\u1EBFn, h\u01B0\u1EDBng -->
       <sc-if value="{{nv.ctlOn}}" hint-placeholder-val="{{ false }}">
         <div data-zone="1" data-fly="r" style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
+          <sc-if value="{{layA}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{openExit}}" aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh" title="Tho\xE1t" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; margin-bottom: 10px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        <button onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 s\u1EAFp x\u1EBFp m\xE0n h\xECnh" title="C\xE0i \u0110\u1EB7t" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+          </sc-if>
           <sc-if value="{{nv.zoomOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.zin}}" aria-label="Ph\xF3ng to" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">+</button>
           <button onClick="{{nv.zout}}" aria-label="Thu nh\u1ECF" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">\u2212</button></sc-if>
           <button onClick="{{nv.loc}}" aria-label="V\u1EC1 v\u1ECB tr\xED xe" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: {{nv.locC}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg></button>
@@ -7783,7 +7908,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
                   </div>
                 </sc-if>
                 <sc-if value="{{r.isSlider}}" hint-placeholder-val="{{ false }}">
-                  <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem tr\u01B0\u1EDBc</span></span></sc-if>
+                  <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span class="pvlbl" style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem tr\u01B0\u1EDBc</span></span></sc-if>
                   <label style="display: flex; align-items: center; gap: 10px"><input type="range" min="{{r.min}}" max="{{r.max}}" step="1" value="{{r.val}}" onInput="{{r.slide}}" aria-label="{{r.label}}" style="width: 260px"><span class="tnum" style="min-width: 54px; text-align: right; font-size: 14px; font-weight: 700; color: #FFD08A">{{r.valL}}</span></label>
                 </sc-if>
                 <sc-if value="{{r.isStatus}}" hint-placeholder-val="{{ false }}">
@@ -7841,6 +7966,15 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         <span style="font-size: 13px; color: #8FC3D3">{{lf.sub}}</span>
         <div style="display: flex; gap: 8px"><sc-for list="{{lf.opts}}" as="o" hint-placeholder-count="8"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 64px; height: 64px; border-radius: 32px; border: 6px solid #D0202E; background: #FFFFFF; color: #111; font-family: inherit; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: {{o.ring}}">{{o.v}}</button></sc-for></div>
         <sc-if value="{{lf.mineOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{lf.clearMine}}" class="btn" style="height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">\u21BA B\u1ECF s\u1ED1 m\xECnh s\u1EEDa, l\u1EA5y l\u1EA1i theo b\u1EA3n \u0111\u1ED3</button></sc-if>
+      </div>
+    </sc-if>
+    <!-- 0.9.24 (#269): give a saved place Tom's own name ("CT Technology Solutions") so typing it finds it -->
+    <sc-if value="{{rn.open}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="\u0110\u1EB7t t\xEAn ch\u1ED7 \u0111\xE3 l\u01B0u" class="pnl glb fadein" style="position: absolute; left: 50%; top: 120px; transform: translateX(-50%); z-index: 14; width: 520px; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; background: rgba(4,18,30,0.96)">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 800; flex: 1">\u0110\u1EB7t t\xEAn cho ch\u1ED7 n\xE0y</span><button onClick="{{rn.close}}" class="btn" style="height: 38px">\u0110\xF3ng</button></div>
+        <span style="font-size: 13px; color: #8FC3D3">{{rn.sub}}</span>
+        <input type="text" aria-label="T\xEAn ch\u1ED7" value="{{rn.txt}}" onInput="{{rn.type}}" placeholder="vd: CT Technology Solutions" style="height: 48px; border: 0; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 17px; background: #FFFFFF; color: #1C1C1E">
+        <div style="display: flex; gap: 8px"><button onClick="{{rn.del}}" class="btn" style="height: 46px; font-size: 15px; flex: 1">B\u1ECF l\u01B0u ch\u1ED7 n\xE0y</button><button onClick="{{rn.save}}" class="btn btn-o" style="height: 46px; font-size: 16px; flex: 2">L\u01B0u t\xEAn</button></div>
       </div>
     </sc-if>
     <sc-if value="{{mb.open}}" hint-placeholder-val="{{ false }}">
@@ -7964,6 +8098,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
 
     <!-- ========== 5. T\xCCM CH\u1ED6 G\u1EA6N \u0110\xC2Y ========== -->
     <sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}">
+      <div class="scrpage" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0">
       <div style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
         <button onClick="{{goRt}}" aria-label="Quay l\u1EA1i" class="btn" style="width: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
         <span style="font-size: 24px; font-weight: 700; color: #FBB040">T\xECm Ch\u1ED7 G\u1EA7n \u0110\xE2y</span>
@@ -7973,7 +8108,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       </div>
       <div style="position: absolute; left: 20px; right: 20px; top: 76px; display: flex; gap: 10px; flex-wrap: wrap">
         <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
-          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="border: 0; cursor: pointer; font-family: inherit; width: 126px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: {{c.bg}}; color: #FFFFFF; box-shadow: {{c.ring}}">
+          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="cattile" style="border: 0; cursor: pointer; font-family: inherit; width: 126px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: {{c.bg}}; color: #FFFFFF; box-shadow: {{c.ring}}">
             <sc-if value="{{c.logoImg}}" hint-placeholder-val="{{ false }}"><span style="width: 52px; height: 44px; border-radius: 6px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="{{c.logoUrl}}" alt="" style="max-width: 46px; max-height: 38px; object-fit: contain"></span></sc-if>
             <sc-if value="{{c.sign}}" hint-placeholder-val="{{ true }}"><span style="width: 44px; height: 44px; border: 2px solid #FFFFFF; border-radius: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #1F5FAE"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.icon}}" fill="#FFFFFF" fill-rule="evenodd"></path></svg></span></sc-if>
             <span style="font-size: 13px; font-weight: 700; font-family: Overpass, sans-serif">{{c.label}}</span>
@@ -8003,6 +8138,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       <div class="pnl" style="position: absolute; left: 20px; right: 20px; bottom: 16px; height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 10px; box-shadow: inset 0 0 0 1px #FBB040">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FBB040" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M7 8h5M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"></path></svg>
         <span style="font-size: 14px">{{fuelNote}}</span>
+      </div>
       </div>
     </sc-if>
 

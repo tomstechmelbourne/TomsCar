@@ -147,6 +147,7 @@ shutil.copy(here / 'schoolhol.js', out_dir / 'schoolhol.js')
 shutil.copy(here / 'arrange.js', out_dir / 'arrange.js')
 shutil.copy(here / 'wxfx.js', out_dir / 'wxfx.js')
 shutil.copy(here / 'moonui.js', out_dir / 'moonui.js')
+shutil.copy(here / 'rdfx.js', out_dir / 'rdfx.js')
 shutil.copy(here / 'moon.jpg', out_dir / 'moon.jpg')   # NASA SVS CGI Moon Kit (public domain), 512x256 grey
 shutil.copytree(here / 'sounds', out_dir / 'sounds', dirs_exist_ok=True)
 LF = pathlib.Path(os.environ.get('LEAFLET', '/tmp/node_modules/leaflet/dist'))
@@ -236,6 +237,7 @@ body.narrow #scene{{display:none}}
 <script src="wxfx.js"></script>
 <script src="glue.js"></script>
 <script src="sky.js"></script>
+<script src="rdfx.js"></script>
 <script src="lowpoly.js"></script>
 <script>
 window.__tc = dcMount(document.getElementById('scene'), window.__SCENE_TPL, window.__SceneComp, window.__SCENE_PROPS, {{ post: function (v, c) {{ v = (window.tcPost ? window.tcPost(v, c) : v) || v; return window.tcScenePost ? window.tcScenePost(v, c) : v; }} }});
@@ -248,6 +250,6 @@ if (window.TCNative) {{ try {{ window.TCNative.call('ready', ''); }} catch (e) {
 """, encoding='utf-8')
 import subprocess, os
 esb = os.environ.get('ESBUILD', '/tmp/node_modules/.bin/esbuild')
-for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js'):
+for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js', 'rdfx.js'):
     subprocess.run([esb, str(out_dir / f), '--target=chrome61', '--allow-overwrite', '--log-level=warning', '--outfile=' + str(out_dir / f)], check=True)
 print('web UI written to', out_dir)

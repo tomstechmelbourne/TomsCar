@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&amp;family=Overpass:wght@600;800&amp;family=Barlow+Semi+Condensed:wght@600;700&amp;display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:only light}
 .jbbtn{border:0;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:rgba(3,17,28,0.55);box-shadow:inset 0 0 0 2.5px #48C8C0,inset 0 0 0 3.5px rgba(251,176,64,0.75),0 0 10px rgba(72,200,192,0.35)}
 .jbbtn:active{transform:scale(.94)}
 @keyframes tf-spin{to{transform:rotate(360deg)}}
@@ -393,6 +394,40 @@ body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input{background:#
 body.bx-light :is(.pnl,.glb,.glc):not(.setscr):not(.setscr *) input::placeholder{color:#7A8A94!important}
 body.bx-light .navchip,body.bx-light .chiprow .pill{background:rgba(255,253,248,.94)!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.16),0 3px 8px rgba(0,0,0,.14)!important}
 body.bx-light .jbpill svg [stroke="#FFFFFF"],body.bx-light .jbpill svg [stroke="#E8F1F5"]{stroke:#22303A}
+body:not(#x) .setscr .pvlbl{color:#FFFFFF!important;text-shadow:0 1px 2px rgba(0,0,0,.6)!important}
+/* 0.9.24 (#271/#273) Mẫu A: address box in the top row, same height as the clock bar and the road bar */
+body.go-top .gobox{top:14px!important;height:72px!important;width:var(--gow,440px)!important;border-radius:24px!important;padding:0 10px 0 16px!important}
+body.go-top .gobox input{height:56px!important;font-size:17px!important}
+body.go-top .gobox .btn-o{height:48px!important;border-radius:16px!important}
+body.go-top :is(#tcchiprow,#tcchipall){top:94px!important}
+body.go-top .gobox ~ [role="menu"],body.go-top section[aria-label="Chỗ hay đi"],body.go-top .pnl[role="listbox"]{top:94px!important}
+body.lay-a .tabrow{top:96px}
+body.lay-a.rd-stuck .tabrow{top:102px!important}
+/* 0.9.24 (#259 #260 #266 #274): one rule for every box, menu and pop-up — day: white with dark text, night: dark grey with white
+   text, the same as the address box. Background and text come from the same switch so they can never disagree. */
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxW,rgba(255,255,255,.96))!important;color:#1C1C1E!important;text-shadow:none!important;box-shadow:0 0 0 1px rgba(40,50,60,.12),0 6px 16px rgba(0,0,0,.16)!important}
+body.bx-light.bx-blue :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxB,rgba(221,236,255,.96))!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: white"],[style*="color: #F2F6F8"],[style*="color: #EEF3F6"],[style*="color: #DDEAF0"],[style*="color: #E6EEF2"]){color:#1C1C1E!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"],[style*="color: #AFC4D0"],[style*="color: #8FC3D3"],[style*="color: #9AAAB2"],[style*="color: #8FA9B6"],[style*="color: #7FA8B8"],[style*="color: #FFD08A"]){color:#55636D!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .scrl[style*="background: rgba("],body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) [style*="background: rgba(255,255,255,0.0"]{background:#F2F2F4!important}
+body.bx-light :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.btn,.pill):not(.btn-o):not(.glr):not(.tab3):not(.jbbtn):not([aria-pressed="true"]):not([aria-selected="true"]){background:#F2F2F4!important;color:#1C1C1E!important;box-shadow:none!important;text-shadow:none!important}
+body:not(#x):is(.bx-light,.bx-grey) :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.pill,.btn)[aria-pressed="true"],body:not(#x):is(.bx-light,.bx-grey) :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .pill[aria-selected="true"]{background:#3E82F7!important;color:#FFFFFF!important;box-shadow:none!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *){background:var(--bxG,rgba(44,51,57,.96))!important;color:#F2F4F6!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.3)!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) :is(.btn,.pill):not(.btn-o):not(.glr):not(.tab3):not(.jbbtn):not([aria-pressed="true"]):not([aria-selected="true"]){background:rgba(255,255,255,.10)!important;color:#F2F4F6!important;box-shadow:none!important}
+body.bx-grey :is([style*="background: rgba(4,18,30"],[style*="background: rgba(6,25,42"],[style*="background: rgba(3,17,28"],[style*="background: rgba(8,24,36"],[style*="background: rgba(10,22,32"],[style*="background: rgba(13,44,64"],[style*="background: rgba(10,30,44"],[style*="background: rgba(16,28,38"],[style*="background: rgba(6,16,24"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],.pnl,.glb,.glc,.nvb,.scrpage):not(.setscr):not(.setscr *) .scrl[style*="background: rgba("]{background:rgba(255,255,255,.06)!important}
+body.bx-light .scrpage{background:#F2F2F4!important;box-shadow:none!important}
+body.bx-grey .scrpage{background:#1E2328!important;box-shadow:none!important}
+body.bx-light .scrpage [style*="color: #FBB040"]{color:#1C1C1E!important}
+body:not(#x) .scrpage .cattile,body:not(#x) .scrpage .cattile *{color:#FFFFFF!important}
+body:not(#x).bx-light .scrpage [style*="color: #7BD88F"]{color:#1E7A3C!important}
+body:not(#x).bx-light .scrpage .lbl{color:#55636D!important}
+body.bx-light .scrpage input{background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:inset 0 0 0 1px rgba(40,50,60,.18)!important}
+body:not(#x).bx-light .chipmore{background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}
+body:not(#x).bx-grey .chipmore{background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important}
+/* chips under the address box and the round "along the route" buttons: same colours, emoji untouched */
+body.bx-light :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#FFFFFF!important;color:#1C1C1E!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important;text-shadow:none!important;filter:none!important;opacity:1!important}
+body.bx-grey :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important;filter:none!important;opacity:1!important}
+body:not(#x):is(.bx-light,.bx-grey) :is(.navchip,.chip3,.chiprow .pill)[aria-pressed="true"]{background:#3E82F7!important;color:#FFFFFF!important}
 /* 0.9.21 (#240): background of the Cài Đặt screen — Đen / Kính mờ tối / Kính mờ sáng / Theo màn hình chính, with "Độ mờ" */
 body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
 body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
@@ -511,20 +546,22 @@ body.bx-light .pnl [style*="background: rgba(251,176,64,0.14)"]{background:rgba(
 .samwx .samL,.samwx .samR{text-shadow:0 1px 2px rgba(0,0,0,.18)}
 .samwx .samL:focus-visible,.samwx .samR:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px;border-radius:12px}
 /* 0.9.23 (#253): box backgrounds — solid colours, Tom sets how solid (80–100 %) */
-body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(255,255,255,var(--bxop,.94))!important}
-body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(221,236,255,var(--bxop,.94))!important}
+body.bx-light :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxW,rgba(255,255,255,.94))!important}
+body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxB,rgba(221,236,255,.94))!important}
 body.bx-light.bx-blue :is(.pnl,.glb,.glc,.jbpill,.nvb,.gl):not(.setscr):not(.setscr *) :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"]){color:#0C3D7A!important}
-body.bx-grey :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:rgba(44,51,57,var(--bxop,.94))!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.28)!important}
+body.bx-grey :is(.pnl,.glb,.glc,.jbpill,.nvb):not(.setscr):not(.setscr *){background:var(--bxG,rgba(44,51,57,.94))!important;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.28)!important}
 body.bx-grey .navchip,body.bx-grey .chiprow .pill,body.bx-grey .chip3{background:rgba(44,51,57,.96)!important;color:#EEF3F6!important}
 /* 0.9.23 (#251): the "Đang chạy trên" bar in Samsung looks; the address box is white (dark grey at night) */
 body:not(#x) #tcdevpill.rdp:not(.rds-sign){border-radius:999px;color:#FFFFFF!important;text-shadow:none!important;box-shadow:0 4px 12px rgba(0,0,0,.22)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body:not(#x) #tcdevpill.rdp::after,body:not(#x) #tcdevpill.rdp::before{display:none!important}
 body:not(#x) #tcdevpill.rds-sign{box-shadow:none!important;background:transparent!important}
-#tcdevpill .rdlbl{font-size:10.5px;opacity:.88;white-space:nowrap}
-#tcdevpill .rdname{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tcdevpill .rdlbl{font-size:13px;opacity:.88;white-space:nowrap}
+#tcdevpill .rdsub{font-size:12.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(#x) #tcdevpill.rdp{position:relative;overflow:hidden}
+#tcdevpill .rdname{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tcdevpill .rdic{flex-shrink:0}
 #tcdevpill .rdref{flex-shrink:0;background:#F2C230;color:#1B1B1B;font-weight:800;font-size:12px;padding:1px 6px;border-radius:4px;box-shadow:inset 0 0 0 1.5px #1B1B1B}
-#tcdevpill .rdlim{flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 4px #D7261E;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+#tcdevpill .rdlim{flex-shrink:0;width:52px;height:52px;font-size:19px!important;border-radius:50%;background:#FFFFFF;color:#111111;box-shadow:inset 0 0 0 5px #D7261E;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative}
 body:not(#x) #tcdevpill.rds-blue{background:#2F7FE0!important}
 body:not(#x) #tcdevpill.rds-wblue{background:#FFFFFF!important;color:#0C3D7A!important;box-shadow:inset 0 0 0 2.5px #2F7FE0,0 4px 12px rgba(0,0,0,.18)!important}
 body:not(#x) #tcdevpill.rds-wblue .rdic{color:#2F7FE0}
@@ -541,6 +578,9 @@ body:not(#x) #tcdevpill.rds-txt{color:#FFFFFF!important}
 body:not(#x) #tcdevpill.rds-txt .rdname{font-size:18px;text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24,0 1px 2px #0B1A24}
 body:not(#x) #tcdevpill.rds-txt .rdlbl,body:not(#x) #tcdevpill.rds-txt .rdic{text-shadow:0 0 3px #0B1A24,0 0 3px #0B1A24;filter:drop-shadow(0 0 2px #0B1A24)}
 body:not(#x) #tcdevpill.rds-speed{background:#2F7FE0!important}
+body:not(#x) #tcdevpill.rdp:not(.rds-sign){transition:background-color .8s ease}
+body:not(#x) #tcdevpill.rdp.rdh1{background:#E8862A!important}
+body:not(#x) #tcdevpill.rdp.rdh2{background:#D7262E!important}
 body:not(#x) #tcdevpill.rds-dark{background:#1C252C!important;color:#F2F6F8!important;box-shadow:inset 0 0 0 2px #2F7FE0,0 4px 12px rgba(0,0,0,.25)!important}
 body:not(#x) #tcdevpill.rds-dark .rdic{color:#5FA2F0}
 body:not(#x) #tcdevpill.rdn.rds-blue,body:not(#x) #tcdevpill.rdn.rds-speed,body:not(#x) #tcdevpill.rdn.rds-stuck{background:#123A6B!important;color:#EDE6D6!important;box-shadow:inset 0 0 0 1.5px #3D8EF0,0 4px 12px rgba(0,0,0,.3)!important}
@@ -635,12 +675,12 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       </sc-if>
 
       <!-- thanh trên cùng -->
-      <header data-zone="1" style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
+      <header data-zone="1" style="position: absolute; left: 20px; right: {{hdrR}}px; top: 14px; display: flex; align-items: center; gap: 10px">
         <!-- 0.9.23 (#250/#258): one Samsung-style bar — TOM'S CAR, weather with its moving sky, date, Âm lịch and time -->
         <div data-fly="tl" class="samwx {{sam.cls}}" role="group" aria-label="{{sam.aria}}" style="position: relative; flex-shrink: 0; height: {{sam.h}}px; width: {{sam.w}}px; border-radius: 999px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 {{sam.padR}}px 0 {{sam.padL}}px; box-sizing: border-box; color: {{sam.fg}}; background: {{sam.bg}}; box-shadow: {{sam.ring}}">
           <sc-if value="{{sam.fxOn}}" hint-placeholder-val="{{ true }}"><canvas id="wxmini" data-sam="1" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas></sc-if>
           <sc-if value="{{sam.tagOn}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="samtag">TOM'S CAR</span></sc-if>
-          <button onClick="{{sam.wxTap}}" aria-label="Thời tiết {{sam.aria}}" class="samL" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 100%">
+          <button onClick="{{sam.wxTap}}" onPointerDown="{{sam.down}}" onPointerUp="{{sam.up}}" aria-label="Thời tiết {{sam.aria}} — bấm giữ để đổi kiểu" class="samL" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; height: 100%">
             <sc-if value="{{sam.wmTop}}" hint-placeholder-val="{{ true }}"><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
             <span style="display: flex; align-items: center; gap: 6px; min-width: 0">
               <span aria-hidden="true" class="samic" style="width: {{sam.icS}}px; height: {{sam.icS}}px"><svg viewBox="0 0 48 48" aria-hidden="true" style="width: 100%; height: 100%"><sc-for list="{{sam.parts}}" as="pp" hint-placeholder-count="3"><path d="{{pp.d}}" fill="{{pp.fill}}" stroke="{{pp.stroke}}" stroke-width="{{pp.sw}}" stroke-linecap="round"></path></sc-for></svg></span>
@@ -650,7 +690,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
             <sc-if value="{{sam.wmBot}}" hint-placeholder-val="{{ false }}"><span class="samwm samwm-{{sam.wmSt}}" style="margin-top: 2px"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span></sc-if>
           </button>
           <sc-if value="{{sam.wmMid}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; z-index: 1; display: flex; align-items: center; gap: 8px"><span class="samvl"></span><span class="samwm samwm-{{sam.wmSt}}"><sc-if value="{{sam.wmLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sam.logoSrc}}" alt="" class="samlogo"></sc-if>TOM'S <span class="samcar">CAR</span></span><span class="samvl"></span></span></sc-if>
-          <button onClick="{{sam.clkTap}}" aria-label="{{clk.aria}}" class="samR" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 100%; flex-shrink: 0">
+          <button onClick="{{sam.clkTap}}" onPointerDown="{{sam.down}}" onPointerUp="{{sam.up}}" aria-label="{{clk.aria}} — bấm giữ để đổi kiểu" class="samR" style="position: relative; z-index: 1; border: 0; background: transparent; color: inherit; font-family: inherit; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; height: 100%; flex-shrink: 0">
             <sc-if value="{{sam.dateOn}}" hint-placeholder-val="{{ true }}"><span class="samsub" style="font-size: 11px; white-space: nowrap; line-height: 1.2">{{sam.date}}</span></sc-if>
             <span class="tnum" style="font-size: {{sam.hFs}}px; font-weight: 600; line-height: 1.02; letter-spacing: 0.5px">{{clk.h}}<span style="opacity: {{clk.colonOp}}">:</span>{{clk.m}}<span style="font-size: 12px; margin-left: 2px">{{clk.ap}}</span></span>
             <sc-if value="{{sam.subOn}}" hint-placeholder-val="{{ false }}"><span class="samsub" style="font-size: 11px; white-space: nowrap">{{sam.sub}}</span></sc-if>
@@ -678,11 +718,12 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           </span></sc-if>
         </button>
         </span></sc-if>
-        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="Đang chạy trên {{street}} — bấm giữ để đổi kiểu" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: 58px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
-          <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
+        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="Đang chạy trên {{street}} — bấm giữ để đổi kiểu" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+          <sc-if value="{{rdp.fxOn}}" hint-placeholder-val="{{ false }}"><canvas id="rdfx" aria-hidden="true" data-k="{{rdp.fxK}}" data-heat="{{rdp.heat}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit"></canvas></sc-if>
+          <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
             <sc-if value="{{rdp.typeRef}}" hint-placeholder-val="{{ false }}"><span class="rdref">{{rdp.ref}}</span></sc-if>
             <svg class="rdic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{rdp.icon}}"></path></svg>
-            <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15"><sc-if value="{{rdp.lblOn}}" hint-placeholder-val="{{ true }}"><span class="rdlbl">{{rdp.lbl}}</span></sc-if><span class="rdname">{{street}}</span></span>
+            <span style="display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15"><sc-if value="{{rdp.lblOn}}" hint-placeholder-val="{{ true }}"><span class="rdlbl">{{rdp.lbl}}</span></sc-if><span class="rdname" style="font-size: {{rdp.nameFs2}}px">{{street}}</span><sc-if value="{{rdp.subOn}}" hint-placeholder-val="{{ true }}"><span class="rdsub">{{rdp.sub}}</span></sc-if></span>
             <sc-if value="{{rdp.limOn}}" hint-placeholder-val="{{ false }}"><span class="rdlim tnum" aria-label="Giới hạn {{rdp.lim}} km/g">{{rdp.lim}}</span></sc-if>
           </span></sc-if>
           <sc-if value="{{rdp.text}}" hint-placeholder-val="{{ true }}"><span style="display: contents"><span class="lbl">ĐANG CHẠY TRÊN</span><span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{street}}</span>
@@ -712,8 +753,10 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         </sc-if>
         <span aria-hidden="true" style="flex: 1 1 0; min-width: 0"></span>
         <sc-if value="{{clk.appt}}" hint-placeholder-val="{{ false }}"><button onClick="{{clk.apptNav}}" class="pill" style="height: 44px; background: rgba(251,176,64,0.16); color: #FFE2A8; box-shadow: inset 0 0 0 1px #FBB040; white-space: nowrap">{{clk.apptL}}</button></sc-if>
+        <sc-if value="{{hdrBtns}}" hint-placeholder-val="{{ true }}">
         <button data-fly="tr" onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="Cài Đặt — bấm giữ để sắp xếp màn hình" title="Cài Đặt" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
         <button data-fly="tr" onClick="{{openExit}}" aria-label="Thoát chương trình" title="Thoát" class="btn glr" style="width: 54px; height: 54px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        </sc-if>
       </header>
 
       <!-- tab: Hành Trình · Road Trip · Liên Lạc · Tìm Chỗ -->
@@ -860,7 +903,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           <div style="flex: 0 1 {{nv.chipRowW}}px; max-width: 426px; min-width: 0; height: 30px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 6px; position: relative; pointer-events: auto">
             <sc-for list="{{nv.chips}}" as="c" hint-placeholder-count="3"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" class="pill glt chip3" style="flex-shrink: 0; height: 30px; padding: 0 10px; background: rgba(8,22,34,0.72); color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22); font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" style="width: 22px; height: 22px; margin-left: -6px"><span>{{c.t}}</span></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
           </div>
-          <button onClick="{{nv.chipMore}}" aria-label="Hiện tất cả nút tìm nhanh" class="pill" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">▾</button>
+          <button onClick="{{nv.chipMore}}" aria-label="Hiện tất cả nút tìm nhanh" class="pill chipmore" style="pointer-events: auto; flex-shrink: 0; width: 38px; height: 30px; padding: 0; font-size: 14px; color: #FFD08A; background: rgba(8,22,34,0.78); box-shadow: inset 0 0 0 1.5px rgba(251,176,64,0.75)">▾</button>
         </div>
         </sc-if>
         <sc-if value="{{nv.chipAll}}" hint-placeholder-val="{{ false }}">
@@ -871,7 +914,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         </sc-if>
       </sc-if>
       <sc-if value="{{nv.navChipsOn}}" hint-placeholder-val="{{ false }}">
-        <div class="navchiprow" style="position: absolute; left: 20px; top: 186px; display: flex; gap: 6px; z-index: 6">
+        <div class="navchiprow" id="tcnavchips" style="position: absolute; left: var(--ncL, 20px); top: var(--ncT, 186px); display: flex; gap: 6px; z-index: 6">
           <sc-for list="{{nv.navChips}}" as="c" hint-placeholder-count="6"><button onClick="{{c.go}}" aria-label="{{c.a}}" aria-pressed="{{c.on}}" class="btn glr navchip" style="width: 46px; height: 46px; padding: 0; font-size: 20px"><sc-if value="{{c.rOn}}" hint-placeholder-val="{{ false }}"><img class="rico" src="{{c.img}}" alt=""></sc-if><sc-if value="{{c.nOn}}" hint-placeholder-val="{{ true }}">{{c.l}}</sc-if></button></sc-for>
         </div>
       </sc-if>
@@ -981,6 +1024,10 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       <!-- nút bản đồ: + − vị trí, cả chuyến, hướng -->
       <sc-if value="{{nv.ctlOn}}" hint-placeholder-val="{{ false }}">
         <div data-zone="1" data-fly="r" style="position: absolute; right: 20px; top: {{nv.ctlTop}}px; display: flex; flex-direction: column; align-items: flex-end; gap: {{nv.cbG}}px; z-index: 5">
+          <sc-if value="{{layA}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{openExit}}" aria-label="Thoát chương trình" title="Thoát" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; margin-bottom: 10px; padding: 0; color: #FF9A9E"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg></button>
+        <button onClick="{{gearTap}}" onPointerDown="{{gearDown}}" onPointerUp="{{gearUp}}" aria-label="Cài Đặt — bấm giữ để sắp xếp màn hình" title="Cài Đặt" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: #FBB040; touch-action: none"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+          </sc-if>
           <sc-if value="{{nv.zoomOn}}" hint-placeholder-val="{{ true }}"><button onClick="{{nv.zin}}" aria-label="Phóng to" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">+</button>
           <button onClick="{{nv.zout}}" aria-label="Thu nhỏ" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; font-size: 28px">−</button></sc-if>
           <button onClick="{{nv.loc}}" aria-label="Về vị trí xe" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0; color: {{nv.locC}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg></button>
@@ -1457,7 +1504,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
                   </div>
                 </sc-if>
                 <sc-if value="{{r.isSlider}}" hint-placeholder-val="{{ false }}">
-                  <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem trước</span></span></sc-if>
+                  <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span class="pvlbl" style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem trước</span></span></sc-if>
                   <label style="display: flex; align-items: center; gap: 10px"><input type="range" min="{{r.min}}" max="{{r.max}}" step="1" value="{{r.val}}" onInput="{{r.slide}}" aria-label="{{r.label}}" style="width: 260px"><span class="tnum" style="min-width: 54px; text-align: right; font-size: 14px; font-weight: 700; color: #FFD08A">{{r.valL}}</span></label>
                 </sc-if>
                 <sc-if value="{{r.isStatus}}" hint-placeholder-val="{{ false }}">
@@ -1515,6 +1562,15 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
         <span style="font-size: 13px; color: #8FC3D3">{{lf.sub}}</span>
         <div style="display: flex; gap: 8px"><sc-for list="{{lf.opts}}" as="o" hint-placeholder-count="8"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 64px; height: 64px; border-radius: 32px; border: 6px solid #D0202E; background: #FFFFFF; color: #111; font-family: inherit; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: {{o.ring}}">{{o.v}}</button></sc-for></div>
         <sc-if value="{{lf.mineOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{lf.clearMine}}" class="btn" style="height: 40px; font-size: 14px; display: flex; align-items: center; justify-content: center">↺ Bỏ số mình sửa, lấy lại theo bản đồ</button></sc-if>
+      </div>
+    </sc-if>
+    <!-- 0.9.24 (#269): give a saved place Tom's own name ("CT Technology Solutions") so typing it finds it -->
+    <sc-if value="{{rn.open}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Đặt tên chỗ đã lưu" class="pnl glb fadein" style="position: absolute; left: 50%; top: 120px; transform: translateX(-50%); z-index: 14; width: 520px; padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; background: rgba(4,18,30,0.96)">
+        <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 18px; font-weight: 800; flex: 1">Đặt tên cho chỗ này</span><button onClick="{{rn.close}}" class="btn" style="height: 38px">Đóng</button></div>
+        <span style="font-size: 13px; color: #8FC3D3">{{rn.sub}}</span>
+        <input type="text" aria-label="Tên chỗ" value="{{rn.txt}}" onInput="{{rn.type}}" placeholder="vd: CT Technology Solutions" style="height: 48px; border: 0; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 17px; background: #FFFFFF; color: #1C1C1E">
+        <div style="display: flex; gap: 8px"><button onClick="{{rn.del}}" class="btn" style="height: 46px; font-size: 15px; flex: 1">Bỏ lưu chỗ này</button><button onClick="{{rn.save}}" class="btn btn-o" style="height: 46px; font-size: 16px; flex: 2">Lưu tên</button></div>
       </div>
     </sc-if>
     <sc-if value="{{mb.open}}" hint-placeholder-val="{{ false }}">
@@ -1638,6 +1694,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
 
     <!-- ========== 5. TÌM CHỖ GẦN ĐÂY ========== -->
     <sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}">
+      <div class="scrpage" style="position: absolute; inset: 0">
       <div style="position: absolute; left: 20px; right: 20px; top: 14px; display: flex; align-items: center; gap: 10px">
         <button onClick="{{goRt}}" aria-label="Quay lại" class="btn" style="width: 44px; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
         <span style="font-size: 24px; font-weight: 700; color: #FBB040">Tìm Chỗ Gần Đây</span>
@@ -1647,7 +1704,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       </div>
       <div style="position: absolute; left: 20px; right: 20px; top: 76px; display: flex; gap: 10px; flex-wrap: wrap">
         <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
-          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="border: 0; cursor: pointer; font-family: inherit; width: 126px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: {{c.bg}}; color: #FFFFFF; box-shadow: {{c.ring}}">
+          <button onClick="{{c.pick}}" aria-pressed="{{c.on}}" class="cattile" style="border: 0; cursor: pointer; font-family: inherit; width: 126px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: {{c.bg}}; color: #FFFFFF; box-shadow: {{c.ring}}">
             <sc-if value="{{c.logoImg}}" hint-placeholder-val="{{ false }}"><span style="width: 52px; height: 44px; border-radius: 6px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="{{c.logoUrl}}" alt="" style="max-width: 46px; max-height: 38px; object-fit: contain"></span></sc-if>
             <sc-if value="{{c.sign}}" hint-placeholder-val="{{ true }}"><span style="width: 44px; height: 44px; border: 2px solid #FFFFFF; border-radius: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #1F5FAE"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="{{c.icon}}" fill="#FFFFFF" fill-rule="evenodd"></path></svg></span></sc-if>
             <span style="font-size: 13px; font-weight: 700; font-family: Overpass, sans-serif">{{c.label}}</span>
@@ -1677,6 +1734,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
       <div class="pnl" style="position: absolute; left: 20px; right: 20px; bottom: 16px; height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 10px; box-shadow: inset 0 0 0 1px #FBB040">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FBB040" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M7 8h5M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"></path></svg>
         <span style="font-size: 14px">{{fuelNote}}</span>
+      </div>
       </div>
     </sc-if>
 
@@ -2331,7 +2389,7 @@ function rnd(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.
 const DROPS = Array.from({ length: 46 }, (_, i) => ({ x: Math.round(rnd(i + 1) * 1270), dur: (5 + rnd(i + 50) * 4).toFixed(2), del: (-rnd(i + 99) * 9).toFixed(2), op: (0.3 + rnd(i + 7) * 0.5).toFixed(2) }));
 const GLASS = Array.from({ length: 12 }, (_, i) => { const s = Math.round(6 + rnd(i + 200) * 9); return { x: Math.round(rnd(i + 300) * 1260), y: Math.round(60 + rnd(i + 400) * 420), s, dur: (9 + rnd(i + 500) * 8).toFixed(1), del: (-rnd(i + 600) * 16).toFixed(1) }; });
 const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
-const DEFAULTS = { layPreset: 'samsung', layPark: 'music', layDrive: 'wide', layNav: 'nav', tabsMini: false, boxBg: 'daynight', boxOp: 94, mpLook: 'sam', spPanel: 'sam', spTol: 2, spCal: 0, spCompass: true, setBg: 'sam', setOp: 88, idleFx: 'all', fx3d: 'modern', icSet: 'oneA', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', topNight: 'navy', topDrive: 'pill', topLunar: true, topPlace: true, topFx: true, wmStyle: 'wo', wmPos: 'tl', wmDrive: 'small', roadPill: 'blue', asVol: 100, asDuck: false, mpSkin: 'cover', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
+const DEFAULTS = { hdrGo: true, rdFx: 'lane', rdHeat: true, layPreset: 'mauA', layPark: 'music', layDrive: 'wide', layNav: 'nav', tabsMini: false, boxBg: 'daynight', boxOp: 94, mpLook: 'sam', spPanel: 'sam', spTol: 2, spCal: 0, spCompass: true, setBg: 'sam', setOp: 88, idleFx: 'all', fx3d: 'modern', icSet: 'oneA', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', topNight: 'navy', topDrive: 'pill', topLunar: true, topPlace: true, topFx: true, wmStyle: 'wo', wmPos: 'tl', wmDrive: 'small', roadPill: 'blue', asVol: 100, asDuck: false, mpSkin: 'cover', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
   privacy: false, autoPrivacy: true, autoSms: true, msgKeep: 30, spStyle: 'neon', spSize: 'M', spRing: true, spAuto: false, spSrc: 'gps', kmUnder: true, kmSeg: true, kmPost: true, limitEst: true, placePhotos: true, clkStyle: 'neon', clkDate: true, clkLunar: true, clkVN: false, clkDual: true, clkBlink: true, clkAuto: false, mapApp2: 'waze',
   musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
 // app mẫu trong máy (ô chữ cái chỉ là hình mẫu, không phải logo)
@@ -2539,6 +2597,7 @@ class Component extends DCLogic {
     // 0.9.23: night colours for the Samsung bars (same day/night as the weather sky)
     const samTod = window.tcTod ? window.tcTod(d) : (d.getHours() < 6 || d.getHours() >= 20 ? 'night' : 'day');
     const samNight = samTod === 'night' || (samTod === 'dusk' && d.getHours() >= 20), samN = C.topNight || 'navy';
+    const stW = window.__stageW || 1280, layA = C.hdrGo !== false && stW >= 1180, goW = Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10)));
     const clock = C.clock === '24' ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : ((d.getHours() % 12) || 12) + ':' + p2(d.getMinutes()) + (d.getHours() < 12 ? ' SA' : ' CH');
     const ON = { bg: '#FBB040', fg: '#2A1A00' }, OFF = { bg: '#0D2C40', fg: '#CFE6EE' };
     const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
@@ -2638,7 +2697,7 @@ class Component extends DCLogic {
     const sld = (k, label, hint, min, max, def, unit) => { const v = C[k] != null ? C[k] : def; const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
       return { isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) }; };
     // 0.9.16 (#150): choosing a look shows it — the screen behind for 4 s, the idle screen, a sample call, or a voice line
-    const PEEK = { fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
+    const PEEK = { rdFx: 1, rdHeat: 1, fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
     self.preview = (k, v) => {
       clearTimeout(self.__pvT);
       if (k === 'callSty' || k === 'navBanner') { self.setState({ pv: { k, at: Date.now() } }); self.__pvT = setTimeout(() => self.setState({ pv: null }), 4500); return; }
@@ -2694,6 +2753,7 @@ class Component extends DCLogic {
         ch('fx3d', 'Giao diện màn hình chính', 'Máy nóng, pin yếu hoặc máy yếu thì tự về Phẳng · đang chạy thì nhẹ hơn', [['off', 'Phẳng'], ['modern', 'Modern'], ['retro', 'Retro'], ['carbon', 'Carbon'], ['goda', 'Gỗ & Da']]),
         sta('Sắp xếp màn hình', 'Dời bảng tốc độ, nút trợ lý, 3 thanh trên cùng và 4 tab — cũng mở được bằng cách bấm giữ ⚙', 'Sắp Xếp', () => { self.setState({ scr: 'home' }); setTimeout(() => window.tcArrange && window.tcArrange(), 400); }),
         (() => { const PR = (window.tcLayPresets || []).filter((x) => x[0] !== 'auto'); return ch('layPreset', 'Mẫu bố cục màn hình', 'Chọn là các thanh tự về chỗ · vẫn kéo thả chỉnh tiếp được · Hoàn tác ở dưới', (window.tcLayPresets || [['samsung', 'Samsung']]).map((x) => [x[0], x[1]])); })(),
+        tg('hdrGo', 'Ô gõ địa chỉ ở hàng trên cùng (Mẫu A)', 'Cài Đặt và Tắt app nằm ở cột nút tròn bên phải · màn hình hẹp tự để ô địa chỉ xuống hàng thứ hai'),
         ...((C.layPreset || 'samsung') === 'auto' ? [ch('layPark', 'Khi đậu xe dùng', '', (window.tcLayPresets || []).filter((x) => x[0] !== 'auto')), ch('layDrive', 'Khi đang chạy dùng', '', (window.tcLayPresets || []).filter((x) => x[0] !== 'auto')), ch('layNav', 'Khi chỉ đường dùng', '', (window.tcLayPresets || []).filter((x) => x[0] !== 'auto'))] : []),
         { isStatus: true, label: 'Bố cục của Tom', hint: 'Bấm để mở lại · bấm Lưu để cất bố cục đang có vô ô đó', stL: '', hasAct: true, actL: 'Hoàn Tác', act: () => window.tcLayUndo && window.tcLayUndo() },
         ...[0, 1, 2].map((k) => { const sl = ((C.laySlots || {})[LV.dex || !APP ? 'd' : 'p'] || [])[k]; return { isStatus: true, label: 'Ô ' + (k + 1), hint: sl ? 'Mẫu gốc: ' + ((window.tcLayPresets || []).find((x) => x[0] === sl.preset) || [0, 'tự sắp'])[1] : 'Còn trống', stL: sl ? '✓' : '', stC: '#7BD88F', hasAct: true, actL: sl ? 'Mở' : 'Lưu', act: () => window.tcLaySlot && window.tcLaySlot(k, !sl) }; }),
@@ -2709,10 +2769,12 @@ class Component extends DCLogic {
         tg('topLunar', 'Hiện ngày Âm lịch', 'vd T.2, 30 tháng 11 · ÂL 11/10'),
         tg('topPlace', 'Hiện tên khu đang ở', 'vd 📍 Deanside'),
         tg('topFx', 'Hiệu ứng thời tiết trên thanh', 'Mây trôi, nắng, lá bay, mưa, sương, sao ban đêm · trời đổi thì hiệu ứng chuyển dần'),
-        ch('wmStyle', 'Chữ TOM\'S CAR trên thanh', '', [['wo', 'Trắng và cam'], ['emb', 'Chữ khắc nổi'], ['logo', 'Kèm biểu tượng'], ['tag', 'Thẻ cam']]),
+        ch('wmStyle', 'Chữ TOM\'S CAR trên thanh', '', [['wo', 'Trắng và cam'], ['emb', 'Chữ khắc nổi'], ['logo', 'Kèm biểu tượng']]),
         ch('wmPos', 'Chỗ đặt chữ TOM\'S CAR', '', [['tl', 'Góc trái trên'], ['mid', 'Giữa thanh'], ['bl', 'Góc trái dưới']]),
         ch('wmDrive', 'Chữ TOM\'S CAR khi chạy xe', '', [['small', 'Thu nhỏ'], ['hide', 'Ẩn']]),
-        ch('roadPill', 'Kiểu thanh "Đang chạy trên"', 'Hoặc bấm giữ thanh để đổi', [['blue', 'Nền xanh'], ['wblue', 'Trắng viền xanh'], ['stuck', 'Dính liền thanh giờ'], ['type', 'Màu theo loại đường'], ['glass', 'Kính xanh trong'], ['txt', 'Chỉ có chữ'], ['speed', 'Kèm bảng tốc độ'], ['dark', 'Tối viền xanh'], ['sign', 'Biển đường Úc']]),
+        ch('roadPill', 'Kiểu thanh "Đang chạy trên"', 'Hoặc bấm giữ thanh để đổi', [['blue', 'Nền xanh'], ['stuck', 'Dính liền thanh giờ'], ['type', 'Màu theo loại đường'], ['glass', 'Kính xanh trong'], ['txt', 'Chỉ có chữ'], ['speed', 'Kèm bảng tốc độ'], ['dark', 'Tối viền xanh'], ['sign', 'Biển đường Úc']]),
+        ch('rdFx', 'Hiệu ứng nền thanh "Đang chạy trên"', 'Chạy theo tốc độ xe, đậu xe thì đứng yên', [['lane', 'Vạch kẻ đường chạy'], ['wind', 'Gió lướt'], ['trees', 'Hàng cây, cột đèn'], ['type', 'Theo loại đường'], ['off', 'Không có']]),
+        tg('rdHeat', 'Màu báo tốc độ', 'Thanh ửng cam khi gần giới hạn, đỏ khi chạy quá'),
         ch('bootFx', 'Hiệu ứng mở app', 'Chạm để bỏ qua · khoảng 1,5 giây', [['glass', 'Kính ghép lại'], ['logo', 'Logo xoay'], ['sky', 'Bầu trời mở ra'], ['random', 'Ngẫu nhiên'], ['off', 'Tắt']]),
         Object.assign(stt('Xem thử hiệu ứng mở app', 'Chạy thử ngay, không cần mở lại app', false, '', '', 'Xem Thử', () => { if (window.TCBoot) { const k = self.state.set.bootFx; window.TCBoot.play({ kind: !k || k === 'off' || k === 'full' || k === 'short' ? 'random' : k, mapFly: false }); } }), { stL: '' }),
         tg('clkBlink', 'Dấu ":" nhấp nháy', 'Xe chạy thì tự đứng yên'),
@@ -3656,7 +3718,7 @@ class Component extends DCLogic {
       vn: vnT, vnI: vnH >= 6 && vnH < 18 ? '☀' : '☾',
       tap: tapNoHold('clk', () => clk.tap()), down: holdDown('clk', () => { const L = ['analog', 'big', 'dash', 'bloc', 'dual'], nx = L[(L.indexOf(ckst) + 1) % L.length]; self.setS('clkPill', nx); self.toast('Thanh đồng hồ: ' + CKN[nx]); }), up: holdUp };
     // 0.9.23 (#251): 8 Samsung-style looks + the Australian road sign; the old looks become 'Nền xanh'
-    const RDK = ['blue', 'wblue', 'stuck', 'type', 'glass', 'txt', 'speed', 'dark', 'sign'];
+    const RDK = ['blue', 'stuck', 'type', 'glass', 'txt', 'speed', 'dark', 'sign'];
     const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : 'blue', RDN = { blue: 'Nền xanh', wblue: 'Trắng viền xanh', stuck: 'Dính liền thanh giờ', type: 'Màu theo loại đường', glass: 'Kính xanh trong', txt: 'Chỉ có chữ', speed: 'Kèm bảng tốc độ', dark: 'Tối viền xanh', sign: 'Biển đường Úc' };
     const rdRef = (PL && (PL.ref || PL.road_ref)) || (() => { const m = String(street).match(/\b([MABC]\d{1,3})\b/); return m ? m[1] : ''; })();
     const rdName = String(street).replace(/\s*\(([MABC]\d{1,3})\)\s*/, '').replace(/\b(Road)\b/, 'Rd').replace(/\b(Drive)\b/, 'Dr').replace(/\b(Street)\b/, 'St').replace(/\b(Boulevard)\b/, 'Blvd').replace(/\b(Highway)\b/, 'Hwy').replace(/\b(Freeway)\b/, 'Fwy');
@@ -3667,12 +3729,21 @@ class Component extends DCLogic {
     const rdHw = window.tcWayHw ? window.tcWayHw() : '', rdTour = /Great Ocean|Tourist|Scenic|Black Spur|Grampians/i.test(String(street));
     const rdType = rdTour ? 'tour' : /motorway|trunk/.test(rdHw) || /\b(Fwy|Freeway|Mwy|Motorway|Hwy|Highway|Ring Rd)\b/.test(String(street)) || /^M\d/.test(rdRef) ? 'fwy' : 'road';
     const rdLim = LM && LM.v ? LM.v : null;
+    const hdg0 = (() => { try { const n = window.NAV && NAV.debug ? NAV.debug().carBrg : null; return n != null ? n : (LV.bearing != null ? LV.bearing : 0); } catch (e) { return 0; } })();
+    // 0.9.24 (#261): second line — suburb · route number · heading
+    const rdSub = [PL && PL.suburb ? PL.suburb : '', rdRef, (C.lang === 'en' ? 'Heading ' : 'Hướng ') + ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'][Math.round(((hdg0 % 360) + 360) % 360 / 45) % 8]].filter(Boolean).join(' · ');
+    // 0.9.24 (#272): moving background — lane lines / wind / trees & street lights / by road type, plus the speed colour
+    const rdFxK = ['lane', 'wind', 'trees', 'type', 'off'].indexOf(C.rdFx) >= 0 ? C.rdFx : 'lane';
+    const rdHeat = C.rdHeat === false || !rdLim ? 0 : (() => { const v = LV.gpsSpeed != null ? LV.gpsSpeed : (LV.speed || 0); return v > rdLim + (C.spTol != null ? +C.spTol : 2) ? 2 : v >= rdLim - 3 ? 1 : 0; })();
     const rdp = { st: rdst, sam: rdst !== 'sign', text: false, sign: rdst === 'sign', compact: false, compass: false, info: false,
-      cls: 'rds-' + rdst + (rdst === 'type' ? ' rdt-' + rdType : '') + (samNight ? ' rdn' : ''), lbl: C.lang === 'en' ? 'Driving on' : 'Đang chạy trên', lblOn: rdst !== 'stuck',
+      cls: 'rds-' + rdst + (rdst === 'type' ? ' rdt-' + rdType : '') + (samNight ? ' rdn' : '') + (rdHeat && rdst !== 'sign' && rdst !== 'txt' ? ' rdh' + rdHeat : ''), lbl: C.lang === 'en' ? 'Driving on' : 'Đang chạy trên', lblOn: rdst !== 'stuck',
       icon: rdType === 'tour' && rdst === 'type' ? 'M4 7h4l2-2h4l2 2h4v12H4z M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4' : 'M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2',
-      typeRef: rdst === 'type' && rdType === 'fwy' && !!rdRef, limOn: rdst === 'speed' && !!rdLim, lim: rdLim || '',
-      pad: rdst === 'sign' ? 6 : rdst === 'speed' ? 6 : 18, dir: 'row', al: 'center', gap: 0, maxW: rdst === 'sign' ? 300 : rdst === 'stuck' ? 380 : 300,
+      typeRef: rdst === 'type' && rdType === 'fwy' && !!rdRef, limOn: rdst !== 'stuck' && !!rdLim, lim: rdLim || '',
+      pad: rdst === 'sign' ? 6 : rdst === 'speed' ? 6 : 18, dir: 'row', al: 'center', gap: 0, maxW: rdst === 'sign' ? 300 : rdst === 'stuck' ? 380 : 420,
       bg: 'transparent',
+      h: rdst === 'stuck' || rdst === 'sign' ? 58 : 72, nameFs2: (() => { const n = String(street).length; return rdst === 'stuck' ? 14 : n <= 18 ? 20 : n <= 24 ? 18 : n <= 30 ? 16 : 14.5; })(),
+      subOn: rdst !== 'stuck' && rdst !== 'sign' && !!rdSub, sub: rdSub,
+      fxOn: rdFxK !== 'off' && rdst !== 'sign' && rdst !== 'txt', fxK: rdFxK, heat: rdHeat,
       refOn: !!rdRef, ref: rdRef, name: rdName, nameFs: (() => { const n = String(rdName).length + (rdRef ? 4 : 0); return n <= 16 ? 17 : n <= 21 ? 15.5 : n <= 26 ? 14 : 12.5; })(),
       batW: batL == null ? 0 : (16.6 * Math.max(0, Math.min(100, batL)) / 100).toFixed(1), batC: batL == null ? '#5E7480' : (LV.bat && LV.bat.charging ? '#7BD88F' : batL < 20 ? '#FF7A6B' : '#5DCAA5'), batA: 'Pin ' + (batL == null ? '--' : batL + '%') + (LV.bat && LV.bat.charging ? ', đang sạc' : ''),
       btOn: APP ? !!(LV.devs && LV.devs.length) || !!LV.bt : true, btC: (APP ? (LV.devs && LV.devs.length) : true) ? '#85B7EB' : '#5E7480',
@@ -3686,14 +3757,14 @@ class Component extends DCLogic {
     const samBg = (() => { if (!samNight && !(samN === 'fade' && (tod === 'dusk' || tod === 'dawn'))) return '#2F7FE0';
       if (samN === 'blue') return '#2F7FE0'; if (samN === 'fade') return tod === 'night' ? '#123A6B' : '#1F5CA8'; return samN === 'edge' ? '#0F2F57' : '#123A6B'; })();
     const samDark = samBg !== '#2F7FE0';
-    const wmSt = C.wmStyle || 'wo', wmPos = C.wmPos || 'tl', wmDr = C.wmDrive || 'small';
+    const wmSt = ['wo', 'emb', 'logo'].indexOf(C.wmStyle) >= 0 ? C.wmStyle : 'wo', wmPos = C.wmPos || 'tl', wmDr = C.wmDrive || 'small';
     const wmShow = !(samSmall && wmDr === 'hide') && samMode !== 'time';
     const lunS = solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
     const dateS = (C.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]
       : ['CN', 'T.2', 'T.3', 'T.4', 'T.5', 'T.6', 'T.7'][d.getDay()] + ', ' + d.getDate() + ' tháng ' + (d.getMonth() + 1)) + (C.topLunar !== false ? ' · ' + (C.lang === 'en' ? 'Lunar ' : 'ÂL ') + lunS[0] + '/' + lunS[1] : '');
     const samPlace = (PL && (PL.suburb || PL.city)) || (APP ? '' : 'Deanside');
     const sam = { oldTop: false, cls: 'sam-' + samMode + (samDark ? ' sam-dark' : '') + (samN === 'edge' && samDark ? ' sam-edge' : '') + (wmShow && wmSt === 'tag' ? ' sam-tagged' : ''),
-      h: samMode === 'full' ? 58 : samMode === 'two' ? 52 : 46, w: samMode === 'full' ? (wmShow && wmPos === 'mid' ? 470 : 420) : samMode === 'two' ? 170 : samMode === 'time' ? 196 : 210,
+      h: samMode === 'full' ? (layA ? 72 : 58) : samMode === 'two' ? 52 : 46, w: samMode === 'full' ? (wmShow && wmPos === 'mid' ? 470 : 420) : samMode === 'two' ? 170 : samMode === 'time' ? 196 : 210,
       padL: samMode === 'full' ? 18 : 14, padR: samMode === 'full' ? 20 : 14,
       bg: samBg, fg: samDark ? '#EDE6D6' : '#FFFFFF', ring: samN === 'edge' && samDark ? 'inset 0 0 0 2px #3D8EF0, 0 4px 12px rgba(0,0,0,0.28)' : '0 4px 12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18)',
       fxOn: C.topFx !== false, parts: WP[wk] || WP.cloudy, icS: samMode === 'full' ? 30 : 24, temp: wxT, tFs: samMode === 'full' ? 22 : 18,
@@ -3703,7 +3774,13 @@ class Component extends DCLogic {
       dateOn: samMode === 'full', date: dateS, hFs: samMode === 'full' ? 26 : samMode === 'time' ? 28 : 22,
       subOn: samMode === 'two', sub: wxT + (C.topLunar !== false ? ' · ÂL ' + lunS[0] + '/' + lunS[1] : ''),
       aria: wxT + ' ' + (WXVI[wk] || '') + (samPlace ? ', ' + samPlace : '') + ', ' + clk.h + ':' + clk.m,
-      wxTap: () => wxc.open(), clkTap: () => clk.tap() };
+      wxTap: tapNoHold('sam', () => wxc.open()), clkTap: tapNoHold('sam', () => clk.tap()),
+      // 0.9.24 (#265): hold the bar → next look (at night: next night colour)
+      down: holdDown('sam', () => {
+        if (samNight) { const N = ['blue', 'navy', 'edge', 'fade'], NN = { blue: 'Xanh giữ nguyên', navy: 'Navy', edge: 'Navy viền sáng', fade: 'Tối dần theo trời' }, nx = N[(N.indexOf(samN) + 1) % N.length]; self.setS('topNight', nx); self.toast('Màu đêm ' + (N.indexOf(nx) + 1) + '/4 · ' + NN[nx]); return; }
+        const K = [['wo', 'tl', true, true, 'Trắng và cam · góc trái'], ['wo', 'mid', true, true, 'Trắng và cam · giữa'], ['emb', 'tl', true, true, 'Chữ khắc nổi'], ['logo', 'tl', true, true, 'Kèm biểu tượng · góc trái'], ['logo', 'mid', true, true, 'Kèm biểu tượng · giữa'], ['wo', 'bl', false, false, 'Gọn']];
+        const cur = K.findIndex((k) => k[0] === wmSt && k[1] === wmPos && k[2] === (C.topLunar !== false) && k[3] === (C.topPlace !== false));
+        const i = (cur + 1) % K.length, k = K[i]; self.setS('wmStyle', k[0]); self.setS('wmPos', k[1]); self.setS('topLunar', k[2]); self.setS('topPlace', k[3]); self.toast('Kiểu ' + (i + 1) + '/6 · ' + k[4]); }), up: holdUp };
     if (samMode === 'two') { sam.parts = []; sam.icS = 0; sam.tFs = 0; sam.temp = ''; }
     const openTheme = () => self.setState({ scr: 'theme', last: Date.now() });
     // ---- Giao Diện: chọn cảnh, kiểu vẽ, buồng lái, đồng hồ; điều khiển lớp cảnh (mục 9, 22, 27, 28) ----
@@ -3991,9 +4068,12 @@ class Component extends DCLogic {
     const qcRows = qcItems.slice(0, 8).map((p) => { const pg = NV && NV.pict ? NV.pict(p.kind || '', false) : null; const im = p.logo || (pg ? pg.url : ''); return { name: p.name, sub: [p.addr, p.side].filter(Boolean).join(' · '), km: (String(p.km).replace('.', ',')) + ' km', open: p.open === true ? 'Đang mở' : p.open === false ? 'Đã đóng' : '', openC: p.open === false ? '#FF9A9E' : '#7BD88F', img: im, icBg: p.logo ? '#FFFFFF' : (pg ? pg.bg : '#1F5FAE'), pick: () => qcPick(p) }; });
     const qcPins = qcItems.slice(0, 12).map((p) => { const pg = NV && NV.pict ? NV.pict(p.kind || '', false) : null; return { name: p.name, lat: p.lat, lon: p.lon, icon: S.qc ? QC[S.qc][0] : '', logo: p.logo || (pg ? pg.url : ''), raw: p }; });
     const pnlMin = !!(S.pnlMin || {})[S.scr];
-    const ctlTop = (navAct && (C.navBanner === 'big' || ((C.navBanner || 'auto') === 'auto' && NV.st.toNext != null && NV.st.toNext < 200))) ? 214 : (navAct ? 160 : (S.scr === 'home' ? 200 : 138));
+    // 0.9.24 (#271/#273): Mẫu A — the address box sits in the top row; Cài Đặt and Tắt app join the round buttons on the right
+    const goTop = layA && shell && S.scr === 'home' && !navAct && !arrived && mapShow;
+    const ctlTop = layA ? ((navAct && (C.navBanner === 'big' || ((C.navBanner || 'auto') === 'auto' && NV.st.toNext != null && NV.st.toNext < 200))) ? 214 : (navAct ? 160 : (goTop ? 140 : 100)))
+      : (navAct && (C.navBanner === 'big' || ((C.navBanner || 'auto') === 'auto' && NV.st.toNext != null && NV.st.toNext < 200))) ? 214 : (navAct ? 160 : (S.scr === 'home' ? 200 : 138));
     { const spOn = (C.spPanel || 'a') !== 'off', cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === 'rt' || !!(NV && NV.st.preview);
-      const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || ((window.__stageH || 720) - 88);
+      const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0) + (layA ? 2 : 0), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0, h = self.__sppH || 0, bt = self.__barTop || ((window.__stageH || 720) - 88);
       if (h > 0) { const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14); spp.k = k.toFixed(3); spp.mt = Math.max(0, gap - cbG0).toFixed(1); } }   // 0.9.18 (#178): sits just above the music bar (bottom-right corner)
     const shortRd = (t) => (t || '').replace(/\bAvenue\b/g, 'Ave').replace(/\bBoulevard\b/g, 'Blvd').replace(/\bRoad\b/g, 'Rd').replace(/\bDrive\b/g, 'Dr').replace(/\bStreet\b/g, 'St').replace(/\bHighway\b/g, 'Hwy').replace(/\bFreeway\b/g, 'Fwy').replace(/\bCourt\b/g, 'Ct').replace(/\bCrescent\b/g, 'Cres').replace(/\bParade\b/g, 'Pde').replace(/\bService Road\b/g, 'Service Rd');
     const waitGps = !!(APP && navAct && (!LV.fresh || Date.now() - ((NV && NV.st.fixAt) || 0) > 8000));
@@ -4070,7 +4150,7 @@ class Component extends DCLogic {
     const placeRow = (p, act, actL, actA) => Object.assign(resRow(Object.assign({}, p, { km: null, sub: p.sub || '' }), () => pickPl(p, false)), { sub: kmTo(p), go: () => pickPl(p, true), act: act || (() => {}), actL: actL || '', actOn: !!act, actA: actA || '', addStop: () => { self.setState({ goOpen: false, goAdd: false }); planWp(wpList.concat([toWp(p)]), false); } });
     let hjRows = [];
     if (hjTab === 'saved') {
-      (H0.saved || []).forEach((s, i) => s.role === 'work' ? null : hjRows.push(placeRow(Object.assign({ icon: s.icon || '⭐' }, s), () => NV.unstar(i), '✕', 'Bỏ lưu ' + s.name)));
+      (H0.saved || []).forEach((s, i) => s.role === 'work' ? null : hjRows.push(placeRow(Object.assign({ icon: s.icon || '⭐' }, s), () => self.setState({ dlg: 'rename', rnIdx: i, rnTxt: null }), '✎', 'Đặt tên hoặc bỏ lưu ' + s.name)));
     } else if (hjTab === 'freq') {
       hjRows = (NV ? NV.frequent() : []).map((p) => placeRow(Object.assign({ icon: '📍' }, p), () => NV.star(p), '⭐', 'Lưu ' + p.name));
     } else if (hjTab === 'recent') {
@@ -4238,6 +4318,9 @@ class Component extends DCLogic {
       opts: [40, 50, 60, 70, 80, 90, 100, 110].map((v) => ({ v, on: LM && LM.v === v ? 'true' : 'false', ring: LM && LM.v === v ? '0 0 0 4px #FBB040' : 'none', pick: () => { const ok = window.tcLimitFix && window.tcLimitFix(v); self.setState({ dlg: null }); self.toast(ok ? 'Đã nhớ ' + v + ' km/g cho đường này' : 'Chưa bắt được con đường — chạy thêm chút rồi thử lại'); } })),
       mineOn: !!(window.tcLimitMine && window.tcLimitMine()), clearMine: () => { if (window.tcLimitFix) window.tcLimitFix(0); self.setState({ dlg: null }); self.toast('Đã bỏ số Tom sửa — lấy lại theo bản đồ'); } };
     // #218: "Báo bản đồ sai" — notes what is wrong at this spot in the trip (kept 30 days), so the trip file shows it; nothing is sent anywhere by itself
+    const rnI = S.rnIdx, rnP = rnI != null && window.NAV && NAV.savedList ? NAV.savedList()[rnI] : null;
+    const rn = { open: S.dlg === 'rename' && !!rnP, sub: rnP ? 'Lần sau gõ tên này vô ô "Đi đâu?" là ra liền' : '', txt: S.rnTxt != null ? S.rnTxt : (rnP ? rnP.name : ''), type: (e) => self.setState({ rnTxt: e.target.value }),
+      close: () => self.setState({ dlg: null, rnIdx: null, rnTxt: null }), save: () => { const t = String(S.rnTxt != null ? S.rnTxt : '').trim(); if (t && window.NAV && NAV.renameSaved) NAV.renameSaved(rnI, t); self.setState({ dlg: null, rnIdx: null, rnTxt: null }); if (t) self.toast('Đã đặt tên: ' + t); }, del: () => { if (window.NAV && rnI != null) NAV.unstar(rnI); self.setState({ dlg: null, rnIdx: null, rnTxt: null }); } };
     const mb = { open: S.dlg === 'mapbad', close: () => self.setState({ dlg: null }), where: (PL && (PL.street || PL.suburb)) || 'chỗ này',
       opts: [['road', 'Tên đường sai'], ['limit', 'Tốc độ sai'], ['turn', 'Chỉ đường sai'], ['closed', 'Đường cấm / không đi được'], ['jam', 'Kẹt xe vẽ sai'], ['other', 'Chuyện khác']].map(([k, l]) => ({ l,
         pick: () => { if (NV) { NV.mark('map:' + k + ' · ' + ((PL && PL.street) || '')); } self.setState({ dlg: k === 'limit' ? 'limfix' : null }); self.toast('Đã ghi "' + l + '" vô chuyến đi — gửi chuyến cho mình xem nha'); } })) };
@@ -4463,11 +4546,11 @@ class Component extends DCLogic {
     const bxK = ['white', 'grey', 'blue', 'daynight', 'map'].indexOf(C.boxBg) >= 0 ? C.boxBg : 'daynight';
     const bxLight = bxK === 'white' || bxK === 'blue' || (bxK === 'daynight' && !samNight) || (bxK === 'map' && mapLight);
     const sbK0 = C.setBg || 'sam', sbSam = sbK0 === 'sam', sbK = sbK0 === 'follow' ? (bxK === 'dark' ? 'dark' : bxLight ? 'light' : 'dark') : sbK0 === 'black' ? '' : sbSam ? 'light' : sbK0;
-    if (typeof document !== 'undefined') { const v2 = String(Math.max(80, Math.min(100, C.boxOp || 94)) / 100); if (document.body.style.getPropertyValue('--bxop') !== v2) document.body.style.setProperty('--bxop', v2); }   // #253
-    if (typeof document !== 'undefined') { const v = String(Math.max(60, Math.min(98, C.setOp || 88)) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
+    if (typeof document !== 'undefined') { const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100); if (document.body.style.getPropertyValue('--bxop') !== v2) { document.body.style.setProperty('--bxop', v2); document.body.style.setProperty('--bxW', 'rgba(255,255,255,' + v2 + ')'); document.body.style.setProperty('--bxB', 'rgba(221,236,255,' + v2 + ')'); document.body.style.setProperty('--bxG', 'rgba(44,51,57,' + v2 + ')'); } if (document.body.style.getPropertyValue('--gow') !== goW + 'px') document.body.style.setProperty('--gow', goW + 'px'); }   // #253
+    if (typeof document !== 'undefined') { const so = Number(C.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
     { const fxK = fxKey; const lite = fxLite;
-      const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + ((moving && C.tabShrink !== false) || C.tabsMini ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : ' bx-grey') + (bxK === 'blue' ? ' bx-blue' : '') + (samNight ? ' sam-night' : '') + (rdst === 'stuck' ? ' rd-stuck' : '') + (sbSam ? ' sb-sam' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');
-      if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; (b.className || '').split(' ').filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-)/.test(c)).forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
+      const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + ((moving && C.tabShrink !== false) || C.tabsMini ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : ' bx-grey') + (bxK === 'blue' ? ' bx-blue' : '') + (samNight ? ' sam-night' : '') + (layA ? ' lay-a' : '') + (goTop ? ' go-top' : '') + (rdst === 'stuck' ? ' rd-stuck' : '') + (sbSam ? ' sb-sam' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');
+      if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; (b.className || '').split(' ').filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-)/.test(c)).forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
     // 0.9.23 (#254): 'Tự đổi theo lúc' — one layout parked, one driving, one while navigating
     if (APP || S.scr === 'home') { if ((C.layPreset || 'samsung') === 'auto' && window.tcLayPreset && S.scr === 'home') { const mk = (window.NAV && window.NAV.st && window.NAV.st.active) ? (C.layNav || 'nav') : drive ? (C.layDrive || 'wide') : (C.layPark || 'music');
       if (self.__layAuto !== mk) { self.__layAuto = mk; setTimeout(() => window.tcLayPreset(mk, true), 50); } } else self.__layAuto = null; }
@@ -4543,6 +4626,7 @@ class Component extends DCLogic {
         return { bannerOn: ok && !!b, text: b ? b.text : '', sub: b ? b.sub : '', ic: b ? (IC[b.kind] || '⚠️') : '', bg: b ? (BG[b.lvl] || BG.advice) : '', top: 92, left: Math.round(((window.__stageW || 1280) - 130) / 2), w: Math.max(300, Math.min(440, (window.__stageW || 1280) - 890)), x: () => window.NAV && window.NAV.hzBannerX(),
           offerOn: ok && !!o, offerL: o ? o.text : '', offerTop: b ? 162 : 92, yes: () => window.NAV && window.NAV.hzAccept(), no: () => window.NAV && window.NAV.hzDismiss() }; })(),
       pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === 'navBanner'), navL: ({ auto: 'GỌN, TỰ TO KHI GẦN CHỖ QUẸO', big: 'LUÔN LỚN', hide: 'ẨN, CHỈ ĐỌC GIỌNG' })[C.navBanner || 'auto'], navBig: (C.navBanner || 'auto') !== 'hide', navMini: (C.navBanner || 'auto') === 'auto', navHide: C.navBanner === 'hide' },
+      rn, layA, hdrBtns: !layA, hdrR: goTop ? 20 + goW + 12 : 20,
       isHome: shell, isSettings: !nar && S.scr === 'settings', isTheme: !nar && S.scr === 'theme', th, isRt: false, tp, od, dk, spdDisp: 'none', mpL: mpLay.L, mpR: mpLay.R, mpT: mpLay.T, mpB: mpLay.B, mpW: barW, mpH: barH, mpCls: mpPos && ['theme', 'glass'].indexOf(C.mpSkin || 'cover') >= 0 ? 'gl' : '', mpBarOn: !discOn, srcMenuOn: !!S.srcMenu, srcMenuX: 760, srcMenuTap: () => self.setState({ srcMenu: !S.srcMenu }), srcMenu: [['music', 'Nhạc'], ['radio', 'Radio'], ['podcast', 'Podcast']].map(([k, l]) => { const on = S.src === k; return { label: l, on: on ? 'true' : 'false', bg: on ? '#FBB040' : '#0D2C40', fg: on ? '#2A1A00' : '#E8F1F5', fw: on ? 700 : 400, tc: on ? '#FFD08A' : '#8FC3D3', ul: on ? 'underline' : 'none', pick: () => (APP && k === 'podcast' && !BI && tcn('media', 'jbquery'), self.setState({ src: k, srcMenu: false, mpOpen: true, mpQ: '', musDrill: null, musPod: null, mpTab: BI ? biTabs[k][0][0] : (k === 'radio' ? 'near' : (k === 'music' ? 'lists' : self.state.mpTab)), panelAt: Date.now() })) }; }), townOn: !!(S.townSign && S.now - S.townSign.at < 6000 && S.scr === 'home'), townL: S.townSign ? S.townSign.name : '', isSplit: !nar && S.scr === 'split', isSearch: !nar && S.scr === 'search', isDex: !nar && S.scr === 'dex', isContacts: !nar && S.scr === 'contacts', isCompact: nar,
       appTop: APP ? 0 : 40, appW: nar || APP ? '100%' : '1280px', appH: nar || APP ? '100%' : '680px', appBg: APP ? 'transparent' : 'linear-gradient(180deg,#020A12 0%,#06192A 55%,#0B2436 100%)',
       touch: () => { if (!S.dragging && !S.panning) self.setState({ last: Date.now() }); },

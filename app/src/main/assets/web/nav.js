@@ -425,7 +425,7 @@
       case "roundabout":
       case "rotary":
       case "roundabout turn":
-        return "At the roundabout, " + RBE[rbWay(m)] + onto;
+        return "At the roundabout, " + (m.exit >= 1 && m.exit <= 6 && !m.__same ? "take the " + ["", "1st", "2nd", "3rd", "4th", "5th", "6th"][m.exit] + " exit, " : "") + RBE[rbWay(m)] + onto;
       case "exit roundabout":
       case "exit rotary":
         return "Exit the roundabout" + onto;
@@ -458,7 +458,7 @@
       case "roundabout":
       case "rotary":
       case "roundabout turn":
-        return "T\u1EDBi b\xF9ng binh, " + RBW[rbWay(m)] + onto;
+        return "T\u1EDBi b\xF9ng binh, " + (m.exit >= 1 && m.exit <= 6 && !m.__same ? "ra l\u1ED1i th\u1EE9 " + m.exit + ", " : "") + RBW[rbWay(m)] + onto;
       case "exit roundabout":
       case "exit rotary":
         return "Ra kh\u1ECFi b\xF9ng binh" + onto;
@@ -1437,7 +1437,7 @@
     const street = (p.housenumber ? p.housenumber + " " : "") + (p.street || "");
     const name = p.name || street || p.city || "Kh\xF4ng t\xEAn";
     const area2 = [p.name && street ? street : "", p.district || p.locality || p.city || "", p.state === "Victoria" ? "VIC" : p.state || ""].filter(Boolean).join(", ");
-    const pl = { name, sub: area2, lat: c[1], lon: c[0], kind: p.osm_value || "", icon: ICON[p.osm_value] || (p.housenumber ? "\u{1F3E0}" : "\u{1F4CD}"), house: !!p.housenumber };
+    const pl = { name, sub: area2, lat: c[1], lon: c[0], kind: p.osm_value || "", icon: ICON[p.osm_value] || (p.housenumber ? "\u{1F3E0}" : "\u{1F4CD}"), house: !!p.housenumber, hno: p.housenumber || "" };
     pl.st = { Victoria: "VIC", "South Australia": "SA", "New South Wales": "NSW", Queensland: "QLD", "Australian Capital Territory": "ACT", "Western Australia": "WA", Tasmania: "TAS", "Northern Territory": "NT" }[p.state] || "";
     pl.logo = logoOf(p.name || "");
     if (near) pl.km = dist(near, [pl.lat, pl.lon]) / 1e3;
@@ -1471,7 +1471,7 @@
     const mine = arr.filter((p) => p.mine), rest = arr.filter((p) => !p.mine);
     rest.forEach((p, i) => {
       const m = matchScore(q, p.name);
-      p._s = m >= 3 ? 3 : m >= 2 ? 2 : m;
+      p._s = (m >= 3 ? 3 : m >= 2 ? 2 : m) - (p.warn ? 3 : 0);
       p._i = i;
     });
     rest.sort((a, b) => b._s - a._s || (a.km != null && b.km != null ? a.km - b.km : a._i - b._i));
@@ -1485,6 +1485,45 @@
     return fetch(u, ac ? { signal: ac.signal } : {}).finally(() => clearTimeout(t));
   };
   NAV.tfetch = tfetch;
+  const hereSearchToday = () => LS.get("tc-hscnt", {})[today()] || 0;
+  const hereSearchOk = () => !!(NAV.cfg.hereKey && hereSearchToday() < 400);
+  const hereSearchCount = () => {
+    const o = {};
+    o[today()] = hereSearchToday() + 1;
+    LS.set("tc-hscnt", o);
+  };
+  const houseWanted = (q) => {
+    const t = String(q || "");
+    let m = t.match(/(?:unit|u|shop|suite|apt|lot)?\s*(\d+[a-z]?)\s*\/\s*(\d+[a-z]?)\b/i);
+    if (m) return { unit: m[1], no: m[2].toLowerCase() };
+    m = t.match(/^\s*(?:unit\s+(\d+[a-z]?)\s*,?\s*)?(\d+[a-z]?)\s+[a-z]/i);
+    return m ? { unit: m[1] || "", no: m[2].toLowerCase() } : null;
+  };
+  const SHORT_ST = { Victoria: "VIC", "South Australia": "SA", "New South Wales": "NSW", Queensland: "QLD", "Australian Capital Territory": "ACT", "Western Australia": "WA", Tasmania: "TAS", "Northern Territory": "NT" };
+  const hereToPlace = (it, near, want, q) => {
+    const a = it.address || {}, isAddr = /houseNumber|street|addressBlock/.test(it.resultType || "");
+    const street = [a.houseNumber, a.street].filter(Boolean).join(" ");
+    let name = isAddr ? street || it.title : it.title || street;
+    if (isAddr && want && want.unit && a.houseNumber && String(a.houseNumber).toLowerCase() === want.no) name = "Unit " + want.unit + "/" + street;
+    const area2 = [!isAddr && street ? street : "", a.district || a.city || "", a.stateCode || SHORT_ST[a.state] || ""].filter(Boolean).join(", ");
+    const cat = ((it.categories || [])[0] || {}).name || "";
+    const pl = { name, sub: area2, lat: it.position.lat, lon: it.position.lng, kind: cat.toLowerCase(), icon: isAddr ? a.houseNumber ? "\u{1F3E0}" : "\u{1F4CD}" : ICON[cat.toLowerCase()] || "\u{1F4CD}", house: !!a.houseNumber, src: "here" };
+    if (want && isAddr && a.houseNumber && String(a.houseNumber).toLowerCase() !== want.no) {
+      pl.warn = 1;
+      pl.sub = "\u26A0 Kh\xF4ng c\xF3 s\u1ED1 " + want.no + " \u2014 \u0111\xE2y l\xE0 s\u1ED1 " + a.houseNumber + (area2 ? " \xB7 " + area2 : "");
+    }
+    if (want && isAddr && !a.houseNumber) {
+      pl.warn = 1;
+      pl.sub = "\u26A0 Kh\xF4ng c\xF3 s\u1ED1 " + want.no + " \u2014 ch\u1EC9 ra con \u0111\u01B0\u1EDDng" + (area2 ? " \xB7 " + area2 : "");
+    }
+    pl.st = a.stateCode || SHORT_ST[a.state] || "";
+    pl.logo = logoOf(it.title || "");
+    if (near) pl.km = dist(near, [pl.lat, pl.lon]) / 1e3;
+    churchFix(pl);
+    return pl;
+  };
+  NAV._hereToPlace = hereToPlace;
+  NAV._houseWanted = houseWanted;
   NAV.search = (q, near, cb) => {
     clearTimeout(sT);
     q = (q || "").trim();
@@ -1495,15 +1534,45 @@
     const local = NAV.knownPlaces().filter((p) => p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0).slice(0, 3).map((p) => Object.assign({ mine: true }, p));
     sT = setTimeout(() => {
       const my = ++sSeq;
+      if (hereSearchOk()) {
+        hereSearchCount();
+        const at = near || [-37.81, 144.96], hu = "https://discover.search.hereapi.com/v1/discover?limit=10&lang=en&in=countryCode:AUS&at=" + at[0].toFixed(4) + "," + at[1].toFixed(4) + "&q=" + encodeURIComponent(q) + "&apikey=" + encodeURIComponent(NAV.cfg.hereKey);
+        tfetch(hu, 7e3).then((r) => {
+          if (!r.ok) throw new Error("here " + r.status);
+          return r.json();
+        }).then((j) => {
+          if (my !== sSeq) return;
+          const want = houseWanted(q), list = (j.items || []).filter((it) => it.position).map((it) => hereToPlace(it, near, want, q));
+          if (!list.length) throw new Error("empty");
+          cb(rankRes(q, local.concat(list)).slice(0, 8));
+        }).catch(() => {
+          if (my === sSeq) photonSearch();
+        });
+        return;
+      }
+      photonSearch();
+    }, 380);
+    const photonSearch = () => {
+      const my = sSeq;
       const u = "https://photon.komoot.io/api/?limit=12&lang=en&bbox=112.9,-43.8,153.7,-10.6&q=" + encodeURIComponent(q) + (near ? "&lat=" + near[0].toFixed(4) + "&lon=" + near[1].toFixed(4) : "");
       tfetch(u, 7e3).then((r) => r.json()).then((j) => {
-        if (my === sSeq) cb(rankRes(q, local.concat((j.features || []).map((f) => toPlace(f, near)))).slice(0, 8));
+        if (my === sSeq) {
+          const want = houseWanted(q);
+          cb(rankRes(q, local.concat((j.features || []).map((f) => {
+            const pl = toPlace(f, near);
+            if (want && pl.hno && String(pl.hno).toLowerCase() !== want.no) {
+              pl.warn = 1;
+              pl.sub = "\u26A0 Kh\xF4ng c\xF3 s\u1ED1 " + want.no + " \u2014 \u0111\xE2y l\xE0 s\u1ED1 " + pl.hno + (pl.sub ? " \xB7 " + pl.sub : "");
+            }
+            return pl;
+          }))).slice(0, 8));
+        }
       }).catch(() => tfetch("https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=au&accept-language=en&q=" + encodeURIComponent(q)).then((r) => r.json()).then((a) => {
         if (my === sSeq) cb(rankRes(q, local.concat((a || []).map((x) => churchFix({ name: x.display_name.split(",")[0], sub: x.display_name.split(",").slice(1, 3).join(","), lat: +x.lat, lon: +x.lon, icon: "\u{1F4CD}", logo: logoOf(x.display_name.split(",")[0]), km: near ? dist(near, [+x.lat, +x.lon]) / 1e3 : null })))));
       }).catch(() => {
         if (my === sSeq) cb(local, true);
       }));
-    }, 380);
+    };
   };
   NAV.reverse = (p) => fetch("https://photon.komoot.io/reverse?lang=en&lat=" + p[0] + "&lon=" + p[1]).then((r) => r.json()).then((j) => {
     const f = j.features && j.features[0];
@@ -1702,6 +1771,14 @@
       const g = s.geometry && s.geometry.coordinates || [];
       fixContinue(s);
       fixStep(s);
+      if (/roundabout|rotary/.test(s.maneuver.type) && !/^exit/.test(s.maneuver.type)) {
+        const pv = leg.steps[si - 1], a0 = rdKey(nm(s)), b0 = pv ? rdKey(nm(pv)) : "";
+        const phi = s.maneuver.__phi;
+        if (a0 && a0 === b0 && s.maneuver.__way !== "u" && (phi == null ? !(s.maneuver.exit === 1 || s.maneuver.exit >= 3) || /slight/.test(s.maneuver.modifier || "") : Math.abs(phi) < 60)) {
+          s.maneuver.__way = "s";
+          s.maneuver.__same = 1;
+        }
+      }
       if (s.maneuver.type !== "depart" && s.maneuver.type !== "arrive" && (s.maneuver.modifier === "uturn" || s.maneuver.__way === "u")) uturns++;
       const startIdx = Math.max(0, pts.length - 1);
       g.forEach((c, k) => {
@@ -2146,6 +2223,7 @@
     if (!S.route) return;
     S.active = true;
     S.nearDest = null;
+    S.pinGapSaid = 0;
     S.idx = 0;
     S.along = null;
     S.moved = false;
@@ -2348,8 +2426,9 @@
       return;
     }
     if ((f.spd || 0) < 4 && S.moved && R.pts.length) {
-      const dE = Math.min(dist([f.lat, f.lon], R.pts[R.pts.length - 1]), S.dest && S.dest.lat != null ? dist([f.lat, f.lon], [+S.dest.lat, +S.dest.lon]) : 1e9);
-      if (dE < 60 || S.remain != null && S.remain < 60) {
+      const pin0 = S.dest && S.dest.lat != null ? [+S.dest.lat, +S.dest.lon] : null, usePin0 = !!(pin0 && dist(pin0, R.pts[R.pts.length - 1]) > 60);
+      const dE = usePin0 ? dist([f.lat, f.lon], pin0) : Math.min(dist([f.lat, f.lon], R.pts[R.pts.length - 1]), pin0 ? dist([f.lat, f.lon], pin0) : 1e9);
+      if (dE < 60 || !usePin0 && S.remain != null && S.remain < 60) {
         S.parkNear = S.parkNear || Date.now();
         if (Date.now() - S.parkNear > 12e3) {
           arrive();
@@ -2362,9 +2441,16 @@
     S.lastSpd = spd0;
     habTrace(p, spd0);
     {
-      const endP = S.dest && S.dest.lat != null ? [+S.dest.lat, +S.dest.lon] : R.pts[R.pts.length - 1], dE = endP ? Math.min(dist(p, endP), dist(p, R.pts[R.pts.length - 1])) : 1e9;
+      const pin2 = S.dest && S.dest.lat != null ? [+S.dest.lat, +S.dest.lon] : null, rEnd = R.pts[R.pts.length - 1], usePin = !!(pin2 && rEnd && dist(pin2, rEnd) > 60);
+      const endP = pin2 || rEnd, dE = usePin ? dist(p, pin2) : endP ? Math.min(dist(p, endP), dist(p, rEnd)) : 1e9;
       const lastLeg = !R.steps.slice(S.next || 1, -1).some((x) => x.wp);
-      if (S.moved && lastLeg && (dE < 150 && (S.remain == null || S.remain < 600) || S.nearDest)) {
+      if (usePin && lastLeg && S.moved && S.remain != null && S.remain < 40 && dE > 45 && !S.pinGapSaid) {
+        S.pinGapSaid = 1;
+        const rel = angDiff(f.brg != null ? f.brg : (Car && Car.brg != null ? Car.brg : null) != null ? Car.brg : bearingOf(R.pts[Math.max(0, R.pts.length - 2)], rEnd), bearingOf(p, pin2)), sd = Math.abs(rel) < 35 ? VEN() ? "ahead" : "ph\xEDa tr\u01B0\u1EDBc" : rel > 0 ? VEN() ? "on your right" : "b\xEAn tay ph\u1EA3i" : VEN() ? "on your left" : "b\xEAn tay tr\xE1i";
+        say(VEN() ? "Your destination is " + sayDist(dE) + " away, " + sd + "." : "N\u01A1i \u0111\u1EBFn c\xF2n " + sayDist(dE) + ", " + sd + ".");
+        NAV.logEvt && NAV.logEvt("pin-gap", Math.round(dE));
+      }
+      if (S.moved && lastLeg && (dE < 150 && (S.remain == null || S.remain < 600 || usePin) || S.nearDest)) {
         if (!S.nearDest) {
           S.nearDest = { min: dE, at: Date.now() };
           NAV.logEvt && NAV.logEvt("near-dest", Math.round(dE));
@@ -2481,7 +2567,7 @@
         say(VEN() ? "At the roundabout, go straight." : "B\xF9ng binh, \u0111i th\u1EB3ng.");
       }
     } else {
-      const cur = vCurRoad(R, n), onLong = cur && st.at - vRoadSince(R, n) > 1200 && !last;
+      const cur = vCurRoad(R, n), onLong = cur && st.at - vRoadSince(R, n) > 1200 && !last && rdKey(st.name || st.road) !== rdKey(cur) && !vStraightRb(R, n);
       const farD = onLong && spd <= 75 ? 500 : far;
       const pastPrev = n <= 1 || along2 - R.steps[n - 1].at >= 20;
       if (!said.far && pastPrev && S.toNext <= farD && S.toNext > near * 1.6 && R.steps[n].at - R.steps[n - 1].at > near * 2) {
@@ -2891,6 +2977,14 @@
       saveH();
       toast("\u0110\xE3 l\u01B0u \u2B50 " + p.name);
     }
+    redraw();
+  };
+  NAV.savedList = () => H.saved;
+  NAV.renameSaved = (i, name) => {
+    if (!H.saved[i]) return;
+    H.saved[i].name = name;
+    H.saved[i].mine = 1;
+    saveH();
     redraw();
   };
   NAV.unstar = (i) => {
