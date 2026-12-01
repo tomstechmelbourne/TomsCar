@@ -1085,7 +1085,7 @@ window.__AppComp = function() {
       const samTod = window.tcTod ? window.tcTod(d) : d.getHours() < 6 || d.getHours() >= 20 ? "night" : "day";
       const samNight = samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
       const stW = window.__stageW || 1280, layA = C.hdrGo !== false && stW >= 1180;
-      const topU = stW - 40 - 24, topCkW = Math.round(topU * (drive ? 0.21 : 0.28)), goW = layA ? Math.round(topU * (drive ? 0.39 : 0.36)) : Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10))), topRdW = topU - topCkW - goW;
+      const topU = stW - 40 - 24, topCkW = Math.round(topU * (drive ? 0.21 : 0.28)), goW = layA ? Math.round((topU - topCkW) / 2) : Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10))), topRdW = topU - topCkW - goW;
       const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
       const ON = { bg: "#FBB040", fg: "#2A1A00" }, OFF = { bg: "#0D2C40", fg: "#CFE6EE" };
       const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
@@ -6915,7 +6915,11 @@ body.go-top .gobox input{height:56px!important;font-size:17px!important}
 body.go-top .gobox .btn-o{height:48px!important;border-radius:16px!important}
 body.go-top :is(#tcchiprow,#tcchipall){top:106px!important}
 body.go-top .gobox ~ [role="menu"],body.go-top section[aria-label="Ch\u1ED7 hay \u0111i"],body.go-top .pnl[role="listbox"]{top:106px!important}
-body.lay-a .tabrow{top:106px}
+body.lay-a:not(#x) .tabrow{top:106px!important}
+/* the round buttons on the right step aside while the "\u0110i \u0111\xE2u?" list or the search results are open over them */
+body.go-top:has(section[aria-label="Ch\u1ED7 hay \u0111i"],.pnl.fadein[role="listbox"]) [data-fly="r"][data-zone]{opacity:0;pointer-events:none;transition:opacity .2s}
+body.lay-a:not(#x) .pnl.fadein[role="status"][style*="top: 80px"]{top:98px!important}
+body.go-top:not(#x) :is(section[aria-label="Ch\u1ED7 hay \u0111i"],.pnl[role="listbox"],#tcchiprow){width:var(--gow,470px)!important;box-sizing:border-box}
 /* 0.9.25 (#278): 20 px under the top row \u2014 tabs, chips, menus, the panels under the tabs and the right column all move down together */
 body.lay-a:not(#x) :is(section[aria-label="Workspace"],section[aria-label="H\xE0nh Tr\xECnh"],section[aria-label="Road Trip"]){top:150px!important}
 body.lay-a:not(#x) button.pill.glb[style*="top: 140px"]{top:152px!important}

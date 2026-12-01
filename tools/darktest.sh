@@ -39,6 +39,7 @@ tour() {  # $1 = label, $2 = tour kind, $3 = steps, extra am args after
 # real night time in Melbourne first (emulator clock), then the clock set to 1 pm Melbourne for the day look
 tour night full 19
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+adb shell setprop persist.sys.timezone Australia/Melbourne; adb shell cmd alarm set-timezone Australia/Melbourne 2>/dev/null || true
 adb shell "date -u 120202002026.00" || adb shell "toybox date -u 120202002026.00" || true
 adb shell date
 tour dayforce full 19
