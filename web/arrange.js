@@ -180,6 +180,8 @@
     if (C.mpLook === 'jb') u.setS('mpLook', 'sam');                          // #295 no Tom's Jukebox look
     if (C.jbFollow) u.setS('jbFollow', false);                               // #295 no Jukebox sync
     if (C.musicApp === 'jukebox') u.setS('musicApp', 'builtin');              // #295 Tom's Car plays itself
+    if (C.bootFx !== 'off') u.setS('bootFx', 'random');                      // #286 opening effect: Ngẫu nhiên
+    if ((C.mpLook || 'sam') !== 'old') u.setS('mpSkin', 'auto');             // #294 music bar keeps its look (skins now colour every Kiểu thanh)
     u.setS('migr25', 1); };
   setTimeout(migrate25, 1200); window.tcMigr25 = migrate25;
 

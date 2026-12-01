@@ -62,7 +62,7 @@
     wxLL = [lat, lon];
     wxBusy = true;
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lon.toFixed(3) +
-      '&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7';
+      '&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day,wind_direction_10m,cloud_cover,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7';
     fetch(u).then((r) => r.json()).then((j) => {
       wxAt = Date.now();
       const nowH = new Date(); nowH.setMinutes(0, 0, 0);
@@ -71,7 +71,7 @@
       const daily = ((j.daily && j.daily.time) || []).map((d, i) => ({ d: d, hi: j.daily.temperature_2m_max[i], lo: j.daily.temperature_2m_min[i], code: wxCode(j.daily.weather_code[i]), rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null }));
       const sun = j.daily && j.daily.sunrise ? { rise: j.daily.sunrise[0], set: j.daily.sunset[0] } : null;
       window.__sun = sun; window.__sunDays = j.daily ? { rise: j.daily.sunrise, set: j.daily.sunset } : null;
-      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly: hourly, daily: daily, sun: sun } });
+      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, wdir: j.current.wind_direction_10m, cloud: j.current.cloud_cover, mm: j.current.precipitation, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly: hourly, daily: daily, sun: sun } });
     }).catch(() => {}).then(() => { wxBusy = false; });
   };
 
