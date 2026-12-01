@@ -1,0 +1,37 @@
+12-01 21:27:59.467  4403  4403 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~8SAEmfzEFAEkz4PuSfgQSg==/com.google.android.webview-eTjysDrhAd5Azx-GNpZqdA==/WebViewGoogle.apk): ok
+12-01 21:27:59.533  4403  4429 I chromium: [1201/212759.504015:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-01 21:27:59.533  4403  4429 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-01 21:27:59.773   579   613 I ActivityManager: Start proc 4438:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-01 21:27:59.895  4438  4438 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-01 21:28:00.164  4438  4462 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-01 21:28:00.164  4438  4462 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-01 21:28:00.995  4403  4436 E WebViewAssetLoader: 	at WV.q6.a(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:86)
+12-01 21:28:00.995  4403  4436 E WebViewAssetLoader: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:15)
+12-01 21:28:01.046  4438  4462 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-01 21:28:19.609  1286  2255 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@3382c83
+12-01 21:28:26.186  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 0 home", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:26.693  4403  4403 I chromium: [INFO:CONSOLE(945)] "[probe] {"ok":true,"white":[255,255,255],"grey":[44,51,57],"forced":false,"at":1796160506318,"test":0}", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:28.941  4403  4403 I chromium: [INFO:CONSOLE(42)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-01 21:28:34.464  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 1 go", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:41.465  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 2 ws", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:43.212   579   690 D ActivityManager: freezing 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-01 21:28:49.726  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 3 rt", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:53.212  4403  4403 I chromium: [INFO:CONSOLE(42)] "Image "circle-11" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-01 21:28:56.719  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 4 search", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:28:57.333  4403  4455 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream5
+12-01 21:29:03.710  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 5 settings", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:10.704  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 6 exit", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:17.718  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 7 bx-white", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:24.715  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 8 bx-blue", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:30.035   579   682 D ActivityManager: sync unfroze 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-01 21:29:31.730  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 9 bx-grey", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:38.727  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 10 set-navy", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:40.188   579   690 D ActivityManager: freezing 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-01 21:29:45.725  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 11 set-dark", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:52.730  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 12 set-sam", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:29:59.740  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 13 rd-stuck", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:30:06.732  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 14 rd-sign", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:30:13.747  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 15 tl-glass", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:30:20.731  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 16 mp-card", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:30:27.767  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 17 idle-city", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-01 21:30:34.744  4403  4403 I chromium: [INFO:CONSOLE(945)] "[tour] 18 end", source: https://appassets.androidplatform.net/assets/web/glue.js (945)

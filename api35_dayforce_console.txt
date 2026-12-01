@@ -1,0 +1,39 @@
+12-02 13:00:02.532  5842  5842 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~8SAEmfzEFAEkz4PuSfgQSg==/com.google.android.webview-eTjysDrhAd5Azx-GNpZqdA==/WebViewGoogle.apk): ok
+12-02 13:00:02.579   579  2710 I ActivityManager: Start proc 5867:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-02 13:00:02.599  5867  5867 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-02 13:00:02.600  5842  5882 E chromium: [ERROR:simple_backend_impl.cc(762)] Simple Cache Backend: cache directory inaccessible right after creation; path: /data/user/0/com.tomstechsolutions.car/cache/WebView/Default/HTTP Cache/Code Cache/wasm
+12-02 13:00:02.601  5842  5891 E chromium: [ERROR:disk_cache.cc(208)] Unable to create cache
+12-02 13:00:02.676  5867  5895 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-02 13:00:03.012  5867  5895 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-02 13:00:03.018  5842  5881 E WebViewAssetLoader: 	at WV.q6.a(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:86)
+12-02 13:00:03.018  5842  5881 E WebViewAssetLoader: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:15)
+12-02 13:00:17.887  5842  5842 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/ee995c0b-cc4e-453d-9dc1-f8676f315304 (1)
+12-02 13:00:17.887  5842  5842 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/ee995c0b-cc4e-453d-9dc1-f8676f315304 (1)
+12-02 13:00:17.887  5842  5842 I chromium: [INFO:CONSOLE(1)] "Expected value to be of type number, but found null instead.", source: blob:https://appassets.androidplatform.net/ee995c0b-cc4e-453d-9dc1-f8676f315304 (1)
+12-02 13:00:18.219  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 0 home", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:18.613  5842  5842 I chromium: [INFO:CONSOLE(42)] "Image "sports_centre" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-02 13:00:18.613  5842  5842 I chromium: [INFO:CONSOLE(42)] "Image "swimming_pool" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-02 13:00:18.613  5842  5842 I chromium: [INFO:CONSOLE(42)] "Image "athletics" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-02 13:00:18.613  5842  5842 I chromium: [INFO:CONSOLE(42)] "Image "office" could not be loaded. Please make sure you have added the image with map.addImage() or a "sprite" property in your style. You can provide missing images by listening for the "styleimagemissing" map event.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.js (42)
+12-02 13:00:18.613  5842  5842 I chromium: [INFO:CONSOLE(945)] "[probe] {"ok":true,"white":[255,255,255],"grey":[44,51,57],"forced":false,"at":1796176818241,"test":0}", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:25.220  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 1 go", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:30.166   579   690 D ActivityManager: freezing 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-02 13:00:32.241  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 2 ws", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:39.233  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 3 rt", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:46.264  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 4 search", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:00:53.263  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 5 settings", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:00.266  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 6 exit", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:07.279  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 7 bx-white", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:14.277  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 8 bx-blue", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:21.282  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 9 bx-grey", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:28.311  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 10 set-navy", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:35.295  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 11 set-dark", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:42.302  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 12 set-sam", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:49.319  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 13 rd-stuck", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:01:56.333  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 14 rd-sign", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:02:02.628   579   682 D ActivityManager: sync unfroze 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-02 13:02:03.328  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 15 tl-glass", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:02:10.335  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 16 mp-card", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:02:17.344  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 17 idle-city", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
+12-02 13:02:22.834   579   690 D ActivityManager: freezing 3428 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-02 13:02:24.347  5842  5842 I chromium: [INFO:CONSOLE(945)] "[tour] 18 end", source: https://appassets.androidplatform.net/assets/web/glue.js (945)
