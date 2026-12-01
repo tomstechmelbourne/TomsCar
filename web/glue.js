@@ -501,7 +501,16 @@
   window.tcGeo = (r) => { if (window.__geoCb) window.__geoCb(typeof r === 'string' ? JSON.parse(r) : r); };
   window.tcToast = (t) => { if (window.__ui) window.__ui.toast(t); };
   // Tom's Jukebox answered: library summary + its current look
-  window.tcJukebox = (j) => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; window.__jbLib = o; window.__jbLook = o.look || null; window.__jbRadio = true; if (window.__ui) window.__ui.setState({ jbAt: Date.now() }); } catch (e) {} };
+  // 0.9.25 (#295): Tom's Car no longer follows Tom's Jukebox. Its answer is used once only — Tom's own stations and
+  // followed podcasts are copied into Tom's Car (Cài Đặt › Nhạc, editable there); nothing else is kept.
+  window.tcJukebox = (j) => { try { const o = typeof j === 'string' ? JSON.parse(j) : j; const u = window.__ui; if (!u || !u.state || !u.state.set || u.state.set.jbImp) return;
+    const GN = { MINE: 'Tom tự thêm', OS: 'Tiếng Việt ở hải ngoại', AUVN: 'Tiếng Việt ở Úc', VOV: 'VOV', VOH: 'VOH', HN: 'Hà Nội', PROV: 'Đài tỉnh', MUSIC: 'Kênh nhạc', NAT: 'Úc · toàn quốc' };
+    const st = (o.stations || []).filter((x) => x && x.name && x.url).map((x) => ({ name: String(x.name).slice(0, 60), url: String(x.url), genre: String(x.genre || '').slice(0, 40),
+      grp: x.mine || x.group === 'MINE' ? GN.MINE : x.fav ? 'Yêu thích' : GN[x.group] || (x.country === 'AU' ? 'Úc · ' + (x.group || '') : x.group || 'Khác') }));
+    const pc = (o.podcasts || []).filter((x) => x && x.name && (x.feed || x.id)).map((x) => ({ name: String(x.name).slice(0, 80), feed: String(x.feed || ''), id: String(x.id || ''), author: String(x.author || '').slice(0, 60), img: String(x.image || '') }));
+    if (!(u.state.set.myRadio || []).length && st.length) u.setS('myRadio', st.slice(0, 200));
+    if (!(u.state.set.myPods || []).length && pc.length) u.setS('myPods', pc.slice(0, 80));
+    u.setS('jbImp', 1); } catch (e) {} };
   window.tcVoice = (v) => {
     const u = window.__ui; if (!u) return; v = typeof v === 'string' ? JSON.parse(v) : v;
     if (v.state === 'tts') { window.__voiceState = Object.assign(window.__voiceState || {}, { ok: v.ok, vi: v.vi, google: v.google, voices: v.voices || (window.__voiceState || {}).voices }); u.setState({ vsAt: Date.now() }); if (v.vi === false && !window.__viWarned) { window.__viWarned = true; u.toast('Chưa có giọng Tiếng Việt — vào Cài Đặt → Trợ Lý → Tải Giọng Việt'); } return; }

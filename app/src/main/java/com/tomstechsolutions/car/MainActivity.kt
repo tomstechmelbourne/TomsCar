@@ -692,7 +692,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             a == "pause" -> c?.transportControls?.pause() ?: if (useJb) jukebox.pause() else mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
             a == "play" || a == "autoplay" -> if (c != null && a == "play") c.transportControls.play() else startMusic()
             a == "toggle" -> if (c == null) startMusic() else if (playing) c.transportControls.pause() else c.transportControls.play()
-            a.startsWith("app:") -> musicApp = a.removePrefix("app:").ifBlank { "jukebox" }
+            a.startsWith("app:") -> musicApp = a.removePrefix("app:").let { if (it.isBlank() || it == "jukebox") "builtin" else it }
             a.startsWith("queue:") -> c?.transportControls?.skipToQueueItem(a.removePrefix("queue:").toLongOrNull() ?: 0)
             a.startsWith("jb:") -> { val o = JSONObject(a.removePrefix("jb:")); jukebox.play(o.optString("kind"), o.optString("name")) }
             a == "jbquery" -> jukebox.query()

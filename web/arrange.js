@@ -179,6 +179,7 @@
     if (C.setBg === 'black') u.setS('setBg', 'navy');                       // #280 Đen → Xanh navy
     if (C.mpLook === 'jb') u.setS('mpLook', 'sam');                          // #295 no Tom's Jukebox look
     if (C.jbFollow) u.setS('jbFollow', false);                               // #295 no Jukebox sync
+    if (C.musicApp === 'jukebox') u.setS('musicApp', 'builtin');              // #295 Tom's Car plays itself
     u.setS('migr25', 1); };
   setTimeout(migrate25, 1200); window.tcMigr25 = migrate25;
 
