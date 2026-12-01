@@ -105,7 +105,7 @@
     const tabRow = (x, y, right) => { const out = {}; let cx = x; const ws = TABS.map((t) => S0[t].w || 110), tot = ws.reduce((a, b) => a + b, 0) + 8 * 3; if (right) cx = x - tot;
       TABS.forEach((t, i) => { out[t] = [cx, y]; cx += ws[i] + 8; }); return out; };
     const bw = 660, bh = 80, P = { pos: {}, mp: null, disc: false, mini: false };
-    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 }, ckB = (() => { const e = el('ckp'); if (!e) return 14 + ck.h; const r = rectOf(e); return Math.max(14 + ck.h, Math.round(r.y + r.h)); })() + 6;
+    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? (name === 'mauA' ? S0.rdp : { w: Math.min(420, S0.rdp.w), h: S0.rdp.h }) : { w: 190, h: 58 }, ck = name === 'mauA' ? (S0.ckp.w ? S0.ckp : { w: 340, h: 72 }) : { w: Math.max(420, S0.ckp.w && S0.ckp.h <= 60 ? S0.ckp.w : 420), h: 58 }   /* 0.9.25: other layouts use the 420 px clock bar, not Mẫu A's 28 % one */, ckB = (() => { const e = el('ckp'); if (!e || name !== 'mauA') return 14 + ck.h; const r = rectOf(e); return Math.max(14 + ck.h, Math.round(r.y + r.h)); })() + 6;
     switch (name) {
       case 'mauA': break;
       case 'samsung': break;
@@ -172,6 +172,18 @@
     u.setS('tabsMini', false); u.setS('mpDisc', false); u.setS('layPreset', 'mauA'); u.setS('hdrGo', true); done[k] = 1; u.setS('migr24', done);
     if (had) setTimeout(() => toast('Màn hình chính đổi qua Mẫu A · cách sắp xếp cũ của Tom nằm ở Bố cục của Tom ' + ((done.slot || 0) + 1)), 2500); };
   setTimeout(migrate24, 1500); window.tcMigr24 = migrate24;
+
+  // 0.9.25: settings that changed meaning or were removed — done once
+  const migrate25 = () => { const u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(migrate25, 400); return; }
+    const C = u.state.set; if (C.migr25) return;
+    if (C.setBg === 'black') u.setS('setBg', 'navy');                       // #280 Đen → Xanh navy
+    if (C.mpLook === 'jb') u.setS('mpLook', 'sam');                          // #295 no Tom's Jukebox look
+    if (C.jbFollow) u.setS('jbFollow', false);                               // #295 no Jukebox sync
+    if (C.musicApp === 'jukebox') u.setS('musicApp', 'builtin');              // #295 Tom's Car plays itself
+    if (C.bootFx !== 'off') u.setS('bootFx', 'random');                      // #286 opening effect: Ngẫu nhiên
+    if ((C.mpLook || 'sam') !== 'old') u.setS('mpSkin', 'auto');             // #294 music bar keeps its look (skins now colour every Kiểu thanh)
+    u.setS('migr25', 1); };
+  setTimeout(migrate25, 1200); window.tcMigr25 = migrate25;
 
   // 0.9.24 (#270): the round "along the route" buttons always sit right under the tab row, wherever the tabs are,
   // and move out of the way of anything else on screen

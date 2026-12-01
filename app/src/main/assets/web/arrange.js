@@ -342,9 +342,9 @@
       return out;
     };
     const bw = 660, bh = 80, P = { pos: {}, mp: null, disc: false, mini: false };
-    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? S0.rdp : { w: 190, h: 58 }, ck = S0.ckp.w ? S0.ckp : { w: 420, h: 58 }, ckB = (() => {
+    const sp = S0.spp.w ? S0.spp : { w: 110, h: 110 }, as = S0.asb.w ? S0.asb : { w: 66, h: 66 }, rd = S0.rdp.w ? name === "mauA" ? S0.rdp : { w: Math.min(420, S0.rdp.w), h: S0.rdp.h } : { w: 190, h: 58 }, ck = name === "mauA" ? S0.ckp.w ? S0.ckp : { w: 340, h: 72 } : { w: Math.max(420, S0.ckp.w && S0.ckp.h <= 60 ? S0.ckp.w : 420), h: 58 }, ckB = (() => {
       const e = el("ckp");
-      if (!e) return 14 + ck.h;
+      if (!e || name !== "mauA") return 14 + ck.h;
       const r = rectOf(e);
       return Math.max(14 + ck.h, Math.round(r.y + r.h));
     })() + 6;
@@ -617,6 +617,24 @@
   };
   setTimeout(migrate24, 1500);
   window.tcMigr24 = migrate24;
+  const migrate25 = () => {
+    const u = ui();
+    if (!u || !u.state || !u.state.set) {
+      setTimeout(migrate25, 400);
+      return;
+    }
+    const C = u.state.set;
+    if (C.migr25) return;
+    if (C.setBg === "black") u.setS("setBg", "navy");
+    if (C.mpLook === "jb") u.setS("mpLook", "sam");
+    if (C.jbFollow) u.setS("jbFollow", false);
+    if (C.musicApp === "jukebox") u.setS("musicApp", "builtin");
+    if (C.bootFx !== "off") u.setS("bootFx", "random");
+    if ((C.mpLook || "sam") !== "old") u.setS("mpSkin", "auto");
+    u.setS("migr25", 1);
+  };
+  setTimeout(migrate25, 1200);
+  window.tcMigr25 = migrate25;
   const placeNavChips = () => {
     const nc = document.getElementById("tcnavchips");
     if (!nc || !nc.offsetParent) return;

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <title>Tom's Car</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="maplibre-gl.css">
@@ -14,6 +15,7 @@
 @font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf)}
 @font-face{font-family:'Bahnschrift';font-weight:400 900;src:local('Bahnschrift'),url(fonts/BarlowSemiCondensed-Bold.ttf)}
 
+html{color-scheme:only light}
 html,body{margin:0;height:100%;background:#010407;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 body.app [data-demo]{display:none!important}
 body.app [data-ui]{display:none!important}
@@ -46,7 +48,7 @@ body.theme-open #ui{display:none}
 body.narrow #scene{display:none}
 </style></head>
 <body><div id="stage"><div id="scene"></div><canvas id="lp"></canvas><div id="tcmap"></div><div id="ui"></div></div>
-<script>window.TC_VERSION = '0.9.24';</script>
+<script>window.TC_VERSION = '0.9.25-beta';</script>
 <script src="logos/logos.js"></script>
 <script src="i18n.js"></script>
 <script src="idle.js"></script>
@@ -70,6 +72,9 @@ body.narrow #scene{display:none}
 <script src="glue.js"></script>
 <script src="sky.js"></script>
 <script src="rdfx.js"></script>
+<script src="selftest.js"></script>
+<script src="mpfx.js"></script>
+<script src="idle4.js"></script>
 <script src="lowpoly.js"></script>
 <script>
 window.__tc = dcMount(document.getElementById('scene'), window.__SCENE_TPL, window.__SceneComp, window.__SCENE_PROPS, { post: function (v, c) { v = (window.tcPost ? window.tcPost(v, c) : v) || v; return window.tcScenePost ? window.tcScenePost(v, c) : v; } });
