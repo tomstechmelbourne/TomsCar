@@ -92,7 +92,7 @@
     if (wxBusy || Date.now() - wxAt < 15 * 60 * 1e3 && !far) return;
     wxLL = [lat, lon];
     wxBusy = true;
-    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(3) + "&longitude=" + lon.toFixed(3) + "&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7";
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(3) + "&longitude=" + lon.toFixed(3) + "&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day,wind_direction_10m,cloud_cover,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7";
     fetch(u).then((r) => r.json()).then((j) => {
       wxAt = Date.now();
       const nowH = /* @__PURE__ */ new Date();
@@ -112,7 +112,7 @@
       const sun = j.daily && j.daily.sunrise ? { rise: j.daily.sunrise[0], set: j.daily.sunset[0] } : null;
       window.__sun = sun;
       window.__sunDays = j.daily ? { rise: j.daily.sunrise, set: j.daily.sunset } : null;
-      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly, daily, sun } });
+      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, wdir: j.current.wind_direction_10m, cloud: j.current.cloud_cover, mm: j.current.precipitation, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly, daily, sun } });
     }).catch(() => {
     }).then(() => {
       wxBusy = false;
@@ -958,10 +958,19 @@
   window.tcJukebox = (j) => {
     try {
       const o = typeof j === "string" ? JSON.parse(j) : j;
-      window.__jbLib = o;
-      window.__jbLook = o.look || null;
-      window.__jbRadio = true;
-      if (window.__ui) window.__ui.setState({ jbAt: Date.now() });
+      const u = window.__ui;
+      if (!u || !u.state || !u.state.set || u.state.set.jbImp) return;
+      const GN = { MINE: "Tom t\u1EF1 th\xEAm", OS: "Ti\u1EBFng Vi\u1EC7t \u1EDF h\u1EA3i ngo\u1EA1i", AUVN: "Ti\u1EBFng Vi\u1EC7t \u1EDF \xDAc", VOV: "VOV", VOH: "VOH", HN: "H\xE0 N\u1ED9i", PROV: "\u0110\xE0i t\u1EC9nh", MUSIC: "K\xEAnh nh\u1EA1c", NAT: "\xDAc \xB7 to\xE0n qu\u1ED1c" };
+      const st2 = (o.stations || []).filter((x) => x && x.name && x.url).map((x) => ({
+        name: String(x.name).slice(0, 60),
+        url: String(x.url),
+        genre: String(x.genre || "").slice(0, 40),
+        grp: x.mine || x.group === "MINE" ? GN.MINE : x.fav ? "Y\xEAu th\xEDch" : GN[x.group] || (x.country === "AU" ? "\xDAc \xB7 " + (x.group || "") : x.group || "Kh\xE1c")
+      }));
+      const pc = (o.podcasts || []).filter((x) => x && x.name && (x.feed || x.id)).map((x) => ({ name: String(x.name).slice(0, 80), feed: String(x.feed || ""), id: String(x.id || ""), author: String(x.author || "").slice(0, 60), img: String(x.image || "") }));
+      if (!(u.state.set.myRadio || []).length && st2.length) u.setS("myRadio", st2.slice(0, 200));
+      if (!(u.state.set.myPods || []).length && pc.length) u.setS("myPods", pc.slice(0, 80));
+      u.setS("jbImp", 1);
     } catch (e) {
     }
   };

@@ -45,11 +45,15 @@ window.tcTour = function (arg) {
   const A = String(arg || 'full');
   const S = [['home', {}], ['go', { goOpen: true }], ['ws', { goOpen: false, wsOpen: true }], ['rt', { wsOpen: false, scr: 'rt' }], ['search', { scr: 'search' }],
     ['settings', { scr: 'settings' }], ['exit', { scr: 'home', exitOpen: true }], ['bx-white', { exitOpen: false, goOpen: true }, ['boxBg', 'white']], ['bx-blue', {}, ['boxBg', 'blue']],
-    ['bx-grey', {}, ['boxBg', 'grey']], ['set-navy', { goOpen: false, scr: 'settings' }, ['setBg', 'navy']], ['set-sam', {}, ['setBg', 'sam']], ['end', { scr: 'home' }, ['boxBg', 'daynight']]];
+    ['bx-grey', {}, ['boxBg', 'grey']], ['set-navy', { goOpen: false, scr: 'settings' }, ['setBg', 'navy']], ['set-dark', {}, ['setBg', 'dark']], ['set-sam', {}, ['setBg', 'sam']],
+    ['rd-stuck', { scr: 'home' }, ['roadPill', 'stuck']], ['rd-sign', {}, ['roadPill', 'sign']], ['tl-glass', {}, ['topLook', 'glass3d']], ['mp-card', {}, ['mpLook', 'card']],
+    ['idle-city', { idleOn: true, idleAt: Date.now() }, ['idleLayout', 'w3city']], ['end', { idleOn: false, scr: 'home' }, ['boxBg', 'daynight']]];
+  const RESET = [['roadPill', 'blue'], ['topLook', 'flat'], ['mpLook', 'sam'], ['idleLayout', '3d']];
   const list = A === 'short' ? S.filter((s) => ['home', 'go', 'settings', 'end'].indexOf(s[0]) >= 0) : S;
   try { u.setState({ boot: null }); } catch (e) {}
   let i = 0;
   const step = () => { if (i >= list.length) return; const s = list[i]; try { if (s[2]) u.setS(s[2][0], s[2][1]); u.setState(s[1]); } catch (e) {}
+    if (s[0] === 'end') RESET.forEach((r) => { try { u.setS(r[0], r[1]); } catch (e) {} });
     console.log('[tour] ' + i + ' ' + s[0]); i++; setTimeout(step, 7000); };
   setTimeout(step, 1500);
 };

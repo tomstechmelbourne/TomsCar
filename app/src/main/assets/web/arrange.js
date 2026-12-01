@@ -628,6 +628,9 @@
     if (C.setBg === "black") u.setS("setBg", "navy");
     if (C.mpLook === "jb") u.setS("mpLook", "sam");
     if (C.jbFollow) u.setS("jbFollow", false);
+    if (C.musicApp === "jukebox") u.setS("musicApp", "builtin");
+    if (C.bootFx !== "off") u.setS("bootFx", "random");
+    if ((C.mpLook || "sam") !== "old") u.setS("mpSkin", "auto");
     u.setS("migr25", 1);
   };
   setTimeout(migrate25, 1200);

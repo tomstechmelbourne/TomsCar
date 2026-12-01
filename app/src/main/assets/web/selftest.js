@@ -110,9 +110,16 @@ window.tcTour = function(arg) {
     ["bx-blue", {}, ["boxBg", "blue"]],
     ["bx-grey", {}, ["boxBg", "grey"]],
     ["set-navy", { goOpen: false, scr: "settings" }, ["setBg", "navy"]],
+    ["set-dark", {}, ["setBg", "dark"]],
     ["set-sam", {}, ["setBg", "sam"]],
-    ["end", { scr: "home" }, ["boxBg", "daynight"]]
+    ["rd-stuck", { scr: "home" }, ["roadPill", "stuck"]],
+    ["rd-sign", {}, ["roadPill", "sign"]],
+    ["tl-glass", {}, ["topLook", "glass3d"]],
+    ["mp-card", {}, ["mpLook", "card"]],
+    ["idle-city", { idleOn: true, idleAt: Date.now() }, ["idleLayout", "w3city"]],
+    ["end", { idleOn: false, scr: "home" }, ["boxBg", "daynight"]]
   ];
+  const RESET = [["roadPill", "blue"], ["topLook", "flat"], ["mpLook", "sam"], ["idleLayout", "3d"]];
   const list = A === "short" ? S.filter((s) => ["home", "go", "settings", "end"].indexOf(s[0]) >= 0) : S;
   try {
     u.setState({ boot: null });
@@ -127,6 +134,12 @@ window.tcTour = function(arg) {
       u.setState(s[1]);
     } catch (e) {
     }
+    if (s[0] === "end") RESET.forEach((r) => {
+      try {
+        u.setS(r[0], r[1]);
+      } catch (e) {
+      }
+    });
     console.log("[tour] " + i + " " + s[0]);
     i++;
     setTimeout(step, 7e3);
