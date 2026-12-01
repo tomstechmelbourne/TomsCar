@@ -617,6 +617,21 @@
   };
   setTimeout(migrate24, 1500);
   window.tcMigr24 = migrate24;
+  const migrate25 = () => {
+    const u = ui();
+    if (!u || !u.state || !u.state.set) {
+      setTimeout(migrate25, 400);
+      return;
+    }
+    const C = u.state.set;
+    if (C.migr25) return;
+    if (C.setBg === "black") u.setS("setBg", "navy");
+    if (C.mpLook === "jb") u.setS("mpLook", "sam");
+    if (C.jbFollow) u.setS("jbFollow", false);
+    u.setS("migr25", 1);
+  };
+  setTimeout(migrate25, 1200);
+  window.tcMigr25 = migrate25;
   const placeNavChips = () => {
     const nc = document.getElementById("tcnavchips");
     if (!nc || !nc.offsetParent) return;

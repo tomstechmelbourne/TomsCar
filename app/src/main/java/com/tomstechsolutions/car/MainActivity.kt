@@ -144,10 +144,12 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         // 0.9.24 (#259): never let Android / Samsung "dark mode for apps" repaint the UI (white boxes turned black, text unreadable)
-        try { if (Build.VERSION.SDK_INT >= 29) web.isForceDarkAllowed = false } catch (_: Throwable) {}
-        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, false) } catch (_: Throwable) {}
+        // 0.9.25: plus a light app theme (themes.xml) and the window itself; the page checks real pixels with the self-test (probe)
+        val dt = darkTest
+        try { if (Build.VERSION.SDK_INT >= 29) { web.isForceDarkAllowed = dt; window.decorView.isForceDarkAllowed = dt } } catch (_: Throwable) {}
+        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) WebSettingsCompat.setAlgorithmicDarkeningAllowed(web.settings, dt) } catch (_: Throwable) {}
         @Suppress("DEPRECATION")
-        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) WebSettingsCompat.setForceDark(web.settings, WebSettingsCompat.FORCE_DARK_OFF) } catch (_: Throwable) {}
+        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) WebSettingsCompat.setForceDark(web.settings, if (dt) WebSettingsCompat.FORCE_DARK_ON else WebSettingsCompat.FORCE_DARK_OFF) } catch (_: Throwable) {}
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.isVerticalScrollBarEnabled = false
         web.isHorizontalScrollBarEnabled = false
@@ -205,7 +207,12 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         if (t.isNotBlank()) js("tcCrash", JSONObject().put("text", t.takeLast(3000)).toString())
     }
 
+    private var darkTest = false; private var darkTestMode = 0
     override fun onCreate(savedInstanceState: Bundle?) {
+        // emulator test only (adb … --ez tcDarkTest true): old dark theme + darkening allowed, to prove the self-test catches it
+        // 1 = old dark theme + darkening allowed · 2 = new light theme + darkening allowed (checks the light theme alone stops it)
+        darkTestMode = intent?.getIntExtra("tcDarkTest", 0) ?: 0; darkTest = darkTestMode > 0
+        if (darkTestMode == 1) setTheme(R.style.Theme_TomsCar_DarkTest)
         super.onCreate(savedInstanceState)
         // #127: a fresh start (not a rotation / DeX switch / return from Chạy Nền) plays the start-up sound again
         if (savedInstanceState == null) TomsCarApp.chimed = false
@@ -838,6 +845,33 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     /** Default music app chosen in Settings → Music ("jukebox" or a package name). */
     private var musicApp = "builtin"
 
+    /** 0.9.25 (#276): read the real screen colour of probe squares the page draws (white + dark grey) — tells if the phone repaints the app dark. */
+    private fun probe(arg: String) {
+        if (Build.VERSION.SDK_INT < 26) { js("tcProbe", JSONObject().put("ok", false).put("why", "sdk").toString()); return }
+        try {
+            val o = JSONObject(arg); val pts = o.getJSONArray("pts"); val k = o.optDouble("dpr", 1.0)
+            val loc = IntArray(2); web.getLocationInWindow(loc)
+            val bmp = Bitmap.createBitmap(web.width.coerceAtLeast(1), web.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            android.view.PixelCopy.request(window, android.graphics.Rect(loc[0], loc[1], loc[0] + bmp.width, loc[1] + bmp.height), bmp, { res ->
+                val out = JSONArray()
+                if (res == android.view.PixelCopy.SUCCESS) for (i in 0 until pts.length()) { val p = pts.getJSONArray(i)
+                    val x = (p.getDouble(0) * k).toInt().coerceIn(0, bmp.width - 1); val y = (p.getDouble(1) * k).toInt().coerceIn(0, bmp.height - 1)
+                    val c = bmp.getPixel(x, y); out.put(JSONArray().put((c shr 16) and 255).put((c shr 8) and 255).put(c and 255)) }
+                bmp.recycle()
+                js("tcProbe", JSONObject().put("ok", res == android.view.PixelCopy.SUCCESS).put("px", out).put("test", darkTestMode).toString())
+            }, main)
+        } catch (e: Throwable) { js("tcProbe", JSONObject().put("ok", false).put("why", e.toString().take(120)).toString()) }
+    }
+    private fun diag(): JSONObject {
+        val j = JSONObject().put("model", Build.MANUFACTURER + " " + Build.MODEL).put("android", Build.VERSION.RELEASE).put("sdk", Build.VERSION.SDK_INT)
+        try { j.put("night", (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) } catch (_: Throwable) {}
+        try { val pk = androidx.webkit.WebViewCompat.getCurrentWebViewPackage(this); j.put("webview", (pk?.packageName ?: "?") + " " + (pk?.versionName ?: "?")) } catch (_: Throwable) {}
+        try { if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) j.put("algoDark", WebSettingsCompat.isAlgorithmicDarkeningAllowed(web.settings)) } catch (_: Throwable) {}
+        try { if (Build.VERSION.SDK_INT >= 29) { j.put("forceDarkView", web.isForceDarkAllowed); j.put("forceDarkWin", window.decorView.isForceDarkAllowed) } } catch (_: Throwable) {}
+        try { val ta = theme.obtainStyledAttributes(intArrayOf(android.R.attr.isLightTheme)); j.put("lightTheme", ta.getBoolean(0, false)); ta.recycle() } catch (_: Throwable) {}
+        j.put("darkTest", darkTestMode)
+        return j
+    }
     private fun js(fn: String, json: String) = web.evaluateJavascript("window.$fn && $fn(" + JSONObject.quote(json) + ")", null)
 
     private fun mediaPause() { controller()?.let { if (it.playbackState?.state == PlaybackState.STATE_PLAYING) it.transportControls.pause() } }
@@ -968,6 +1002,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                         TomsCarApp.introShown = true
                         push()
                         sendCrashIfAny()
+                        intent?.getStringExtra("tcTour")?.let { t -> main.postDelayed({ web.evaluateJavascript("window.tcTour && tcTour(" + JSONObject.quote(t) + ")", null) }, 3000) }
                     }
                     "settings" -> settings()
                     "btset" -> try { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
@@ -1002,6 +1037,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                     "nav" -> Launcher.navigate(this@MainActivity, arg)
                     "split" -> Launcher.split(this@MainActivity, arg)
                     "perm" -> askPerm(arg)
+                    "probe" -> probe(arg)
+                    "diag" -> js("tcDiag", diag().toString())
                     "exit" -> if (arg == "hard") { radio.stop(); voice.release(); obd?.stop(); finishAndRemoveTask(); main.postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400) } else moveTaskToBack(true)
                     "call" -> phone.action(arg)
                     "calllog" -> bg.execute { val j = phone.callLog(); main.post { js("tcCallLog", j.toString()) } }

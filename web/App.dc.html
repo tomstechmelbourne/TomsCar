@@ -429,10 +429,10 @@ body.bx-light :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){bac
 body.bx-grey :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important;filter:none!important;opacity:1!important}
 body:not(#x):is(.bx-light,.bx-grey) :is(.navchip,.chip3,.chiprow .pill)[aria-pressed="true"]{background:#3E82F7!important;color:#FFFFFF!important}
 /* 0.9.21 (#240): background of the Cài Đặt screen — Đen / Kính mờ tối / Kính mờ sáng / Theo màn hình chính, with "Độ mờ" */
-body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
+body.sb-dark .setscr{background:rgba(30,35,40,var(--sbop,.9))!important;}
 body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
 body.fx-moving:is(.sb-dark,.sb-light) .setscr,body.fx-lite:is(.sb-dark,.sb-light) .setscr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#0B1820!important}
+body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#1E2328!important}
 body.fx-moving.sb-light .setscr,body.fx-lite.sb-light .setscr{background:#F4F1E8!important}
 body.sb-light .setscr :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: #F2F6F8"]){color:#22303A!important}
 body.sb-light .setscr :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"]){color:#3F4F5A!important}
@@ -443,7 +443,16 @@ body.sb-light .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(255,25
 body.sb-light .setscr .btn:not(.btn-o),body.sb-light .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]){background:#FFFFFF!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.18)!important}
 body.sb-light .setscr input,body.sb-light .setscr select{background:#FFFFFF!important;color:#22303A!important}
 body.sb-light .setscr aside{border-right-color:rgba(40,50,60,.14)!important}
-body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(18,32,42,.88)!important}
+body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:#2C3339!important}
+/* 0.9.25 (#280/#284): Cài Đặt 'Xanh navy' (was Đen) — never black */
+body.sb-navy .setscr,body.sb-navy.fx-moving .setscr,body.sb-navy.fx-lite .setscr{background:radial-gradient(ellipse at 70% 0%,rgba(95,180,240,.14),transparent 60%),#0F2C42!important}
+body.sb-navy .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:#173E59!important;color:#EEF5F9!important}
+body.sb-navy .setscr aside{background:rgba(9,34,52,.6)}
+body.sb-navy .setscr :is(input,select){background:#0F3550!important;color:#EEF5F9!important}
+body.sb-navy .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.sb-navy .setscr .btn:not(.btn-o){background:#1F4C6B!important;color:#EEF5F9!important}
+body.sb-dark .setscr :is(input,select){background:#3A4249!important;color:#F2F4F6!important}
+body.sb-dark .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.sb-dark .setscr .btn:not(.btn-o){background:#3A4249!important;color:#F2F4F6!important}
+body:is(.sb-dark,.sb-navy) .setscr [style*="background: rgba(3,17,28"],body:is(.sb-dark,.sb-navy) .setscr [style*="background: #03111C"],body:is(.sb-dark,.sb-navy) .setscr [style*="background: rgba(1,6,10"]{background:transparent!important}
 .setscr .sgic{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.18)}
 body.sb-sam .setscr,body.sb-sam.fx-moving .setscr,body.sb-sam.fx-lite .setscr{background:#F2F2F4!important;color:#1C1C1E}
 body.sb-sam .setscr aside{background:#F2F2F4;border-right:0!important}
@@ -595,6 +604,11 @@ body.sam-night:not(#x) .pnl.glb.gobox{background:#2E363D!important;color:#EEF3F6
 body.sam-night:not(#x) .pnl.glb.gobox input{color:#EEF3F6!important}
 body.sam-night:not(#x) .pnl.glb.gobox input::placeholder{color:#B9C6CE!important}
 body.sam-night:not(#x) .pnl.glb.gobox .btn:not(.btn-o){color:#E8F1F5!important}
+/* 0.9.25 (#276): phone forces dark mode → address box dark grey like at night (white would be repainted black) */
+body.dk-forced:not(#x) .pnl.glb.gobox{background:#2E363D!important;color:#EEF3F6!important;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12)!important}
+body.dk-forced:not(#x) .pnl.glb.gobox input{color:#EEF3F6!important}
+body.dk-forced:not(#x) .pnl.glb.gobox input::placeholder{color:#B9C6CE!important}
+body.dk-forced:not(#x) .pnl.glb.gobox .btn:not(.btn-o){color:#E8F1F5!important}
 /* 0.9.23 (#256): the music bar in Samsung blue (navy at night, like the clock bar) */
 body:not(#x) #tcbar.sk-sam{background:#2F7FE0!important;color:#FFFFFF!important;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body:not(#x) #tcbar.sk-sam.sk-sam-n{background:#123A6B!important;color:#EDE6D6!important}
@@ -718,7 +732,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           </span></sc-if>
         </button>
         </span></sc-if>
-        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="Đang chạy trên {{street}} — bấm giữ để đổi kiểu" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="Đang chạy trên {{street}} — bấm giữ để đổi kiểu" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.padR}}px 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
           <sc-if value="{{rdp.fxOn}}" hint-placeholder-val="{{ false }}"><canvas id="rdfx" aria-hidden="true" data-k="{{rdp.fxK}}" data-heat="{{rdp.heat}}" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit"></canvas></sc-if>
           <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
             <sc-if value="{{rdp.typeRef}}" hint-placeholder-val="{{ false }}"><span class="rdref">{{rdp.ref}}</span></sc-if>
@@ -2759,8 +2773,8 @@ class Component extends DCLogic {
         ...[0, 1, 2].map((k) => { const sl = ((C.laySlots || {})[LV.dex || !APP ? 'd' : 'p'] || [])[k]; return { isStatus: true, label: 'Ô ' + (k + 1), hint: sl ? 'Mẫu gốc: ' + ((window.tcLayPresets || []).find((x) => x[0] === sl.preset) || [0, 'tự sắp'])[1] : 'Còn trống', stL: sl ? '✓' : '', stC: '#7BD88F', hasAct: true, actL: sl ? 'Mở' : 'Lưu', act: () => window.tcLaySlot && window.tcLaySlot(k, !sl) }; }),
         ch('boxBg', 'Nền các ô màn hình chính', 'Thanh nhạc kiểu cũ, ô Đi đâu? xổ xuống, nút, bảng tốc độ, bảng chỉ đường… (thanh giờ luôn xanh, ô gõ địa chỉ luôn trắng)', [['white', 'Trắng'], ['grey', 'Xám đậm'], ['blue', 'Xanh One UI'], ['daynight', 'Tự đổi ngày/đêm'], ['map', 'Theo bản đồ']]),
         sld('boxOp', 'Độ đậm nền các ô', 'Thấp: thấy bản đồ phía sau nhiều hơn', 80, 100, 94, '%'),
-        ch('setBg', 'Nền màn hình Cài Đặt', 'Thấy bản đồ mờ phía sau · khi xe chạy hoặc máy nóng thì nền đặc cho nhẹ máy', [['sam', 'Samsung (xám sáng)'], ['follow', 'Theo màn hình chính'], ['black', 'Đen'], ['dark', 'Kính mờ tối'], ['light', 'Kính mờ sáng']]),
-        ...(['black', 'sam'].indexOf(C.setBg || 'sam') < 0 ? [sld('setOp', 'Độ mờ nền Cài Đặt', 'Thấp: thấy bản đồ nhiều hơn · Cao: nền đậm hơn', 60, 98, 88, '%')] : []),
+        ch('setBg', 'Nền màn hình Cài Đặt', 'Thấy bản đồ mờ phía sau · khi xe chạy hoặc máy nóng thì nền đặc cho nhẹ máy', [['sam', 'Samsung (xám sáng)'], ['follow', 'Theo màn hình chính'], ['navy', 'Xanh navy'], ['dark', 'Xám đậm'], ['light', 'Kính mờ sáng']]),
+        ...(['black', 'navy', 'sam'].indexOf(C.setBg || 'sam') < 0 ? [sld('setOp', 'Độ mờ nền Cài Đặt', 'Thấp: thấy bản đồ nhiều hơn · Cao: nền đậm hơn', 60, 98, 88, '%')] : []),
         tg('tabsV', '4 tab dọc bên trái', 'Tắt = nằm ngang dưới đồng hồ (như cũ)'),
         tg('tabShrink', '4 tab tự thu nhỏ khi xe chạy', 'Chạy trên ~10 km/g 3 giây thì thành 4 nút icon vuông, đậu ~5 giây thì hiện chữ lại'),
         // 0.9.23 (#250/#258): one bar for the clock and the weather
@@ -3741,7 +3755,7 @@ class Component extends DCLogic {
       typeRef: rdst === 'type' && rdType === 'fwy' && !!rdRef, limOn: rdst !== 'stuck' && !!rdLim, lim: rdLim || '',
       pad: rdst === 'sign' ? 6 : rdst === 'speed' ? 6 : 18, dir: 'row', al: 'center', gap: 0, maxW: rdst === 'sign' ? 300 : rdst === 'stuck' ? 380 : 420,
       bg: 'transparent',
-      h: rdst === 'stuck' || rdst === 'sign' ? 58 : 72, nameFs2: (() => { const n = String(street).length; return rdst === 'stuck' ? 14 : n <= 18 ? 20 : n <= 24 ? 18 : n <= 30 ? 16 : 14.5; })(),
+      padR: rdst === 'sign' || rdst === 'speed' ? 6 : (rdst !== 'stuck' && rdLim ? 10 : 30), h: rdst === 'stuck' || rdst === 'sign' ? 58 : 72, nameFs2: (() => { const n = String(street).length; return rdst === 'stuck' ? 14 : n <= 18 ? 20 : n <= 24 ? 18 : n <= 30 ? 16 : 14.5; })(),
       subOn: rdst !== 'stuck' && rdst !== 'sign' && !!rdSub, sub: rdSub,
       fxOn: rdFxK !== 'off' && rdst !== 'sign' && rdst !== 'txt', fxK: rdFxK, heat: rdHeat,
       refOn: !!rdRef, ref: rdRef, name: rdName, nameFs: (() => { const n = String(rdName).length + (rdRef ? 4 : 0); return n <= 16 ? 17 : n <= 21 ? 15.5 : n <= 26 ? 14 : 12.5; })(),
@@ -4544,13 +4558,16 @@ class Component extends DCLogic {
     if (typeof window !== 'undefined') window.__mapLight = mapLight;
     // 0.9.23 (#253): Trắng, Xám đậm, Xanh One UI, Tự đổi ngày/đêm (mặc định), Theo bản đồ — the old Kính choices become Tự đổi ngày/đêm
     const bxK = ['white', 'grey', 'blue', 'daynight', 'map'].indexOf(C.boxBg) >= 0 ? C.boxBg : 'daynight';
-    const bxLight = bxK === 'white' || bxK === 'blue' || (bxK === 'daynight' && !samNight) || (bxK === 'map' && mapLight);
-    const sbK0 = C.setBg || 'sam', sbSam = sbK0 === 'sam', sbK = sbK0 === 'follow' ? (bxK === 'dark' ? 'dark' : bxLight ? 'light' : 'dark') : sbK0 === 'black' ? '' : sbSam ? 'light' : sbK0;
+    // 0.9.25 (#276): the phone repaints the app dark (self-test saw white come back dark) → every box uses the readable dark grey
+    const dkF = typeof window !== 'undefined' && !!window.__darkForced;
+    const bxLight = !dkF && (bxK === 'white' || bxK === 'blue' || (bxK === 'daynight' && !samNight) || (bxK === 'map' && mapLight));
+    // 0.9.25 (#280/#284): 'Đen' became 'Xanh navy' (old 'black' read as navy); a forced-dark phone gets the dark grey Cài Đặt
+    const sbR = C.setBg === 'black' ? 'navy' : (C.setBg || 'sam'), sbK0 = dkF && (sbR === 'sam' || sbR === 'light' || (sbR === 'follow')) ? 'dark' : sbR, sbSam = sbK0 === 'sam', sbK = sbK0 === 'follow' ? (bxLight ? 'light' : 'dark') : sbSam ? 'light' : sbK0;
     if (typeof document !== 'undefined') { const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100); if (document.body.style.getPropertyValue('--bxop') !== v2) { document.body.style.setProperty('--bxop', v2); document.body.style.setProperty('--bxW', 'rgba(255,255,255,' + v2 + ')'); document.body.style.setProperty('--bxB', 'rgba(221,236,255,' + v2 + ')'); document.body.style.setProperty('--bxG', 'rgba(44,51,57,' + v2 + ')'); } if (document.body.style.getPropertyValue('--gow') !== goW + 'px') document.body.style.setProperty('--gow', goW + 'px'); }   // #253
     if (typeof document !== 'undefined') { const so = Number(C.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
     { const fxK = fxKey; const lite = fxLite;
-      const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + ((moving && C.tabShrink !== false) || C.tabsMini ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : ' bx-grey') + (bxK === 'blue' ? ' bx-blue' : '') + (samNight ? ' sam-night' : '') + (layA ? ' lay-a' : '') + (goTop ? ' go-top' : '') + (rdst === 'stuck' ? ' rd-stuck' : '') + (sbSam ? ' sb-sam' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');
-      if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; (b.className || '').split(' ').filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-)/.test(c)).forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
+      const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + ((moving && C.tabShrink !== false) || C.tabsMini ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : ' bx-grey') + (bxK === 'blue' && !dkF ? ' bx-blue' : '') + (dkF ? ' dk-forced' : '') + (samNight ? ' sam-night' : '') + (layA ? ' lay-a' : '') + (goTop ? ' go-top' : '') + (rdst === 'stuck' ? ' rd-stuck' : '') + (sbSam ? ' sb-sam' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : sbK === 'navy' ? ' sb-navy' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');
+      if (typeof document !== 'undefined' && self.__fxCls !== cls) { self.__fxCls = cls; const b = document.body; (b.className || '').split(' ').filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-|dk-|tl-)/.test(c)).forEach((c) => b.classList.remove(c)); cls.split(' ').filter(Boolean).forEach((c) => b.classList.add(c)); } }
     // 0.9.23 (#254): 'Tự đổi theo lúc' — one layout parked, one driving, one while navigating
     if (APP || S.scr === 'home') { if ((C.layPreset || 'samsung') === 'auto' && window.tcLayPreset && S.scr === 'home') { const mk = (window.NAV && window.NAV.st && window.NAV.st.active) ? (C.layNav || 'nav') : drive ? (C.layDrive || 'wide') : (C.layPark || 'music');
       if (self.__layAuto !== mk) { self.__layAuto = mk; setTimeout(() => window.tcLayPreset(mk, true), 50); } } else self.__layAuto = null; }

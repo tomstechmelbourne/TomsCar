@@ -1,8 +1,15 @@
 <resources>
-    <style name="Theme.TomsCar" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <!-- 0.9.25 (#276): a LIGHT app theme — Android / Samsung dark mode then never repaints the WebView (white boxes turned black).
+         The window stays black behind the page so nothing flashes white. -->
+    <style name="Theme.TomsCar" parent="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/black</item>
         <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <!-- only for the emulator test (intent extra tcDarkTest): the old dark theme, to check the self-test sees darkening -->
+    <style name="Theme.TomsCar.DarkTest" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

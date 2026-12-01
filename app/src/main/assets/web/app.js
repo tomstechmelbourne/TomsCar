@@ -1387,8 +1387,8 @@ window.__AppComp = function() {
           }),
           ch("boxBg", "N\u1EC1n c\xE1c \xF4 m\xE0n h\xECnh ch\xEDnh", "Thanh nh\u1EA1c ki\u1EC3u c\u0169, \xF4 \u0110i \u0111\xE2u? x\u1ED5 xu\u1ED1ng, n\xFAt, b\u1EA3ng t\u1ED1c \u0111\u1ED9, b\u1EA3ng ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 (thanh gi\u1EDD lu\xF4n xanh, \xF4 g\xF5 \u0111\u1ECBa ch\u1EC9 lu\xF4n tr\u1EAFng)", [["white", "Tr\u1EAFng"], ["grey", "X\xE1m \u0111\u1EADm"], ["blue", "Xanh One UI"], ["daynight", "T\u1EF1 \u0111\u1ED5i ng\xE0y/\u0111\xEAm"], ["map", "Theo b\u1EA3n \u0111\u1ED3"]]),
           sld("boxOp", "\u0110\u1ED9 \u0111\u1EADm n\u1EC1n c\xE1c \xF4", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 ph\xEDa sau nhi\u1EC1u h\u01A1n", 80, 100, 94, "%"),
-          ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["sam", "Samsung (x\xE1m s\xE1ng)"], ["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["black", "\u0110en"], ["dark", "K\xEDnh m\u1EDD t\u1ED1i"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
-          ...["black", "sam"].indexOf(C.setBg || "sam") < 0 ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 60, 98, 88, "%")] : [],
+          ch("setBg", "N\u1EC1n m\xE0n h\xECnh C\xE0i \u0110\u1EB7t", "Th\u1EA5y b\u1EA3n \u0111\u1ED3 m\u1EDD ph\xEDa sau \xB7 khi xe ch\u1EA1y ho\u1EB7c m\xE1y n\xF3ng th\xEC n\u1EC1n \u0111\u1EB7c cho nh\u1EB9 m\xE1y", [["sam", "Samsung (x\xE1m s\xE1ng)"], ["follow", "Theo m\xE0n h\xECnh ch\xEDnh"], ["navy", "Xanh navy"], ["dark", "X\xE1m \u0111\u1EADm"], ["light", "K\xEDnh m\u1EDD s\xE1ng"]]),
+          ...["black", "navy", "sam"].indexOf(C.setBg || "sam") < 0 ? [sld("setOp", "\u0110\u1ED9 m\u1EDD n\u1EC1n C\xE0i \u0110\u1EB7t", "Th\u1EA5p: th\u1EA5y b\u1EA3n \u0111\u1ED3 nhi\u1EC1u h\u01A1n \xB7 Cao: n\u1EC1n \u0111\u1EADm h\u01A1n", 60, 98, 88, "%")] : [],
           tg("tabsV", "4 tab d\u1ECDc b\xEAn tr\xE1i", "T\u1EAFt = n\u1EB1m ngang d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 (nh\u01B0 c\u0169)"),
           tg("tabShrink", "4 tab t\u1EF1 thu nh\u1ECF khi xe ch\u1EA1y", "Ch\u1EA1y tr\xEAn ~10 km/g 3 gi\xE2y th\xEC th\xE0nh 4 n\xFAt icon vu\xF4ng, \u0111\u1EADu ~5 gi\xE2y th\xEC hi\u1EC7n ch\u1EEF l\u1EA1i"),
           // 0.9.23 (#250/#258): one bar for the clock and the weather
@@ -3473,6 +3473,7 @@ window.__AppComp = function() {
         gap: 0,
         maxW: rdst === "sign" ? 300 : rdst === "stuck" ? 380 : 420,
         bg: "transparent",
+        padR: rdst === "sign" || rdst === "speed" ? 6 : rdst !== "stuck" && rdLim ? 10 : 30,
         h: rdst === "stuck" || rdst === "sign" ? 58 : 72,
         nameFs2: (() => {
           const n = String(street).length;
@@ -5805,8 +5806,9 @@ window.__AppComp = function() {
       })();
       if (typeof window !== "undefined") window.__mapLight = mapLight;
       const bxK = ["white", "grey", "blue", "daynight", "map"].indexOf(C.boxBg) >= 0 ? C.boxBg : "daynight";
-      const bxLight = bxK === "white" || bxK === "blue" || bxK === "daynight" && !samNight || bxK === "map" && mapLight;
-      const sbK0 = C.setBg || "sam", sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxK === "dark" ? "dark" : bxLight ? "light" : "dark" : sbK0 === "black" ? "" : sbSam ? "light" : sbK0;
+      const dkF = typeof window !== "undefined" && !!window.__darkForced;
+      const bxLight = !dkF && (bxK === "white" || bxK === "blue" || bxK === "daynight" && !samNight || bxK === "map" && mapLight);
+      const sbR = C.setBg === "black" ? "navy" : C.setBg || "sam", sbK0 = dkF && (sbR === "sam" || sbR === "light" || sbR === "follow") ? "dark" : sbR, sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxLight ? "light" : "dark" : sbSam ? "light" : sbK0;
       if (typeof document !== "undefined") {
         const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100);
         if (document.body.style.getPropertyValue("--bxop") !== v2) {
@@ -5824,11 +5826,11 @@ window.__AppComp = function() {
       {
         const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" ? " bx-blue" : "") + (samNight ? " sam-night" : "") + (layA ? " lay-a" : "") + (goTop ? " go-top" : "") + (rdst === "stuck" ? " rd-stuck" : "") + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" && !dkF ? " bx-blue" : "") + (dkF ? " dk-forced" : "") + (samNight ? " sam-night" : "") + (layA ? " lay-a" : "") + (goTop ? " go-top" : "") + (rdst === "stuck" ? " rd-stuck" : "") + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : sbK === "navy" ? " sb-navy" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
           self.__fxCls = cls;
           const b = document.body;
-          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-)/.test(c)).forEach((c) => b.classList.remove(c));
+          (b.className || "").split(" ").filter((c) => /^(fx-|tabs-|ics-|obd-|tod-|wxg-|bx-|sb-|sam-|rd-|lay-|go-|dk-|tl-)/.test(c)).forEach((c) => b.classList.remove(c));
           cls.split(" ").filter(Boolean).forEach((c) => b.classList.add(c));
         }
       }
@@ -6833,10 +6835,10 @@ body.bx-light :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){bac
 body.bx-grey :is(.navchip,.chip3,.chiprow .pill):not([aria-pressed="true"]){background:#2C3339!important;color:#F2F4F6!important;box-shadow:0 1px 3px rgba(0,0,0,.35)!important;filter:none!important;opacity:1!important}
 body:not(#x):is(.bx-light,.bx-grey) :is(.navchip,.chip3,.chiprow .pill)[aria-pressed="true"]{background:#3E82F7!important;color:#FFFFFF!important}
 /* 0.9.21 (#240): background of the C\xE0i \u0110\u1EB7t screen \u2014 \u0110en / K\xEDnh m\u1EDD t\u1ED1i / K\xEDnh m\u1EDD s\xE1ng / Theo m\xE0n h\xECnh ch\xEDnh, with "\u0110\u1ED9 m\u1EDD" */
-body.sb-dark .setscr{background:rgba(6,16,24,var(--sbop,.88))!important;}
+body.sb-dark .setscr{background:rgba(30,35,40,var(--sbop,.9))!important;}
 body.sb-light .setscr{background:rgba(248,246,240,var(--sbop,.88))!important;color:#22303A}
 body.fx-moving:is(.sb-dark,.sb-light) .setscr,body.fx-lite:is(.sb-dark,.sb-light) .setscr{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#0B1820!important}
+body.fx-moving.sb-dark .setscr,body.fx-lite.sb-dark .setscr{background:#1E2328!important}
 body.fx-moving.sb-light .setscr,body.fx-lite.sb-light .setscr{background:#F4F1E8!important}
 body.sb-light .setscr :is([style*="color: #E8F1F5"],[style*="color: #FFFFFF"],[style*="color: #fff;"],[style*="color: #F2F6F8"]){color:#22303A!important}
 body.sb-light .setscr :is([style*="color: #CFE6EE"],[style*="color: #CFE3EA"],[style*="color: #B9CCD6"]){color:#3F4F5A!important}
@@ -6847,7 +6849,16 @@ body.sb-light .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(255,25
 body.sb-light .setscr .btn:not(.btn-o),body.sb-light .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]){background:#FFFFFF!important;color:#22303A!important;box-shadow:0 0 0 1px rgba(40,50,60,.18)!important}
 body.sb-light .setscr input,body.sb-light .setscr select{background:#FFFFFF!important;color:#22303A!important}
 body.sb-light .setscr aside{border-right-color:rgba(40,50,60,.14)!important}
-body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:rgba(18,32,42,.88)!important}
+body.sb-dark .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:#2C3339!important}
+/* 0.9.25 (#280/#284): C\xE0i \u0110\u1EB7t 'Xanh navy' (was \u0110en) \u2014 never black */
+body.sb-navy .setscr,body.sb-navy.fx-moving .setscr,body.sb-navy.fx-lite .setscr{background:radial-gradient(ellipse at 70% 0%,rgba(95,180,240,.14),transparent 60%),#0F2C42!important}
+body.sb-navy .setscr :is(.pnl,.glb,.glc,[class*="srow"]){background:#173E59!important;color:#EEF5F9!important}
+body.sb-navy .setscr aside{background:rgba(9,34,52,.6)}
+body.sb-navy .setscr :is(input,select){background:#0F3550!important;color:#EEF5F9!important}
+body.sb-navy .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.sb-navy .setscr .btn:not(.btn-o){background:#1F4C6B!important;color:#EEF5F9!important}
+body.sb-dark .setscr :is(input,select){background:#3A4249!important;color:#F2F4F6!important}
+body.sb-dark .setscr .pill:not([aria-pressed="true"]):not([aria-checked="true"]),body.sb-dark .setscr .btn:not(.btn-o){background:#3A4249!important;color:#F2F4F6!important}
+body:is(.sb-dark,.sb-navy) .setscr [style*="background: rgba(3,17,28"],body:is(.sb-dark,.sb-navy) .setscr [style*="background: #03111C"],body:is(.sb-dark,.sb-navy) .setscr [style*="background: rgba(1,6,10"]{background:transparent!important}
 .setscr .sgic{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.18)}
 body.sb-sam .setscr,body.sb-sam.fx-moving .setscr,body.sb-sam.fx-lite .setscr{background:#F2F2F4!important;color:#1C1C1E}
 body.sb-sam .setscr aside{background:#F2F2F4;border-right:0!important}
@@ -6999,6 +7010,11 @@ body.sam-night:not(#x) .pnl.glb.gobox{background:#2E363D!important;color:#EEF3F6
 body.sam-night:not(#x) .pnl.glb.gobox input{color:#EEF3F6!important}
 body.sam-night:not(#x) .pnl.glb.gobox input::placeholder{color:#B9C6CE!important}
 body.sam-night:not(#x) .pnl.glb.gobox .btn:not(.btn-o){color:#E8F1F5!important}
+/* 0.9.25 (#276): phone forces dark mode \u2192 address box dark grey like at night (white would be repainted black) */
+body.dk-forced:not(#x) .pnl.glb.gobox{background:#2E363D!important;color:#EEF3F6!important;box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12)!important}
+body.dk-forced:not(#x) .pnl.glb.gobox input{color:#EEF3F6!important}
+body.dk-forced:not(#x) .pnl.glb.gobox input::placeholder{color:#B9C6CE!important}
+body.dk-forced:not(#x) .pnl.glb.gobox .btn:not(.btn-o){color:#E8F1F5!important}
 /* 0.9.23 (#256): the music bar in Samsung blue (navy at night, like the clock bar) */
 body:not(#x) #tcbar.sk-sam{background:#2F7FE0!important;color:#FFFFFF!important;box-shadow:0 6px 16px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body:not(#x) #tcbar.sk-sam.sk-sam-n{background:#123A6B!important;color:#EDE6D6!important}
@@ -7122,7 +7138,7 @@ body.ics-oneA.sam-night .asb .asball{background:radial-gradient(circle at 34% 26
           </span></sc-if>
         </button>
         </span></sc-if>
-        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
+        <div id="tcdevpill" data-fly="tl" onClick="{{rdp.tap}}" onPointerDown="{{rdp.down}}" onPointerUp="{{rdp.up}}" role="button" aria-label="\u0110ang ch\u1EA1y tr\xEAn {{street}} \u2014 b\u1EA5m gi\u1EEF \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u" class="pnl gl rdp rdp-{{rdp.st}} {{rdp.cls}}" style="margin: 0; height: {{rdp.h}}px; padding: 0 {{rdp.padR}}px 0 {{rdp.pad}}px; display: flex; flex-direction: {{rdp.dir}}; justify-content: center; align-items: {{rdp.al}}; gap: {{rdp.gap}}px; flex-shrink: 1; min-width: 0; max-width: {{rdp.maxW}}px; cursor: pointer; background: {{rdp.bg}}; touch-action: none">
           <sc-if value="{{rdp.fxOn}}" hint-placeholder-val="{{ false }}"><canvas id="rdfx" aria-hidden="true" data-k="{{rdp.fxK}}" data-heat="{{rdp.heat}}" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit"></canvas></sc-if>
           <sc-if value="{{rdp.sam}}" hint-placeholder-val="{{ true }}"><span class="rdsam" style="position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; width: 100%">
             <sc-if value="{{rdp.typeRef}}" hint-placeholder-val="{{ false }}"><span class="rdref">{{rdp.ref}}</span></sc-if>

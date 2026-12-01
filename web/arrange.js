@@ -173,6 +173,15 @@
     if (had) setTimeout(() => toast('Màn hình chính đổi qua Mẫu A · cách sắp xếp cũ của Tom nằm ở Bố cục của Tom ' + ((done.slot || 0) + 1)), 2500); };
   setTimeout(migrate24, 1500); window.tcMigr24 = migrate24;
 
+  // 0.9.25: settings that changed meaning or were removed — done once
+  const migrate25 = () => { const u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(migrate25, 400); return; }
+    const C = u.state.set; if (C.migr25) return;
+    if (C.setBg === 'black') u.setS('setBg', 'navy');                       // #280 Đen → Xanh navy
+    if (C.mpLook === 'jb') u.setS('mpLook', 'sam');                          // #295 no Tom's Jukebox look
+    if (C.jbFollow) u.setS('jbFollow', false);                               // #295 no Jukebox sync
+    u.setS('migr25', 1); };
+  setTimeout(migrate25, 1200); window.tcMigr25 = migrate25;
+
   // 0.9.24 (#270): the round "along the route" buttons always sit right under the tab row, wherever the tabs are,
   // and move out of the way of anything else on screen
   const placeNavChips = () => { const nc = document.getElementById('tcnavchips'); if (!nc || !nc.offsetParent) return;
