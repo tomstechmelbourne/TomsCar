@@ -4128,7 +4128,7 @@ window.__AppComp = function() {
       const fastNow = (LV.speed || 0) > 10;
       const mapShow = shell && (S.scr !== "home" || C.homeMap !== false || !!navV || fastNow && C.autoMap !== false);
       const sun0 = window.__sun, nowT0 = Date.now();
-      const night0 = sun0 && sun0.rise ? !(nowT0 > new Date(sun0.rise).getTime() && nowT0 < new Date(sun0.set).getTime()) : d.getHours() < 6 || d.getHours() >= 19;
+      const night0 = samNight;
       const toWp = (p) => ({ name: p.name, lat: p.lat, lon: p.lon, logo: p.logo || (NV ? NV.logoOf(p.name) : ""), st: p.st || "" });
       const wpList = S.wp || [];
       const SH = (() => {
