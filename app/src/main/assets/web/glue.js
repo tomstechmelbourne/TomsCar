@@ -753,8 +753,10 @@
       for (let i = 0; i < sd.rise.length; i++) {
         const rr = new Date(sd.rise[i]).getTime(), ss = new Date(sd.set[i]).getTime();
         if (t < ss + 12 * 36e5) {
-          r = rr;
-          st2 = ss;
+          if (t > rr - 18 * 36e5) {
+            r = rr;
+            st2 = ss;
+          }
           break;
         }
       }

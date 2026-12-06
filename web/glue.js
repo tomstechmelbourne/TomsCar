@@ -442,7 +442,7 @@
   window.tcTod = function (now) {
     const t = (now || new Date()).getTime(), sd = window.__sunDays;
     let r = null, st = null;
-    if (sd && sd.rise) { const day = new Date(t).toISOString ? new Date(t) : null; for (let i = 0; i < sd.rise.length; i++) { const rr = new Date(sd.rise[i]).getTime(), ss = new Date(sd.set[i]).getTime(); if (t < ss + 12 * 3600000) { r = rr; st = ss; break; } } }
+    if (sd && sd.rise) { const day = new Date(t).toISOString ? new Date(t) : null; for (let i = 0; i < sd.rise.length; i++) { const rr = new Date(sd.rise[i]).getTime(), ss = new Date(sd.set[i]).getTime(); if (t < ss + 12 * 3600000) { if (t > rr - 18 * 3600000) { r = rr; st = ss; } break; } } }   // 0.9.26: only the sunrise of that same day counts (a clock set back or old weather → use the clock)
     if (r == null) { const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; return h < 5.5 || h >= 20.5 ? 'night' : h < 6.5 ? 'dawn' : h >= 19.5 ? 'dusk' : 'day'; }
     const M = 1800000;
     if (t < r - M || t > st + M) return 'night';
