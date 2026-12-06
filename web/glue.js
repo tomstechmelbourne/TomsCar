@@ -17,13 +17,20 @@
     const w = window.innerWidth, h = window.innerHeight;
     narrow = w / h < 1.1 && !forceWide;
     document.body.classList.toggle('narrow', narrow);
+    // 0.9.26 (#303): Cỡ giao diện — automatic by screen (small phone screens and the Fold's cover screen a bit bigger,
+    // the Fold's 4:3 inner screen a little bigger, DeX as is) or Tom's own % from Cài Đặt › Giao Diện
+    const C = (window.__ui && window.__ui.state && window.__ui.state.set) || {};
+    const autoM = narrow ? (w < 380 ? 1 : 1.05) : h < 560 ? 1.2 : w / h < 1.45 ? 1.1 : 1;
+    window.__uiAutoScale = autoM;
+    const m = C.uiScale ? Math.max(0.8, Math.min(1.3, C.uiScale / 100)) : autoM;
+    window.__uiScaleNow = m;
     if (narrow) {
-      const vw = 420, s = w / vw, vh = h / s;
+      const vw = Math.round(Math.max(340, Math.min(500, 420 / m))), s = w / vw, vh = h / s;
       stage.style.width = vw + 'px'; stage.style.height = vh + 'px';
       stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s; window.__stageW = vw; window.__stageH = vh;
       if (window.__ui) window.__ui.setState({ narrow: true, live: Object.assign({}, live, { vw, vh: Math.round(vh) }) });
     } else {
-      const s = w / h >= 1280 / 720 ? h / 720 : w / 1280;
+      const s0 = w / h >= 1280 / 720 ? h / 720 : w / 1280, s = Math.min(s0 * m, h / 560, w / 900);   // never smaller than 900 × 560 inside
       stage.style.width = (w / s) + 'px'; stage.style.height = (h / s) + 'px';
       stage.style.transform = 'scale(' + s + ')'; window.__stageScale = s; window.__stageW = w / s; window.__stageH = h / s;
       if (window.__ui) window.__ui.setState({ narrow: false });
@@ -299,6 +306,36 @@
   const alongKm = (pts, km, la, lo) => { let tot = 0, best = { d: 1e9, k: 0 }; const L = []; for (let i = 1; i < pts.length; i++) L.push(dist(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1])); const sum = L.reduce((a, b) => a + b, 0) || 1;
     for (let i = 1; i < pts.length; i++) { const d0 = dist(la, lo, pts[i][0], pts[i][1]); if (d0 < best.d) best = { d: d0, k: tot + L[i - 1] }; tot += L[i - 1]; } return Math.round(best.k / sum * km); };
   const pointAt = (pts, frac) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1])); const t = frac * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < t) i++; return pts[i]; };
+  // 0.9.26 (#302): every fuel station along the Road Trip route — diesel AND petrol — from OpenStreetMap, kept 7 days
+  // on the phone (works with no signal in the country). Each one: brand, town, km from the start, diesel / petrol,
+  // open 24 hours, High Flow (truck) pumps.
+  const fuelBusy = {};
+  window.tcFuelAlong = (key, pts, km, force) => new Promise((res) => {
+    const u = window.__ui; if (!pts || pts.length < 2 || !key) return res(null);
+    const ck = 'tc-fuelA-' + key; let old = null; try { old = JSON.parse(localStorage.getItem(ck) || 'null'); } catch (e) {}
+    if (old && !force && Date.now() - old.at < 7 * 86400000) return res(old);
+    if (fuelBusy[key]) return res(old); fuelBusy[key] = 1;
+    // a point every ~2 km along the road
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
+    const tot = L[L.length - 1] || 1, smp = []; let nx = 0; for (let i = 0; i < pts.length; i++) if (L[i] >= nx) { smp.push(pts[i]); nx = L[i] + 2; } smp.push(pts[pts.length - 1]);
+    const chunks = []; for (let i = 0; i < smp.length; i += 90) chunks.push(smp.slice(i, i + 91));
+    const yes = (v) => v === 'yes', no = (v) => v === 'no';
+    const out = {};
+    const one = (ci) => { if (ci >= chunks.length) return Promise.resolve();
+      const q = '[out:json][timeout:25];(nwr(around:1500,' + chunks[ci].map((a) => (+a[0]).toFixed(5) + ',' + (+a[1]).toFixed(5)).join(',') + ')[amenity=fuel];);out center tags 200;';
+      return overpass(q).then((j) => { (j.elements || []).forEach((e) => { const t = e.tags || {}; const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return;
+        const dsl = yes(t['fuel:diesel']) || yes(t['fuel:HGV_diesel']) ? 'yes' : no(t['fuel:diesel']) ? 'no' : '?';
+        const pk = ['fuel:octane_91', 'fuel:octane_95', 'fuel:octane_98', 'fuel:e10', 'fuel:unleaded'], pet = pk.some((k) => yes(t[k])) ? 'yes' : pk.every((k) => no(t[k]) || t[k] == null) && pk.some((k) => no(t[k])) ? 'no' : '?';
+        const nm = t.brand || t.name || 'Trạm xăng', id = Math.round(la * 2000) + ':' + Math.round(lo * 2000);   // ~50 m: the same station drawn twice
+        if (out[id]) return;
+        out[id] = { name: nm, full: t.name && t.brand && t.name !== t.brand ? t.name : '', town: t['addr:city'] || t['addr:suburb'] || '', lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5,
+          km: alongKm(pts, km || Math.round(tot), la, lo), dsl, pet, h24: t.opening_hours === '24/7', hours: t.opening_hours && t.opening_hours !== '24/7' ? String(t.opening_hours).slice(0, 40) : '',
+          hf: yes(t['fuel:HGV_diesel']) || yes(t.hgv) || /truck|hgv|high ?flow/i.test((t.name || '') + ' ' + (t.description || '')) }; }); })
+        .catch(() => { throw new Error('net'); }).then(() => one(ci + 1)); };
+    one(0).then(() => { const items = Object.keys(out).map((k) => out[k]).sort((a, b) => a.km - b.km); const r = { at: Date.now(), items };
+      try { localStorage.setItem(ck, JSON.stringify(r)); } catch (e) {} fuelBusy[key] = 0; res(r); if (u) u.setState({ fuelAt: Date.now() }); })
+      .catch(() => { fuelBusy[key] = 0; res(old ? Object.assign({ stale: true }, old) : { at: 0, items: [], fail: true }); if (u) u.setState({ fuelAt: Date.now() }); });
+  });
   window.tcPlanTrip = (fromQ, toQ, opt) => {
     const u = window.__ui;
     const say = (m) => u && u.setState({ ntMsg: m });

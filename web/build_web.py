@@ -149,6 +149,7 @@ shutil.copy(here / 'wxfx.js', out_dir / 'wxfx.js')
 shutil.copy(here / 'moonui.js', out_dir / 'moonui.js')
 shutil.copy(here / 'rdfx.js', out_dir / 'rdfx.js')
 shutil.copy(here / 'selftest.js', out_dir / 'selftest.js')
+shutil.copy(here / 'theme26.js', out_dir / 'theme26.js')
 shutil.copy(here / 'mpfx.js', out_dir / 'mpfx.js')
 shutil.copy(here / 'idle4.js', out_dir / 'idle4.js')
 shutil.copy(here / 'moon.jpg', out_dir / 'moon.jpg')   # NASA SVS CGI Moon Kit (public domain), 512x256 grey
@@ -230,6 +231,7 @@ body.narrow #scene{{display:none}}
 <script src="moonui.js"></script>
 <script src="ricons.js"></script>
 <script src="boot.js"></script>
+<script src="theme26.js"></script>
 <script src="dcmini.js"></script>
 <script src="scene.js"></script>
 <script src="app.js"></script>
@@ -258,6 +260,6 @@ if (window.TCNative) {{ try {{ window.TCNative.call('ready', ''); }} catch (e) {
 """, encoding='utf-8')
 import subprocess, os
 esb = os.environ.get('ESBUILD', '/tmp/node_modules/.bin/esbuild')
-for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js', 'rdfx.js', 'selftest.js', 'mpfx.js', 'idle4.js'):
+for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js', 'rdfx.js', 'selftest.js', 'mpfx.js', 'idle4.js', 'theme26.js'):
     subprocess.run([esb, str(out_dir / f), '--target=chrome61', '--allow-overwrite', '--log-level=warning', '--outfile=' + str(out_dir / f)], check=True)
 print('web UI written to', out_dir)

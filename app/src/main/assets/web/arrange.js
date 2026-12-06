@@ -18,7 +18,9 @@
   const fk = () => {
     const u = ui();
     const LV = u && u.state.live || {};
-    return LV.dex || !window.TCNative ? "d" : "p";
+    if (LV.dex || !window.TCNative) return "d";
+    const ar = innerWidth / Math.max(1, innerHeight);
+    return ar >= 1.1 && ar < 1.45 ? "pf" : "p";
   };
   const offs = () => {
     const u = ui();

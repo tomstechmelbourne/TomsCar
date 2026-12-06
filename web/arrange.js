@@ -14,7 +14,8 @@
   const ui = () => window.__ui;
   const sc = () => window.__stageScale || 1;
   const W = () => window.__stageW || 1280, H = () => window.__stageH || 720;
-  const fk = () => { const u = ui(); const LV = (u && u.state.live) || {}; return LV.dex || !window.TCNative ? 'd' : 'p'; };
+  // 0.9.26 (#303): each screen keeps its own layout — DeX, phone, and the Fold's 4:3 inner screen
+  const fk = () => { const u = ui(); const LV = (u && u.state.live) || {}; if (LV.dex || !window.TCNative) return 'd'; const ar = innerWidth / Math.max(1, innerHeight); return ar >= 1.1 && ar < 1.45 ? 'pf' : 'p'; };
   const offs = () => { const u = ui(); const L = (u && u.state.set.layXY) || {}; const o = Object.assign({}, L[fk()] || {});
     // 0.9.21 kept one place for the whole tab row — carry it over to each tab
     if (o.tabs) { ['t0', 't1', 't2', 't3'].forEach((k) => { if (!o[k]) o[k] = { x: o.tabs.x, y: o.tabs.y }; }); delete o.tabs; } return o; };
