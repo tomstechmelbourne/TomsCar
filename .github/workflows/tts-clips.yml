@@ -10,8 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - name: Record southern voice clips (VieNeu · Thục Đoan, Thái Sơn)
+      - name: Record southern voice clips (VieNeu · Thục Đoan, Thái Sơn, Minh Triết)
         run: |
+          if git ls-remote --exit-code --heads origin voice-clips >/dev/null 2>&1; then git clone -q --depth 1 -b voice-clips "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice && rm -rf voice/.git; fi
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
           pip install -q vieneu || pip install -q vieneu --extra-index-url https://pnnbao97.github.io/llama-cpp-python-v0.3.16/cpu/
           python tools/tts_clips.py voice
