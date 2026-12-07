@@ -339,7 +339,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         val t = tts ?: return false
         if (!ttsOk) return false
         try { t.setLanguage(Locale("en", "AU")) } catch (_: Exception) {}
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv()); withSess(b)
         ensureCb(); floorOn(); t.speak(n, TextToSpeech.QUEUE_FLUSH, b, "tcEn"); return true
     }
     private fun playClips(ids: List<Int>, i: Int = 0) {
@@ -349,6 +349,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
             val fd = a.assets.openFd("voice/$clipVoice/${ids[i]}.mp3")
             val mp = android.media.MediaPlayer()
             mp.setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            sess().let { if (it != 0) mp.audioSessionId = it }
             mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close(); mp.setVolume(vv(), vv())
             mp.setOnCompletionListener { it.release(); if (clipPlayer === it) clipPlayer = null; playClips(ids, i + 1) }
             mp.prepare(); clipPlayer?.release(); clipPlayer = mp; mp.start()
@@ -358,7 +359,10 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     // 0.9.19 (#197): "Quẹo trái vô§Marlee Drive¶rồi quẹo trái vô§Merindah Boulevard" — parts spoken one after another
     private val parts = java.util.ArrayDeque<String>()
     private fun nextPart(): Boolean { val n = parts.poll() ?: return false; main.post { sayOne(n) }; return true }
-    fun say(text0: String) { parts.clear(); val ps = text0.split('¶').map { it.trim() }.filter { it.isNotEmpty() }; if (ps.isEmpty()) return; ps.drop(1).forEach { parts.add(it) }; sayOne(ps[0]) }
+    private var kind = "nav"   // 0.9.28 (#329): nav = chỉ đường / cảnh báo, asst = Hey Tom trả lời — each has its own Tăng âm
+    private fun sess() = Boost.voiceSess(kind)
+    private fun withSess(b: Bundle): Bundle { val s = sess(); if (s != 0) b.putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, s); return b }
+    fun say(text0: String, k: String = "nav") { kind = k; parts.clear(); val ps = text0.split('¶').map { it.trim() }.filter { it.isNotEmpty() }; if (ps.isEmpty()) return; ps.drop(1).forEach { parts.add(it) }; sayOne(ps[0]) }
     private fun sayOne(text0: String) {
         // 0.9.17 (#173/#171): English sentences (no Vietnamese marks, voice set to English) use the English voice —
         // Piper when chosen and downloaded, otherwise the phone's en-AU voice; Vietnamese stays as before
@@ -373,7 +377,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         if (plan != null) { tts?.stop(); playClips(plan); return }
         if (!ttsOk) return
         if (!viReady) { emit(JSONObject().put("state", "tts").put("ok", true).put("vi", false).put("google", hasGoogleTts())); return }
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv()); withSess(b)
         ensureCb()
         floorOn()
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tc")
@@ -383,7 +387,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         tts?.stop(); clipPlayer?.release(); clipPlayer = null; tail = null
         if (enVoice == "piper" && Piper.ready()) {
             floorOn()
-            Piper.vol = vv(); Piper.speak(text, rate) { ok -> if (ok) floorOff() else speakEnTts(text) }
+            Piper.vol = vv(); Piper.sess = sess(); Piper.speak(text, rate) { ok -> if (ok) floorOff() else speakEnTts(text) }
             return
         }
         speakEnTts(text)
@@ -391,7 +395,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     private fun speakEnTts(text: String) {
         val t = tts ?: return; if (!ttsOk) return
         try { setEn(t) } catch (_: Exception) {}
-        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv())
+        val b = Bundle(); b.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC); b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vv()); withSess(b)
         ensureCb(); floorOn(); t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "tcEn")
     }
 

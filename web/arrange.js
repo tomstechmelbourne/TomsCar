@@ -5,7 +5,8 @@
    Places are stored as offsets from where each item normally sits, so a new layout never pushes anything off screen. */
 (function () {
   const ITEMS = [
-    ['ckp', '.samwx', 'Giờ & thời tiết'], ['rdp', '#tcdevpill', 'Thanh đường'],   // 0.9.23: clock + weather are one bar (keeps the old key so saved places stay)
+    ['ckp', '.samwx', 'Giờ & thời tiết'], ['rdp', '#tcdevpill', 'Thanh đường'], ['gob', '.gobox', 'Ô gõ địa chỉ'],   // 0.9.28 (#319)
+      // 0.9.23: clock + weather are one bar (keeps the old key so saved places stay)
     ['spp', '#tcspp', 'Bảng tốc độ'], ['asb', '#tcasb', 'Nút trợ lý'],
     // 0.9.22 (#245): the 4 tabs move one by one
     ['t0', '.tabrow > .tab-home', 'Hành Trình'], ['t1', '.tabrow > .tab-ws', 'Workspace'], ['t2', '.tabrow > .tab-rt', 'Road Trip'], ['t3', '.tabrow > .tab-search', 'Tìm Chỗ']
@@ -38,7 +39,18 @@
       if (want && want.ax != null && ((mini && isTab(id)) || id === 'rdp')) { const e = el(id); if (e) { const r = e.getBoundingClientRect(), k = sc(), cc = c || { x: 0, y: 0 };
         const bx = r.left / k - cc.x, by = r.top / k - cc.y; want = { x: Math.round(want.ax - bx), y: Math.round(want.ay - by) }; } } if ((want ? want.x + ',' + want.y : '') !== (c ? c.x + ',' + c.y : '')) { CUR[id] = want ? { x: want.x, y: want.y } : null; ch = true; } });
     if (ch) writeSheet(); if (live) grips();
-    dodgeBanner(); };
+    dodgeBanner(); follow(); };
+  // 0.9.28 (#319): the "Đi đâu?" list, search results and the Nhà / Chỗ làm… chips open right under the address box
+  // wherever Tom put it — or above it when the box sits low on the screen
+  const follow = () => { const g = document.querySelector('.gobox'); const moved = !!CUR.gob;
+    document.querySelectorAll('.gofollow').forEach((e) => {
+      if (!g || !moved) { if (e.style.translate) e.style.translate = ''; return; }
+      const k = sc(), gr = g.getBoundingClientRect(), er = e.getBoundingClientRect();
+      const t = (e.style.translate || '0px 0px').split(' ').map((v) => parseFloat(v) || 0);
+      const nx = er.left / k - t[0], ny = er.top / k - (t[1] || 0);
+      const low = gr.bottom / k > H() * 0.55;
+      const wantX = Math.max(M, Math.min(W() - er.width / k - M, gr.left / k)), wantY = low ? gr.top / k - er.height / k - 6 : gr.bottom / k + 6;
+      const v = Math.round(wantX - nx) + 'px ' + Math.round(wantY - ny) + 'px'; if (e.style.translate !== v) e.style.translate = v; }); };
   // the direction banner moves down if an item was moved over it
   const dodgeBanner = () => { const b = document.querySelector('.nvb'); if (!b) return; b.style.marginTop = '';
     const br = rectOf(b, { x: 0, y: 0 }); let push = 0; const O = live || offs();

@@ -134,6 +134,7 @@
     });
     return tryAt(0);
   };
+  window.tcOverpass = overpass;
   let limArea = null, limBusy = false, limLast = null, limWay = null, limWarned = {};
   const limFix = (() => {
     try {
@@ -804,6 +805,7 @@
     }
     push({ odo: Object.assign({}, odo) });
   };
+  window.tcOdoTotal = () => odo.t || 0;
   window.tcLegs = () => legs.slice();
   window.tcLegsClear = (tripId) => {
     for (let i = legs.length - 1; i >= 0; i--) if (!tripId || legs[i].trip === tripId) legs.splice(i, 1);
@@ -829,6 +831,7 @@
       }
       odo.a += dk;
       odo.b += dk;
+      odo.t = (odo.t || 0) + dk;
       if (!cur) cur = { day: today.day, start: now, km: 0, secs: 0, fromKm: lastKm, trip: window.__tripId || "mel-adl" };
       cur.km += dk;
       cur.secs += dt * 3600;

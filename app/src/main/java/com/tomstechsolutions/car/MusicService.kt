@@ -33,7 +33,9 @@ class MusicService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setLoadControl(load)
             .build()
+        Boost.attachMusic(p.audioSessionId)   // 0.9.28 (#329/#321)
         p.addListener(object : Player.Listener {
+            override fun onAudioSessionIdChanged(audioSessionId: Int) { Boost.attachMusic(audioSessionId) }
             override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) Music.saveLast() }
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) { Music.saveLast() }
             // 0.9.27 (#307): Nhật Ký Phát Nhạc — every stop and start, and why

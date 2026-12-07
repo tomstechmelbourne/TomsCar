@@ -2858,7 +2858,7 @@
           say(VEN() ? "School zone, 40 kilometres an hour" : "V\xF9ng tr\u01B0\u1EDDng h\u1ECDc, ch\u1EA1y 40 c\xE2y s\u1ED1 gi\u1EDD");
           toast("\u{1F3EB} V\xF9ng tr\u01B0\u1EDDng h\u1ECDc \xB7 40 km/g");
         }
-      } else if (d < 330) {
+      } else if (NAV.cfg.camOn === false && d < 330) {
         camWarned[c.id] = 1;
         say(VEN() ? "Speed camera ahead in " + sayDist(d) : "Ph\xEDa tr\u01B0\u1EDBc " + sayDist(Math.max(50, Math.round(d / 50) * 50)) + " c\xF3 camera t\u1ED1c \u0111\u1ED9");
         toast("\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 ph\xEDa tr\u01B0\u1EDBc");
@@ -3046,7 +3046,7 @@
     H.park.until = H.park.t + min * 6e4;
     saveH();
     try {
-      if (window.TCN) window.TCN.call("park", JSON.stringify({ at: H.park.until - 10 * 6e4, text: "C\xF2n 10 ph\xFAt l\xE0 h\u1EBFt gi\u1EDD \u0111\u1EADu xe " + min / 60 + "P \u1EDF " + (H.park.name || "ch\u1ED7 \u0111\u1EADu") }));
+      if (window.TCN) window.TCN.call("park", JSON.stringify({ at: H.park.until - 10 * 6e4, text: "C\xF2n 10 ph\xFAt l\xE0 h\u1EBFt gi\u1EDD \u0111\u1EADu xe " + (min < 60 ? "\xBD" : min / 60) + "P \u1EDF " + (H.park.name || "ch\u1ED7 \u0111\u1EADu") }));
     } catch (e) {
     }
     toast("S\u1EBD nh\u1EAFc tr\u01B0\u1EDBc 10 ph\xFAt khi h\u1EBFt gi\u1EDD " + min / 60 + "P");
@@ -3181,7 +3181,16 @@
     jam: ["\u{1F422}", "#D6202A", "K\u1EB9t xe"],
     fire: ["\u{1F525}", "#D6202A", "Ch\xE1y"],
     storm: ["\u26C8", "#5B4BB5", "B\xE3o"],
-    other: ["\u2757", "#5E7A8A", "S\u1EF1 c\u1ED1"]
+    other: ["\u2757", "#5E7A8A", "S\u1EF1 c\u1ED1"],
+    // 0.9.28 (#322–#326): road guard
+    cam: ["\u{1F4F7}", "#1E6FD9", "Camera t\u1ED1c \u0111\u1ED9"],
+    red: ["\u{1F6A6}", "#D6202A", "Camera \u0111\xE8n \u0111\u1ECF"],
+    roo: ["\u{1F998}", "#C98A00", "Khu v\u1EF1c c\xF3 kangaroo"],
+    rest: ["\u2615", "#1E8A4A", "Ngh\u1EC9 m\u1EC7t"],
+    wind: ["\u{1F4A8}", "#5B7A99", "Gi\xF3 ngang m\u1EA1nh"],
+    rain: ["\u{1F327}", "#1E6FD9", "M\u01B0a to"],
+    heat: ["\u{1F525}", "#D6202A", "N\u1EAFng n\xF3ng"],
+    border: ["\u{1F5FA}", "#7A4BB5", "Ranh gi\u1EDBi bang"]
   };
   const KIND_EN = { crash: "a crash", works: "roadworks", closed: "a road closure", broke: "a broken-down vehicle", flood: "flooding", hazard: "a hazard on the road", event: "an event", jam: "a traffic jam", fire: "a fire", storm: "a storm", other: "an incident" };
   const LEVEL = { advice: ["L\u01B0u \xFD", "#E5B800"], watch: ["Theo d\xF5i v\xE0 h\xE0nh \u0111\u1ED9ng", "#F28A1A"], emergency: ["Kh\u1EA9n c\u1EA5p", "#D6202A"] };
@@ -3622,7 +3631,7 @@
   };
   const drawHz = () => {
     if (!map) return;
-    const sig = HZ.ver + ":" + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false);
+    const sig = HZ.ver + ":" + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false) + ":" + (NAV.rgPins ? NAV.rgPins.sig : "");
     if (sig === hzSig && hzMap === map) return;
     hzSig = sig;
     hzMap = map;
@@ -3645,6 +3654,7 @@
       HZ.inc.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 150).on("click", () => toast((KIND[x.kind] || KIND.other)[2] + (x.text ? ": " + x.text : "") + " (" + x.src + ")")).addTo(map)));
     }
     if (NAV.cfg.hazardOn !== false) HZ.warn.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 160).on("click", () => toast((x.level ? LEVEL[x.level][0] + " \xB7 " : "") + x.text + " (" + x.src + ")")).addTo(map)));
+    if (NAV.rgPins) NAV.rgPins.list.slice(0, 300).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 140).on("click", () => toast(x.tip || (KIND[x.kind] || KIND.other)[2])).addTo(map)));
   };
   let hzHideQ = 0;
   NAV.hzHide = () => {
@@ -3749,5 +3759,392 @@
   };
   setTimeout(() => pollFuel(false), 12e3);
   setInterval(() => pollFuel(false), 18e5);
+  const RG = NAV.rg = { tiles: {}, busy: {}, fail: {}, ver: 0, said: {}, drive: { sec: 0, lastT: 0, stopAt: 0, warnAt: 0 }, wx: { key: "", at: 0, pts: [], flags: [] }, rt: null };
+  const TS = 0.2, tileOf = (la, lo) => Math.floor(la / TS) + ":" + Math.floor(lo / TS);
+  const tileLoad = (keys) => {
+    const now = Date.now(), want = [];
+    keys.forEach((k) => {
+      if (RG.tiles[k] || RG.busy[k] || RG.fail[k] && now - RG.fail[k] < 3e5) return;
+      const c = LS.get("tc-rg-" + k, null);
+      if (c && now - c.at < 7 * 864e5) {
+        RG.tiles[k] = c.items;
+        return;
+      }
+      want.push(k);
+    });
+    if (!want.length || !window.tcOverpass) {
+      if (keys.length) RG.ver++;
+      return Promise.resolve();
+    }
+    const batches = [];
+    for (let i = 0; i < want.length; i += 8) batches.push(want.slice(i, i + 8));
+    const one = (bi) => {
+      if (bi >= batches.length) return Promise.resolve();
+      const B = batches[bi];
+      B.forEach((k) => {
+        RG.busy[k] = 1;
+      });
+      const bb = B.map((k) => {
+        const [a, b] = k.split(":").map(Number);
+        return "(" + (a * TS).toFixed(2) + "," + (b * TS).toFixed(2) + "," + ((a + 1) * TS).toFixed(2) + "," + ((b + 1) * TS).toFixed(2) + ")";
+      });
+      const q = "[out:json][timeout:40];(" + bb.map((x) => "node" + x + "[highway=speed_camera];node" + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + "[type=enforcement];").join("") + ");out center tags 900;";
+      return window.tcOverpass(q).then((j) => {
+        const per = {};
+        B.forEach((k) => {
+          per[k] = [];
+        });
+        const add = (k, it) => {
+          if (per[k]) per[k].push(it);
+        };
+        (j.elements || []).forEach((e) => {
+          const t = e.tags || {};
+          const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
+          if (la == null) return;
+          let kind = null;
+          if (t.highway === "speed_camera") kind = "cam";
+          else if (t.type === "enforcement") kind = t.enforcement === "traffic_signals" ? "red" : /maxspeed|average_speed/.test(t.enforcement || "") ? "cam" : null;
+          else if (t.hazard || t.traffic_sign) kind = "roo";
+          else if (t.highway === "rest_area" || t.highway === "services") kind = "rest";
+          if (!kind) return;
+          add(tileOf(la, lo), { kind, lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, lim: parseInt(t.maxspeed, 10) || null, name: t.name || "", toil: t.toilets === "yes" || t.highway === "services", id: e.type[0] + e.id });
+        });
+        B.forEach((k) => {
+          RG.tiles[k] = per[k];
+          delete RG.busy[k];
+          LS.set("tc-rg-" + k, { at: Date.now(), items: per[k] });
+        });
+        RG.ver++;
+      }).catch(() => {
+        B.forEach((k) => {
+          delete RG.busy[k];
+          RG.fail[k] = Date.now();
+        });
+        RG.ver++;
+      }).then(() => one(bi + 1));
+    };
+    return one(0).then(() => redraw());
+  };
+  const tilesAlong = (pts) => {
+    const ks = {};
+    (pts || []).forEach((p) => {
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        if (a && b) continue;
+        const k = tileOf(p[0] + a * 0.02, p[1] + b * 0.02);
+        ks[k] = 1;
+      }
+    });
+    return Object.keys(ks);
+  };
+  const allItems = (keys) => {
+    const out = [];
+    keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => out.push(x)));
+    return out;
+  };
+  const onLine = (pts, q, maxM) => {
+    let best = 1e9, along2 = 0, acc = 0, bestAlong = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], L = dist(a, b);
+      if (L < 1) continue;
+      const kx = Math.cos(a[0] * RAD) * 111320, ky = 110540, ax = 0, ay = 0, bx = (b[1] - a[1]) * kx, by = (b[0] - a[0]) * ky, qx = (q[1] - a[1]) * kx, qy = (q[0] - a[0]) * ky;
+      let u = ((qx - ax) * bx + (qy - ay) * by) / (bx * bx + by * by);
+      u = Math.max(0, Math.min(1, u));
+      const d = Math.hypot(qx - u * bx, qy - u * by);
+      if (d < best) {
+        best = d;
+        bestAlong = acc + u * L;
+      }
+      acc += L;
+      along2 = acc;
+    }
+    return best <= maxM ? { d: best, along: bestAlong, total: along2 } : null;
+  };
+  const rooZones = (pts, items) => {
+    const r = items.filter((x) => x.kind === "roo").map((x) => {
+      const o = onLine(pts, [x.lat, x.lon], 250);
+      return o ? Object.assign({ a: o.along }, x) : null;
+    }).filter(Boolean).sort((p, q) => p.a - q.a);
+    const z = [];
+    r.forEach((x) => {
+      const l = z[z.length - 1];
+      if (l && x.a - l.b < 4e3) {
+        l.b = x.a;
+        l.n++;
+      } else z.push({ a: x.a, b: x.a, n: 1, lat: x.lat, lon: x.lon, id: "z" + x.id });
+    });
+    return z.map((q) => Object.assign(q, { b: q.b + 1500, a: Math.max(0, q.a - 500) }));
+  };
+  const tod = () => {
+    try {
+      return window.tcTod ? window.tcTod(/* @__PURE__ */ new Date()) : "day";
+    } catch (e) {
+      return "day";
+    }
+  };
+  const dark = () => {
+    const t = tod();
+    return t === "night" || t === "dusk" || t === "dawn";
+  };
+  NAV.rgRoute = (key, pts, km) => {
+    if (!pts || pts.length < 2) {
+      RG.rt = null;
+      return null;
+    }
+    if (!RG.rt || RG.rt.key !== key) {
+      RG.rt = { key, pts, km, tiles: tilesAlong(pts) };
+      tileLoad(RG.rt.tiles);
+      wxPlan(pts, key, true);
+    }
+    return RG.rt;
+  };
+  let sumC = null;
+  NAV.rgSummary = () => {
+    const R = RG.rt;
+    if (!R) return null;
+    const ck = R.key + ":" + RG.ver + ":" + RG.wx.key + RG.wx.at;
+    if (sumC && sumC.k === ck) return sumC.v;
+    const v = rgSum(R);
+    sumC = { k: ck, v };
+    return v;
+  };
+  const rgSum = (R) => {
+    const its = allItems(R.tiles);
+    const zs = rooZones(R.pts, its);
+    const cams2 = its.filter((x) => x.kind === "cam" || x.kind === "red").filter((x) => onLine(R.pts, [x.lat, x.lon], 60)).length;
+    const rests = its.filter((x) => x.kind === "rest").map((x) => {
+      const o = onLine(R.pts, [x.lat, x.lon], 900);
+      return o ? Object.assign({ km: Math.round(o.along / 1e3) }, x) : null;
+    }).filter(Boolean).sort((a, b) => a.km - b.km);
+    const plan = [];
+    let nextKm = 190;
+    rests.forEach((x) => {
+      if (x.km >= nextKm - 40 && (!plan.length || x.km - plan[plan.length - 1].km > 120)) {
+        plan.push(x);
+        nextKm = x.km + 190;
+      }
+    });
+    const failed = R.tiles.some((k) => !RG.tiles[k] && RG.fail[k]), loading = !failed && R.tiles.some((k) => RG.busy[k] || !RG.tiles[k]);
+    return {
+      loading,
+      failed,
+      zones: zs.map((z) => ({ fromKm: Math.round(z.a / 1e3), toKm: Math.round(z.b / 1e3), lenKm: Math.max(1, Math.round((z.b - z.a) / 1e3)), lat: z.lat, lon: z.lon })),
+      cams: cams2,
+      rests: plan.slice(0, 6),
+      wx: RG.wx.key === key0(R.key) ? RG.wx.flags : []
+    };
+  };
+  const key0 = (k) => "w" + k;
+  const wxPlan = (pts, key, rt) => {
+    const k = key0(key);
+    if (RG.wx.key === k && Date.now() - RG.wx.at < 36e5) return;
+    RG.wx.key = k;
+    RG.wx.at = Date.now();
+    RG.wx.flags = [];
+    const L = [0];
+    for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1], pts[i]));
+    const smp = [];
+    let nx = 0;
+    for (let i = 0; i < pts.length && smp.length < 10; i++) if (L[i] >= nx) {
+      const j = Math.min(pts.length - 1, i + 1);
+      smp.push({ p: pts[i], along: L[i], brg: bearingOf(pts[i], pts[j] === pts[i] ? pts[Math.max(0, i - 1)] : pts[j]) });
+      nx = L[i] + 4e4;
+    }
+    if (!smp.length) return;
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + smp.map((x) => x.p[0].toFixed(2)).join(",") + "&longitude=" + smp.map((x) => x.p[1].toFixed(2)).join(",") + "&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=2&timezone=auto";
+    (NAV.tfetch ? NAV.tfetch(u, 15e3) : fetch(u)).then((r) => r.json()).then((j) => {
+      const arr = Array.isArray(j) ? j : [j];
+      const flags = [];
+      const S = NAV.st, spd = 25;
+      arr.forEach((w, i) => {
+        const x = smp[i];
+        if (!w || !w.hourly || !x) return;
+        const H2 = w.hourly;
+        const R0 = !rt && S.active && S.route ? S.route : null, v = R0 && R0.dur ? R0.dist / R0.dur : spd, done = R0 ? R0.dist - (S.remain || R0.dist) : 0, eta = Date.now() + Math.max(0, x.along - done) / Math.max(5, v) * 1e3;
+        let hi = 0, bd = 1e15;
+        (H2.time || []).forEach((t, h) => {
+          const d = Math.abs(new Date(t).getTime() - eta);
+          if (d < bd) {
+            bd = d;
+            hi = h;
+          }
+        });
+        const g = H2.wind_gusts_10m[hi] || 0, wd = H2.wind_direction_10m[hi] || 0, pr = H2.precipitation[hi] || 0, tc = H2.temperature_2m[hi] || 0;
+        const cross = Math.round(g * Math.abs(Math.sin((wd - x.brg) * RAD)));
+        const at = { lat: x.p[0], lon: x.p[1], along: x.along, km: Math.round(x.along / 1e3), eta };
+        if (cross >= 45) flags.push(Object.assign({ kind: "wind", v: cross, tip: "\u{1F4A8} Gi\xF3 ngang gi\u1EADt ~" + cross + " km/g l\xFAc " + hhmm(eta) }, at));
+        if (pr >= 5) flags.push(Object.assign({ kind: "rain", v: pr, tip: "\u{1F327} M\u01B0a to ~" + pr.toFixed(0) + " mm/gi\u1EDD l\xFAc " + hhmm(eta) }, at));
+        if (tc >= 38) flags.push(Object.assign({ kind: "heat", v: tc, tip: "\u{1F525} N\u1EAFng n\xF3ng " + Math.round(tc) + "\xB0 l\xFAc " + hhmm(eta) }, at));
+      });
+      RG.wx.flags = flags;
+      RG.ver++;
+      redraw();
+    }).catch(() => {
+      RG.wx.at = Date.now() - 3e6;
+    });
+  };
+  let lastNearKey = "", lastNearAt = 0;
+  const rgSay = (txt, voiceOn) => {
+    if (voiceOn !== false) say(txt);
+  };
+  const tick = () => {
+    const p = carLL();
+    if (!p) return;
+    const C = NAV.cfg, S = NAV.st, R = S.route, now = Date.now(), moving = Car.drive || (Car.spd || 0) > 8;
+    const around = tilesAlong([[p[0] - 0.05, p[1]], p, [p[0] + 0.05, p[1]], [p[0], p[1] - 0.06], [p[0], p[1] + 0.06]]);
+    let keys = around;
+    if (S.active && R && R.pts) {
+      const rk = "n" + R.id;
+      if (RG.navKey !== rk) {
+        RG.navKey = rk;
+        RG.navTiles = tilesAlong(R.pts);
+        wxPlan(R.pts, rk, false);
+      }
+      keys = keys.concat(RG.navTiles || []);
+    }
+    const nk = around.join(",") + (RG.rt ? RG.rt.key : "");
+    if (nk !== lastNearKey || now - lastNearAt > 6e5) {
+      lastNearKey = nk;
+      lastNearAt = now;
+      tileLoad(RG.rt ? keys.concat(RG.rt.tiles) : keys);
+    }
+    const items = allItems(keys);
+    const show = [];
+    if (C.camOn !== false) items.forEach((x) => {
+      if (x.kind === "cam" || x.kind === "red") show.push(Object.assign({ tip: (x.kind === "red" ? "\u{1F6A6} Camera \u0111\xE8n \u0111\u1ECF" : "\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9") + (x.lim ? " \xB7 " + x.lim + " km/g" : "") }, x));
+    });
+    if (C.rooOn !== false) items.forEach((x) => {
+      if (x.kind === "roo") show.push(Object.assign({ tip: "\u{1F998} Bi\u1EC3n b\xE1o kangaroo / th\xFA b\u0103ng qua \u0111\u01B0\u1EDDng" }, x));
+    });
+    if (C.restOn !== false && (S.active || RG.rt && window.__ui && window.__ui.state.scr === "rt")) items.forEach((x) => {
+      if (x.kind === "rest") show.push(Object.assign({ tip: "\u2615 " + (x.name || "Ch\u1ED7 ngh\u1EC9") + (x.toil ? " \xB7 c\xF3 toilet" : "") }, x));
+    });
+    if (C.wxRoute !== false) RG.wx.flags.forEach((f) => show.push(f));
+    const sig = RG.ver + ":" + show.length + ":" + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false);
+    if (!NAV.rgPins || NAV.rgPins.sig !== sig) {
+      NAV.rgPins = { sig, list: show };
+      HZ.ver++;
+      drawHz();
+    }
+    if (!moving && !S.active) {
+      driveClock(false, now);
+      return;
+    }
+    driveClock(moving, now);
+    const ahead = (q, maxM) => {
+      if (S.active && R) {
+        const nr = nearRoute(q, maxM.side || 60);
+        return nr && nr.ahead > 0 ? nr.ahead : null;
+      }
+      const d = dist(p, q);
+      if (d > maxM.far) return null;
+      const b = bearingOf(p, q), df = Math.abs((b - (Car.brg || 0) + 540) % 360 - 180);
+      return df < 30 ? d : null;
+    };
+    if (C.camOn !== false) items.forEach((x) => {
+      if (x.kind !== "cam" && x.kind !== "red" || RG.said[x.id] && now - RG.said[x.id] < 9e5) return;
+      const a = ahead([x.lat, x.lon], { side: 40, far: 600 });
+      if (a == null || a > 520 || a < 40) return;
+      RG.said[x.id] = now;
+      const red = x.kind === "red", lim = x.lim || (S.active && NAV.limitNow ? (NAV.limitNow() || {}).v : null);
+      HZ.banner = { kind: x.kind, text: (red ? "Camera \u0111\xE8n \u0111\u1ECF" : "Camera t\u1ED1c \u0111\u1ED9") + " \xB7 " + Math.round(a / 50) * 50 + " m ph\xEDa tr\u01B0\u1EDBc", sub: lim && !red ? "T\u1ED1c \u0111\u1ED9 gi\u1EDBi h\u1EA1n " + lim + " km/g" : "", at: now, lvl: "watch" };
+      rgSay(VEN() ? red ? "Red light camera ahead" : "Speed camera ahead" + (lim ? ", limit " + lim : "") : red ? "Camera \u0111\xE8n \u0111\u1ECF ph\xEDa tr\u01B0\u1EDBc" : "Camera t\u1ED1c \u0111\u1ED9 ph\xEDa tr\u01B0\u1EDBc" + (lim ? ", gi\u1EDBi h\u1EA1n " + lim : ""), C.camVoice);
+      redraw();
+    });
+    if (C.rooOn !== false) {
+      const rz = [];
+      items.forEach((x) => {
+        if (x.kind === "roo") rz.push(x);
+      });
+      rz.forEach((x) => {
+        const zk = "roo" + Math.round(x.lat * 40) + ":" + Math.round(x.lon * 40);
+        if (RG.said[zk] && now - RG.said[zk] < 18e5) return;
+        const a = ahead([x.lat, x.lon], { side: 250, far: 1300 });
+        if (a == null || a > 1200) return;
+        RG.said[zk] = now;
+        const dk = dark();
+        HZ.banner = { kind: "roo", text: "Khu v\u1EF1c c\xF3 kangaroo" + (dk ? " \xB7 tr\u1EDDi t\u1ED1i, ch\u1EA1y ch\u1EADm l\u1EA1i" : ""), sub: Math.round(a / 100) * 100 + " m ph\xEDa tr\u01B0\u1EDBc", at: now, lvl: dk ? "watch" : "yellow" };
+        rgSay(VEN() ? "Kangaroo area ahead, slow down" : "Khu v\u1EF1c c\xF3 kangaroo, ch\u1EA1y ch\u1EADm l\u1EA1i", C.rooVoice);
+        redraw();
+      });
+    }
+    if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => {
+      const k = "wx" + f.kind + f.km;
+      if (RG.said[k]) return;
+      const nr = nearRoute([f.lat, f.lon], 3e3);
+      if (!nr || nr.ahead < 0 || nr.ahead > 5500) return;
+      RG.said[k] = now;
+      HZ.banner = { kind: f.kind, text: f.tip.replace(/^\S+ /, ""), sub: "kho\u1EA3ng " + Math.max(1, Math.round(nr.ahead / 1e3)) + " km ph\xEDa tr\u01B0\u1EDBc", at: now, lvl: "watch" };
+      rgSay(f.kind === "wind" ? "Gi\xF3 ngang m\u1EA1nh kho\u1EA3ng " + Math.max(1, Math.round(nr.ahead / 1e3)) + " c\xE2y s\u1ED1 ph\xEDa tr\u01B0\u1EDBc, gi\u1EEF ch\u1EB7t tay l\xE1i" : f.kind === "rain" ? "Ph\xEDa tr\u01B0\u1EDBc c\xF3 m\u01B0a to, ch\u1EA1y ch\u1EADm l\u1EA1i" : "Ph\xEDa tr\u01B0\u1EDBc tr\u1EDDi r\u1EA5t n\xF3ng, nh\u1EDB u\u1ED1ng n\u01B0\u1EDBc", C.wxVoice);
+      redraw();
+    });
+    border(p, now);
+  };
+  const driveClock = (moving, now) => {
+    const D = RG.drive, C = NAV.cfg;
+    const dt = D.lastT ? Math.min(10, (now - D.lastT) / 1e3) : 0;
+    D.lastT = now;
+    if (moving) {
+      D.sec += dt;
+      D.stopAt = 0;
+    } else {
+      if (!D.stopAt) D.stopAt = now;
+      if (now - D.stopAt > 15 * 6e4) {
+        D.sec = 0;
+        D.warnAt = 0;
+      }
+      return;
+    }
+    if (C.restOn === false || D.sec < (C.restH || 2) * 3600) return;
+    if (D.warnAt && now - D.warnAt < 30 * 6e4) return;
+    D.warnAt = now;
+    const p = carLL();
+    let rest = null;
+    if (p) {
+      const S = NAV.st;
+      allItems(Object.keys(RG.tiles)).forEach((x) => {
+        if (x.kind !== "rest") return;
+        let a = null;
+        if (S.active && S.route) {
+          const nr = nearRoute([x.lat, x.lon], 900);
+          if (nr && nr.ahead > 300) a = nr.ahead;
+        } else {
+          const d = dist(p, [x.lat, x.lon]), b = bearingOf(p, [x.lat, x.lon]);
+          if (d < 4e4 && Math.abs((b - (Car.brg || 0) + 540) % 360 - 180) < 30) a = d;
+        }
+        if (a != null && a < 6e4 && (!rest || a < rest.a)) rest = Object.assign({ a }, x);
+      });
+    }
+    const h = Math.floor(D.sec / 3600), m = Math.round(D.sec % 3600 / 60);
+    HZ.banner = { kind: "rest", text: "Tom l\xE1i " + h + " ti\u1EBFng" + (m >= 10 ? " " + m + " ph\xFAt" : "") + " r\u1ED3i \u2014 ngh\u1EC9 ch\xFAt nha", sub: rest ? "Ch\u1ED7 ngh\u1EC9 g\u1EA7n nh\u1EA5t ph\xEDa tr\u01B0\u1EDBc: " + (rest.name || "tr\u1EA1m ngh\u1EC9") + " \xB7 " + Math.round(rest.a / 1e3) + " km" + (rest.toil ? " \xB7 c\xF3 toilet" : "") : "G\u1EB7p ch\u1ED7 an to\xE0n th\xEC t\u1EA5p v\xF4 ngh\u1EC9 15 ph\xFAt", at: now, lvl: "watch" };
+    say("Tom l\xE1i " + h + " ti\u1EBFng r\u1ED3i, ngh\u1EC9 ch\xFAt nha" + (rest ? ". Ch\u1ED7 ngh\u1EC9 g\u1EA7n nh\u1EA5t c\xF2n " + Math.round(rest.a / 1e3) + " c\xE2y s\u1ED1" : ""));
+    redraw();
+  };
+  NAV.driveTime = () => RG.drive.sec;
+  const BLON = 140.965;
+  const border = (p, now) => {
+    const C = NAV.cfg;
+    if (C.borderOn === false) return;
+    if (p[0] > -33.9 || p[0] < -38.1) return;
+    const B = RG.bd || (RG.bd = { side: p[1] < BLON ? "SA" : "VIC", warned: 0 });
+    const west = Math.abs(((Car.brg || 0) - 270 + 540) % 360 - 180) < 70, east = Math.abs(((Car.brg || 0) - 90 + 540) % 360 - 180) < 70;
+    const kmTo = Math.abs(p[1] - BLON) * 92;
+    if (B.side === "VIC" && p[1] > BLON && west && kmTo < 25 && now - B.warned > 6 * 36e5) {
+      B.warned = now;
+      HZ.banner = { kind: "border", text: "S\u1EAFp v\xF4 Nam \xDAc (SA) \xB7 c\xF2n ~" + Math.round(kmTo) + " km", sub: "\u{1F34E} B\u1ECF tr\xE1i c\xE2y, rau t\u01B0\u01A1i v\xF4 th\xF9ng tr\u01B0\u1EDBc ranh gi\u1EDBi \xB7 \u{1F550} \u0110\u1ED3ng h\u1ED3 SA ch\u1EADm h\u01A1n 30 ph\xFAt", at: now, lvl: "watch" };
+      say("S\u1EAFp v\xF4 Nam \xDAc. Nh\u1EDB b\u1ECF tr\xE1i c\xE2y, rau t\u01B0\u01A1i v\xF4 th\xF9ng tr\u01B0\u1EDBc ranh gi\u1EDBi. \u0110\u1ED3ng h\u1ED3 Nam \xDAc ch\u1EADm h\u01A1n 30 ph\xFAt");
+      redraw();
+    }
+    B.side = p[1] < BLON ? "SA" : "VIC";
+  };
+  NAV.saTime = (ms) => {
+    const t = new Date(ms - 30 * 6e4);
+    return t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0");
+  };
+  setInterval(() => {
+    try {
+      if (!document.hidden) tick();
+    } catch (e) {
+    }
+  }, 2e3);
   NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
 })();

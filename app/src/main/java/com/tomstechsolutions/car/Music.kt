@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.27 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.28 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -166,6 +166,9 @@ object Music {
             "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else if (c.isPlaying) c.pause() else c.play() }
             "play" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else c.play() }
             "pause" -> ctrl?.pause()
+            "boost" -> { if (o.has("music")) Boost.setMusic(o.optInt("music", 100)); if (o.has("nav")) Boost.setVoices(o.optInt("nav", 100), o.optInt("asst", Boost.asst)) }   // 0.9.28 (#329)
+            "boostReset" -> Boost.reset()
+            "beat" -> Boost.beat(o.optBoolean("on"))   // 0.9.28 (#321)
             "next" -> connect { val c = ctrl!!; if (kind == "radio") stepStation(1) else if (c.hasNextMediaItem()) c.seekToNextMediaItem() }
             "prev" -> connect { val c = ctrl!!; if (kind == "radio") stepStation(-1) else if (c.currentPosition > 4000 || !c.hasPreviousMediaItem()) c.seekTo(0) else c.seekToPreviousMediaItem() }
             "seek" -> ctrl?.seekTo(o.optLong("ms"))

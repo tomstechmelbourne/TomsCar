@@ -1172,7 +1172,7 @@
       if (c.rail) { if (NAV.cfg.rail === false || d > 360 || d < 60) return; const nr = nearRoute([c.lat, c.lon], 40); if (!nr || nr.ahead < 0 || nr.ahead > 420) return;
         camWarned[c.id] = 1; say(VEN() ? 'Railway crossing ahead in ' + sayDist(nr.ahead) : 'Phía trước ' + sayDist(Math.max(50, Math.round(nr.ahead / 50) * 50)) + ' có đường ray xe lửa'); toast('🚆 ' + (EN() ? 'Railway crossing ahead' : 'Đường ray xe lửa phía trước')); return; }
       if (!NAV.cfg.cams) return;
-      if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(VEN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (d < 330) { camWarned[c.id] = 1; say(VEN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
+      if (c.school) { if (d < 180 && schoolTime() && f.spd > 45) { camWarned[c.id] = 1; say(VEN() ? 'School zone, 40 kilometres an hour' : 'Vùng trường học, chạy 40 cây số giờ'); toast('🏫 Vùng trường học · 40 km/g'); } } else if (NAV.cfg.camOn === false && d < 330) {   /* 0.9.28: road guard warns cameras now (also without a route) */ camWarned[c.id] = 1; say(VEN() ? 'Speed camera ahead in ' + sayDist(d) : 'Phía trước ' + sayDist(Math.max(50, Math.round(d / 50) * 50)) + ' có camera tốc độ'); toast('📷 Camera tốc độ phía trước'); } });
   };
 
   // ---------------- history: places, trips, parking (only in this phone) ----------------
@@ -1231,7 +1231,7 @@
   };
   NAV.showTrail = (t) => { NAV.st.preview = t || null; fittedSig = ''; redraw(); };
   // parking: remember where the car is; optional 1P/2P/4P reminder (Android notification)
-  NAV.parkRemind = (min) => { if (!H.park) return; H.park.limit = min; H.park.until = H.park.t + min * 60000; saveH(); try { if (window.TCN) window.TCN.call('park', JSON.stringify({ at: H.park.until - 10 * 60000, text: 'Còn 10 phút là hết giờ đậu xe ' + (min / 60) + 'P ở ' + (H.park.name || 'chỗ đậu') })); } catch (e) {} toast('Sẽ nhắc trước 10 phút khi hết giờ ' + (min / 60) + 'P'); redraw(); };
+  NAV.parkRemind = (min) => { if (!H.park) return; H.park.limit = min; H.park.until = H.park.t + min * 60000; saveH(); try { if (window.TCN) window.TCN.call('park', JSON.stringify({ at: H.park.until - 10 * 60000, text: 'Còn 10 phút là hết giờ đậu xe ' + (min < 60 ? '½' : min / 60) + 'P ở ' + (H.park.name || 'chỗ đậu') })); } catch (e) {} toast('Sẽ nhắc trước 10 phút khi hết giờ ' + (min / 60) + 'P'); redraw(); };
 
   // ---------------- offline map for a long trip ----------------
   const lon2x = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z), lat2y = (lat, z) => Math.floor((1 - Math.log(Math.tan(lat * RAD) + 1 / Math.cos(lat * RAD)) / Math.PI) / 2 * 2 ** z);
@@ -1289,7 +1289,10 @@
   const KIND = {   // kind → [emoji, colour, Vietnamese name]
     crash: ['💥', '#D6202A', 'Tai nạn'], works: ['🚧', '#F28A1A', 'Làm đường'], closed: ['⛔', '#B0161E', 'Chặn đường'], broke: ['🚗', '#C77700', 'Xe chết máy'],
     flood: ['🌊', '#1E6FD9', 'Ngập nước'], hazard: ['⚠️', '#D98E00', 'Vật cản / nguy hiểm'], event: ['🎪', '#7A4BB5', 'Sự kiện'], jam: ['🐢', '#D6202A', 'Kẹt xe'],
-    fire: ['🔥', '#D6202A', 'Cháy'], storm: ['⛈', '#5B4BB5', 'Bão'], other: ['❗', '#5E7A8A', 'Sự cố'] };
+    fire: ['🔥', '#D6202A', 'Cháy'], storm: ['⛈', '#5B4BB5', 'Bão'], other: ['❗', '#5E7A8A', 'Sự cố'],
+    // 0.9.28 (#322–#326): road guard
+    cam: ['📷', '#1E6FD9', 'Camera tốc độ'], red: ['🚦', '#D6202A', 'Camera đèn đỏ'], roo: ['🦘', '#C98A00', 'Khu vực có kangaroo'], rest: ['☕', '#1E8A4A', 'Nghỉ mệt'],
+    wind: ['💨', '#5B7A99', 'Gió ngang mạnh'], rain: ['🌧', '#1E6FD9', 'Mưa to'], heat: ['🔥', '#D6202A', 'Nắng nóng'], border: ['🗺', '#7A4BB5', 'Ranh giới bang'] };
   const KIND_EN = { crash: 'a crash', works: 'roadworks', closed: 'a road closure', broke: 'a broken-down vehicle', flood: 'flooding', hazard: 'a hazard on the road', event: 'an event', jam: 'a traffic jam', fire: 'a fire', storm: 'a storm', other: 'an incident' };
   const LEVEL = { advice: ['Lưu ý', '#E5B800'], watch: ['Theo dõi và hành động', '#F28A1A'], emergency: ['Khẩn cấp', '#D6202A'] };
   const kindOf = (s) => { s = String(s || '').toLowerCase();
@@ -1435,11 +1438,12 @@
   let hzMarks = [], hzLines = [], hzSig = '', hzMap = null;
   const hzIco = (x) => { const k = KIND[x.kind] || KIND.other, lv = x.level && LEVEL[x.level]; const col = lv ? lv[1] : k[1];
     return '<div class="hzm" style="transform:translate(-15px,-15px);width:30px;height:30px;border-radius:15px;box-sizing:border-box;background:#fff;border:3px solid ' + col + ';box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1">' + k[0] + '</div>'; };
-  const drawHz = () => { if (!map) return; const sig = HZ.ver + ':' + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false); if (sig === hzSig && hzMap === map) return; hzSig = sig; hzMap = map;
+  const drawHz = () => { if (!map) return; const sig = HZ.ver + ':' + (NAV.cfg.trafficOn !== false) + (NAV.cfg.hazardOn !== false) + ':' + (NAV.rgPins ? NAV.rgPins.sig : ''); if (sig === hzSig && hzMap === map) return; hzSig = sig; hzMap = map;
     hzMarks.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzLines.forEach((m) => { try { map.removeLayer(m); } catch (e) {} }); hzMarks = []; hzLines = [];
     if (NAV.cfg.trafficOn !== false) { HZ.flow.slice(0, 250).forEach((g) => hzLines.push(Lf.polyline(g.pts, { color: g.jf >= 8 ? '#D6202A' : '#F28A1A', weight: 6, opacity: 0.95, lineCap: 'round' }).addTo(map)));
       HZ.inc.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 150).on('click', () => toast((KIND[x.kind] || KIND.other)[2] + (x.text ? ': ' + x.text : '') + ' (' + x.src + ')')).addTo(map))); }
     if (NAV.cfg.hazardOn !== false) HZ.warn.slice(0, 120).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 160).on('click', () => toast((x.level ? LEVEL[x.level][0] + ' · ' : '') + x.text + ' (' + x.src + ')')).addTo(map)));
+    if (NAV.rgPins) NAV.rgPins.list.slice(0, 300).forEach((x) => hzMarks.push(pin([x.lat, x.lon], hzIco(x), 140).on('click', () => toast(x.tip || (KIND[x.kind] || KIND.other)[2])).addTo(map)));   // 0.9.28 road guard
   };
   // 0.9.17 (#167): a warning icon that sits under the speed panel, the music bar or the trip panel is hidden
   // (those panels are see-through, so the icon used to show through them)
@@ -1473,6 +1477,148 @@
     FUEL.list.forEach((s) => { if (s[3][t] == null) return; const nr = nearRoute([s[0], s[1]], 1000); if (!nr || nr.ahead < 300 || nr.ahead > 40000) return; if (!best || s[3][t] < best.p) best = { p: s[3][t], s, ahead: nr.ahead }; });
     if (best) toast('⛽ ' + (EN() ? 'Cheapest on the way: ' : 'Rẻ nhất trên đường: ') + best.s[2] + ' · ' + fuelFmt(best.p) + ' · ' + fmtDist(best.ahead)); };
   setTimeout(() => pollFuel(false), 12000); setInterval(() => pollFuel(false), 1800000);
+
+  // =====================================================================================================
+  // 0.9.28 — Road guard (#322 kangaroo · #323 rest · #324 VIC↔SA border · #325 wind/rain/heat · #326 cameras)
+  // Data: OpenStreetMap (Overpass) in 0.2° tiles kept 7 days on the phone; weather: Open-Meteo, every 60 min.
+  // Works on the Hành Trình route, on the Road Trip route, and around the van when nothing is planned.
+  // =====================================================================================================
+  const RG = NAV.rg = { tiles: {}, busy: {}, fail: {}, ver: 0, said: {}, drive: { sec: 0, lastT: 0, stopAt: 0, warnAt: 0 }, wx: { key: '', at: 0, pts: [], flags: [] }, rt: null };
+  const TS = 0.2, tileOf = (la, lo) => Math.floor(la / TS) + ':' + Math.floor(lo / TS);
+  const tileLoad = (keys) => { const now = Date.now(), want = [];
+    keys.forEach((k) => { if (RG.tiles[k] || RG.busy[k] || (RG.fail[k] && now - RG.fail[k] < 300000)) return; const c = LS.get('tc-rg-' + k, null); if (c && now - c.at < 7 * 864e5) { RG.tiles[k] = c.items; return; } want.push(k); });
+    if (!want.length || !window.tcOverpass) { if (keys.length) RG.ver++; return Promise.resolve(); }
+    const batches = []; for (let i = 0; i < want.length; i += 8) batches.push(want.slice(i, i + 8));
+    const one = (bi) => { if (bi >= batches.length) return Promise.resolve(); const B = batches[bi]; B.forEach((k) => { RG.busy[k] = 1; });
+      const bb = B.map((k) => { const [a, b] = k.split(':').map(Number); return '(' + (a * TS).toFixed(2) + ',' + (b * TS).toFixed(2) + ',' + ((a + 1) * TS).toFixed(2) + ',' + ((b + 1) * TS).toFixed(2) + ')'; });
+      const q = '[out:json][timeout:40];(' + bb.map((x) => 'node' + x + '[highway=speed_camera];node' + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + '[type=enforcement];').join('') + ');out center tags 900;';
+      return window.tcOverpass(q).then((j) => { const per = {}; B.forEach((k) => { per[k] = []; });
+        const add = (k, it) => { if (per[k]) per[k].push(it); };
+        (j.elements || []).forEach((e) => { const t = e.tags || {}; const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return;
+          let kind = null;
+          if (t.highway === 'speed_camera') kind = 'cam';
+          else if (t.type === 'enforcement') kind = t.enforcement === 'traffic_signals' ? 'red' : /maxspeed|average_speed/.test(t.enforcement || '') ? 'cam' : null;
+          else if (t.hazard || t.traffic_sign) kind = 'roo';
+          else if (t.highway === 'rest_area' || t.highway === 'services') kind = 'rest';
+          if (!kind) return;
+          add(tileOf(la, lo), { kind, lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, lim: parseInt(t.maxspeed, 10) || null, name: t.name || '', toil: t.toilets === 'yes' || t.highway === 'services', id: e.type[0] + e.id }); });
+        B.forEach((k) => { RG.tiles[k] = per[k]; delete RG.busy[k]; LS.set('tc-rg-' + k, { at: Date.now(), items: per[k] }); }); RG.ver++; })
+        .catch(() => { B.forEach((k) => { delete RG.busy[k]; RG.fail[k] = Date.now(); }); RG.ver++; })
+        .then(() => one(bi + 1)); };
+    return one(0).then(() => redraw()); };
+  const tilesAlong = (pts) => { const ks = {}; (pts || []).forEach((p) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (a && b) continue; const k = tileOf(p[0] + a * 0.02, p[1] + b * 0.02); ks[k] = 1; } }); return Object.keys(ks); };
+  const allItems = (keys) => { const out = []; keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => out.push(x))); return out; };
+  // nearest distance (m) from a point to a polyline, and how far along it (m)
+  const onLine = (pts, q, maxM) => { let best = 1e9, along = 0, acc = 0, bestAlong = 0;
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = dist(a, b); if (L < 1) continue;
+      const kx = Math.cos(a[0] * RAD) * 111320, ky = 110540, ax = 0, ay = 0, bx = (b[1] - a[1]) * kx, by = (b[0] - a[0]) * ky, qx = (q[1] - a[1]) * kx, qy = (q[0] - a[0]) * ky;
+      let u = ((qx - ax) * bx + (qy - ay) * by) / (bx * bx + by * by); u = Math.max(0, Math.min(1, u)); const d = Math.hypot(qx - u * bx, qy - u * by);
+      if (d < best) { best = d; bestAlong = acc + u * L; } acc += L; along = acc; }
+    return best <= maxM ? { d: best, along: bestAlong, total: along } : null; };
+  // kangaroo signs a few km apart → one zone
+  const rooZones = (pts, items) => { const r = items.filter((x) => x.kind === 'roo').map((x) => { const o = onLine(pts, [x.lat, x.lon], 250); return o ? Object.assign({ a: o.along }, x) : null; }).filter(Boolean).sort((p, q) => p.a - q.a);
+    const z = []; r.forEach((x) => { const l = z[z.length - 1]; if (l && x.a - l.b < 4000) { l.b = x.a; l.n++; } else z.push({ a: x.a, b: x.a, n: 1, lat: x.lat, lon: x.lon, id: 'z' + x.id }); });
+    return z.map((q) => Object.assign(q, { b: q.b + 1500, a: Math.max(0, q.a - 500) })); };
+  const tod = () => { try { return window.tcTod ? window.tcTod(new Date()) : 'day'; } catch (e) { return 'day'; } };
+  const dark = () => { const t = tod(); return t === 'night' || t === 'dusk' || t === 'dawn'; };
+  // ---- Road Trip: App gives the route; we fetch tiles and build a summary for the panel ----
+  NAV.rgRoute = (key, pts, km) => { if (!pts || pts.length < 2) { RG.rt = null; return null; }
+    if (!RG.rt || RG.rt.key !== key) { RG.rt = { key, pts, km, tiles: tilesAlong(pts) }; tileLoad(RG.rt.tiles); wxPlan(pts, key, true); }
+    return RG.rt; };
+  let sumC = null;
+  NAV.rgSummary = () => { const R = RG.rt; if (!R) return null; const ck = R.key + ':' + RG.ver + ':' + RG.wx.key + RG.wx.at; if (sumC && sumC.k === ck) return sumC.v; const v = rgSum(R); sumC = { k: ck, v }; return v; };
+  const rgSum = (R) => { const its = allItems(R.tiles); const zs = rooZones(R.pts, its);
+    const cams = its.filter((x) => x.kind === 'cam' || x.kind === 'red').filter((x) => onLine(R.pts, [x.lat, x.lon], 60)).length;
+    const rests = its.filter((x) => x.kind === 'rest').map((x) => { const o = onLine(R.pts, [x.lat, x.lon], 900); return o ? Object.assign({ km: Math.round(o.along / 1000) }, x) : null; }).filter(Boolean).sort((a, b) => a.km - b.km);
+    // a rest stop about every 2 hours (≈ 190 km at highway speed)
+    const plan = []; let nextKm = 190; rests.forEach((x) => { if (x.km >= nextKm - 40 && (!plan.length || x.km - plan[plan.length - 1].km > 120)) { plan.push(x); nextKm = x.km + 190; } });
+    const failed = R.tiles.some((k) => !RG.tiles[k] && RG.fail[k]), loading = !failed && R.tiles.some((k) => RG.busy[k] || !RG.tiles[k]);
+    return { loading, failed, zones: zs.map((z) => ({ fromKm: Math.round(z.a / 1000), toKm: Math.round(z.b / 1000), lenKm: Math.max(1, Math.round((z.b - z.a) / 1000)), lat: z.lat, lon: z.lon })),
+      cams, rests: plan.slice(0, 6), wx: RG.wx.key === key0(R.key) ? RG.wx.flags : [] }; };
+  const key0 = (k) => 'w' + k;
+  // ---- weather along the route (#325): crosswind gusts, heavy rain, heat — at the hour the van gets there ----
+  const wxPlan = (pts, key, rt) => { const k = key0(key); if (RG.wx.key === k && Date.now() - RG.wx.at < 3600000) return;
+    RG.wx.key = k; RG.wx.at = Date.now(); RG.wx.flags = [];
+    const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + dist(pts[i - 1], pts[i]));
+    const smp = []; let nx = 0; for (let i = 0; i < pts.length && smp.length < 10; i++) if (L[i] >= nx) { const j = Math.min(pts.length - 1, i + 1); smp.push({ p: pts[i], along: L[i], brg: bearingOf(pts[i], pts[j] === pts[i] ? pts[Math.max(0, i - 1)] : pts[j]) }); nx = L[i] + 40000; }
+    if (!smp.length) return;
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + smp.map((x) => x.p[0].toFixed(2)).join(',') + '&longitude=' + smp.map((x) => x.p[1].toFixed(2)).join(',') + '&hourly=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_days=2&timezone=auto';
+    (NAV.tfetch ? NAV.tfetch(u, 15000) : fetch(u)).then((r) => r.json()).then((j) => { const arr = Array.isArray(j) ? j : [j]; const flags = [];
+      const S = NAV.st, spd = 25;   // ~90 km/h in m/s
+      arr.forEach((w, i) => { const x = smp[i]; if (!w || !w.hourly || !x) return; const H = w.hourly;
+        const R0 = !rt && S.active && S.route ? S.route : null, v = R0 && R0.dur ? R0.dist / R0.dur : spd, done = R0 ? R0.dist - (S.remain || R0.dist) : 0, eta = Date.now() + Math.max(0, x.along - done) / Math.max(5, v) * 1000;
+        let hi = 0, bd = 1e15; (H.time || []).forEach((t, h) => { const d = Math.abs(new Date(t).getTime() - eta); if (d < bd) { bd = d; hi = h; } });
+        const g = H.wind_gusts_10m[hi] || 0, wd = H.wind_direction_10m[hi] || 0, pr = H.precipitation[hi] || 0, tc = H.temperature_2m[hi] || 0;
+        const cross = Math.round(g * Math.abs(Math.sin((wd - x.brg) * RAD)));
+        const at = { lat: x.p[0], lon: x.p[1], along: x.along, km: Math.round(x.along / 1000), eta };
+        if (cross >= 45) flags.push(Object.assign({ kind: 'wind', v: cross, tip: '💨 Gió ngang giật ~' + cross + ' km/g lúc ' + hhmm(eta) }, at));
+        if (pr >= 5) flags.push(Object.assign({ kind: 'rain', v: pr, tip: '🌧 Mưa to ~' + pr.toFixed(0) + ' mm/giờ lúc ' + hhmm(eta) }, at));
+        if (tc >= 38) flags.push(Object.assign({ kind: 'heat', v: tc, tip: '🔥 Nắng nóng ' + Math.round(tc) + '° lúc ' + hhmm(eta) }, at)); });
+      RG.wx.flags = flags; RG.ver++; redraw(); }).catch(() => { RG.wx.at = Date.now() - 3000000; }); };
+  // ---- the loop: every 2 s while the app is open ----
+  let lastNearKey = '', lastNearAt = 0;
+  const rgSay = (txt, voiceOn) => { if (voiceOn !== false) say(txt); };
+  const tick = () => {
+    const p = carLL(); if (!p) return; const C = NAV.cfg, S = NAV.st, R = S.route, now = Date.now(), moving = Car.drive || (Car.spd || 0) > 8;
+    // which tiles: the active route, the Road Trip route, and around the van
+    const around = tilesAlong([[p[0] - 0.05, p[1]], p, [p[0] + 0.05, p[1]], [p[0], p[1] - 0.06], [p[0], p[1] + 0.06]]);
+    let keys = around; if (S.active && R && R.pts) { const rk = 'n' + R.id; if (RG.navKey !== rk) { RG.navKey = rk; RG.navTiles = tilesAlong(R.pts); wxPlan(R.pts, rk, false); } keys = keys.concat(RG.navTiles || []); }
+    const nk = around.join(',') + (RG.rt ? RG.rt.key : ''); if (nk !== lastNearKey || now - lastNearAt > 600000) { lastNearKey = nk; lastNearAt = now; tileLoad(RG.rt ? keys.concat(RG.rt.tiles) : keys); }
+    const items = allItems(keys);
+    // pins on the map: cameras, kangaroo signs, rest areas near the route, weather flags
+    const show = [];
+    if (C.camOn !== false) items.forEach((x) => { if (x.kind === 'cam' || x.kind === 'red') show.push(Object.assign({ tip: (x.kind === 'red' ? '🚦 Camera đèn đỏ' : '📷 Camera tốc độ') + (x.lim ? ' · ' + x.lim + ' km/g' : '') }, x)); });
+    if (C.rooOn !== false) items.forEach((x) => { if (x.kind === 'roo') show.push(Object.assign({ tip: '🦘 Biển báo kangaroo / thú băng qua đường' }, x)); });
+    if (C.restOn !== false && (S.active || (RG.rt && window.__ui && window.__ui.state.scr === 'rt'))) items.forEach((x) => { if (x.kind === 'rest') show.push(Object.assign({ tip: '☕ ' + (x.name || 'Chỗ nghỉ') + (x.toil ? ' · có toilet' : '') }, x)); });
+    if (C.wxRoute !== false) RG.wx.flags.forEach((f) => show.push(f));
+    const sig = RG.ver + ':' + show.length + ':' + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false);
+    if (!NAV.rgPins || NAV.rgPins.sig !== sig) { NAV.rgPins = { sig, list: show }; HZ.ver++; drawHz(); }
+    if (!moving && !S.active) { driveClock(false, now); return; }
+    driveClock(moving, now);
+    const ahead = (q, maxM) => { if (S.active && R) { const nr = nearRoute(q, maxM.side || 60); return nr && nr.ahead > 0 ? nr.ahead : null; }
+      const d = dist(p, q); if (d > maxM.far) return null; const b = bearingOf(p, q), df = Math.abs(((b - (Car.brg || 0)) + 540) % 360 - 180); return df < 30 ? d : null; };
+    // cameras (#326): 500 m before
+    if (C.camOn !== false) items.forEach((x) => { if ((x.kind !== 'cam' && x.kind !== 'red') || RG.said[x.id] && now - RG.said[x.id] < 900000) return;
+      const a = ahead([x.lat, x.lon], { side: 40, far: 600 }); if (a == null || a > 520 || a < 40) return; RG.said[x.id] = now;
+      const red = x.kind === 'red', lim = x.lim || (S.active && NAV.limitNow ? (NAV.limitNow() || {}).v : null);
+      HZ.banner = { kind: x.kind, text: (red ? 'Camera đèn đỏ' : 'Camera tốc độ') + ' · ' + Math.round(a / 50) * 50 + ' m phía trước', sub: lim && !red ? 'Tốc độ giới hạn ' + lim + ' km/g' : '', at: now, lvl: 'watch' };
+      rgSay(VEN() ? (red ? 'Red light camera ahead' : 'Speed camera ahead' + (lim ? ', limit ' + lim : '')) : (red ? 'Camera đèn đỏ phía trước' : 'Camera tốc độ phía trước' + (lim ? ', giới hạn ' + lim : '')), C.camVoice); redraw(); });
+    // kangaroo zones (#322): ~1 km before
+    if (C.rooOn !== false) { const rz = []; items.forEach((x) => { if (x.kind === 'roo') rz.push(x); });
+      rz.forEach((x) => { const zk = 'roo' + Math.round(x.lat * 40) + ':' + Math.round(x.lon * 40); if (RG.said[zk] && now - RG.said[zk] < 1800000) return;   // ~2.5 km grid = one zone
+        const a = ahead([x.lat, x.lon], { side: 250, far: 1300 }); if (a == null || a > 1200) return; RG.said[zk] = now; const dk = dark();
+        HZ.banner = { kind: 'roo', text: 'Khu vực có kangaroo' + (dk ? ' · trời tối, chạy chậm lại' : ''), sub: Math.round(a / 100) * 100 + ' m phía trước', at: now, lvl: dk ? 'watch' : 'yellow' };
+        rgSay(VEN() ? 'Kangaroo area ahead, slow down' : 'Khu vực có kangaroo, chạy chậm lại', C.rooVoice); redraw(); }); }
+    // weather flags on the route (#325): 5 km before
+    if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => { const k = 'wx' + f.kind + f.km; if (RG.said[k]) return; const nr = nearRoute([f.lat, f.lon], 3000); if (!nr || nr.ahead < 0 || nr.ahead > 5500) return; RG.said[k] = now;
+      HZ.banner = { kind: f.kind, text: f.tip.replace(/^\S+ /, ''), sub: 'khoảng ' + Math.max(1, Math.round(nr.ahead / 1000)) + ' km phía trước', at: now, lvl: 'watch' };
+      rgSay(f.kind === 'wind' ? 'Gió ngang mạnh khoảng ' + Math.max(1, Math.round(nr.ahead / 1000)) + ' cây số phía trước, giữ chặt tay lái' : f.kind === 'rain' ? 'Phía trước có mưa to, chạy chậm lại' : 'Phía trước trời rất nóng, nhớ uống nước', C.wxVoice); redraw(); });
+    border(p, now);
+  };
+  // ---- #323: 2 hours of driving → rest ----
+  const driveClock = (moving, now) => { const D = RG.drive, C = NAV.cfg; const dt = D.lastT ? Math.min(10, (now - D.lastT) / 1000) : 0; D.lastT = now;
+    if (moving) { D.sec += dt; D.stopAt = 0; } else { if (!D.stopAt) D.stopAt = now; if (now - D.stopAt > 15 * 60000) { D.sec = 0; D.warnAt = 0; } return; }
+    if (C.restOn === false || D.sec < (C.restH || 2) * 3600) return; if (D.warnAt && now - D.warnAt < 30 * 60000) return; D.warnAt = now;
+    const p = carLL(); let rest = null; if (p) { const S = NAV.st; allItems(Object.keys(RG.tiles)).forEach((x) => { if (x.kind !== 'rest') return; let a = null;
+      if (S.active && S.route) { const nr = nearRoute([x.lat, x.lon], 900); if (nr && nr.ahead > 300) a = nr.ahead; } else { const d = dist(p, [x.lat, x.lon]), b = bearingOf(p, [x.lat, x.lon]); if (d < 40000 && Math.abs(((b - (Car.brg || 0)) + 540) % 360 - 180) < 30) a = d; }
+      if (a != null && a < 60000 && (!rest || a < rest.a)) rest = Object.assign({ a }, x); }); }
+    const h = Math.floor(D.sec / 3600), m = Math.round((D.sec % 3600) / 60);
+    HZ.banner = { kind: 'rest', text: 'Tom lái ' + h + ' tiếng' + (m >= 10 ? ' ' + m + ' phút' : '') + ' rồi — nghỉ chút nha', sub: rest ? 'Chỗ nghỉ gần nhất phía trước: ' + (rest.name || 'trạm nghỉ') + ' · ' + Math.round(rest.a / 1000) + ' km' + (rest.toil ? ' · có toilet' : '') : 'Gặp chỗ an toàn thì tấp vô nghỉ 15 phút', at: now, lvl: 'watch' };
+    say('Tom lái ' + h + ' tiếng rồi, nghỉ chút nha' + (rest ? '. Chỗ nghỉ gần nhất còn ' + Math.round(rest.a / 1000) + ' cây số' : '')); redraw(); };
+  NAV.driveTime = () => RG.drive.sec;
+  // ---- #324: crossing VIC ↔ SA (141° E line between Mt Gambier and the Murray) ----
+  const BLON = 140.965;
+  const border = (p, now) => { const C = NAV.cfg; if (C.borderOn === false) return; if (p[0] > -33.9 || p[0] < -38.1) return;
+    const B = RG.bd || (RG.bd = { side: p[1] < BLON ? 'SA' : 'VIC', warned: 0 });
+    const west = Math.abs((((Car.brg || 0) - 270) + 540) % 360 - 180) < 70, east = Math.abs((((Car.brg || 0) - 90) + 540) % 360 - 180) < 70;
+    const kmTo = Math.abs(p[1] - BLON) * 92;
+    if (B.side === 'VIC' && p[1] > BLON && west && kmTo < 25 && now - B.warned > 6 * 3600000) { B.warned = now;
+      HZ.banner = { kind: 'border', text: 'Sắp vô Nam Úc (SA) · còn ~' + Math.round(kmTo) + ' km', sub: '🍎 Bỏ trái cây, rau tươi vô thùng trước ranh giới · 🕐 Đồng hồ SA chậm hơn 30 phút', at: now, lvl: 'watch' };
+      say('Sắp vô Nam Úc. Nhớ bỏ trái cây, rau tươi vô thùng trước ranh giới. Đồng hồ Nam Úc chậm hơn 30 phút'); redraw(); }
+    B.side = p[1] < BLON ? 'SA' : 'VIC';   // after the line, the state-rules message (Cài Đặt › Dẫn Đường) says the time and fruit rules again
+  };
+  NAV.saTime = (ms) => { const t = new Date(ms - 30 * 60000); return t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0'); };
+  setInterval(() => { try { if (!document.hidden) tick(); } catch (e) {} }, 2000);
 
   NAV.hzView = () => ({ banner: HZ.banner, offer: HZ.offer, tfb: HZ.tfb, nInc: HZ.inc.length, nWarn: HZ.warn.length, bom: HZ.bom, used: NAV.trafMonth() });
 

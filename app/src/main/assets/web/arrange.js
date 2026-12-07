@@ -2,6 +2,8 @@
   const ITEMS = [
     ["ckp", ".samwx", "Gi\u1EDD & th\u1EDDi ti\u1EBFt"],
     ["rdp", "#tcdevpill", "Thanh \u0111\u01B0\u1EDDng"],
+    ["gob", ".gobox", "\xD4 g\xF5 \u0111\u1ECBa ch\u1EC9"],
+    // 0.9.28 (#319)
     // 0.9.23: clock + weather are one bar (keeps the old key so saved places stay)
     ["spp", "#tcspp", "B\u1EA3ng t\u1ED1c \u0111\u1ED9"],
     ["asb", "#tcasb", "N\xFAt tr\u1EE3 l\xFD"],
@@ -95,6 +97,24 @@
     if (ch) writeSheet();
     if (live) grips();
     dodgeBanner();
+    follow();
+  };
+  const follow = () => {
+    const g = document.querySelector(".gobox");
+    const moved = !!CUR.gob;
+    document.querySelectorAll(".gofollow").forEach((e) => {
+      if (!g || !moved) {
+        if (e.style.translate) e.style.translate = "";
+        return;
+      }
+      const k = sc(), gr = g.getBoundingClientRect(), er = e.getBoundingClientRect();
+      const t = (e.style.translate || "0px 0px").split(" ").map((v2) => parseFloat(v2) || 0);
+      const nx = er.left / k - t[0], ny = er.top / k - (t[1] || 0);
+      const low = gr.bottom / k > H() * 0.55;
+      const wantX = Math.max(M, Math.min(W() - er.width / k - M, gr.left / k)), wantY = low ? gr.top / k - er.height / k - 6 : gr.bottom / k + 6;
+      const v = Math.round(wantX - nx) + "px " + Math.round(wantY - ny) + "px";
+      if (e.style.translate !== v) e.style.translate = v;
+    });
   };
   const dodgeBanner = () => {
     const b = document.querySelector(".nvb");

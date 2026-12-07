@@ -31,6 +31,7 @@ object Piper {
     @Volatile private var pct = 0
     @Volatile private var err = ""
     @Volatile private var track: AudioTrack? = null
+    @Volatile var sess = 0   // 0.9.28 (#329): audio session with the Tăng âm enhancer (0 = none)
     @Volatile var vol = 1f   // 0.9.19 (#199): assistant loudness
     @Volatile private var speakId = 0
     private var onChange: () -> Unit = {}
@@ -71,7 +72,7 @@ object Piper {
                 while (true) {   // GitHub sends the file from another host: follow the redirects ourselves (https → https)
                     c = url.openConnection() as java.net.HttpURLConnection
                     c.instanceFollowRedirects = false; c.connectTimeout = 15000; c.readTimeout = 30000
-                    c.setRequestProperty("User-Agent", "TomsCar/0.9.27")
+                    c.setRequestProperty("User-Agent", "TomsCar/0.9.28")
                     val code = c.responseCode
                     if (code in 300..399 && hops < 6) { url = java.net.URL(url, c.getHeaderField("Location")); c.disconnect(); hops++; continue }
                     if (code !in 200..299) throw Exception("HTTP $code")
@@ -133,7 +134,7 @@ object Piper {
                 val tr = AudioTrack.Builder()
                     .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(sr).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(audio.samples.size * 4).build()
+                    .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(audio.samples.size * 4).apply { if (sess != 0) setSessionId(sess) }.build()
                 tr.write(audio.samples, 0, audio.samples.size, AudioTrack.WRITE_BLOCKING); try { tr.setVolume(vol) } catch (_: Throwable) {}
                 track = tr; tr.play()
                 val ms = audio.samples.size * 1000L / sr

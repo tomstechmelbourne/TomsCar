@@ -90,6 +90,7 @@
       .catch((e) => { if (i + 1 < OVP.length) return tryAt(i + 1); throw e; });
     return tryAt(0);
   };
+  window.tcOverpass = overpass;   // 0.9.28: shared with nav.js (road guard: cameras, kangaroo, rest areas)
   // ---- speed limit (#92) ----
   // 1) navigating: the limit along the planned route (OSRM / OpenStreetMap), exact and instant
   // 2) otherwise: roads within ~1.2 km are downloaded once, then matched on the phone every second,
@@ -459,6 +460,7 @@
   const legs = (() => { try { return JSON.parse(localStorage.getItem('tc-legs') || '[]'); } catch (e) { return []; } })();
   let cur = null;
   window.tcOdoReset = (k) => { odo[k] = 0; try { localStorage.setItem('tc-odo', JSON.stringify(odo)); } catch (e) {} push({ odo: Object.assign({}, odo) }); };
+  window.tcOdoTotal = () => odo.t || 0;
   window.tcLegs = () => legs.slice();
   window.tcLegsClear = (tripId) => { for (let i = legs.length - 1; i >= 0; i--) if (!tripId || legs[i].trip === tripId) legs.splice(i, 1); try { localStorage.setItem('tc-legs', JSON.stringify(legs)); } catch (e) {} };
   const tripUpdate = (d) => {
@@ -468,7 +470,7 @@
     if (sp > 3) {
       const dk = sp * dt; today.km += dk; today.secs += dt * 3600; today.max = Math.max(today.max, sp); parkedSince = now;
       if (odo.aDay !== today.day) { odo.a = 0; odo.aDay = today.day; }
-      odo.a += dk; odo.b += dk;
+      odo.a += dk; odo.b += dk; odo.t = (odo.t || 0) + dk;   // 0.9.28 (#327): GPS km that never resets (for oil change reminders when there is no OBD)
       if (!cur) cur = { day: today.day, start: now, km: 0, secs: 0, fromKm: lastKm, trip: window.__tripId || 'mel-adl' };
       cur.km += dk; cur.secs += dt * 3600; cur.toKm = lastKm; cur.dir = dirVotes >= 0 ? 'go' : 'back';
       if (Math.round(odo.b * 10) % 5 === 0) { try { localStorage.setItem('tc-odo', JSON.stringify(odo)); } catch (e) {} }

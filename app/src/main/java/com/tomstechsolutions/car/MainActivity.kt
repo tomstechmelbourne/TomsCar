@@ -241,7 +241,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         jukebox = Jukebox(this) { j -> main.post { js("tcJukebox", j) } }
         jukebox.start()
         MediaListener.onNew = { o -> main.post { js("tcNewMsg", o.toString()) } }
-        Music.init(this) { fn, j -> js(fn, j) }   // 0.9.15 (#138): music built into Tom's Car
+        Music.init(this) { fn, j -> js(fn, j) }
+        Boost.init(this); Boost.onBeat = { b -> js("tcBeat", b) }   // 0.9.28 (#329 tăng âm, #321 sóng theo nhịp)   // 0.9.15 (#138): music built into Tom's Car
         Piper.init(this) { if (ready) push() }   // 0.9.17 (#171): optional Piper English voice
     }
 
@@ -288,6 +289,17 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         lightOff()
         super.onStop()
         if (!isFinishing && !isChangingConfigurations) Bubble.show(this)   // #73: covered by other apps → floating bubble
+    }
+
+    /** Close Tom's Car completely (menu Tắt app, or the floating bubble dropped on ✕ — #318): music, GPS, OBD, voice all stop. */
+    fun hardExit() {
+        Bubble.hide()
+        try { radio.stop() } catch (_: Exception) {}
+        try { voice.release() } catch (_: Exception) {}
+        try { obd?.stop() } catch (_: Exception) {}
+        try { stopService(Intent(this, MusicService::class.java)) } catch (_: Exception) {}
+        finishAndRemoveTask()
+        main.postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400)
     }
 
     override fun onDestroy() {
@@ -448,7 +460,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.27")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.28")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -1043,7 +1055,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                     "perm" -> askPerm(arg)
                     "probe" -> probe(arg)
                     "diag" -> js("tcDiag", diag().toString())
-                    "exit" -> if (arg == "hard") { radio.stop(); voice.release(); obd?.stop(); finishAndRemoveTask(); main.postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400) } else moveTaskToBack(true)
+                    "exit" -> if (arg == "hard") hardExit() else moveTaskToBack(true)
                     "call" -> phone.action(arg)
                     "calllog" -> bg.execute { val j = phone.callLog(); main.post { js("tcCallLog", j.toString()) } }
                     "msgs" -> bg.execute { val j = messages(); main.post { js("tcMsgs", j.toString()) } }
@@ -1058,7 +1070,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                         arg.startsWith("cfg:") -> try { voice.config(JSONObject(arg.removePrefix("cfg:"))) } catch (_: Exception) {}
                         else -> {}
                     }
-                    "say" -> voice.say(arg)
+                    "say" -> voice.say(arg, "nav")
+                    "sayA" -> voice.say(arg, "asst")   // 0.9.28 (#329): Hey Tom answers have their own Tăng âm
                     "geocode" -> Thread { val r = try { geocodeText(arg) } catch (_: Throwable) { JSONObject() }; main.post { js("tcGeo", r.toString()) } }.start()   // own thread, never waits behind other jobs (#98)
                     "openApp" -> openApp(arg)
                     "openMedia" -> { val p = controller()?.packageName; if (p != null) packageManager.getLaunchIntentForPackage(p)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } else Launcher.toast(this@MainActivity, "Mở app nhạc rồi bấm phát") }
