@@ -105,7 +105,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         voiceVol = o.optInt("asVol", voiceVol).coerceIn(5, 100); duck = o.optBoolean("duck", duck)   // 0.9.19 (#199)
         lang = o.optString("lang", lang)
         slang = o.optString("slang", slang); enVoice = o.optString("enVoice", enVoice); enName = o.optString("enName", enName)
-        clipVoice = o.optString("clip", clipVoice).let { if (it == "doan" || it == "son") it else "" }
+        clipVoice = o.optString("clip", clipVoice).let { if (it == "doan" || it == "son" || it == "triet") it else "" }   // 0.9.30 (#338): Minh Triết
         val hw = o.optBoolean("hot", hotwordWanted)
         if (hw != hotwordWanted) { hotwordWanted = hw; if (hw) startHotword() else stopHotword() }
         if (ttsOk) applyVoice()
@@ -277,7 +277,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     private fun beep() { try { val t = ToneGenerator(AudioManager.STREAM_MUSIC, 40); t.startTone(ToneGenerator.TONE_PROP_BEEP, 120); main.postDelayed({ t.release() }, 400) } catch (_: Exception) {} }
 
     // ---- #77: pre-recorded southern voice (VieNeu · Thục Đoan / Thái Sơn) for fixed phrases ----
-    var clipVoice = ""   // "", "doan", "son"
+    var clipVoice = ""   // "", "doan", "son", "triet"
     private var clipKeys: Map<String, Int>? = null
     private var clipPlayer: android.media.MediaPlayer? = null
     private fun clipIndex(): Map<String, Int> {

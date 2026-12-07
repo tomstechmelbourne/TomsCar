@@ -1997,7 +1997,7 @@
   const hereRoute = (wps, avoid, startBrg) => {
     const ll = (w) => (+w.lat).toFixed(6) + "," + (+w.lon).toFixed(6);
     const AV = { toll: "tollRoad", motorway: "controlledAccessHighway", ferry: "ferry" }, av = (avoid || []).map((x) => AV[x]).filter(Boolean);
-    const u = HERE + "?transportMode=car&origin=" + ll(wps[0]) + (startBrg != null ? ";course=" + Math.round(startBrg) : "") + "&destination=" + ll(wps[wps.length - 1]) + wps.slice(1, -1).map((w) => "&via=" + ll(w)).join("") + "&return=polyline,summary,turnByTurnActions&spans=speedLimit" + (wps.length === 2 ? "&alternatives=2" : "") + (av.length ? "&avoid[features]=" + av.join(",") : "") + (NAV.cfg.avoidArea ? "&avoid[areas]=bbox:" + [NAV.cfg.avoidArea[1] - 0.03, NAV.cfg.avoidArea[0] - 0.03, NAV.cfg.avoidArea[1] + 0.03, NAV.cfg.avoidArea[0] + 0.03].map((x) => x.toFixed(4)).join(",") : "") + "&apikey=" + encodeURIComponent(NAV.cfg.hereKey);
+    const u = HERE + "?transportMode=car&origin=" + ll(wps[0]) + (startBrg != null ? ";course=" + Math.round(startBrg) : "") + "&destination=" + ll(wps[wps.length - 1]) + wps.slice(1, -1).map((w) => "&via=" + ll(w)).join("") + "&return=polyline,summary,turnByTurnActions&spans=speedLimit" + (wps.length === 2 ? "&alternatives=2" : "") + (av.length ? "&avoid[features]=" + av.join(",") : "") + (NAV.cfg.avoidArea ? "&avoid[areas]=bbox:" + ((r0) => [NAV.cfg.avoidArea[1] - r0, NAV.cfg.avoidArea[0] - r0, NAV.cfg.avoidArea[1] + r0, NAV.cfg.avoidArea[0] + r0])(NAV.cfg.avoidArea[2] || 0.03).map((x) => x.toFixed(4)).join(",") : "") + "&apikey=" + encodeURIComponent(NAV.cfg.hereKey);
     hereCount();
     return tfetch(u, 8e3).then((r) => {
       if (!r.ok) throw new Error("here " + r.status);
@@ -2236,6 +2236,7 @@
         lab2(all);
         redraw();
       }).catch(() => {
+      }).then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).catch(() => {
       });
       return rs;
     }).catch((e) => {
@@ -3231,7 +3232,9 @@
     wind: ["\u{1F4A8}", "#5B7A99", "Gi\xF3 ngang m\u1EA1nh"],
     rain: ["\u{1F327}", "#1E6FD9", "M\u01B0a to"],
     heat: ["\u{1F525}", "#D6202A", "N\u1EAFng n\xF3ng"],
-    border: ["\u{1F5FA}", "#7A4BB5", "Ranh gi\u1EDBi bang"]
+    border: ["\u{1F5FA}", "#7A4BB5", "Ranh gi\u1EDBi bang"],
+    low: ["\u{1F6A7}", "#D6202A", "C\u1EA7u / h\u1EA7m th\u1EA5p"],
+    tun: ["\u{1F687}", "#455A64", "H\u1EA7m"]
   };
   const KIND_EN = { crash: "a crash", works: "roadworks", closed: "a road closure", broke: "a broken-down vehicle", flood: "flooding", hazard: "a hazard on the road", event: "an event", jam: "a traffic jam", fire: "a fire", storm: "a storm", other: "an incident" };
   const LEVEL = { advice: ["L\u01B0u \xFD", "#E5B800"], watch: ["Theo d\xF5i v\xE0 h\xE0nh \u0111\u1ED9ng", "#F28A1A"], emergency: ["Kh\u1EA9n c\u1EA5p", "#D6202A"] };
@@ -3806,7 +3809,7 @@
     const now = Date.now(), want = [];
     keys.forEach((k) => {
       if (RG.tiles[k] || RG.busy[k] || RG.fail[k] && now - RG.fail[k] < 3e5) return;
-      const c = LS.get("tc-rg-" + k, null);
+      const c = LS.get("tc-rg2-" + k, null);
       if (c && now - c.at < 7 * 864e5) {
         RG.tiles[k] = c.items;
         return;
@@ -3829,7 +3832,7 @@
         const [a, b] = k.split(":").map(Number);
         return "(" + (a * TS).toFixed(2) + "," + (b * TS).toFixed(2) + "," + ((a + 1) * TS).toFixed(2) + "," + ((b + 1) * TS).toFixed(2) + ")";
       });
-      const q = "[out:json][timeout:40];(" + bb.map((x) => "node" + x + "[highway=speed_camera];node" + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + "[type=enforcement];").join("") + ");out center tags 900;";
+      const q = "[out:json][timeout:40];(" + bb.map((x) => "node" + x + "[highway=speed_camera];node" + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + "[type=enforcement];way" + x + "[maxheight][highway];node" + x + "[maxheight];").join("") + ");out center tags 2500;(" + bb.map((x) => "way" + x + '[tunnel~"^(yes|building_passage)$"][highway~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link)$"];').join("") + ");out geom tags 400;";
       return window.tcOverpass(q).then((j) => {
         const per = {};
         B.forEach((k) => {
@@ -3840,8 +3843,26 @@
         };
         (j.elements || []).forEach((e) => {
           const t = e.tags || {};
+          if (e.geometry && e.geometry.length > 1) {
+            const pts = e.geometry.map((g) => [Math.round(g.lat * 1e5) / 1e5, Math.round(g.lon * 1e5) / 1e5]);
+            let len = 0;
+            for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+            if (len < 250) return;
+            const it = { kind: "tun", pts, len: Math.round(len), name: t.name || t["tunnel:name"] || "", lat: pts[0][0], lon: pts[0][1], id: "w" + e.id };
+            const ks = {};
+            [pts[0], pts[pts.length >> 1], pts[pts.length - 1]].forEach((q2) => {
+              ks[tileOf(q2[0], q2[1])] = 1;
+            });
+            Object.keys(ks).forEach((k) => add(k, it));
+            return;
+          }
           const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
           if (la == null) return;
+          if (t.maxheight) {
+            const h = mhOf(t.maxheight);
+            if (h) add(tileOf(la, lo), { kind: "low", h, lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, name: t.name || "", way: e.type === "way", id: e.type[0] + e.id });
+            return;
+          }
           let kind = null;
           if (t.highway === "speed_camera") kind = "cam";
           else if (t.type === "enforcement") kind = t.enforcement === "traffic_signals" ? "red" : /maxspeed|average_speed/.test(t.enforcement || "") ? "cam" : null;
@@ -3853,7 +3874,7 @@
         B.forEach((k) => {
           RG.tiles[k] = per[k];
           delete RG.busy[k];
-          LS.set("tc-rg-" + k, { at: Date.now(), items: per[k] });
+          LS.set("tc-rg2-" + k, { at: Date.now(), items: per[k] });
         });
         RG.ver++;
       }).catch(() => {
@@ -3866,6 +3887,17 @@
     };
     return one(0).then(() => redraw());
   };
+  const mhOf = (v) => {
+    v = String(v || "").trim().toLowerCase().replace(",", ".");
+    let m = /^([0-9]+(?:\.[0-9]+)?)\s*m?$/.exec(v);
+    let h = m ? +m[1] : null;
+    if (h == null) {
+      m = /^([0-9]+)\s*'\s*(?:([0-9]+)\s*"?)?$/.exec(v);
+      if (m) h = (+m[1] * 12 + (+m[2] || 0)) * 0.0254;
+    }
+    return h && h >= 1.5 && h <= 6 ? Math.round(h * 100) / 100 : null;
+  };
+  NAV._mhOf = mhOf;
   const tilesAlong = (pts) => {
     const ks = {};
     (pts || []).forEach((p) => {
@@ -3878,8 +3910,14 @@
     return Object.keys(ks);
   };
   const allItems = (keys) => {
-    const out = [];
-    keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => out.push(x)));
+    const out = [], seen = {};
+    keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => {
+      if (x.kind === "tun") {
+        if (seen[x.id]) return;
+        seen[x.id] = 1;
+      }
+      out.push(x);
+    }));
     return out;
   };
   const onLine = (pts, q, maxM) => {
@@ -4060,7 +4098,10 @@
       if (x.kind === "rest") show.push(Object.assign({ tip: "\u2615 " + (x.name || "Ch\u1ED7 ngh\u1EC9") + (x.toil ? " \xB7 c\xF3 toilet" : "") }, x));
     });
     if (C.wxRoute !== false) RG.wx.flags.forEach((f) => show.push(f));
-    const sig = RG.ver + ":" + show.length + ":" + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false);
+    if (C.lowOn !== false && C.vanH) items.forEach((x) => {
+      if (x.kind === "low" && x.h < C.vanH + 0.05) show.push(Object.assign({ tip: "\u{1F6A7} Ch\u1ED7 th\u1EA5p " + mFmt(x.h) + " m" + (x.name ? " \xB7 " + x.name : "") + " \u2014 xe cao " + mFmt(C.vanH) + " m" }, x));
+    });
+    const sig = RG.ver + ":" + show.length + ":" + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false) + ":" + (C.vanH || 0);
     if (!NAV.rgPins || NAV.rgPins.sig !== sig) {
       NAV.rgPins = { sig, list: show };
       HZ.ver++;
@@ -4108,6 +4149,7 @@
         redraw();
       });
     }
+    lowWarn(items, ahead, p, now);
     if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => {
       const k = "wx" + f.kind + f.km;
       if (RG.said[k]) return;
@@ -4120,6 +4162,211 @@
     });
     border(p, now);
   };
+  const mFmt = (h) => String(Math.round(h * 100) / 100).replace(".", ",");
+  const mSay = (h) => {
+    const m = Math.floor(h), cm = Math.round((h - m) * 100);
+    return VEN() ? m + " point " + String(cm).padStart(2, "0").replace(/0$/, "") + " metres" : m + " m\xE9t " + (cm % 10 === 0 ? cm / 10 : cm);
+  };
+  const lowOf = (r, list, vh) => {
+    const out = [];
+    list.forEach((x) => {
+      if (x.kind !== "low" || x.h >= vh + 0.05) return;
+      const o = onLine(r.pts, [x.lat, x.lon], x.way ? 14 : 10);
+      if (o) out.push({ h: x.h, lat: x.lat, lon: x.lon, along: o.along, name: x.name });
+    });
+    out.sort((a, b) => a.along - b.along);
+    return out;
+  };
+  NAV._lowOf = lowOf;
+  const lowWarn = (items, ahead, p, now) => {
+    const C = NAV.cfg;
+    if (C.lowOn === false || !C.vanH) return;
+    items.forEach((x) => {
+      if (x.kind !== "low" || x.h >= C.vanH + 0.05) return;
+      if (RG.said[x.id] && now - RG.said[x.id] < 18e5) return;
+      const a = ahead([x.lat, x.lon], { side: 18, far: 900 });
+      if (a == null || a > 850 || a < 25) return;
+      RG.said[x.id] = now;
+      HZ.banner = { kind: "low", text: "Ch\u1ED7 th\u1EA5p " + mFmt(x.h) + " m ph\xEDa tr\u01B0\u1EDBc \xB7 xe cao " + mFmt(C.vanH) + " m", sub: Math.round(a / 50) * 50 + " m n\u1EEFa" + (x.name ? " \xB7 " + x.name : "") + " \u2014 d\u1EEBng l\u1EA1i, \u0111i \u0111\u01B0\u1EDDng kh\xE1c", at: now, lvl: "emergency" };
+      say(VEN() ? "Low clearance ahead, " + mSay(x.h) + ". The van will not fit" : "Ph\xEDa tr\u01B0\u1EDBc c\xF3 ch\u1ED7 th\u1EA5p " + mSay(x.h) + ", xe m\xECnh kh\xF4ng qua \u0111\u01B0\u1EE3c");
+      const S = NAV.st;
+      if (S.active && HERE_OK()) HZ.offer = { type: "avoid", text: "Ch\u1ED7 th\u1EA5p " + mFmt(x.h) + " m n\u1EB1m tr\xEAn \u0111\u01B0\u1EDDng \u0111i \u2014 t\xECm \u0111\u01B0\u1EDDng tr\xE1nh?", area: [x.lat, x.lon, 4e-3], at: now };
+      redraw();
+    });
+  };
+  const HERE_OK = () => !!NAV.cfg.hereKey;
+  NAV.rgLowCheck = (seq) => {
+    const C = NAV.cfg, S = NAV.st;
+    if (C.lowOn === false || !C.vanH || !S.alts || !S.alts.length) return Promise.resolve();
+    const keys = {};
+    S.alts.forEach((r) => tilesAlong(sampleEvery(r.pts, 400)).forEach((k) => {
+      keys[k] = 1;
+    }));
+    const ks = Object.keys(keys);
+    return tileLoad(ks).then(() => {
+      if (S.planSeq !== seq || S.active) return;
+      const list = allItems(ks), vh = C.vanH;
+      S.alts.forEach((r) => {
+        r.low = lowOf(r, list, vh);
+        if (r.low.length && r.label && r.label.indexOf("\u26A0") !== 0) r.label = "\u26A0 Ch\u1ED7 th\u1EA5p " + mFmt(r.low[0].h) + " m \xB7 " + r.label;
+      });
+      const cur = S.route;
+      if (!cur || !cur.low || !cur.low.length) {
+        redraw();
+        return;
+      }
+      const ok = S.alts.findIndex((r) => !r.low.length);
+      if (ok >= 0) {
+        NAV.pickAlt(ok);
+        toast("\u{1F6A7} \u0110\u01B0\u1EDDng nhanh nh\u1EA5t c\xF3 ch\u1ED7 th\u1EA5p " + mFmt(cur.low[0].h) + " m (xe cao " + mFmt(vh) + " m) \u2014 \u0111\xE3 ch\u1ECDn \u0111\u01B0\u1EDDng kh\xE1c");
+        say("\u0110\u01B0\u1EDDng nhanh nh\u1EA5t c\xF3 ch\u1ED7 th\u1EA5p h\u01A1n xe, m\xECnh ch\u1ECDn \u0111\u01B0\u1EDDng kh\xE1c");
+        return;
+      }
+      toast("\u{1F6A7} M\u1ECDi \u0111\u01B0\u1EDDng \u0111\u1EC1u qua ch\u1ED7 th\u1EA5p " + mFmt(cur.low[0].h) + " m \u2014 \u0111ang t\xECm \u0111\u01B0\u1EDDng v\xF2ng\u2026");
+      if (!HERE_OK() || S.lowTried === seq) {
+        toast("\u{1F6A7} \u0110\u01B0\u1EDDng \u0111i c\xF3 ch\u1ED7 th\u1EA5p " + mFmt(cur.low[0].h) + " m (xe cao " + mFmt(vh) + " m) \u2014 coi k\u1EF9 bi\u1EC3n b\xE1o");
+        return;
+      }
+      S.lowTried = seq;
+      const keep = NAV.cfg.avoidArea;
+      NAV.cfg.avoidArea = [cur.low[0].lat, cur.low[0].lon, 4e-3];
+      return NAV.route(S.wps).then((rs) => {
+        NAV.cfg.avoidArea = keep;
+        if (S.planSeq !== seq || S.active) return;
+        rs.forEach((r) => {
+          r.low = lowOf(r, list, vh);
+        });
+        const good = rs.filter((r) => !r.low.length);
+        if (!good.length) {
+          toast("\u{1F6A7} Kh\xF4ng t\xECm \u0111\u01B0\u1EE3c \u0111\u01B0\u1EDDng tr\xE1nh ch\u1ED7 th\u1EA5p " + mFmt(cur.low[0].h) + " m \u2014 coi k\u1EF9 bi\u1EC3n b\xE1o");
+          return;
+        }
+        good.forEach((r) => {
+          r.label = "Tr\xE1nh ch\u1ED7 th\u1EA5p" + (NAV.mainRoad(r) ? " \xB7 " + NAV.mainRoad(r) : "");
+        });
+        S.alts = good.concat(S.alts);
+        NAV.pickAlt(0);
+        toast("\u{1F6A7} \u0110\xE3 ch\u1ECDn \u0111\u01B0\u1EDDng tr\xE1nh ch\u1ED7 th\u1EA5p " + mFmt(cur.low[0].h) + " m");
+      }).catch(() => {
+        NAV.cfg.avoidArea = keep;
+      });
+    });
+  };
+  const sampleEvery = (pts, m) => {
+    const o = [];
+    let acc = m;
+    for (let i = 0; i < pts.length; i++) {
+      if (i) acc += dist(pts[i - 1], pts[i]);
+      if (acc >= m || i === pts.length - 1) {
+        o.push(pts[i]);
+        acc = 0;
+      }
+    }
+    return o;
+  };
+  const TUN = NAV.tun = { on: false, id: null, pts: null, since: 0, out: 0, dr: null };
+  const tunAt = (q, maxM) => {
+    let best = null;
+    allItems(tilesAlong([q])).forEach((x) => {
+      if (x.kind !== "tun") return;
+      const o = onLine(x.pts, q, maxM);
+      if (o && (!best || o.d < best.o.d)) best = { x, o };
+    });
+    return best;
+  };
+  const tunSet = (on, x) => {
+    if (TUN.on === on && (!on || TUN.id === x.id)) return;
+    TUN.on = on;
+    TUN.id = on ? x.id : null;
+    TUN.pts = on ? x.pts : null;
+    TUN.since = Date.now();
+    TUN.dr = null;
+    TUN.name = on ? x.name : "";
+    window.__tcTunnel = on;
+    NAV.logEvt && NAV.logEvt(on ? "tunnel-in" : "tunnel-out", on ? x.name || x.id : "");
+    redraw();
+  };
+  NAV._tunSet = tunSet;
+  const tunTick = () => {
+    const C = NAV.cfg;
+    if (C.tunOn === false || window.__demoOn) {
+      if (TUN.on) tunSet(false);
+      return;
+    }
+    const f = DR.last;
+    if (!f || f.lat == null) return;
+    const q = [+f.lat, +f.lon], now = Date.now(), dead = now - DR.realAt > 4e3, spd = f.spd || 0;
+    if (!TUN.on) {
+      const t = tunAt(q, dead ? 220 : 22);
+      if (!t) return;
+      const L = t.o.total, a = t.o.along, inside = dead && t.o.d < 22 && a > 30 && a < L - 30;
+      let entering = false;
+      if (dead && spd > 15) {
+        const ends = [t.x.pts[0], t.x.pts[t.x.pts.length - 1]];
+        entering = ends.some((e) => {
+          const d = dist(q, e);
+          if (d > 220) return false;
+          const b = bearingOf(q, e), df = Math.abs((b - (f.brg != null ? f.brg : b) + 540) % 360 - 180);
+          return df < 50 || d < 40;
+        });
+      }
+      if (inside || entering) {
+        TUN.out = 0;
+        tunSet(true, t.x);
+      }
+      return;
+    }
+    if (now - TUN.since > 20 * 6e4) return tunSet(false);
+    if (!dead && now - DR.realAt < 2500) {
+      TUN.out = (TUN.out || 0) + 1;
+      if (TUN.out >= 2) tunSet(false);
+    } else TUN.out = 0;
+  };
+  setInterval(() => {
+    try {
+      tunTick();
+    } catch (e) {
+    }
+  }, 1e3);
+  setInterval(() => {
+    try {
+      const S = NAV.st;
+      if (!TUN.on || !TUN.pts || S.active && S.route || window.__demoOn || !DR.last) return;
+      const now = Date.now(), gap = now - DR.realAt;
+      if (gap < 3e3 || gap > 18e4) return;
+      const LV = window.__ui && window.__ui.state.live || {}, v = LV.obdSpeed != null ? LV.obdSpeed : DR.last.spd || 0;
+      if (v < 10) return;
+      if (!TUN.dr) {
+        const o = onLine(TUN.pts, [+DR.last.lat, +DR.last.lon], 250);
+        if (!o) return;
+        const ahead = ptAt(TUN.pts, Math.min(o.total, o.along + 20)), back = ptAt(TUN.pts, Math.max(0, o.along - 20));
+        const bF = bearingOf(back, ahead), br = DR.last.brg != null ? DR.last.brg : bF, fw = Math.abs((br - bF + 540) % 360 - 180) < 90;
+        TUN.dr = { along: o.along, dir: fw ? 1 : -1, t: now, km: 0, total: o.total };
+      }
+      const T = TUN.dr, dt = (now - T.t) / 1e3;
+      T.t = now;
+      const step = v / 3.6 * dt;
+      T.km += step / 1e3;
+      if (T.km > 3) return;
+      T.along = Math.max(0, Math.min(T.total, T.along + T.dir * step));
+      const p = ptAt(TUN.pts, T.along), p2 = ptAt(TUN.pts, Math.max(0, Math.min(T.total, T.along + T.dir * 15)));
+      if (window.tcLive) window.tcLive({ lat: p[0], lon: p[1], speed: Math.round(v), gpsSpeed: Math.round(v), acc: 30, bearing: bearingOf(p, p2), fresh: true, fix: "tdr" + now, __dr: true });
+    } catch (e) {
+    }
+  }, 1e3);
+  const ptAt = (pts, m) => {
+    let acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const L = dist(pts[i - 1], pts[i]);
+      if (acc + L >= m && L > 0) {
+        const k = (m - acc) / L;
+        return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+      }
+      acc += L;
+    }
+    return pts[pts.length - 1];
+  };
+  NAV.tunView = () => ({ on: TUN.on, name: TUN.name || "" });
   const driveClock = (moving, now) => {
     const D = RG.drive, C = NAV.cfg;
     const dt = D.lastT ? Math.min(10, (now - D.lastT) / 1e3) : 0;

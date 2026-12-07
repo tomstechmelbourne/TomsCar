@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.29 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.30 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection

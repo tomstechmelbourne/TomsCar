@@ -19,7 +19,12 @@
     L.edge = false;
     L.rainFx = false;
     if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = "blue";
-    if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
+    if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card", "dash", "lcd"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
+    if (["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C.spPanel) < 0) L.spPanel = "sam";
+    if (["oneui3d", "glass3d", "gauge3d", "chrome", "clear", "oneuil", "etch"].indexOf(C.spStyle) < 0) L.spStyle = "oneui3d";
+    L.mapEngine = "gl";
+    L.mapIcons = "blue";
+    if (C.viVoice != null && ["doan", "son", "triet", ""].indexOf(C.viVoice) < 0) L.viVoice = "";
     if (C.idle3d !== "retro") L.idle3d = "modern";
     if (C.mapStyle === "light" || C.mapStyle === "dark") L.mapStyle = "auto";
     L.wmStyle = "wo";
@@ -49,9 +54,9 @@
     L.mapTilt = tl !== "off";
     L.autoPitch = tl === "auto";
     L.vizOn = C.mpWave !== "off";
-    const vv = C.viVoice;
+    const vv = L.viVoice != null ? L.viVoice : C.viVoice;
     if (vv != null) {
-      if (vv === "doan" || vv === "son") {
+      if (vv === "doan" || vv === "son" || vv === "triet") {
         L.vnVoice = vv;
         L.ttsVoice = "";
       } else if (String(vv).indexOf("tts:") === 0) {

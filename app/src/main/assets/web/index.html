@@ -14,6 +14,7 @@
 @font-face{font-family:'Overpass';font-weight:100 900;src:url('fonts/Overpass[wght].ttf')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;src:url(fonts/BarlowSemiCondensed-SemiBold.ttf)}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:700;src:url(fonts/BarlowSemiCondensed-Bold.ttf)}
+@font-face{font-family:'Nunito';font-weight:200 1000;src:url('fonts/Nunito[wght].ttf')}
 @font-face{font-family:'Bahnschrift';font-weight:400 900;src:local('Bahnschrift'),url(fonts/BarlowSemiCondensed-Bold.ttf)}
 
 html{color-scheme:only light}
@@ -49,7 +50,7 @@ body.theme-open #ui{display:none}
 body.narrow #scene{display:none}
 </style></head>
 <body><div id="stage"><div id="scene"></div><canvas id="lp"></canvas><div id="tcmap"></div><div id="ui"></div></div>
-<script>window.TC_VERSION = '0.9.29';</script>
+<script>window.TC_VERSION = '0.9.30';</script>
 <script src="logos/logos.js"></script>
 <script src="i18n.js"></script>
 <script src="idle.js"></script>
@@ -77,6 +78,7 @@ body.narrow #scene{display:none}
 <script src="selftest.js"></script>
 <script src="mpfx.js"></script>
 <script src="idle4.js"></script>
+<script src="v30.js"></script>
 <script src="lowpoly.js"></script>
 <script>
 window.__tc = dcMount(document.getElementById('scene'), window.__SCENE_TPL, window.__SceneComp, window.__SCENE_PROPS, { post: function (v, c) { v = (window.tcPost ? window.tcPost(v, c) : v) || v; return window.tcScenePost ? window.tcScenePost(v, c) : v; } });

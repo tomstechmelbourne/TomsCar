@@ -114,7 +114,7 @@
   // ---- 0.9.11 (#96 #97 #103): the idle screen lives in its own full-screen layer outside the app's page,
   // so the app's once-a-second redraw can never wipe it; it is drawn once and only changed parts update. ----
   let cur = null, layer = null, box = null, canv = null, dim = null, edge = null, flapN = 10, flapPlace = '', flapOff = 0, flapT = 0;
-  let last = '', prevH = '', prevM = '', styleEl = null, shownAt = 0;
+  let last = '', prevH = '', prevM = '', styleEl = null, shownAt = 0, prevS = null;
   const fitBox = () => { if (!layer || !box) return; const W = layer.clientWidth || innerWidth, H = layer.clientHeight || innerHeight;
     const sc = Math.min(W / 1280, H / 720); const sh = cur ? [[0, 0], [5, 3], [9, 6], [5, 3], [-5, -3], [-9, -6]][cur.shift || 0] : [0, 0];
     box.style.transform = 'translate(' + Math.round((W - 1280 * sc) / 2 + sh[0]) + 'px,' + Math.round((H - 720 * sc) / 2 + sh[1]) + 'px) scale(' + sc + ')'; };
@@ -145,7 +145,7 @@
     [].forEach.call(row.children, (t, i) => { const c = seg[i] || ' '; if (t.textContent !== c.trim()) { t.textContent = c === ' ' ? '' : c; t.className = 't ' + (c === ' ' ? 'e' : 'w'); } });
   };
   window.TCIdle = {
-    styles: ['htc', 'mini', 'flap', 'analog', 'minimal', 'ios', 'xiaomi', 'samsung', 'sony', 'bloc', 'nixie', 'word', 'dash', 'lcd', 'sky', 'tet', 'abo', 'flag', 'jerseym', 'jerseyw'],
+    styles: ['htc', 'mini', 'flap', 'analog', 'minimal', 'ios', 'xiaomi', 'samsung', 'sony', 'bloc', 'nixie', 'word', 'sky', 'tet', 'abo', 'flag', 'jerseym', 'jerseyw', 'fclassic', 'fglass', 'fneon', 'fgrad', 'fwood', 'gwid'],
     paint(d) {
       const shiftWas = cur ? cur.shift : null; cur = d; mkLayer();
       if (shiftWas !== d.shift) fitBox();
@@ -159,14 +159,16 @@
       if (pw.getAttribute('data-u') !== photo) { pw.innerHTML = phHtml; pw.setAttribute('data-u', photo); }
       // redraw only when something on screen changes (minute, weather, place…), never every second
       const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.cath ? d.cath.line : '', d.tet ? d.tet.days : '', d.var || '', d.days.map((x) => x.n + x.hi + x.lo).join(','), d.night, d.batt, d.hilo, d.sunL].join('|');
-      if (sig === last && box.firstChild) return;
+      if (sig === last && box.firstChild) {   /* 0.9.30 (#345): the seconds of the new flip clocks change on their own, without a full redraw */
+        const se = d.fsec ? box.querySelector('#tcfsec') : null; if (se && prevS !== d.sec && window.__tcSecHtml) { se.innerHTML = window.__tcSecHtml(d.sec, prevS); prevS = d.sec; } return; }
       const f = { h: false, m: false, pH: prevH, pM: prevM };
       if (prevM && prevM !== d.M && last.split('|')[0] === st) { f.m = true; f.h = prevH !== d.H; }
       last = sig; prevH = d.H; prevM = d.M;
-      box.innerHTML = S[st](d, f) + cathPill(d);
+      box.innerHTML = S[st](d, f) + cathPill(d); prevS = d.sec;
+      if (f.m && d.fsnd && window.tcFlipSnd && (window.__tcFlipKinds || []).indexOf(st) >= 0) window.tcFlipSnd();
       clearInterval(flapT); flapOff = 0; if (st === 'flap' && flapPlace.length > flapN - 1) flapT = setInterval(flapTick, 900);
     },
-    hide() { if (!layer) return; clearInterval(flapT); layer.remove(); layer = box = canv = dim = edge = null; cur = null; last = ''; prevH = prevM = ''; },
+    hide() { if (!layer) return; clearInterval(flapT); layer.remove(); layer = box = canv = dim = edge = null; cur = null; last = ''; prevH = prevM = ''; prevS = null; },
     reset() { this.hide(); },
     isOn() { return !!layer; }
   };

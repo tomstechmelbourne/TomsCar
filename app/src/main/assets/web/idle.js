@@ -124,7 +124,7 @@
   S.sony = (d) => '<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,20,40,.5),rgba(0,20,40,0) 70%)"></div><div class="sh" style="position:absolute;left:100px;top:60px">' + big(d, 58, "font-weight:300;letter-spacing:3px;text-transform:uppercase") + '</div><div class="sh" style="position:absolute;left:92px;top:150px;font-weight:100;font-size:340px;line-height:.85;letter-spacing:-6px;font-variant-numeric:tabular-nums;transform:scaleY(1.12);transform-origin:left top">' + d.H + ":" + d.M + '</div><div class="sh" style="position:absolute;left:100px;top:575px;display:flex;gap:26px;align-items:center;font-size:24px;font-weight:300;letter-spacing:1px"><span style="font-weight:700">' + esc(d.date.toUpperCase()) + '</span><span style="width:40px;height:2px;background:#fff;opacity:.6"></span><span>' + esc(d.desc) + " " + esc(d.temp) + "</span>" + (d.sub ? '<span style="opacity:.8">' + esc(d.sub) + "</span>" : "") + "</div>";
   const OWN_BG = window.__TCIdleBG = { flap: "#05070a", minimal: "#000", ios: "radial-gradient(ellipse at 50% 30%,#4b5a6a,#1c232b 75%)", xiaomi: "linear-gradient(160deg,#0d1b2a,#13293f 60%,#1d3a52)" };
   let cur = null, layer = null, box = null, canv = null, dim = null, edge = null, flapN = 10, flapPlace = "", flapOff = 0, flapT = 0;
-  let last = "", prevH = "", prevM = "", styleEl = null, shownAt = 0;
+  let last = "", prevH = "", prevM = "", styleEl = null, shownAt = 0, prevS = null;
   const fitBox = () => {
     if (!layer || !box) return;
     const W = layer.clientWidth || innerWidth, H = layer.clientHeight || innerHeight;
@@ -188,7 +188,7 @@
     });
   };
   window.TCIdle = {
-    styles: ["htc", "mini", "flap", "analog", "minimal", "ios", "xiaomi", "samsung", "sony", "bloc", "nixie", "word", "dash", "lcd", "sky", "tet", "abo", "flag", "jerseym", "jerseyw"],
+    styles: ["htc", "mini", "flap", "analog", "minimal", "ios", "xiaomi", "samsung", "sony", "bloc", "nixie", "word", "sky", "tet", "abo", "flag", "jerseym", "jerseyw", "fclassic", "fglass", "fneon", "fgrad", "fwood", "gwid"],
     paint(d) {
       const shiftWas = cur ? cur.shift : null;
       cur = d;
@@ -208,7 +208,14 @@
         pw.setAttribute("data-u", photo);
       }
       const sig = [st, d.H, d.M, d.date, d.temp, d.desc, d.place, d.sub, d.appt, d.lang, d.cath ? d.cath.line : "", d.tet ? d.tet.days : "", d.var || "", d.days.map((x) => x.n + x.hi + x.lo).join(","), d.night, d.batt, d.hilo, d.sunL].join("|");
-      if (sig === last && box.firstChild) return;
+      if (sig === last && box.firstChild) {
+        const se = d.fsec ? box.querySelector("#tcfsec") : null;
+        if (se && prevS !== d.sec && window.__tcSecHtml) {
+          se.innerHTML = window.__tcSecHtml(d.sec, prevS);
+          prevS = d.sec;
+        }
+        return;
+      }
       const f = { h: false, m: false, pH: prevH, pM: prevM };
       if (prevM && prevM !== d.M && last.split("|")[0] === st) {
         f.m = true;
@@ -218,6 +225,8 @@
       prevH = d.H;
       prevM = d.M;
       box.innerHTML = S[st](d, f) + cathPill(d);
+      prevS = d.sec;
+      if (f.m && d.fsnd && window.tcFlipSnd && (window.__tcFlipKinds || []).indexOf(st) >= 0) window.tcFlipSnd();
       clearInterval(flapT);
       flapOff = 0;
       if (st === "flap" && flapPlace.length > flapN - 1) flapT = setInterval(flapTick, 900);
@@ -230,6 +239,7 @@
       cur = null;
       last = "";
       prevH = prevM = "";
+      prevS = null;
     },
     reset() {
       this.hide();

@@ -14,7 +14,12 @@
     L.mpSkin = 'auto'; L.spAuto = false; L.rdFx = 'lane'; L.homeMap = true; L.edge = false; L.rainFx = false;
     if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = 'blue';
     // 0.9.27 (#310): the clock faces Tom removed fall back to 3D
-    if (['analog', 'minimal', 'xiaomi', 'jerseym', 'jerseyw', 'w3win', 'w3globe', 'w3city', 'w3num', 'w3isle', 'w3house', 'w3card'].indexOf(C.idleLayout) >= 0) L.idleLayout = '3d';
+    if (['analog', 'minimal', 'xiaomi', 'jerseym', 'jerseyw', 'w3win', 'w3globe', 'w3city', 'w3num', 'w3isle', 'w3house', 'w3card', 'dash', 'lcd'].indexOf(C.idleLayout) >= 0) L.idleLayout = '3d';   /* 0.9.30 (#333): Táp-lô xe and LCD xe cổ removed too */
+    /* 0.9.30 (#334–#338): the choices Tom removed fall back to the ones he kept */
+    if (['sam', 'gl', 'chr', 'o3d', 'ring', 'off'].indexOf(C.spPanel) < 0) L.spPanel = 'sam';
+    if (['oneui3d', 'glass3d', 'gauge3d', 'chrome', 'clear', 'oneuil', 'etch'].indexOf(C.spStyle) < 0) L.spStyle = 'oneui3d';
+    L.mapEngine = 'gl'; L.mapIcons = 'blue';
+    if (C.viVoice != null && ['doan', 'son', 'triet', ''].indexOf(C.viVoice) < 0) L.viVoice = '';
     if (C.idle3d !== 'retro') L.idle3d = 'modern';
     if (C.mapStyle === 'light' || C.mapStyle === 'dark') L.mapStyle = 'auto';
     L.wmStyle = 'wo'; L.wmPos = 'tl'; L.wmDrive = 'small';
@@ -30,7 +35,7 @@
     // #304-10: one wave choice (Tắt included)
     L.vizOn = C.mpWave !== 'off';
     // #304-11: one list per language
-    const vv = C.viVoice; if (vv != null) { if (vv === 'doan' || vv === 'son') { L.vnVoice = vv; L.ttsVoice = ''; } else if (String(vv).indexOf('tts:') === 0) { L.vnVoice = ''; L.ttsVoice = String(vv).slice(4); } else { L.vnVoice = ''; L.ttsVoice = ''; } }
+    const vv = L.viVoice != null ? L.viVoice : C.viVoice; if (vv != null) { if (vv === 'doan' || vv === 'son' || vv === 'triet') { L.vnVoice = vv; L.ttsVoice = ''; } else if (String(vv).indexOf('tts:') === 0) { L.vnVoice = ''; L.ttsVoice = String(vv).slice(4); } else { L.vnVoice = ''; L.ttsVoice = ''; } }
     const ev = C.enV; if (ev != null) { if (ev === 'piper') { L.enVoice = 'piper'; L.enVoiceName = ''; } else if (String(ev).indexOf('a:') === 0) { L.enVoice = 'android'; L.enVoiceName = String(ev).slice(2); } else { L.enVoice = 'android'; L.enVoiceName = ''; } }
     // #304-13: Nhạc chào — Tắt or a tune; always plays even on Rung / Im Lặng as before
     L.chimeOn = C.chime !== 'off'; L.chimeSilent = true;

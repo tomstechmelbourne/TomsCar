@@ -4,6 +4,47 @@
    Exact phrases first, then "prefix + rest", then " · " pieces, then number patterns. */
 (function () {
   const RAW = `
+Lật cổ điển đen trắng|Classic black flip
+Bảng sân bay (lật số)|Airport board (flip)
+Lật kính trong suốt|Clear glass flip
+Lật neon|Neon flip
+Lật chuyển màu theo giờ|Colour-by-hour flip
+Lật gỗ cổ|Old wood flip
+Widget kính|Glass widgets
+Hiện giây|Show seconds
+Thêm 2 ô giây lật bên phải (các kiểu lật mới)|Two flip tiles for seconds on the right (new flip clocks)
+Tiếng lật số|Flip sound
+Kêu nhẹ "tách" mỗi khi đổi phút|A soft click each time the minute changes
+Kiểu chữ đồng hồ và widget|Clock and widget font
+Cho các kiểu lật mới và Widget kính|For the new flip clocks and Glass widgets
+Mảnh|Thin
+Đậm|Bold
+Bo tròn|Rounded
+Cổ điển|Classic
+Kính nhuộm theo hình nền|Glass tinted by the wallpaper
+Kính ngả theo màu hình địa danh, không có hình thì theo màu trời trong ngày|The glass takes the colour of the place photo, or of the sky at that hour
+Kính trong suốt|Clear glass
+Gương viền chrome|Chrome-rimmed mirror
+Khối 3D nổi One UI|One UI 3D block
+Kính + vòng tốc độ|Glass + speed ring
+Số gương chrome|Chrome mirror number
+Số trong suốt viền trắng|Clear number, white outline
+Số One UI bóng dài|One UI long-shadow number
+Số kính khắc nổi|Etched glass number
+Đậm chống nắng|Bold for bright sun
+Minh Triết (nam, miền Nam)|Minh Triết (male, southern)
+Thục Đoan (nữ, miền Nam)|Thục Đoan (female, southern)
+Thái Sơn (nam, miền Nam)|Thái Sơn (male, southern)
+Bộ icon nút tròn|Round button icons
+Samsung 3D|Samsung 3D
+Kính sáng|Light glass
+Kính tối|Dark glass
+🚧 Cảnh báo cầu / hầm thấp|🚧 Low bridge / height limit warning
+Chiều cao xe|Van height
+Chưa nhập|Not set
+Đo từ mặt đất tới chỗ cao nhất, tính luôn giá mui / thang trên mui|From the ground to the highest point, roof rack / ladder included
+🚇 Vô hầm thì bản đồ tối lại|🚇 Dark map in tunnels
+XEM TRƯỚC THANH NHẠC · ĐỔI KIỂU LÀ THẤY LIỀN|MUSIC BAR PREVIEW · CHANGES SHOW AT ONCE
 Hiệu ứng thời tiết màn hình chờ|Idle screen weather effects
 Mưa có hạt mưa và giọt đọng trên kính, mưa phùn, giông chớp nhẹ, gió lá bay, sương mù, nắng có tia, đêm có sao|Rain with drops and drops on the glass, drizzle, storm with a soft flash, wind with leaves, fog, sun rays, stars at night
 Mọi kiểu|Every style

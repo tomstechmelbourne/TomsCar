@@ -837,7 +837,7 @@
     const AV = { toll: 'tollRoad', motorway: 'controlledAccessHighway', ferry: 'ferry' }, av = (avoid || []).map((x) => AV[x]).filter(Boolean);
     const u = HERE + '?transportMode=car&origin=' + ll(wps[0]) + (startBrg != null ? ';course=' + Math.round(startBrg) : '') + '&destination=' + ll(wps[wps.length - 1]) +
       wps.slice(1, -1).map((w) => '&via=' + ll(w)).join('') + '&return=polyline,summary,turnByTurnActions&spans=speedLimit' + (wps.length === 2 ? '&alternatives=2' : '') +
-      (av.length ? '&avoid[features]=' + av.join(',') : '') + (NAV.cfg.avoidArea ? '&avoid[areas]=bbox:' + [NAV.cfg.avoidArea[1] - 0.03, NAV.cfg.avoidArea[0] - 0.03, NAV.cfg.avoidArea[1] + 0.03, NAV.cfg.avoidArea[0] + 0.03].map((x) => x.toFixed(4)).join(',') : '') + '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
+      (av.length ? '&avoid[features]=' + av.join(',') : '') + (NAV.cfg.avoidArea ? '&avoid[areas]=bbox:' + ((r0) => [NAV.cfg.avoidArea[1] - r0, NAV.cfg.avoidArea[0] - r0, NAV.cfg.avoidArea[1] + r0, NAV.cfg.avoidArea[0] + r0])(NAV.cfg.avoidArea[2] || 0.03).map((x) => x.toFixed(4)).join(',') : '') + '&apikey=' + encodeURIComponent(NAV.cfg.hereKey);
     hereCount();
     return tfetch(u, 8000).then((r) => { if (!r.ok) throw new Error('here ' + r.status); return r.json(); }).then(hereToOsrm);
   };
@@ -920,7 +920,8 @@
       redraw();
       // 0.9.19 (#195): a moment later add more choices (detours, the familiar way) — the fastest stays picked
       const seq = (S.planSeq = (S.planSeq || 0) + 1);
-      moreRoutes(wps, rs).then((all) => { if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {});
+      moreRoutes(wps, rs).then((all) => { if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {})
+        .then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).catch(() => {});   /* 0.9.30 (#343): no way lower than the van */
       return rs;
     }).catch((e) => { S.planning = false; S.err = 'Không tìm được đường — kiểm tra mạng rồi thử lại'; redraw(); throw e; });
   };
@@ -1306,7 +1307,7 @@
     fire: ['🔥', '#D6202A', 'Cháy'], storm: ['⛈', '#5B4BB5', 'Bão'], other: ['❗', '#5E7A8A', 'Sự cố'],
     // 0.9.28 (#322–#326): road guard
     cam: ['📷', '#1E6FD9', 'Camera tốc độ'], red: ['🚦', '#D6202A', 'Camera đèn đỏ'], roo: ['🦘', '#C98A00', 'Khu vực có kangaroo'], rest: ['☕', '#1E8A4A', 'Nghỉ mệt'],
-    wind: ['💨', '#5B7A99', 'Gió ngang mạnh'], rain: ['🌧', '#1E6FD9', 'Mưa to'], heat: ['🔥', '#D6202A', 'Nắng nóng'], border: ['🗺', '#7A4BB5', 'Ranh giới bang'] };
+    wind: ['💨', '#5B7A99', 'Gió ngang mạnh'], rain: ['🌧', '#1E6FD9', 'Mưa to'], heat: ['🔥', '#D6202A', 'Nắng nóng'], border: ['🗺', '#7A4BB5', 'Ranh giới bang'], low: ['🚧', '#D6202A', 'Cầu / hầm thấp'], tun: ['🚇', '#455A64', 'Hầm'] };
   const KIND_EN = { crash: 'a crash', works: 'roadworks', closed: 'a road closure', broke: 'a broken-down vehicle', flood: 'flooding', hazard: 'a hazard on the road', event: 'an event', jam: 'a traffic jam', fire: 'a fire', storm: 'a storm', other: 'an incident' };
   const LEVEL = { advice: ['Lưu ý', '#E5B800'], watch: ['Theo dõi và hành động', '#F28A1A'], emergency: ['Khẩn cấp', '#D6202A'] };
   const kindOf = (s) => { s = String(s || '').toLowerCase();
@@ -1500,15 +1501,22 @@
   const RG = NAV.rg = { tiles: {}, busy: {}, fail: {}, ver: 0, said: {}, drive: { sec: 0, lastT: 0, stopAt: 0, warnAt: 0 }, wx: { key: '', at: 0, pts: [], flags: [] }, rt: null };
   const TS = 0.2, tileOf = (la, lo) => Math.floor(la / TS) + ':' + Math.floor(lo / TS);
   const tileLoad = (keys) => { const now = Date.now(), want = [];
-    keys.forEach((k) => { if (RG.tiles[k] || RG.busy[k] || (RG.fail[k] && now - RG.fail[k] < 300000)) return; const c = LS.get('tc-rg-' + k, null); if (c && now - c.at < 7 * 864e5) { RG.tiles[k] = c.items; return; } want.push(k); });
+    keys.forEach((k) => { if (RG.tiles[k] || RG.busy[k] || (RG.fail[k] && now - RG.fail[k] < 300000)) return; const c = LS.get('tc-rg2-' + k, null); if (c && now - c.at < 7 * 864e5) { RG.tiles[k] = c.items; return; } want.push(k); });
     if (!want.length || !window.tcOverpass) { if (keys.length) RG.ver++; return Promise.resolve(); }
     const batches = []; for (let i = 0; i < want.length; i += 8) batches.push(want.slice(i, i + 8));
     const one = (bi) => { if (bi >= batches.length) return Promise.resolve(); const B = batches[bi]; B.forEach((k) => { RG.busy[k] = 1; });
       const bb = B.map((k) => { const [a, b] = k.split(':').map(Number); return '(' + (a * TS).toFixed(2) + ',' + (b * TS).toFixed(2) + ',' + ((a + 1) * TS).toFixed(2) + ',' + ((b + 1) * TS).toFixed(2) + ')'; });
-      const q = '[out:json][timeout:40];(' + bb.map((x) => 'node' + x + '[highway=speed_camera];node' + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + '[type=enforcement];').join('') + ');out center tags 900;';
+      const q = '[out:json][timeout:40];(' + bb.map((x) => 'node' + x + '[highway=speed_camera];node' + x + '["hazard"~"animal_crossing|kangaroo|wildlife"];node' + x + '["traffic_sign"~"W5-29|kangaroo",i];nwr' + x + '[highway~"^(rest_area|services)$"];rel' + x + '[type=enforcement];way' + x + '[maxheight][highway];node' + x + '[maxheight];').join('') + ');out center tags 2500;(' +
+        bb.map((x) => 'way' + x + '[tunnel~"^(yes|building_passage)$"][highway~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link)$"];').join('') + ');out geom tags 400;';   /* 0.9.30 (#343 #344): low bridges / height limits, and long road tunnels with their shape */
       return window.tcOverpass(q).then((j) => { const per = {}; B.forEach((k) => { per[k] = []; });
         const add = (k, it) => { if (per[k]) per[k].push(it); };
-        (j.elements || []).forEach((e) => { const t = e.tags || {}; const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return;
+        (j.elements || []).forEach((e) => { const t = e.tags || {};
+          if (e.geometry && e.geometry.length > 1) {   /* a road tunnel: keep its line when it is 250 m or longer */
+            const pts = e.geometry.map((g) => [Math.round(g.lat * 1e5) / 1e5, Math.round(g.lon * 1e5) / 1e5]); let len = 0; for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+            if (len < 250) return; const it = { kind: 'tun', pts, len: Math.round(len), name: t.name || t['tunnel:name'] || '', lat: pts[0][0], lon: pts[0][1], id: 'w' + e.id };
+            const ks = {}; [pts[0], pts[pts.length >> 1], pts[pts.length - 1]].forEach((q) => { ks[tileOf(q[0], q[1])] = 1; }); Object.keys(ks).forEach((k) => add(k, it)); return; }
+          const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) return;
+          if (t.maxheight) { const h = mhOf(t.maxheight); if (h) add(tileOf(la, lo), { kind: 'low', h, lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, name: t.name || '', way: e.type === 'way', id: e.type[0] + e.id }); return; }
           let kind = null;
           if (t.highway === 'speed_camera') kind = 'cam';
           else if (t.type === 'enforcement') kind = t.enforcement === 'traffic_signals' ? 'red' : /maxspeed|average_speed/.test(t.enforcement || '') ? 'cam' : null;
@@ -1516,12 +1524,17 @@
           else if (t.highway === 'rest_area' || t.highway === 'services') kind = 'rest';
           if (!kind) return;
           add(tileOf(la, lo), { kind, lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, lim: parseInt(t.maxspeed, 10) || null, name: t.name || '', toil: t.toilets === 'yes' || t.highway === 'services', id: e.type[0] + e.id }); });
-        B.forEach((k) => { RG.tiles[k] = per[k]; delete RG.busy[k]; LS.set('tc-rg-' + k, { at: Date.now(), items: per[k] }); }); RG.ver++; })
+        B.forEach((k) => { RG.tiles[k] = per[k]; delete RG.busy[k]; LS.set('tc-rg2-' + k, { at: Date.now(), items: per[k] }); }); RG.ver++; })
         .catch(() => { B.forEach((k) => { delete RG.busy[k]; RG.fail[k] = Date.now(); }); RG.ver++; })
         .then(() => one(bi + 1)); };
     return one(0).then(() => redraw()); };
+  /* 0.9.30 (#343): "2.6", "2.6 m", "8'6\"" → metres; "none", "default" or odd numbers → nothing */
+  const mhOf = (v) => { v = String(v || '').trim().toLowerCase().replace(',', '.'); let m = /^([0-9]+(?:\.[0-9]+)?)\s*m?$/.exec(v); let h = m ? +m[1] : null;
+    if (h == null) { m = /^([0-9]+)\s*'\s*(?:([0-9]+)\s*"?)?$/.exec(v); if (m) h = (+m[1] * 12 + (+m[2] || 0)) * 0.0254; }
+    return h && h >= 1.5 && h <= 6 ? Math.round(h * 100) / 100 : null; };
+  NAV._mhOf = mhOf;
   const tilesAlong = (pts) => { const ks = {}; (pts || []).forEach((p) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (a && b) continue; const k = tileOf(p[0] + a * 0.02, p[1] + b * 0.02); ks[k] = 1; } }); return Object.keys(ks); };
-  const allItems = (keys) => { const out = []; keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => out.push(x))); return out; };
+  const allItems = (keys) => { const out = [], seen = {}; keys.forEach((k) => (RG.tiles[k] || []).forEach((x) => { if (x.kind === 'tun') { if (seen[x.id]) return; seen[x.id] = 1; } out.push(x); })); return out; };
   // nearest distance (m) from a point to a polyline, and how far along it (m)
   const onLine = (pts, q, maxM) => { let best = 1e9, along = 0, acc = 0, bestAlong = 0;
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = dist(a, b); if (L < 1) continue;
@@ -1585,7 +1598,8 @@
     if (C.rooOn !== false) items.forEach((x) => { if (x.kind === 'roo') show.push(Object.assign({ tip: '🦘 Biển báo kangaroo / thú băng qua đường' }, x)); });
     if (C.restOn !== false && (S.active || (RG.rt && window.__ui && window.__ui.state.scr === 'rt'))) items.forEach((x) => { if (x.kind === 'rest') show.push(Object.assign({ tip: '☕ ' + (x.name || 'Chỗ nghỉ') + (x.toil ? ' · có toilet' : '') }, x)); });
     if (C.wxRoute !== false) RG.wx.flags.forEach((f) => show.push(f));
-    const sig = RG.ver + ':' + show.length + ':' + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false);
+    if (C.lowOn !== false && C.vanH) items.forEach((x) => { if (x.kind === 'low' && x.h < C.vanH + 0.05) show.push(Object.assign({ tip: '🚧 Chỗ thấp ' + mFmt(x.h) + ' m' + (x.name ? ' · ' + x.name : '') + ' — xe cao ' + mFmt(C.vanH) + ' m' }, x)); });   /* 0.9.30 (#343) */
+    const sig = RG.ver + ':' + show.length + ':' + (C.camOn !== false) + (C.rooOn !== false) + (C.restOn !== false) + ':' + (C.vanH || 0);
     if (!NAV.rgPins || NAV.rgPins.sig !== sig) { NAV.rgPins = { sig, list: show }; HZ.ver++; drawHz(); }
     if (!moving && !S.active) { driveClock(false, now); return; }
     driveClock(moving, now);
@@ -1603,12 +1617,78 @@
         const a = ahead([x.lat, x.lon], { side: 250, far: 1300 }); if (a == null || a > 1200) return; RG.said[zk] = now; const dk = dark();
         HZ.banner = { kind: 'roo', text: 'Khu vực có kangaroo' + (dk ? ' · trời tối, chạy chậm lại' : ''), sub: Math.round(a / 100) * 100 + ' m phía trước', at: now, lvl: dk ? 'watch' : 'yellow' };
         rgSay(VEN() ? 'Kangaroo area ahead, slow down' : 'Khu vực có kangaroo, chạy chậm lại', C.rooVoice); redraw(); }); }
+    lowWarn(items, ahead, p, now);   /* 0.9.30 (#343) */
     // weather flags on the route (#325): 5 km before
     if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => { const k = 'wx' + f.kind + f.km; if (RG.said[k]) return; const nr = nearRoute([f.lat, f.lon], 3000); if (!nr || nr.ahead < 0 || nr.ahead > 5500) return; RG.said[k] = now;
       HZ.banner = { kind: f.kind, text: f.tip.replace(/^\S+ /, ''), sub: 'khoảng ' + Math.max(1, Math.round(nr.ahead / 1000)) + ' km phía trước', at: now, lvl: 'watch' };
       rgSay(f.kind === 'wind' ? 'Gió ngang mạnh khoảng ' + Math.max(1, Math.round(nr.ahead / 1000)) + ' cây số phía trước, giữ chặt tay lái' : f.kind === 'rain' ? 'Phía trước có mưa to, chạy chậm lại' : 'Phía trước trời rất nóng, nhớ uống nước', C.wxVoice); redraw(); });
     border(p, now);
   };
+  // =====================================================================================================
+  // 0.9.30 (#343) — low bridges and height limits for the van (OpenStreetMap maxheight)
+  // =====================================================================================================
+  const mFmt = (h) => String(Math.round(h * 100) / 100).replace('.', ',');
+  const mSay = (h) => { const m = Math.floor(h), cm = Math.round((h - m) * 100); return VEN() ? (m + ' point ' + String(cm).padStart(2, '0').replace(/0$/, '') + ' metres') : (m + ' mét ' + (cm % 10 === 0 ? cm / 10 : cm)); };
+  const lowOf = (r, list, vh) => { const out = []; list.forEach((x) => { if (x.kind !== 'low' || x.h >= vh + 0.05) return; const o = onLine(r.pts, [x.lat, x.lon], x.way ? 14 : 10); if (o) out.push({ h: x.h, lat: x.lat, lon: x.lon, along: o.along, name: x.name }); });
+    out.sort((a, b) => a.along - b.along); return out; };
+  NAV._lowOf = lowOf;
+  const lowWarn = (items, ahead, p, now) => { const C = NAV.cfg; if (C.lowOn === false || !C.vanH) return;
+    items.forEach((x) => { if (x.kind !== 'low' || x.h >= C.vanH + 0.05) return; if (RG.said[x.id] && now - RG.said[x.id] < 1800000) return;
+      const a = ahead([x.lat, x.lon], { side: 18, far: 900 }); if (a == null || a > 850 || a < 25) return; RG.said[x.id] = now;
+      HZ.banner = { kind: 'low', text: 'Chỗ thấp ' + mFmt(x.h) + ' m phía trước · xe cao ' + mFmt(C.vanH) + ' m', sub: Math.round(a / 50) * 50 + ' m nữa' + (x.name ? ' · ' + x.name : '') + ' — dừng lại, đi đường khác', at: now, lvl: 'emergency' };
+      say(VEN() ? 'Low clearance ahead, ' + mSay(x.h) + '. The van will not fit' : 'Phía trước có chỗ thấp ' + mSay(x.h) + ', xe mình không qua được');
+      const S = NAV.st; if (S.active && HERE_OK()) HZ.offer = { type: 'avoid', text: 'Chỗ thấp ' + mFmt(x.h) + ' m nằm trên đường đi — tìm đường tránh?', area: [x.lat, x.lon, 0.004], at: now };
+      redraw(); }); };
+  const HERE_OK = () => !!NAV.cfg.hereKey;
+  // a new route preview: pick a way with no spot lower than the van; if every way has one, ask HERE for a way around it once
+  NAV.rgLowCheck = (seq) => { const C = NAV.cfg, S = NAV.st; if (C.lowOn === false || !C.vanH || !S.alts || !S.alts.length) return Promise.resolve();
+    const keys = {}; S.alts.forEach((r) => tilesAlong(sampleEvery(r.pts, 400)).forEach((k) => { keys[k] = 1; })); const ks = Object.keys(keys);
+    return tileLoad(ks).then(() => { if (S.planSeq !== seq || S.active) return; const list = allItems(ks), vh = C.vanH;
+      S.alts.forEach((r) => { r.low = lowOf(r, list, vh); if (r.low.length && r.label && r.label.indexOf('⚠') !== 0) r.label = '⚠ Chỗ thấp ' + mFmt(r.low[0].h) + ' m · ' + r.label; });
+      const cur = S.route; if (!cur || !cur.low || !cur.low.length) { redraw(); return; }
+      const ok = S.alts.findIndex((r) => !r.low.length);
+      if (ok >= 0) { NAV.pickAlt(ok); toast('🚧 Đường nhanh nhất có chỗ thấp ' + mFmt(cur.low[0].h) + ' m (xe cao ' + mFmt(vh) + ' m) — đã chọn đường khác'); say('Đường nhanh nhất có chỗ thấp hơn xe, mình chọn đường khác'); return; }
+      toast('🚧 Mọi đường đều qua chỗ thấp ' + mFmt(cur.low[0].h) + ' m — đang tìm đường vòng…');
+      if (!HERE_OK() || S.lowTried === seq) { toast('🚧 Đường đi có chỗ thấp ' + mFmt(cur.low[0].h) + ' m (xe cao ' + mFmt(vh) + ' m) — coi kỹ biển báo'); return; }
+      S.lowTried = seq; const keep = NAV.cfg.avoidArea; NAV.cfg.avoidArea = [cur.low[0].lat, cur.low[0].lon, 0.004];
+      return NAV.route(S.wps).then((rs) => { NAV.cfg.avoidArea = keep; if (S.planSeq !== seq || S.active) return; rs.forEach((r) => { r.low = lowOf(r, list, vh); });
+        const good = rs.filter((r) => !r.low.length); if (!good.length) { toast('🚧 Không tìm được đường tránh chỗ thấp ' + mFmt(cur.low[0].h) + ' m — coi kỹ biển báo'); return; }
+        good.forEach((r) => { r.label = 'Tránh chỗ thấp' + (NAV.mainRoad(r) ? ' · ' + NAV.mainRoad(r) : ''); }); S.alts = good.concat(S.alts); NAV.pickAlt(0);
+        toast('🚧 Đã chọn đường tránh chỗ thấp ' + mFmt(cur.low[0].h) + ' m'); }).catch(() => { NAV.cfg.avoidArea = keep; }); }); };
+  const sampleEvery = (pts, m) => { const o = []; let acc = m; for (let i = 0; i < pts.length; i++) { if (i) acc += dist(pts[i - 1], pts[i]); if (acc >= m || i === pts.length - 1) { o.push(pts[i]); acc = 0; } } return o; };
+  // =====================================================================================================
+  // 0.9.30 (#344) — long road tunnels: the map turns dark inside; with no GPS the arrow keeps going through the tunnel
+  // =====================================================================================================
+  const TUN = NAV.tun = { on: false, id: null, pts: null, since: 0, out: 0, dr: null };
+  const tunAt = (q, maxM) => { let best = null; allItems(tilesAlong([q])).forEach((x) => { if (x.kind !== 'tun') return; const o = onLine(x.pts, q, maxM); if (o && (!best || o.d < best.o.d)) best = { x, o }; }); return best; };
+  const tunSet = (on, x) => { if (TUN.on === on && (!on || TUN.id === x.id)) return; TUN.on = on; TUN.id = on ? x.id : null; TUN.pts = on ? x.pts : null; TUN.since = Date.now(); TUN.dr = null; TUN.name = on ? x.name : '';
+    window.__tcTunnel = on; NAV.logEvt && NAV.logEvt(on ? 'tunnel-in' : 'tunnel-out', on ? (x.name || x.id) : ''); redraw(); };
+  NAV._tunSet = tunSet;
+  const tunTick = () => { const C = NAV.cfg; if (C.tunOn === false || window.__demoOn) { if (TUN.on) tunSet(false); return; }
+    const f = DR.last; if (!f || f.lat == null) return; const q = [+f.lat, +f.lon], now = Date.now(), dead = now - DR.realAt > 4000, spd = f.spd || 0;
+    if (!TUN.on) {
+      const t = tunAt(q, dead ? 220 : 22); if (!t) return;
+      const L = t.o.total, a = t.o.along, inside = dead && t.o.d < 22 && a > 30 && a < L - 30;   /* GPS that still works means the road above the tunnel, not the tunnel */
+      let entering = false; if (dead && spd > 15) { const ends = [t.x.pts[0], t.x.pts[t.x.pts.length - 1]]; entering = ends.some((e) => { const d = dist(q, e); if (d > 220) return false; const b = bearingOf(q, e), df = Math.abs(((b - (f.brg != null ? f.brg : b)) + 540) % 360 - 180); return df < 50 || d < 40; }); }
+      if (inside || entering) { TUN.out = 0; tunSet(true, t.x); }
+      return; }
+    if (now - TUN.since > 20 * 60000) return tunSet(false);
+    if (!dead && now - DR.realAt < 2500) { TUN.out = (TUN.out || 0) + 1; if (TUN.out >= 2) tunSet(false); } else TUN.out = 0;   /* real GPS again for 2 s = out of the tunnel */
+  };
+  setInterval(() => { try { tunTick(); } catch (e) {} }, 1000);
+  // no GPS inside the tunnel and no route to follow: move the arrow along the tunnel at the last speed (at most 3 km)
+  setInterval(() => { try { const S = NAV.st; if (!TUN.on || !TUN.pts || (S.active && S.route) || window.__demoOn || !DR.last) return;
+    const now = Date.now(), gap = now - DR.realAt; if (gap < 3000 || gap > 180000) return;
+    const LV = (window.__ui && window.__ui.state.live) || {}, v = LV.obdSpeed != null ? LV.obdSpeed : (DR.last.spd || 0); if (v < 10) return;
+    if (!TUN.dr) { const o = onLine(TUN.pts, [+DR.last.lat, +DR.last.lon], 250); if (!o) return; const ahead = ptAt(TUN.pts, Math.min(o.total, o.along + 20)), back = ptAt(TUN.pts, Math.max(0, o.along - 20));
+      const bF = bearingOf(back, ahead), br = DR.last.brg != null ? DR.last.brg : bF, fw = Math.abs(((br - bF) + 540) % 360 - 180) < 90;
+      TUN.dr = { along: o.along, dir: fw ? 1 : -1, t: now, km: 0, total: o.total }; }
+    const T = TUN.dr, dt = (now - T.t) / 1000; T.t = now; const step = v / 3.6 * dt; T.km += step / 1000; if (T.km > 3) return;
+    T.along = Math.max(0, Math.min(T.total, T.along + T.dir * step)); const p = ptAt(TUN.pts, T.along), p2 = ptAt(TUN.pts, Math.max(0, Math.min(T.total, T.along + T.dir * 15)));
+    if (window.tcLive) window.tcLive({ lat: p[0], lon: p[1], speed: Math.round(v), gpsSpeed: Math.round(v), acc: 30, bearing: bearingOf(p, p2), fresh: true, fix: 'tdr' + now, __dr: true });
+  } catch (e) {} }, 1000);
+  const ptAt = (pts, m) => { let acc = 0; for (let i = 1; i < pts.length; i++) { const L = dist(pts[i - 1], pts[i]); if (acc + L >= m && L > 0) { const k = (m - acc) / L; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; } acc += L; } return pts[pts.length - 1]; };
+  NAV.tunView = () => ({ on: TUN.on, name: TUN.name || '' });
   // ---- #323: 2 hours of driving → rest ----
   const driveClock = (moving, now) => { const D = RG.drive, C = NAV.cfg; const dt = D.lastT ? Math.min(10, (now - D.lastT) / 1000) : 0; D.lastT = now;
     if (moving) { D.sec += dt; D.stopAt = 0; } else { if (!D.stopAt) D.stopAt = now; if (now - D.stopAt > 15 * 60000) { D.sec = 0; D.warnAt = 0; } return; }

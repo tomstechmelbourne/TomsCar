@@ -1,5 +1,46 @@
 (function() {
   const RAW = `
+L\u1EADt c\u1ED5 \u0111i\u1EC3n \u0111en tr\u1EAFng|Classic black flip
+B\u1EA3ng s\xE2n bay (l\u1EADt s\u1ED1)|Airport board (flip)
+L\u1EADt k\xEDnh trong su\u1ED1t|Clear glass flip
+L\u1EADt neon|Neon flip
+L\u1EADt chuy\u1EC3n m\xE0u theo gi\u1EDD|Colour-by-hour flip
+L\u1EADt g\u1ED7 c\u1ED5|Old wood flip
+Widget k\xEDnh|Glass widgets
+Hi\u1EC7n gi\xE2y|Show seconds
+Th\xEAm 2 \xF4 gi\xE2y l\u1EADt b\xEAn ph\u1EA3i (c\xE1c ki\u1EC3u l\u1EADt m\u1EDBi)|Two flip tiles for seconds on the right (new flip clocks)
+Ti\u1EBFng l\u1EADt s\u1ED1|Flip sound
+K\xEAu nh\u1EB9 "t\xE1ch" m\u1ED7i khi \u0111\u1ED5i ph\xFAt|A soft click each time the minute changes
+Ki\u1EC3u ch\u1EEF \u0111\u1ED3ng h\u1ED3 v\xE0 widget|Clock and widget font
+Cho c\xE1c ki\u1EC3u l\u1EADt m\u1EDBi v\xE0 Widget k\xEDnh|For the new flip clocks and Glass widgets
+M\u1EA3nh|Thin
+\u0110\u1EADm|Bold
+Bo tr\xF2n|Rounded
+C\u1ED5 \u0111i\u1EC3n|Classic
+K\xEDnh nhu\u1ED9m theo h\xECnh n\u1EC1n|Glass tinted by the wallpaper
+K\xEDnh ng\u1EA3 theo m\xE0u h\xECnh \u0111\u1ECBa danh, kh\xF4ng c\xF3 h\xECnh th\xEC theo m\xE0u tr\u1EDDi trong ng\xE0y|The glass takes the colour of the place photo, or of the sky at that hour
+K\xEDnh trong su\u1ED1t|Clear glass
+G\u01B0\u01A1ng vi\u1EC1n chrome|Chrome-rimmed mirror
+Kh\u1ED1i 3D n\u1ED5i One UI|One UI 3D block
+K\xEDnh + v\xF2ng t\u1ED1c \u0111\u1ED9|Glass + speed ring
+S\u1ED1 g\u01B0\u01A1ng chrome|Chrome mirror number
+S\u1ED1 trong su\u1ED1t vi\u1EC1n tr\u1EAFng|Clear number, white outline
+S\u1ED1 One UI b\xF3ng d\xE0i|One UI long-shadow number
+S\u1ED1 k\xEDnh kh\u1EAFc n\u1ED5i|Etched glass number
+\u0110\u1EADm ch\u1ED1ng n\u1EAFng|Bold for bright sun
+Minh Tri\u1EBFt (nam, mi\u1EC1n Nam)|Minh Tri\u1EBFt (male, southern)
+Th\u1EE5c \u0110oan (n\u1EEF, mi\u1EC1n Nam)|Th\u1EE5c \u0110oan (female, southern)
+Th\xE1i S\u01A1n (nam, mi\u1EC1n Nam)|Th\xE1i S\u01A1n (male, southern)
+B\u1ED9 icon n\xFAt tr\xF2n|Round button icons
+Samsung 3D|Samsung 3D
+K\xEDnh s\xE1ng|Light glass
+K\xEDnh t\u1ED1i|Dark glass
+\u{1F6A7} C\u1EA3nh b\xE1o c\u1EA7u / h\u1EA7m th\u1EA5p|\u{1F6A7} Low bridge / height limit warning
+Chi\u1EC1u cao xe|Van height
+Ch\u01B0a nh\u1EADp|Not set
+\u0110o t\u1EEB m\u1EB7t \u0111\u1EA5t t\u1EDBi ch\u1ED7 cao nh\u1EA5t, t\xEDnh lu\xF4n gi\xE1 mui / thang tr\xEAn mui|From the ground to the highest point, roof rack / ladder included
+\u{1F687} V\xF4 h\u1EA7m th\xEC b\u1EA3n \u0111\u1ED3 t\u1ED1i l\u1EA1i|\u{1F687} Dark map in tunnels
+XEM TR\u01AF\u1EDAC THANH NH\u1EA0C \xB7 \u0110\u1ED4I KI\u1EC2U L\xC0 TH\u1EA4Y LI\u1EC0N|MUSIC BAR PREVIEW \xB7 CHANGES SHOW AT ONCE
 Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt m\xE0n h\xECnh ch\u1EDD|Idle screen weather effects
 M\u01B0a c\xF3 h\u1EA1t m\u01B0a v\xE0 gi\u1ECDt \u0111\u1ECDng tr\xEAn k\xEDnh, m\u01B0a ph\xF9n, gi\xF4ng ch\u1EDBp nh\u1EB9, gi\xF3 l\xE1 bay, s\u01B0\u01A1ng m\xF9, n\u1EAFng c\xF3 tia, \u0111\xEAm c\xF3 sao|Rain with drops and drops on the glass, drizzle, storm with a soft flash, wind with leaves, fog, sun rays, stars at night
 M\u1ECDi ki\u1EC3u|Every style
