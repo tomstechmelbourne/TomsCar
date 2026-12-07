@@ -173,6 +173,88 @@ window.tcTour = function(arg) {
   const u = window.__ui;
   if (!u) return;
   const A = String(arg || "full");
+  if (A === "basic") {
+    const N = window.NAV, tcnB = (a, b) => {
+      try {
+        if (window.TCN) window.TCN.call(a, b == null ? "" : String(b));
+      } catch (e) {
+      }
+    };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const dm = (a, b) => a && b ? Math.hypot((a[0] - b[0]) * 111e3, (a[1] - b[1]) * 111e3 * Math.cos(a[0] * Math.PI / 180)) : 1e9;
+    const chk = (name, ok, det) => console.log("[check] " + name + " " + (ok ? "PASS" : "FAIL") + " " + (det || ""));
+    let i2 = 0;
+    const mark = (n) => console.log("[tour] " + i2++ + " " + n);
+    (async () => {
+      try {
+        u.setState({ boot: null, scr: "home", mpOpen: false });
+      } catch (e) {
+      }
+      let car = null;
+      for (let t = 0; t < 40 && !car; t++) {
+        await sleep(500);
+        car = N && N.debug ? N.debug().cur : null;
+      }
+      chk("car-arrow", !!car && !!N.carPos(), car ? car.map((x) => x.toFixed(4)).join(",") : "no position");
+      mark("b-car");
+      await sleep(4e3);
+      N.flyTo([-37.65, 144.95], 12);
+      await sleep(2e3);
+      N.locate(null, true);
+      await sleep(4500);
+      let c = N.mapCenter(), z = N.debug().zoom;
+      chk("locate", dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + " m, zoom " + z.toFixed(1));
+      mark("b-locate");
+      await sleep(3e3);
+      try {
+        await N.plan([{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: car[0], lon: car[1] }, { name: "Caroline Springs Square", lat: -37.7286, lon: 144.7405 }], { name: "Caroline Springs Square" });
+      } catch (e) {
+      }
+      await sleep(6e3);
+      chk("route-preview", !!(N.st.route && !N.st.active), N.st.route ? Math.round(N.st.route.dist) + " m" : N.st.err || "no route");
+      mark("b-preview");
+      await sleep(3e3);
+      N.locate(null, true);
+      await sleep(4500);
+      c = N.mapCenter();
+      z = N.debug().zoom;
+      chk("locate-while-preview", dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + " m, zoom " + z.toFixed(1));
+      mark("b-prev-locate");
+      await sleep(3e3);
+      N.locate(null, true);
+      await sleep(3e3);
+      const z2 = N.debug().zoom;
+      chk("second-tap-shows-route", !N.following() && z2 < z, "zoom " + z2.toFixed(1));
+      mark("b-prev-fit");
+      await sleep(2e3);
+      try {
+        N.start();
+      } catch (e) {
+      }
+      await sleep(8e3);
+      c = N.mapCenter();
+      chk("driving-view-follows-car", N.st.active && N.following() && dm(c, car) < 400, "active " + N.st.active + ", " + Math.round(dm(c, car)) + " m");
+      mark("b-nav");
+      await sleep(3e3);
+      try {
+        N.cancel();
+      } catch (e) {
+      }
+      tcnB("mus", JSON.stringify({ cmd: "radioPlay", name: "SBS Ti\u1EBFng Vi\u1EC7t (SBS Radio 1)", url: "https://sbs-ice.streamguys1.com/sbs1-sbs-web" }));
+      let pl = false;
+      for (let t = 0; t < 30 && !pl; t++) {
+        await sleep(500);
+        const L = u.state.live || {};
+        pl = !!(L.media && L.media.playing);
+      }
+      chk("music-plays", pl, pl ? "SBS playing" : "not playing after 15 s");
+      mark("b-music");
+      await sleep(3e3);
+      tcnB("mus", JSON.stringify({ cmd: "pause" }));
+      mark("end");
+    })();
+    return;
+  }
   const S = [
     ["home", {}],
     ["go", { goOpen: true }],

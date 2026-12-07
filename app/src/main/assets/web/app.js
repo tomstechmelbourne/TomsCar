@@ -4740,7 +4740,7 @@ window.__AppComp = function() {
         etaW: 540,
         zin: () => NV && NV.zoomIn(),
         zout: () => NV && NV.zoomOut(),
-        loc: () => NV && NV.locate(),
+        loc: () => NV && NV.locate(null, true),
         locC: NV && NV.following() ? "#FBB040" : "#CFF6FF",
         fit: () => NV && NV.fitAll(),
         fitOn: !!navV || S.scr === "rt" || !!(NV && NV.st.preview),
@@ -5406,7 +5406,11 @@ window.__AppComp = function() {
           night: night0,
           style: C.mapStyle || "auto",
           bright: C.bright === "sun" ? Math.max(C.mapBright || 100, 110) : C.bright === "calm" || samNight && drive ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
-          // 0.9.27 (#312): full brightness by day; softer only at night while driving van: hereLL, brg: LV.bearing || 0, spd: LV.speed || 0, drive,
+          /* 0.9.27 (#312): full brightness by day; softer only at night while driving — 0.9.29 (#331): this note used to be a // comment and hid van/brg/spd/drive */
+          van: hereLL,
+          brg: LV.bearing || 0,
+          spd: LV.speed || 0,
+          drive,
           padL: S.scr === "rt" && !pnlMin ? 430 : S.scr === "home" && S.wsOpen && !S.qc ? 420 : 40,
           // 0.9.19 (#189): only the open Workspace column takes the left side
           padR: S.scr === "home" && navV && !navAct ? 530 : 90,

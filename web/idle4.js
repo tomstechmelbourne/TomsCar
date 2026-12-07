@@ -65,7 +65,7 @@
   // sun / moon place on screen: facing north, east on the right
   const bodyXY = (p, x, y, w, h) => { const a = ((p.az % 360) + 360) % 360; const s = Math.sin(a * Math.PI / 180); return [x + w / 2 + s * w * 0.42, y + h * 0.85 - Math.max(-0.1, Math.min(1, p.alt / 70)) * h * 0.75]; };
   let moonImg = null, moonKey = '';
-  const moonPic = () => { try { if (!window.TCMoon) return null; const inf = window.TCMoon.info(Date.now()); if (inf && inf.lit != null && inf.lit < 12) return null;   // a thin / new moon would show as a dark disc const p = inf && inf.p != null ? inf.p : ((inf && inf.age) || 0) / 29.53; const k = p.toFixed(2);
+  const moonPic = () => { try { if (!window.TCMoon) return null; const inf = window.TCMoon.info(Date.now()); if (inf && inf.lit != null && inf.lit < 12) return null;   /* a thin / new moon would show as a dark disc */ const p = inf && inf.p != null ? inf.p : ((inf && inf.age) || 0) / 29.53; const k = p.toFixed(2);
     if (k !== moonKey) { moonKey = k; moonImg = new Image(); moonImg.src = window.TCMoon.url(160, p); } return moonImg; } catch (e) { return null; } };
   const drawSunMoon = (g, x, y, w, h, E) => {
     if (!E.night && E.cloud < 0.85) { const [sx, sy] = bodyXY(E.sun, x, y, w, h); const rg = g.createRadialGradient(sx, sy, 4, sx, sy, 90); rg.addColorStop(0, 'rgba(255,244,200,' + (0.95 - E.cloud * 0.5) + ')'); rg.addColorStop(0.25, 'rgba(255,220,140,' + (0.5 - E.cloud * 0.3) + ')'); rg.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = rg; g.beginPath(); g.arc(sx, sy, 90, 0, 7); g.fill(); g.fillStyle = 'rgba(255,248,220,' + (1 - E.cloud * 0.6) + ')'; g.beginPath(); g.arc(sx, sy, 26, 0, 7); g.fill(); }

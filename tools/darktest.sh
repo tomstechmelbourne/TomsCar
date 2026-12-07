@@ -36,6 +36,11 @@ tour() {  # $1 = label, $2 = tour kind, $3 = steps, extra am args after
   sleep 2; adb logcat -d | grep -o "\[probe\].*" | tail -3 > "shots/api${API}_${L}_probe.txt"
   adb logcat -d | grep -i "chromium\|console" | tail -40 > "shots/api${API}_${L}_console.txt"
 }
+# 0.9.29: basic checks first — car arrow with GPS, "Về vị trí xe", route preview, driving view, music
+timeout 10 adb emu geo fix 144.7352 -37.7445 2>/dev/null || true
+tour basic basic 8
+adb logcat -d | grep -o "\[check\].*" > shots/api${API}_basic_checks.txt || true
+cat shots/api${API}_basic_checks.txt
 # real night time in Melbourne first (emulator clock), then the clock set to 1 pm Melbourne for the day look
 tour night full 18
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
@@ -49,4 +54,6 @@ adb shell cmd uimode night no
 adb shell setprop debug.hwui.force_dark false
 tour day short 4
 grep -A 30 "FATAL EXCEPTION" <(adb logcat -d) > shots/api${API}_crash.txt || true
+# any failed basic check (or none ran) → this run fails, the build is not handed over
+if ! grep -q "PASS" shots/api${API}_basic_checks.txt || grep -q "FAIL" shots/api${API}_basic_checks.txt; then echo "BASIC CHECKS FAILED"; ls -la shots; exit 1; fi
 ls -la shots

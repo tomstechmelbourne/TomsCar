@@ -832,13 +832,42 @@
     } catch (e) {
     }
   };
-  NAV.locate = (z) => {
-    follow = true;
-    userAt = 0;
+  NAV.locate = (z, btn) => {
+    const S = NAV.st, prv = !!(S.route && !S.active), now = Date.now();
+    if (btn && prv && follow && NAV.__locAt && now - NAV.__locAt < 3e4) {
+      NAV.__locAt = 0;
+      follow = false;
+      userAt = now;
+      NAV.fitAll();
+      redraw();
+      return;
+    }
+    let at = lastVan || Car.cur || null;
+    if (!at) {
+      try {
+        const hp = NAV.hist && NAV.hist.park;
+        if (hp && hp.lat != null) at = [hp.lat, hp.lon];
+        else {
+          const h = window.tcHome && window.tcHome();
+          if (h && h.lat != null) at = [h.lat, h.lon];
+        }
+      } catch (e) {
+      }
+    }
+    if (!lastVan) toast(EN() ? "Waiting for GPS\u2026" : "\u0110ang ch\u1EDD GPS\u2026 t\u1EA1m \u0111\u01B0a v\u1EC1 ch\u1ED7 cu\u1ED1i c\xF9ng app bi\u1EBFt");
+    follow = !!lastVan;
+    userAt = lastVan ? 0 : now;
     Rot.free = false;
-    if (map && lastVan) {
+    NAV.__locAt = now;
+    if (map && at) {
       const cz = map.getZoom();
-      map.setView(lastVan, z ? cz < z - 1 || cz > z + 2 ? z : cz : NAV.st.active ? cz : 15, { animate: true });
+      const zt = z ? cz < z - 1 || cz > z + 2 ? z : cz : S.active ? cz : cz < 14.5 || cz > 17.5 ? 15.5 : cz;
+      if (GLM && lastVan && Car.to) {
+        Cam.locZ = zt;
+        Cam.locUntil = now + 3500;
+        Cam.easing = true;
+        startLoop();
+      } else map.setView(at, zt, { animate: false });
     }
     redraw();
   };
@@ -1198,7 +1227,10 @@
     const S = NAV.st, hr = (/* @__PURE__ */ new Date()).getHours() + (/* @__PURE__ */ new Date()).getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
     map.set3d({
       bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),
-      // 0.9.27 (#314): off when driving fast terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
+      /* 0.9.27 (#314): off when driving fast · 0.9.29 (#332): was a // comment that hid terrain, sky and dark */
+      terrain: NAV.cfg.terrain !== false && !perfOff,
+      sky: NAV.cfg.sky !== false,
+      dark: map.styleKey === "dark",
       tod: hr >= 5.5 && hr < 7 || hr >= 18 && hr < 20 ? "dusk" : hr >= 7 && hr < 18 ? "day" : "night",
       bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6
     });
@@ -1246,6 +1278,10 @@
         zt = sp > 85 ? 14.8 : sp > 60 ? 15.6 : sp > 30 ? 16.4 : 16.9;
         if (S.toNext != null && S.toNext < 220 && sp < 75) zt = 17.3;
       } else if (Car.drive) zt = Math.max(15, Math.min(17, z0));
+      if (!S.active && Cam.locZ != null) {
+        if (Date.now() < Cam.locUntil && Math.abs(Cam.locZ - z0) > 0.03) zt = Cam.locZ;
+        else Cam.locZ = null;
+      }
       const bt = Car.rotate ? Car.brg : 0;
       const sp0 = Car.spd || 0, nearT = S.active && S.toNext != null && S.toNext < 250;
       const pt = NAV.cfg.tilt !== false && !NAV.lowFx && busy ? NAV.cfg.autoPitch === false ? 52 : nearT ? 34 : sp0 > 85 ? 60 : sp0 > 60 ? 55 : sp0 > 30 ? 46 : 38 : 0;
@@ -1270,6 +1306,11 @@
     }
   };
   NAV.carPos = () => Car.cur;
+  NAV.mapCenter = () => {
+    if (!map) return null;
+    const c = map.getCenter();
+    return c && c.lat != null ? [c.lat, c.lng != null ? c.lng : c.lon] : Array.isArray(c) ? c : null;
+  };
   NAV.debug = () => ({ engine: NAV.engine, carBrg: Car.brg, carBrgT: Car.brgT, mapBrg: GLM && map ? map.gl.getBearing() : -Rot.view, pitch: GLM && map ? map.gl.getPitch() : 0, zoom: map ? map.getZoom() : 0, follow, lowFx: NAV.lowFx, cur: Car.cur });
   NAV.ahead = (km) => {
     const S = NAV.st, R = S.route;

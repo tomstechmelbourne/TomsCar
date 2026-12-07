@@ -3,6 +3,13 @@
 import os, json, re, sys, pathlib, shutil
 
 src_path, out_dir = sys.argv[1], pathlib.Path(sys.argv[2])
+# 0.9.29: stop the build if a `//` comment swallowed code on the same line (what broke the car position in 0.9.27)
+_web = pathlib.Path(__file__).resolve().parent
+_chk = _web.parent / 'tools' / 'check_comments.py'
+if _chk.exists():
+    import subprocess as _sp
+    _r = _sp.run([sys.executable, str(_chk)] + [str(p) for p in sorted(_web.glob('*.js'))] + [str(_web / 'App.dc.html')], capture_output=True, text=True)
+    if _r.returncode: print(_r.stdout); sys.exit('build stopped: a comment swallows code (see above)')
 here = pathlib.Path(__file__).parent
 s = open(src_path, encoding='utf-8').read()
 

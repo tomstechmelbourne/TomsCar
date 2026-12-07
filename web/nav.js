@@ -305,7 +305,19 @@
       if (curRd.setStyle) { curRd.setStyle({ color: lt ? '#FFFFFF' : '#8FA3B0', opacity: lt ? 0.95 : 0.45 }); curRdC.setStyle({ opacity: lt ? 0.28 : 0.2 }); }
       if (curRd.bringToBack) curRd.bringToBack(); if (curRdC.bringToBack) curRdC.bringToBack();
     } catch (e) {} };
-  NAV.locate = (z) => { follow = true; userAt = 0; Rot.free = false; if (map && lastVan) { const cz = map.getZoom(); map.setView(lastVan, z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (NAV.st.active ? cz : 15), { animate: true }); } redraw(); };   // 0.9.19 (#185): z = sensible zoom when coming back from a zoomed-out view
+  // 0.9.29 (#331): "Về vị trí xe" — always goes to the car (also while a route is only previewed and the car is parked);
+  // a second tap within 30 s while previewing shows the whole route again; no GPS yet → the last place the app knew
+  NAV.locate = (z, btn) => {
+    const S = NAV.st, prv = !!(S.route && !S.active), now = Date.now();
+    if (btn && prv && follow && NAV.__locAt && now - NAV.__locAt < 30000) { NAV.__locAt = 0; follow = false; userAt = now; NAV.fitAll(); redraw(); return; }
+    let at = lastVan || Car.cur || null;
+    if (!at) { try { const hp = NAV.hist && NAV.hist.park; if (hp && hp.lat != null) at = [hp.lat, hp.lon]; else { const h = window.tcHome && window.tcHome(); if (h && h.lat != null) at = [h.lat, h.lon]; } } catch (e) {} }
+    if (!lastVan) toast(EN() ? 'Waiting for GPS…' : 'Đang chờ GPS… tạm đưa về chỗ cuối cùng app biết');
+    follow = !!lastVan; userAt = lastVan ? 0 : now; Rot.free = false; NAV.__locAt = now;
+    if (map && at) { const cz = map.getZoom(); const zt = z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (S.active ? cz : (cz < 14.5 || cz > 17.5 ? 15.5 : cz));
+      if (GLM && lastVan && Car.to) { Cam.locZ = zt; Cam.locUntil = now + 3500; Cam.easing = true; startLoop(); }   // the camera loop glides there (an animation of its own would be cut off by the loop)
+      else map.setView(at, zt, { animate: false }); }
+    redraw(); };
   NAV.following = () => follow;
   NAV.fitAll = () => { if (!map) return; const prv = !!(routeL && NAV.st.route && !NAV.st.active);   /* 0.9.19 (#189): previewing → fit the chosen route (and the car) only */ const ls = (prv ? [routeL] : [routeL, trailL].concat(altL)).filter(Boolean); let b = null; ls.forEach((l) => { try { const lb = l.getBounds(); b = b ? b.extend(lb) : lb; } catch (e) {} }); if (!prv) marks.forEach((m) => { b = b ? b.extend(m.getLatLng()) : Lf.latLngBounds(m.getLatLng(), m.getLatLng()); }); if (lastVan) b = b ? b.extend(lastVan) : null; if (b && b.isValid()) { follow = false; userAt = Date.now(); map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 }); } };
   NAV.flyTo = (ll, z) => { if (!map) return; follow = false; userAt = Date.now(); map.setView(ll, z || 15, { animate: true }); };
@@ -479,7 +491,7 @@
   const Cam = { z: null, b: 0, p: 0, last: 0, slow: 0, n: 0 };
   NAV.lowFx = false;
   const apply3d = () => { if (!GLM || !map || !map.set3d) return; const S = NAV.st, hr = new Date().getHours() + new Date().getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
-    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),   // 0.9.27 (#314): off when driving fast terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
+    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),   /* 0.9.27 (#314): off when driving fast · 0.9.29 (#332): was a // comment that hid terrain, sky and dark */ terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
       tod: (hr >= 5.5 && hr < 7) || (hr >= 18 && hr < 20) ? 'dusk' : hr >= 7 && hr < 18 ? 'day' : 'night', bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6 }); };
   const glFrame = (ts) => {
     const S = NAV.st, busy = S.active || Car.drive, easing = Cam.easing;
@@ -505,6 +517,7 @@
       let zt = z0;
       if (S.active) { const sp = Car.spd; zt = sp > 85 ? 14.8 : sp > 60 ? 15.6 : sp > 30 ? 16.4 : 16.9; if (S.toNext != null && S.toNext < 220 && sp < 75) zt = 17.3; }
       else if (Car.drive) zt = Math.max(15, Math.min(17, z0));
+      if (!S.active && Cam.locZ != null) { if (Date.now() < Cam.locUntil && Math.abs(Cam.locZ - z0) > 0.03) zt = Cam.locZ; else Cam.locZ = null; }   // 0.9.29 (#331): zoom to the car after "Về vị trí xe"
       const bt = Car.rotate ? Car.brg : 0;
       // 0.9.17 (#170): automatic tilt — less in town, more on freeways, flatter close to a turn so the turn is easy to see
       const sp0 = Car.spd || 0, nearT = S.active && S.toNext != null && S.toNext < 250;
@@ -521,6 +534,7 @@
     if (still && !busy && !Cam.easing) { loopOn = false; }   // parked and settled: stop drawing until the next fix
   };
   NAV.carPos = () => Car.cur;
+  NAV.mapCenter = () => { if (!map) return null; const c = map.getCenter(); return c && c.lat != null ? [c.lat, c.lng != null ? c.lng : c.lon] : (Array.isArray(c) ? c : null); };   // 0.9.29: for the basic checks
   NAV.debug = () => ({ engine: NAV.engine, carBrg: Car.brg, carBrgT: Car.brgT, mapBrg: GLM && map ? map.gl.getBearing() : -Rot.view, pitch: GLM && map ? map.gl.getPitch() : 0, zoom: map ? map.getZoom() : 0, follow, lowFx: NAV.lowFx, cur: Car.cur });
   NAV.ahead = (km) => {   // #85: sample points on the remaining route (every ~1.5 km, up to km)
     const S = NAV.st, R = S.route; if (!R || !S.active || !R.pts) return null;

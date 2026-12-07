@@ -3,8 +3,8 @@
   if (!S) return;
   const BG = window.__TCIdleBG || {};
   const KINDS = ["w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card"];
-  KINDS.forEach((k2) => {
-    BG[k2] = "#16324A";
+  KINDS.forEach((k) => {
+    BG[k] = "#16324A";
   });
   const CSS = `
 #tcidle .w3cv{position:absolute;left:0;top:0;width:1280px;height:720px}
@@ -23,13 +23,13 @@
   const DIR_VI = ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"], DIR_EN = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   const windTxt = (d) => {
     const w = window.__wxState || {};
-    const k2 = Math.round(w.windKmh || 0);
-    if (!k2) return "";
+    const k = Math.round(w.windKmh || 0);
+    if (!k) return "";
     const i = Math.round(((w.wdir || 0) % 360 + 360) % 360 / 45) % 8;
-    return EN(d) ? "Wind " + k2 + " km/h from " + DIR_EN[i] : "Gi\xF3 " + DIR_VI[i] + " " + k2 + " km/g";
+    return EN(d) ? "Wind " + k + " km/h from " + DIR_EN[i] : "Gi\xF3 " + DIR_VI[i] + " " + k + " km/g";
   };
   const txt = (d, cls, pos, big) => '<div class="w3t ' + cls + '" style="' + pos + '"><div class="tm" style="font-size:' + big + 'px">' + esc(d.H) + ":" + esc(d.M) + '</div><div class="dt">' + esc(d.date) + (d.lunarShort ? " \xB7 " + esc(d.lunarShort) : "") + '</div><div class="wx">' + esc(d.temp) + " \xB7 " + esc(d.desc) + (d.place ? " \xB7 " + esc(d.place) : "") + "</div>" + (windTxt(d) ? '<div class="wx" style="font-size:18px">' + esc(windTxt(d)) + "</div>" : "") + (d.appt ? '<div class="wx" style="font-size:19px">' + (EN(d) ? "Appointment " : "L\u1ECBch h\u1EB9n ") + esc(d.appt) + "</div>" : "") + "</div>";
-  const cv = (k2) => '<canvas class="w3cv" data-k="' + k2 + '" width="1280" height="720" aria-hidden="true"></canvas>';
+  const cv = (k) => '<canvas class="w3cv" data-k="' + k + '" width="1280" height="720" aria-hidden="true"></canvas>';
   S.w3win = (d) => cv("win") + '<div class="w3t w3dash"><div class="tm">' + esc(d.H) + ":" + esc(d.M) + '</div><div class="dt" style="font-size:22px">' + esc(d.date) + " \xB7 " + esc(d.temp) + " \xB7 " + esc(d.desc) + (d.place ? " \xB7 " + esc(d.place) : "") + "</div></div>";
   S.w3globe = (d) => cv("globe") + txt(d, "", "left:70px;top:90px", 130);
   S.w3city = (d) => cv("city") + txt(d, "", "left:70px;top:60px", 150);
@@ -39,7 +39,7 @@
   S.w3card = (d) => cv("card") + '<div class="w3t w3card"></div><div class="w3t" style="left:560px;top:150px"><div class="tm" style="font-size:150px">' + esc(d.H) + ":" + esc(d.M) + '</div><div class="dt">' + esc(d.date) + (d.lunarShort ? " \xB7 " + esc(d.lunarShort) : "") + '</div><div class="wx" style="font-size:40px;font-weight:600;margin-top:14px">' + esc(d.temp) + ' <span style="font-size:24px;font-weight:400">' + esc(d.desc) + '</span></div><div class="wx">' + esc(d.hilo || "") + (d.rainP ? " \xB7 " + esc(d.rainP) : "") + (d.place ? " \xB7 " + esc(d.place) : "") + "</div>" + (windTxt(d) ? '<div class="wx" style="font-size:19px">' + esc(windTxt(d)) + "</div>" : "") + "</div>";
   if (window.TCIdle && window.TCIdle.styles) window.TCIdle.styles.push.apply(window.TCIdle.styles, KINDS);
   const env = () => {
-    const w = window.__wxState || {}, k2 = w.kind || "cloudy", now = Date.now(), ll = window.__skyLL || [w.lat || -37.74, w.lon || 144.73];
+    const w = window.__wxState || {}, k = w.kind || "cloudy", now = Date.now(), ll = window.__skyLL || [w.lat || -37.74, w.lon || 144.73];
     let sun = { alt: 30, az: 0 };
     try {
       if (window.TCMoon) sun = window.TCMoon.sunPos(now, ll[0], ll[1]);
@@ -51,11 +51,11 @@
     } catch (e) {
     }
     const night = sun.alt < -6, dusk = !night && sun.alt < 6;
-    const rain = k2 === "storm" ? 1 : k2 === "rain" ? Math.max(0.55, Math.min(1, 0.5 + (w.mm || 0) / 6)) : k2 === "drizzle" ? 0.3 : 0;
-    const cloud = w.cloud != null ? w.cloud / 100 : k2 === "clear" || k2 === "night" ? 0.1 : k2 === "cloudy" ? 0.6 : k2 === "fog" ? 0.8 : 0.9;
+    const rain = k === "storm" ? 1 : k === "rain" ? Math.max(0.55, Math.min(1, 0.5 + (w.mm || 0) / 6)) : k === "drizzle" ? 0.3 : 0;
+    const cloud = w.cloud != null ? w.cloud / 100 : k === "clear" || k === "night" ? 0.1 : k === "cloudy" ? 0.6 : k === "fog" ? 0.8 : 0.9;
     const toward = ((w.wdir == null ? 270 : w.wdir) + 180) % 360 * Math.PI / 180;
     const wind = Math.max(0, w.windKmh || 0);
-    return { k: k2, night, dusk, sun, moon, rain, cloud, fog: k2 === "fog", storm: k2 === "storm", wind, wx: Math.sin(toward), lite: document.body.classList.contains("fx-lite") || !!window.__skyLite };
+    return { k, night, dusk, sun, moon, rain, cloud, fog: k === "fog", storm: k === "storm", wind, wx: Math.sin(toward), lite: document.body.classList.contains("fx-lite") || !!window.__skyLite };
   };
   const skyCols = (E) => {
     const o = Math.min(1, E.cloud * 1.1) * (E.rain || E.fog ? 1 : 0.6);
@@ -83,10 +83,10 @@
     g.fillStyle = gr;
     g.fillRect(x, y, w, h);
   };
-  const bodyXY = (p2, x, y, w, h) => {
-    const a = (p2.az % 360 + 360) % 360;
+  const bodyXY = (p, x, y, w, h) => {
+    const a = (p.az % 360 + 360) % 360;
     const s = Math.sin(a * Math.PI / 180);
-    return [x + w / 2 + s * w * 0.42, y + h * 0.85 - Math.max(-0.1, Math.min(1, p2.alt / 70)) * h * 0.75];
+    return [x + w / 2 + s * w * 0.42, y + h * 0.85 - Math.max(-0.1, Math.min(1, p.alt / 70)) * h * 0.75];
   };
   let moonImg = null, moonKey = "";
   const moonPic = () => {
@@ -94,6 +94,8 @@
       if (!window.TCMoon) return null;
       const inf = window.TCMoon.info(Date.now());
       if (inf && inf.lit != null && inf.lit < 12) return null;
+      const p = inf && inf.p != null ? inf.p : (inf && inf.age || 0) / 29.53;
+      const k = p.toFixed(2);
       if (k !== moonKey) {
         moonKey = k;
         moonImg = new Image();
@@ -169,18 +171,18 @@
     g.strokeStyle = E.night ? "rgba(190,210,235,.55)" : "rgba(225,238,250,.7)";
     g.lineWidth = 1.4;
     g.beginPath();
-    L.forEach((p2) => {
-      p2.v += 0.022 * p2.s * (E.lite ? 2 : 1);
-      p2.u += slant * 6e-3;
-      if (p2.v > 1) {
-        p2.v = 0;
-        p2.u = Math.random();
+    L.forEach((p) => {
+      p.v += 0.022 * p.s * (E.lite ? 2 : 1);
+      p.u += slant * 6e-3;
+      if (p.v > 1) {
+        p.v = 0;
+        p.u = Math.random();
       }
-      if (p2.u > 1) p2.u -= 1;
-      if (p2.u < 0) p2.u += 1;
-      const px = x + p2.u * w, py = y + p2.v * (ground || h);
+      if (p.u > 1) p.u -= 1;
+      if (p.u < 0) p.u += 1;
+      const px = x + p.u * w, py = y + p.v * (ground || h);
       g.moveTo(px, py);
-      g.lineTo(px - slant * 14, py - 14 * p2.s);
+      g.lineTo(px - slant * 14, py - 14 * p.s);
     });
     g.stroke();
   };
@@ -490,15 +492,15 @@
         const Sp = P.sp || (P.sp = []);
         if (Math.random() < 0.5 * E.rain) Sp.push({ x: 300 + Math.random() * 680, y: 235 + Math.random() * 12, a: 0 });
         for (let i = Sp.length - 1; i >= 0; i--) {
-          const p2 = Sp[i];
-          p2.a += 0.08;
-          if (p2.a > 1) {
+          const p = Sp[i];
+          p.a += 0.08;
+          if (p.a > 1) {
             Sp.splice(i, 1);
             continue;
           }
-          g.strokeStyle = "rgba(235,245,255," + (1 - p2.a) + ")";
+          g.strokeStyle = "rgba(235,245,255," + (1 - p.a) + ")";
           g.beginPath();
-          g.arc(p2.x, p2.y, 3 + p2.a * 10, Math.PI, 0);
+          g.arc(p.x, p.y, 3 + p.a * 10, Math.PI, 0);
           g.stroke();
         }
       }
@@ -761,11 +763,11 @@
     t += Math.min(0.25, (now - last) / 1e3);
     last = now;
     const g = c.getContext("2d");
-    const k2 = c.getAttribute("data-k");
+    const k = c.getAttribute("data-k");
     const E = env();
     try {
       g.clearRect(0, 0, 1280, 720);
-      (D[k2] || D.city)(g, E, t);
+      (D[k] || D.city)(g, E, t);
     } catch (e) {
     }
   }
