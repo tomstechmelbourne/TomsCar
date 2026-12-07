@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.26 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.27 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -82,6 +82,31 @@ object Music {
 
     private fun reply(req: String, o: JSONObject) { main.post { emit("tcMus", o.put("req", req).toString()) } }
     private fun msg(t: String) { main.post { emit("tcMusMsg", JSONObject().put("t", t).toString()) } }
+
+
+    // ---------------- 0.9.27 (#307): Nhật Ký Phát Nhạc ----------------
+    private val plog = ArrayList<String>()
+    @Volatile private var lastOwn = 0L
+    @Volatile private var buffering = false
+    fun ownCmdRecent(): Boolean = System.currentTimeMillis() - lastOwn < 3000
+    fun wasBuffering(): Boolean = buffering
+    fun setBuffering(b: Boolean) { buffering = b }
+    /** Who else is playing right now (what took the sound for a moment) — the phone tells us only its kind of sound. */
+    fun focusHolder(): String = if (!::app.isInitialized) "không rõ" else try {
+        val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        val cfg = am.activePlaybackConfigurations.map { it.audioAttributes.usage }.distinct()
+        cfg.joinToString(", ") { when (it) { android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE -> "giọng chỉ đường"; android.media.AudioAttributes.USAGE_ASSISTANT -> "trợ lý giọng nói"
+            android.media.AudioAttributes.USAGE_NOTIFICATION, android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT -> "thông báo"; android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION -> "cuộc gọi"
+            android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION -> "tiếng hệ thống"; android.media.AudioAttributes.USAGE_MEDIA -> "nhạc / video"; else -> "loại $it" } }.ifBlank { "không rõ" }
+    } catch (_: Exception) { "không rõ" }
+    fun log(t: String) {
+        if (!::app.isInitialized) return
+        val line = SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(Date()) + " · " + (if (kind.isNotBlank()) when (kind) { "radio" -> "Radio"; "podcast" -> "Podcast"; else -> "Nhạc" } + " · " else "") + t
+        synchronized(plog) { plog.add(0, line); while (plog.size > 300) plog.removeAt(plog.size - 1) }
+        bg.execute { try { File(app.filesDir, "nhatky_phatnhac.txt").appendText(line + "\n") ; val f = File(app.filesDir, "nhatky_phatnhac.txt"); if (f.length() > 400_000) f.writeText(f.readLines().takeLast(1500).joinToString("\n") + "\n") } catch (_: Exception) {} }
+    }
+    fun playLog(): JSONArray { val a = JSONArray(); synchronized(plog) { if (plog.isEmpty() && ::app.isInitialized) try { File(app.filesDir, "nhatky_phatnhac.txt").readLines().takeLast(300).reversed().forEach { plog.add(it) } } catch (_: Exception) {}
+        plog.forEach { a.put(JSONObject().put("t", it.substringAfter(" · ")).put("s", it.substringBefore(" · "))) } }; return a }
 
     // ---------------- state for the bar ----------------
     fun active(): Boolean = (ctrl?.mediaItemCount ?: 0) > 0
@@ -136,7 +161,8 @@ object Music {
     fun cmd(arg: String) {
         val o = try { JSONObject(arg) } catch (_: Exception) { JSONObject().put("cmd", arg) }
         val req = o.optString("req")
-        when (o.optString("cmd")) {
+        val cm = o.optString("cmd"); if (cm in setOf("toggle", "play", "pause", "next", "prev", "stop", "resume", "jump", "radioPlay", "podPlay", "playLib", "playFile")) lastOwn = System.currentTimeMillis()
+        when (cm) {
             "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else if (c.isPlaying) c.pause() else c.play() }
             "play" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else c.play() }
             "pause" -> ctrl?.pause()
@@ -163,8 +189,8 @@ object Music {
             "podFollow" -> { val a = followed(); val f = o.optString("feed"); var found = -1; for (i in 0 until a.length()) if (a.getJSONObject(i).optString("feed") == f) found = i
                 if (found >= 0) a.remove(found) else a.put(JSONObject().put("t", o.optString("t")).put("s", o.optString("s")).put("feed", f).put("img", o.optString("img")).put("id", o.optString("id")))
                 prefs.edit().putString("follow", a.toString()).apply(); msg(if (found >= 0) "Đã bỏ theo dõi" else "Đã theo dõi ${o.optString("t")}") }
-            "podEps" -> bg.execute { reply(req, JSONObject().put("items", podEps(o.optString("feed"), o.optString("id")))) }
-            "podPlay" -> playEpisode(o.optString("url"), o.optString("t"), o.optString("pod"))
+            "podEps" -> bg.execute { reply(req, JSONObject().put("items", podEps(o.optString("feed"), o.optString("id"), o.optBoolean("book")))) }
+            "podPlay" -> if (o.optBoolean("book")) playBook(o.optString("feed"), o.optString("url"), o.optString("pod")) else playEpisode(o.optString("url"), o.optString("t"), o.optString("pod"))
             "dl" -> bg.execute { download(o.optString("url"), o.optString("t"), o.optString("pod"), true) }
             "dlAll" -> bg.execute { val eps = podEps(o.optString("feed"), o.optString("id")); var n = 0
                 for (i in 0 until minOf(10, eps.length())) { val e = eps.getJSONObject(i); if (download(e.optString("url"), e.optString("t"), o.optString("pod"), false)) n++ }
@@ -175,6 +201,8 @@ object Music {
             "delFile" -> { File(o.optString("path")).delete(); File(o.optString("path") + ".json").delete(); bg.execute { reply(req, JSONObject().put("items", recordings())) } }
             "lyrics" -> { val md = ctrl?.mediaMetadata; val t = md?.title?.toString() ?: ""; val ar = md?.artist?.toString() ?: ""; bg.execute { reply(req, lyrics(t, ar)) } }
             "voice" -> bg.execute { voicePlay(o.optString("kind"), o.optString("q"), req) }
+            "playLog" -> reply(req, JSONObject().put("items", playLog()))
+            "vnHours" -> reply(req, JSONObject().put("items", data().optJSONArray("vnHours") ?: JSONArray()))
         }
     }
 
@@ -367,7 +395,7 @@ object Music {
             } catch (_: Exception) { msg("Không tìm được — kiểm tra mạng") }
             return a
         }
-        val cache = prefs.getString("pg_$group", null); val at = prefs.getLong("pgAt_$group", 0)
+        val cache = prefs.getString("pg2_$group", null); val at = prefs.getLong("pgAt2_$group", 0)
         if (cache != null && System.currentTimeMillis() - at < 24 * 3600_000L) return JSONArray(cache)
         val g = data().optJSONArray("pods")?.let { arr -> (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("k") == group } } ?: return JSONArray()
         val ids = g.optJSONArray("ids") ?: JSONArray(); val idl = (0 until ids.length()).map { ids.getString(it) }
@@ -380,13 +408,22 @@ object Music {
             } catch (_: Exception) {}
         }
         val a = JSONArray(); idl.forEach { got[it]?.let { o -> a.put(o) } }
-        if (a.length() > 0) prefs.edit().putString("pg_$group", a.toString()).putLong("pgAt_$group", System.currentTimeMillis()).apply()
+        // 0.9.27 (#308, from Tom's Jukebox 0.9.14): channels found by name — the title must contain the given words; a channel that is gone is just left out
+        val terms = g.optJSONArray("terms")
+        if (terms != null) for (i in 0 until terms.length()) { val t = terms.optJSONArray(i) ?: continue; val term = t.optString(0); val must = t.optString(1)
+            for (cc in listOf("vn", "au", "us")) { val hit = try { val r = JSONObject(get("https://itunes.apple.com/search?media=podcast&limit=8&country=$cc&term=${enc(term)}", 15000)).optJSONArray("results") ?: JSONArray()
+                    (0 until r.length()).map { r.getJSONObject(it) }.firstOrNull { o -> o.optString("feedUrl").isNotBlank() && fold(o.optString("collectionName")).contains(must) } } catch (_: Exception) { null }
+                if (hit != null) { val f = hit.optString("feedUrl"); var dup = false; for (k in 0 until a.length()) if (a.getJSONObject(k).optString("feed") == f) dup = true
+                    if (!dup) a.put(JSONObject().put("t", hit.optString("collectionName")).put("s", hit.optString("artistName")).put("feed", f).put("img", hit.optString("artworkUrl600")).put("id", hit.optString("collectionId"))); break } } }
+        if (g.optBoolean("books")) for (k in 0 until a.length()) a.getJSONObject(k).put("book", true)
+        if (a.length() > 0) prefs.edit().putString("pg2_$group", a.toString()).putLong("pgAt2_$group", System.currentTimeMillis()).apply()
         return a
     }
     private val dateFmts = listOf("EEE, dd MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "EEE, dd MMM yyyy HH:mm Z", "dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd")
     private fun parseDate(s: String): Long { val t = s.replace(Regex("\\s+"), " ").trim(); for (f in dateFmts) try { return SimpleDateFormat(f, Locale.ENGLISH).parse(t)?.time ?: continue } catch (_: Exception) {}; return 0L }
     private fun parseDur(s: String): Long { val p = s.trim().split(":").mapNotNull { it.toLongOrNull() }; return when (p.size) { 3 -> p[0] * 3600 + p[1] * 60 + p[2]; 2 -> p[0] * 60 + p[1]; 1 -> p[0]; else -> 0 } }
-    private fun podEps(feed0: String, id: String): JSONArray {
+    private val bookEps = HashMap<String, JSONArray>()
+    private fun podEps(feed0: String, id: String, book: Boolean = false): JSONArray {
         var feed = feed0
         if (feed.isBlank() && id.isNotBlank()) try { feed = JSONObject(get("https://itunes.apple.com/lookup?id=$id")).optJSONArray("results")?.optJSONObject(0)?.optString("feedUrl") ?: "" } catch (_: Exception) {}
         val a = JSONArray(); if (feed.isBlank()) return a
@@ -405,9 +442,14 @@ object Music {
                 } else if (ev == XmlPullParser.END_TAG && p.name == "item") { inItem = false; if (url.isNotBlank()) out += stamp to JSONObject().put("t", title).put("url", url).put("at", stamp).put("dur", dur) }
                 ev = p.next()
             }
-            out.sortedByDescending { it.first }.take(60).forEach { (st, o) ->
+            // 0.9.27 (#308): a whole book is listed from part 1, numbered "Phần 7/23" (same-day parts by the number in their title)
+            val num = { t: String -> Regex("(\\d{1,4})").findAll(t).lastOrNull()?.value?.toIntOrNull() ?: 0 }
+            val sorted = if (book) out.sortedWith(compareBy({ it.first / 86_400_000L }, { num(it.second.optString("t")) })) else out.sortedByDescending { it.first }.take(60)
+            sorted.forEachIndexed { i, (st, o) ->
                 o.put("date", if (st > 0) SimpleDateFormat("dd/MM/yyyy", Locale.US).format(Date(st)) else "")
+                if (book) o.put("part", "Phần ${i + 1}/${sorted.size}")
                 o.put("dl", dlFile(o.optString("url")).exists()); o.put("dur", if (o.optLong("dur") > 0) "${o.optLong("dur") / 60} phút" else ""); a.put(o) }
+            if (book) synchronized(bookEps) { bookEps[feed] = a }
         } catch (_: Exception) { msg("Không đọc được danh sách tập — kiểm tra mạng") }
         return a
     }
@@ -439,6 +481,16 @@ object Music {
         kind = "podcast"; curStation = null; curPodUrl = url; rec.stop()
         val pos = prefs.getLong("pp_" + url.hashCode(), 0L)
         setAndPlay(listOf(item(if (f.exists()) Uri.fromFile(f).toString() else url, title, pod)), 0, pos)
+    }
+    /** 0.9.27 (#308): a book plays from the chosen part on and goes to the next part by itself. */
+    private fun playBook(feed: String, url: String, pod: String) {
+        val eps = synchronized(bookEps) { bookEps[feed] } ?: return playEpisode(url, "", pod)
+        val list = (0 until eps.length()).map { eps.getJSONObject(it) }
+        val start = list.indexOfFirst { it.optString("url") == url }.coerceAtLeast(0)
+        val items = list.drop(start).take(200).map { e -> val f = dlFile(e.optString("url")); item(if (f.exists()) Uri.fromFile(f).toString() else e.optString("url"), e.optString("part") + " · " + e.optString("t"), pod) }
+        kind = "podcast"; curStation = null; curPodUrl = url; rec.stop()
+        setAndPlay(items, 0, prefs.getLong("pp_" + url.hashCode(), 0L))
+        log("📖 Sách nói · " + pod + " · bắt đầu " + (list.getOrNull(start)?.optString("part") ?: ""))
     }
     private fun recordings(): JSONArray {
         val a = JSONArray()

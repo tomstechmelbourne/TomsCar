@@ -150,6 +150,7 @@ shutil.copy(here / 'moonui.js', out_dir / 'moonui.js')
 shutil.copy(here / 'rdfx.js', out_dir / 'rdfx.js')
 shutil.copy(here / 'selftest.js', out_dir / 'selftest.js')
 shutil.copy(here / 'theme26.js', out_dir / 'theme26.js')
+shutil.copy(here / 'blue27.css', out_dir / 'blue27.css')
 shutil.copy(here / 'mpfx.js', out_dir / 'mpfx.js')
 shutil.copy(here / 'idle4.js', out_dir / 'idle4.js')
 shutil.copy(here / 'moon.jpg', out_dir / 'moon.jpg')   # NASA SVS CGI Moon Kit (public domain), 512x256 grey
@@ -158,8 +159,12 @@ LF = pathlib.Path(os.environ.get('LEAFLET', '/tmp/node_modules/leaflet/dist'))
 shutil.copy(LF / 'leaflet.js', out_dir / 'leaflet.js')
 shutil.copy(LF / 'leaflet.css', out_dir / 'leaflet.css')
 # 0.9.13 (#126): vector map engine (MapLibre GL, BSD-3) + the small Leaflet-style wrapper nav.js uses
-ML = pathlib.Path(os.environ.get('MAPLIBRE', '/tmp/ml/node_modules/maplibre-gl/dist'))
-shutil.copy(ML / 'maplibre-gl.js', out_dir / 'maplibre-gl.js')
+# 0.9.27 (#313): MapLibre 6 — an ES module, with its map worker in its own file next to it
+ML = pathlib.Path(os.environ.get('MAPLIBRE', '/tmp/ml6/node_modules/maplibre-gl/dist'))
+shutil.copy(ML / 'maplibre-gl.mjs', out_dir / 'maplibre-gl.mjs')
+shutil.copy(ML / 'maplibre-gl-worker.mjs', out_dir / 'maplibre-gl-worker.mjs')
+old = out_dir / 'maplibre-gl.js'
+if old.exists(): old.unlink()
 shutil.copy(ML / 'maplibre-gl.css', out_dir / 'maplibre-gl.css')
 shutil.copy(ML.parent / 'LICENSE.txt', out_dir / 'maplibre-LICENSE.txt')
 shutil.copy(here / 'glmap.js', out_dir / 'glmap.js')
@@ -186,6 +191,7 @@ FONTS = """
 <title>Tom's Car</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="blue27.css">
 <style>{FONTS}
 html{{color-scheme:only light}}
 html,body{{margin:0;height:100%;background:#010407;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}}
@@ -236,8 +242,8 @@ body.narrow #scene{{display:none}}
 <script src="scene.js"></script>
 <script src="app.js"></script>
 <script src="leaflet.js"></script>
-<script src="maplibre-gl.js"></script>
-<script src="glmap.js"></script>
+<script type="module">import * as m from './maplibre-gl.mjs'; window.maplibregl = m;</script>
+<script type="module" src="glmap.js"></script>
 <script src="nav.js"></script>
 <script src="schoolhol.js"></script>
 <script src="arrange.js"></script>

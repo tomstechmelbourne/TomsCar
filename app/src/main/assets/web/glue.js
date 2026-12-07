@@ -957,6 +957,7 @@
     }
     push(patch);
     window.__lastLive = { lat: live.lat, lon: live.lon, speed: live.speed, acc: live.acc, fresh: live.fresh, place: live.place };
+    if (d.lat != null && d.lon != null) corridor(d);
     if (window.NAV && d.lat != null && d.fix !== lastFix) {
       lastFix = d.fix;
       try {
@@ -964,6 +965,48 @@
       } catch (e) {
         console.log("NAV " + e);
       }
+    }
+  };
+  let corrBusy = false, corrTry = 0;
+  const corridor = (d) => {
+    try {
+      const N2 = window.NAV;
+      if (!N2 || !N2.prefetch || corrBusy || !(N2.cfg && N2.cfg.autoDl !== false) || (d.speed || 0) > 3) return;
+      if (Date.now() - corrTry < 10 * 6e4) return;
+      const cn = navigator.connection;
+      if (!cn || cn.type !== "wifi" || navigator.onLine === false) return;
+      const h = window.tcHome();
+      if (!h || h.lat == null) return;
+      const dk = Math.hypot((d.lat - h.lat) * 111, (d.lon - h.lon) * 88);
+      if (dk > 0.4) return;
+      const last = +(localStorage.getItem("tc-corr-at") || 0);
+      if (Date.now() - last < 30 * 864e5) return;
+      corrTry = Date.now();
+      corrBusy = true;
+      const SUB = [[-34.867, 138.548], [-34.789, 138.611]];
+      N2.realRoute([h.lat, h.lon], SUB[0]).then((r) => {
+        if (!r || !r.pts || r.pts.length < 2) {
+          corrBusy = false;
+          return;
+        }
+        const pts = r.pts.slice();
+        SUB.forEach(([la, lo]) => {
+          for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) pts.push([la + i * 0.012, lo + j * 0.015]);
+        });
+        N2.prefetch(pts).then((res) => {
+          corrBusy = false;
+          try {
+            localStorage.setItem("tc-corr-at", String(Date.now()));
+          } catch (e) {
+          }
+          const U = [window.__uiComp, window.__ui].find((x) => x && x.toast);
+          if (U) U.toast(res.bad ? "\u0110\xE3 t\u1EA3i b\u1EA3n \u0111\u1ED3 \u0111\u01B0\u1EDDng Adelaide (" + res.bad + " m\u1EA3nh l\u1ED7i)" : "\u0110\xE3 t\u1EA3i xong b\u1EA3n \u0111\u1ED3 \u0111\u01B0\u1EDDng Adelaide \u2014 m\u1EA5t s\xF3ng v\u1EABn xem \u0111\u01B0\u1EE3c");
+        });
+      }).catch(() => {
+        corrBusy = false;
+      });
+    } catch (e) {
+      corrBusy = false;
     }
   };
   let lastFix = -1, stillAt = null;

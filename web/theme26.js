@@ -4,15 +4,18 @@
    scenes, Giao diện màn hình chính, the 6 top-row looks, box / Cài Đặt backgrounds, night colours, music skins, road
    bar colours) are gone: tcLock26 turns any old value into the theme's own, so everything follows one theme. */
 (function () {
-  const ROAD_SHAPES = ['blue', 'stuck', 'txt', 'speed', 'sign'];
+  const ROAD_SHAPES = ['blue', 'txt', 'speed', 'sign'];   // 0.9.27 (#311): no "Dính liền thanh giờ"
   // the values the removed settings are held at — applied before every paint
   window.tcLock26 = function (C) {
-    C = C || {}; const th = C.uiTheme === 'sam' ? 'sam' : 'sam3d', L = {};
-    L.uiTheme = th;
+    C = C || {}; const th = 'sam3d', L = {};   // 0.9.27 (#306): one look only — Samsung 3D, blue-grey boxes
+    L.uiTheme = th; L.dkMode = 'grey';
     L.fx3d = 'modern'; L.topLook = th === 'sam3d' ? 'oneui3d' : 'flat'; L.topLookSep = false;
     L.boxBg = 'daynight'; L.setBg = 'auto26'; L.topNight = 'navy'; L.topDrive = 'pill';
     L.mpSkin = 'auto'; L.spAuto = false; L.rdFx = 'lane'; L.homeMap = true; L.edge = false; L.rainFx = false;
     if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = 'blue';
+    // 0.9.27 (#310): the clock faces Tom removed fall back to 3D
+    if (['analog', 'minimal', 'xiaomi', 'jerseym', 'jerseyw', 'w3win', 'w3globe', 'w3city', 'w3num', 'w3isle', 'w3house', 'w3card'].indexOf(C.idleLayout) >= 0) L.idleLayout = '3d';
+    if (C.idle3d !== 'retro') L.idle3d = 'modern';
     if (C.mapStyle === 'light' || C.mapStyle === 'dark') L.mapStyle = 'auto';
     L.wmStyle = 'wo'; L.wmPos = 'tl'; L.wmDrive = 'small';
     // #304-1: Độ sáng — Tự động / Nắng / Dịu Mắt (was 4 switches)
@@ -75,12 +78,22 @@ body:not(#x):not(#y) #tcchiprow{background:transparent!important;box-shadow:none
 /* menus, dialogs and Cài Đặt rows: rounder in Samsung 3D, a soft lift */
 body.tl-ck-oneui3d:not(#x) :is([role="dialog"],[role="menu"]){border-radius:24px!important}
 body.tl-ck-oneui3d:not(#x) .setscr .pnl{border-radius:20px!important}
+/* 0.9.27 (#308): one-line song / station name that scrolls when it is too long (Now Bar style) */
+.mqwrap{display:block;overflow:hidden;white-space:nowrap}
+.mq{display:inline-block}
+.mq.run{animation:mqk var(--mqt,10s) linear infinite;padding-right:40px}
+@keyframes mqk{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--mqd,0px))}}
+body.fx-moving .mq.run{animation-duration:calc(var(--mqt,10s) * 1.6)}
+@media (prefers-reduced-motion:reduce){.mq.run{animation:none}}
 /* Road Trip fuel panel (#302): readable small text by day */
 body.bx-light:not(#x) .rtfuel .ft{color:#2E5C80!important}
 body.bx-light:not(#x) .rtfuel{background:rgba(31,95,174,.08)!important}
 /* the TOM'S CAR word on the clock bar can be switched off (#304-5) */
 body.wm-off .samwm{display:none!important}
 `;
+  setInterval(() => { document.querySelectorAll('.mq').forEach((m) => { const w = m.parentElement; if (!w) return; const over = m.scrollWidth - (m.classList.contains('run') ? 40 : 0) - w.clientWidth;
+    if (over > 4) { if (!m.classList.contains('run') || m.dataset.o !== String(over)) { m.dataset.o = String(over); m.style.setProperty('--mqd', -(over + 40) + 'px'); m.style.setProperty('--mqt', Math.max(6, (over + 40) / 30) + 's'); m.classList.add('run'); } }
+    else if (m.classList.contains('run')) { m.classList.remove('run'); } }); }, 1500);
   const st = document.createElement('style'); st.id = 'tc-theme26'; st.textContent = CSS;
   (document.head || document.documentElement).appendChild(st);
 })();

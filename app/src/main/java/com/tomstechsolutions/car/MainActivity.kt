@@ -163,8 +163,12 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             }
         }
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
-                loader.shouldInterceptRequest(request.url)
+            // 0.9.27 (#313): MapLibre 6 ships as JavaScript modules (.mjs) — the page only runs them when they are served as JavaScript
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+                val r = loader.shouldInterceptRequest(request.url)
+                if (r != null && (request.url.path ?: "").endsWith(".mjs")) r.mimeType = "text/javascript"
+                return r
+            }
             // 0.9.11 (#102): Android killed the page's process (memory) — build a new page instead of closing the app.
             override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
                 val why = if (Build.VERSION.SDK_INT >= 26 && detail != null) (if (detail.didCrash()) "renderer crashed" else "renderer killed for memory") else "renderer gone"
@@ -444,7 +448,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.26")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.27")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode

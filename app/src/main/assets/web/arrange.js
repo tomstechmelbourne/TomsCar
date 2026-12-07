@@ -431,6 +431,7 @@
       if (!quiet) toast("T\u1EF1 \u0111\u1ED5i theo l\xFAc: \u0111\u1EADu xe, \u0111ang ch\u1EA1y, ch\u1EC9 \u0111\u01B0\u1EDDng \u2014 ch\u1ECDn m\u1EABu cho t\u1EEBng l\xFAc trong C\xE0i \u0110\u1EB7t \u203A Giao Di\u1EC7n");
       return;
     }
+    window.__layApplied = name;
     ITEMS.forEach(([id]) => {
       CUR[id] = null;
     });
@@ -619,6 +620,43 @@
   };
   setTimeout(migrate24, 1500);
   window.tcMigr24 = migrate24;
+  const migrate27 = () => {
+    const u = ui();
+    if (!u || !u.state || !u.state.set) {
+      setTimeout(migrate27, 400);
+      return;
+    }
+    const C = u.state.set, k = fk(), done2 = Object.assign({}, C.migr27 || {});
+    if (done2[k] || !(C.migr24 || {})[k]) {
+      if (!done2[k]) setTimeout(migrate27, 800);
+      return;
+    }
+    const had = Object.keys((C.layXY || {})[k] || {}).length || (C.mpXY || {})[k] || C.tabsMini || C.mpDisc || C.layPreset && C.layPreset !== "mauA";
+    if (had) {
+      const sn = snap();
+      const all = Object.assign({}, C.laySlots || {}), arr = (all[k] || [null, null, null]).slice();
+      let i = arr.findIndex((x) => !x);
+      if (i < 0) i = 2;
+      arr[i] = sn;
+      all[k] = arr;
+      u.setS("laySlots", all);
+      done2.slot = i;
+    }
+    const L = Object.assign({}, C.layXY || {});
+    delete L[k];
+    u.setS("layXY", L);
+    const M2 = Object.assign({}, C.mpXY || {});
+    delete M2[k];
+    u.setS("mpXY", M2);
+    u.setS("tabsMini", false);
+    u.setS("mpDisc", false);
+    u.setS("layPreset", "mauA");
+    u.setS("hdrGo", true);
+    done2[k] = 1;
+    u.setS("migr27", done2);
+    if (had) setTimeout(() => toast("M\xE0n h\xECnh ch\xEDnh v\u1EC1 b\u1ED1 c\u1EE5c m\u1EB7c \u0111\u1ECBnh \xB7 c\xE1ch s\u1EAFp x\u1EBFp c\u0169 n\u1EB1m \u1EDF B\u1ED1 c\u1EE5c c\u1EE7a Tom " + ((done2.slot || 0) + 1)), 3e3);
+  };
+  setTimeout(migrate27, 2200);
   const migrate25 = () => {
     const u = ui();
     if (!u || !u.state || !u.state.set) {

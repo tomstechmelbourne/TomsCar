@@ -1,1 +1,1685 @@
-{"stations": [{"n": "SBS Tiếng Việt (SBS Radio 1)", "q": "SBS Radio 1", "c": "AU", "g": "AUVN", "ge": "viet", "u": "https://sbs-ice.streamguys1.com/sbs1-sbs-web", "co": "AAC"}, {"n": "ABC NewsRadio", "q": "ABC NewsRadio", "c": "AU", "g": "NAT", "ge": "news", "u": "", "co": ""}, {"n": "ABC Radio National", "q": "ABC Radio National", "c": "AU", "g": "NAT", "ge": "news", "u": "", "co": ""}, {"n": "triple j", "q": "triple j", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "Double J", "q": "Double J", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "triple j Unearthed", "q": "triple j Unearthed", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "ABC Classic", "q": "ABC Classic", "c": "AU", "g": "NAT", "ge": "classic", "u": "", "co": ""}, {"n": "ABC Classic 2", "q": "ABC Classic 2", "c": "AU", "g": "NAT", "ge": "classic", "u": "", "co": ""}, {"n": "ABC Jazz", "q": "ABC Jazz", "c": "AU", "g": "NAT", "ge": "jazz", "u": "", "co": ""}, {"n": "ABC Country", "q": "ABC Country", "c": "AU", "g": "NAT", "ge": "country", "u": "", "co": ""}, {"n": "ABC Kids Listen", "q": "ABC Kids listen", "c": "AU", "g": "NAT", "ge": "kids", "u": "", "co": ""}, {"n": "SBS Radio 1", "q": "SBS Radio 1", "c": "AU", "g": "NAT", "ge": "talk", "u": "", "co": ""}, {"n": "SBS PopAsia", "q": "SBS PopAsia", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "SBS Chill", "q": "SBS Chill", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "ABC Sport", "q": "ABC Sport", "c": "AU", "g": "NAT", "ge": "sport", "u": "", "co": ""}, {"n": "ABC Melbourne 774", "q": "ABC Radio Melbourne", "c": "AU", "g": "VIC", "ge": "talk", "u": "", "co": ""}, {"n": "3AW 693", "q": "3AW", "c": "AU", "g": "VIC", "ge": "talk", "u": "", "co": ""}, {"n": "Gold 104.3", "q": "Gold 104.3", "c": "AU", "g": "VIC", "ge": "classic", "u": "", "co": ""}, {"n": "smoothfm 91.5", "q": "Smooth FM 91.5", "c": "AU", "g": "VIC", "ge": "classic", "u": "", "co": ""}, {"n": "3MBS 103.5", "q": "3MBS", "c": "AU", "g": "VIC", "ge": "classic", "u": "", "co": ""}, {"n": "Nova 100", "q": "Nova 100", "c": "AU", "g": "VIC", "ge": "hits", "u": "", "co": ""}, {"n": "KIIS 101.1", "q": "KIIS 101.1", "c": "AU", "g": "VIC", "ge": "hits", "u": "", "co": ""}, {"n": "Triple M Melbourne", "q": "Triple M Melbourne", "c": "AU", "g": "VIC", "ge": "hits", "u": "", "co": ""}, {"n": "RSN 927", "q": "RSN 927", "c": "AU", "g": "VIC", "ge": "sport", "u": "", "co": ""}, {"n": "PBS 106.7", "q": "PBS 106.7", "c": "AU", "g": "VIC", "ge": "community", "u": "", "co": ""}, {"n": "Triple R 102.7", "q": "3RRR", "c": "AU", "g": "VIC", "ge": "community", "u": "", "co": ""}, {"n": "3CR 855", "q": "3CR", "c": "AU", "g": "VIC", "ge": "community", "u": "", "co": ""}, {"n": "3ZZZ 92.3", "q": "3ZZZ", "c": "AU", "g": "VIC", "ge": "community", "u": "", "co": ""}, {"n": "JOY 94.9", "q": "JOY 94.9", "c": "AU", "g": "VIC", "ge": "community", "u": "", "co": ""}, {"n": "ABC Ballarat", "q": "ABC Ballarat", "c": "AU", "g": "VIC", "ge": "talk", "u": "", "co": ""}, {"n": "ABC Sydney 702", "q": "ABC Radio Sydney", "c": "AU", "g": "NSW", "ge": "talk", "u": "", "co": ""}, {"n": "2GB 873", "q": "2GB", "c": "AU", "g": "NSW", "ge": "talk", "u": "", "co": ""}, {"n": "KIIS 1065", "q": "KIIS 1065", "c": "AU", "g": "NSW", "ge": "hits", "u": "", "co": ""}, {"n": "Nova 96.9", "q": "Nova 96.9", "c": "AU", "g": "NSW", "ge": "hits", "u": "", "co": ""}, {"n": "Triple M Sydney", "q": "Triple M Sydney", "c": "AU", "g": "NSW", "ge": "hits", "u": "", "co": ""}, {"n": "2Day FM 104.1", "q": "2Day FM", "c": "AU", "g": "NSW", "ge": "hits", "u": "", "co": ""}, {"n": "smoothfm 95.3", "q": "Smooth FM 95.3", "c": "AU", "g": "NSW", "ge": "classic", "u": "", "co": ""}, {"n": "WSFM 101.7", "q": "WSFM", "c": "AU", "g": "NSW", "ge": "classic", "u": "", "co": ""}, {"n": "2SER 107.3", "q": "2SER", "c": "AU", "g": "NSW", "ge": "community", "u": "", "co": ""}, {"n": "Hope 103.2", "q": "Hope 103.2", "c": "AU", "g": "NSW", "ge": "community", "u": "", "co": ""}, {"n": "ABC Newcastle", "q": "ABC Radio Newcastle", "c": "AU", "g": "NSW", "ge": "talk", "u": "", "co": ""}, {"n": "ABC Brisbane 612", "q": "ABC Radio Brisbane", "c": "AU", "g": "QLD", "ge": "talk", "u": "", "co": ""}, {"n": "4BC 882", "q": "4BC", "c": "AU", "g": "QLD", "ge": "talk", "u": "", "co": ""}, {"n": "ABC Gold Coast", "q": "ABC Radio Gold Coast", "c": "AU", "g": "QLD", "ge": "talk", "u": "", "co": ""}, {"n": "Nova 106.9", "q": "Nova 106.9", "c": "AU", "g": "QLD", "ge": "hits", "u": "", "co": ""}, {"n": "KIIS 97.3", "q": "KIIS 97.3", "c": "AU", "g": "QLD", "ge": "hits", "u": "", "co": ""}, {"n": "Triple M Brisbane", "q": "Triple M Brisbane", "c": "AU", "g": "QLD", "ge": "hits", "u": "", "co": ""}, {"n": "Hot Tomato", "q": "Hot Tomato", "c": "AU", "g": "QLD", "ge": "hits", "u": "", "co": ""}, {"n": "4ZZZ 102.1", "q": "4ZZZ", "c": "AU", "g": "QLD", "ge": "community", "u": "", "co": ""}, {"n": "4MBS Classic FM", "q": "4MBS", "c": "AU", "g": "QLD", "ge": "community", "u": "", "co": ""}, {"n": "ABC Adelaide 891", "q": "ABC Radio Adelaide", "c": "AU", "g": "SA", "ge": "talk", "u": "", "co": ""}, {"n": "FIVEaa", "q": "FIVEaa", "c": "AU", "g": "SA", "ge": "talk", "u": "", "co": ""}, {"n": "Mix 102.3", "q": "Mix 102.3", "c": "AU", "g": "SA", "ge": "hits", "u": "", "co": ""}, {"n": "Nova 91.9", "q": "Nova 91.9", "c": "AU", "g": "SA", "ge": "hits", "u": "", "co": ""}, {"n": "Triple M Adelaide", "q": "Triple M Adelaide", "c": "AU", "g": "SA", "ge": "hits", "u": "", "co": ""}, {"n": "Cruise 1323", "q": "Cruise 1323", "c": "AU", "g": "SA", "ge": "classic", "u": "", "co": ""}, {"n": "Three D Radio", "q": "Three D Radio", "c": "AU", "g": "SA", "ge": "community", "u": "", "co": ""}, {"n": "ABC Perth 720", "q": "ABC Radio Perth", "c": "AU", "g": "WA", "ge": "talk", "u": "", "co": ""}, {"n": "6PR 882", "q": "6PR", "c": "AU", "g": "WA", "ge": "talk", "u": "", "co": ""}, {"n": "Mix 94.5", "q": "Mix 94.5", "c": "AU", "g": "WA", "ge": "hits", "u": "", "co": ""}, {"n": "Nova 93.7", "q": "Nova 93.7", "c": "AU", "g": "WA", "ge": "hits", "u": "", "co": ""}, {"n": "RTRFM 92.1", "q": "RTR FM", "c": "AU", "g": "WA", "ge": "community", "u": "", "co": ""}, {"n": "6iX", "q": "6iX", "c": "AU", "g": "WA", "ge": "classic", "u": "", "co": ""}, {"n": "ABC Hobart 936", "q": "ABC Radio Hobart", "c": "AU", "g": "TAS", "ge": "talk", "u": "", "co": ""}, {"n": "ABC Northern Tasmania", "q": "ABC Radio Northern Tasmania", "c": "AU", "g": "TAS", "ge": "talk", "u": "", "co": ""}, {"n": "Edge Radio 99.3", "q": "Edge Radio", "c": "AU", "g": "TAS", "ge": "community", "u": "", "co": ""}, {"n": "ABC Darwin 105.7", "q": "ABC Radio Darwin", "c": "AU", "g": "NT", "ge": "talk", "u": "", "co": ""}, {"n": "Hot 100 Darwin", "q": "Hot 100", "c": "AU", "g": "NT", "ge": "hits", "u": "", "co": ""}, {"n": "Mix 104.9 Darwin", "q": "Mix 104.9", "c": "AU", "g": "NT", "ge": "hits", "u": "", "co": ""}, {"n": "Territory FM", "q": "Territory FM", "c": "AU", "g": "NT", "ge": "hits", "u": "", "co": ""}, {"n": "ABC Canberra 666", "q": "ABC Radio Canberra", "c": "AU", "g": "ACT", "ge": "talk", "u": "", "co": ""}, {"n": "2CC 1206", "q": "2CC", "c": "AU", "g": "ACT", "ge": "talk", "u": "", "co": ""}, {"n": "Mix 106.3", "q": "Mix 106.3", "c": "AU", "g": "ACT", "ge": "hits", "u": "", "co": ""}, {"n": "ArtSound FM 92.7", "q": "ArtSound", "c": "AU", "g": "ACT", "ge": "community", "u": "", "co": ""}, {"n": "2XX 98.3", "q": "2XX", "c": "AU", "g": "ACT", "ge": "community", "u": "", "co": ""}, {"n": "VOV1 – Thời Sự", "q": "VOV1", "c": "VN", "g": "VOV", "ge": "news", "u": "", "co": ""}, {"n": "VOV2 – Văn Hoá Xã Hội", "q": "VOV2", "c": "VN", "g": "VOV", "ge": "talk", "u": "", "co": ""}, {"n": "VOV3 – Âm Nhạc", "q": "VOV3", "c": "VN", "g": "VOV", "ge": "pop", "u": "", "co": ""}, {"n": "VOV Giao Thông Hà Nội", "q": "VOV Giao Thong Ha Noi", "c": "VN", "g": "VOV", "ge": "talk", "u": "", "co": ""}, {"n": "VOV Giao Thông TP.HCM", "q": "VOV GT HCM", "c": "VN", "g": "VOV", "ge": "talk", "u": "", "co": ""}, {"n": "Hà Nội FM 90", "q": "FM HANOI 90", "c": "VN", "g": "HN", "ge": "talk", "u": "", "co": ""}, {"n": "Hà Nội FM 96", "q": "FM HANOI 96", "c": "VN", "g": "HN", "ge": "talk", "u": "", "co": ""}, {"n": "Hải Phòng FM 102.2", "q": "Hai Phong FM", "c": "VN", "g": "PROV", "ge": "talk", "u": "", "co": ""}, {"n": "3ZZZ (Có Giờ Tiếng Việt)", "q": "3ZZZ", "c": "OS", "g": "AUVN", "ge": "viet", "u": "", "co": ""}, {"n": "Little Saigon Radio", "q": "Little Saigon Radio", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "SEN Track", "q": "SEN Track", "c": "AU", "g": "VIC", "ge": "sport", "u": "", "co": ""}, {"n": "ABC Gippsland", "q": "ABC Radio Gippsland", "c": "AU", "g": "VIC", "ge": "talk", "u": "", "co": ""}, {"n": "1170 SEN Sydney", "q": "1170 SEN", "c": "AU", "g": "NSW", "ge": "sport", "u": "", "co": ""}, {"n": "ABC Illawarra", "q": "ABC Radio Illawarra", "c": "AU", "g": "NSW", "ge": "talk", "u": "", "co": ""}, {"n": "SENQ", "q": "SENQ", "c": "AU", "g": "QLD", "ge": "sport", "u": "", "co": ""}, {"n": "Smooth FM Brisbane", "q": "Smooth FM Brisbane", "c": "AU", "g": "QLD", "ge": "classic", "u": "", "co": ""}, {"n": "ABC Sunshine Coast", "q": "ABC Radio Sunshine Coast", "c": "AU", "g": "QLD", "ge": "talk", "u": "", "co": ""}, {"n": "Smooth FM Adelaide", "q": "Smooth FM Adelaide", "c": "AU", "g": "SA", "ge": "classic", "u": "", "co": ""}, {"n": "Smooth FM Perth", "q": "Smooth FM Perth", "c": "AU", "g": "WA", "ge": "classic", "u": "", "co": ""}, {"n": "7HO FM Hobart", "q": "7HOFM", "c": "AU", "g": "TAS", "ge": "classic", "u": "", "co": ""}, {"n": "Ultra 106.5 Hobart", "q": "Ultra 106.5", "c": "AU", "g": "TAS", "ge": "hits", "u": "", "co": ""}, {"n": "ABC Alice Springs", "q": "ABC Radio Alice Springs", "c": "AU", "g": "NT", "ge": "talk", "u": "", "co": ""}, {"n": "SBS PopDesi", "q": "SBS PopDesi", "c": "AU", "g": "NAT", "ge": "pop", "u": "", "co": ""}, {"n": "Hà Nội Community Radio", "q": "Hà Nội Community", "c": "VN", "g": "HN", "ge": "community", "u": "", "co": ""}, {"n": "RFI Tiếng Việt", "q": "RFI Tiếng Việt", "c": "OS", "g": "OS", "ge": "news", "u": "", "co": ""}, {"n": "RVA Tiếng Việt (Vatican)", "q": "RVA Vietnamese", "c": "OS", "g": "OS", "ge": "talk", "u": "", "co": ""}, {"n": "Bolsa Radio", "q": "Bolsa Radio VN", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Saigon Houston AM900", "q": "Saigon Houston AM900", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Saigon Radio 106.3 FM", "q": "Saigon Radio 106.3", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Viet Washington DC", "q": "VIET WASHINGTON DC", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Viet Radio 1560", "q": "VIET RADIO 1560", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "TNT Atlanta Radio", "q": "TNT Atlanta Radio", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Kali Saigon", "q": "KALI SAIGON", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "Zing Bolero", "q": "ZING BOLERO", "c": "OS", "g": "OS", "ge": "viet", "u": "", "co": ""}, {"n": "M Radio Vietnam", "q": "M Radio Vietnam", "c": "OS", "g": "OS", "ge": "pop", "u": "", "co": ""}], "pods": [{"k": "vnnews", "vi": "Tin Tức Tiếng Việt", "ids": ["1571503601", "1574624782", "1731182745", "161320292"], "news": true}, {"k": "catholic", "vi": "Công Giáo", "ids": ["1551917143", "1676412067", "1587296543", "1853452424", "1884241839", "1555201608", "1586455389", "1801959745", "1539568321", "129684370", "1151970163", "1065019039", "1709182712", "1649296291"], "news": false}, {"k": "aunews", "vi": "Tin Tức Úc", "ids": ["1713274928", "1896828280", "1349523628", "297778503", "297778504", "297778505", "73329715", "1527948302", "1436450976", "1444390972", "1821376327", "1775573992", "291212440", "92455788"], "news": true}, {"k": "comedy", "vi": "Hài Kịch Úc", "ids": ["1121926361", "1852311207", "1459332175", "350709505", "1455446173"], "news": true}, {"k": "music", "vi": "Âm Nhạc", "ids": ["919801673", "364978669", "1441212236", "156556864", "1535418229", "788236947", "1868596227", "1495217848", "1516748346"], "news": false}, {"k": "kids", "vi": "Thiếu Nhi", "ids": ["1851914571", "1674951226", "1468817120", "1376821352", "1491841381", "1093699006", "1450698399", "1532630528", "1610576181", "1454826120", "1257569536", "1233834541", "719585944"], "news": false}, {"k": "stories", "vi": "Kể Chuyện & Sách Nói Tiếng Việt", "ids": ["1571282770", "1505235567", "1573541336", "1651180294", "1833727223", "1538340531", "6814196004", "1702660933", "1567914655", "1671433065", "1734826819", "1517025287"], "news": false}]}
+{
+"v": "0.9.14",
+"stations": [
+{
+"n": "SBS Tiếng Việt (SBS Radio 1)",
+"q": "SBS Radio 1",
+"c": "AU",
+"g": "AUVN",
+"ge": "viet",
+"u": "https://sbs-ice.streamguys1.com/sbs1-sbs-web",
+"co": "AAC",
+"br": 0
+},
+{
+"n": "ABC NewsRadio",
+"q": "ABC NewsRadio",
+"c": "AU",
+"g": "NAT",
+"ge": "news",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Radio National",
+"q": "ABC Radio National",
+"c": "AU",
+"g": "NAT",
+"ge": "news",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "triple j",
+"q": "triple j",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Double J",
+"q": "Double J",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "triple j Unearthed",
+"q": "triple j Unearthed",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Classic",
+"q": "ABC Classic",
+"c": "AU",
+"g": "NAT",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Classic 2",
+"q": "ABC Classic 2",
+"c": "AU",
+"g": "NAT",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Jazz",
+"q": "ABC Jazz",
+"c": "AU",
+"g": "NAT",
+"ge": "jazz",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Country",
+"q": "ABC Country",
+"c": "AU",
+"g": "NAT",
+"ge": "country",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Kids Listen",
+"q": "ABC Kids listen",
+"c": "AU",
+"g": "NAT",
+"ge": "kids",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SBS Radio 1",
+"q": "SBS Radio 1",
+"c": "AU",
+"g": "NAT",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SBS PopAsia",
+"q": "SBS PopAsia",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SBS Chill",
+"q": "SBS Chill",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Sport",
+"q": "ABC Sport",
+"c": "AU",
+"g": "NAT",
+"ge": "sport",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Melbourne 774",
+"q": "ABC Radio Melbourne",
+"c": "AU",
+"g": "VIC",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3AW 693",
+"q": "3AW",
+"c": "AU",
+"g": "VIC",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Gold 104.3",
+"q": "Gold 104.3",
+"c": "AU",
+"g": "VIC",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "smoothfm 91.5",
+"q": "Smooth FM 91.5",
+"c": "AU",
+"g": "VIC",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3MBS 103.5",
+"q": "3MBS",
+"c": "AU",
+"g": "VIC",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nova 100",
+"q": "Nova 100",
+"c": "AU",
+"g": "VIC",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "KIIS 101.1",
+"q": "KIIS 101.1",
+"c": "AU",
+"g": "VIC",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Triple M Melbourne",
+"q": "Triple M Melbourne",
+"c": "AU",
+"g": "VIC",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "RSN 927",
+"q": "RSN 927",
+"c": "AU",
+"g": "VIC",
+"ge": "sport",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "PBS 106.7",
+"q": "PBS 106.7",
+"c": "AU",
+"g": "VIC",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Triple R 102.7",
+"q": "3RRR",
+"c": "AU",
+"g": "VIC",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3CR 855",
+"q": "3CR",
+"c": "AU",
+"g": "VIC",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3ZZZ 92.3",
+"q": "3ZZZ",
+"c": "AU",
+"g": "VIC",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "JOY 94.9",
+"q": "JOY 94.9",
+"c": "AU",
+"g": "VIC",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Ballarat",
+"q": "ABC Ballarat",
+"c": "AU",
+"g": "VIC",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Sydney 702",
+"q": "702 ABC Sydney",
+"c": "AU",
+"g": "NSW",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "2GB 873",
+"q": "2GB",
+"c": "AU",
+"g": "NSW",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "KIIS 1065",
+"q": "KIIS 1065",
+"c": "AU",
+"g": "NSW",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nova 96.9",
+"q": "Nova 96.9",
+"c": "AU",
+"g": "NSW",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Triple M Sydney",
+"q": "Triple M Sydney",
+"c": "AU",
+"g": "NSW",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "2Day FM 104.1",
+"q": "2Day FM",
+"c": "AU",
+"g": "NSW",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "smoothfm 95.3",
+"q": "Smooth FM 95.3",
+"c": "AU",
+"g": "NSW",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "WSFM 101.7",
+"q": "WSFM",
+"c": "AU",
+"g": "NSW",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "2SER 107.3",
+"q": "2SER",
+"c": "AU",
+"g": "NSW",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hope 103.2",
+"q": "Hope 103.2",
+"c": "AU",
+"g": "NSW",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Newcastle",
+"q": "ABC Radio Newcastle",
+"c": "AU",
+"g": "NSW",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Brisbane 612",
+"q": "612 ABC Brisbane",
+"c": "AU",
+"g": "QLD",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "4BC 882",
+"q": "4BC",
+"c": "AU",
+"g": "QLD",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Gold Coast",
+"q": "ABC Radio Gold Coast",
+"c": "AU",
+"g": "QLD",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nova 106.9",
+"q": "Nova 106.9",
+"c": "AU",
+"g": "QLD",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "KIIS 97.3",
+"q": "KIIS 97.3",
+"c": "AU",
+"g": "QLD",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Triple M Brisbane",
+"q": "Triple M Brisbane",
+"c": "AU",
+"g": "QLD",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hot Tomato",
+"q": "Hot Tomato",
+"c": "AU",
+"g": "QLD",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "4ZZZ 102.1",
+"q": "4ZZZ",
+"c": "AU",
+"g": "QLD",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "4MBS Classic FM",
+"q": "4MBS",
+"c": "AU",
+"g": "QLD",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Adelaide 891",
+"q": "ABC Radio Adelaide",
+"c": "AU",
+"g": "SA",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "FIVEaa",
+"q": "FIVEaa",
+"c": "AU",
+"g": "SA",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Mix 102.3",
+"q": "Mix 102.3",
+"c": "AU",
+"g": "SA",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nova 91.9",
+"q": "Nova 91.9",
+"c": "AU",
+"g": "SA",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Triple M Adelaide",
+"q": "Triple M Adelaide",
+"c": "AU",
+"g": "SA",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Cruise 1323",
+"q": "Cruise 1323",
+"c": "AU",
+"g": "SA",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Three D Radio",
+"q": "Three D Radio",
+"c": "AU",
+"g": "SA",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Perth 720",
+"q": "ABC Radio Perth",
+"c": "AU",
+"g": "WA",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "6PR 882",
+"q": "6PR",
+"c": "AU",
+"g": "WA",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Mix 94.5",
+"q": "Mix 94.5",
+"c": "AU",
+"g": "WA",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nova 93.7",
+"q": "Nova 93.7",
+"c": "AU",
+"g": "WA",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "RTRFM 92.1",
+"q": "RTR FM",
+"c": "AU",
+"g": "WA",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "6iX",
+"q": "6iX",
+"c": "AU",
+"g": "WA",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Hobart 936",
+"q": "ABC Radio Hobart",
+"c": "AU",
+"g": "TAS",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Northern Tasmania",
+"q": "ABC Radio Northern Tasmania",
+"c": "AU",
+"g": "TAS",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Edge Radio 99.3",
+"q": "Edge Radio",
+"c": "AU",
+"g": "TAS",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Darwin 105.7",
+"q": "ABC Radio Darwin",
+"c": "AU",
+"g": "NT",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hot 100 Darwin",
+"q": "Hot 100",
+"c": "AU",
+"g": "NT",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Mix 104.9 Darwin",
+"q": "Mix 104.9",
+"c": "AU",
+"g": "NT",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Territory FM",
+"q": "Territory FM",
+"c": "AU",
+"g": "NT",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Canberra 666",
+"q": "ABC Radio Canberra",
+"c": "AU",
+"g": "ACT",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "2CC 1206",
+"q": "2CC",
+"c": "AU",
+"g": "ACT",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Mix 106.3",
+"q": "Mix 106.3",
+"c": "AU",
+"g": "ACT",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ArtSound FM 92.7",
+"q": "ArtSound",
+"c": "AU",
+"g": "ACT",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "2XX 98.3",
+"q": "2XX",
+"c": "AU",
+"g": "ACT",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "VOV1 – Thời Sự",
+"q": "VOV1",
+"c": "VN",
+"g": "VOV",
+"ge": "news",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "VOV2 – Văn Hoá Xã Hội",
+"q": "VOV2",
+"c": "VN",
+"g": "VOV",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "VOV3 – Âm Nhạc",
+"q": "VOV3",
+"c": "VN",
+"g": "VOV",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "VOV Giao Thông Hà Nội",
+"q": "VOV Giao Thong Ha Noi",
+"c": "VN",
+"g": "VOV",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "VOV Giao Thông TP.HCM",
+"q": "VOV GT HCM",
+"c": "VN",
+"g": "VOV",
+"ge": "talk",
+"u": "https://play.vovgiaothong.vn/live/gthcm/playlist.m3u8",
+"co": "AAC",
+"br": 0
+},
+{
+"n": "Hà Nội FM 90",
+"q": "FM HANOI 90",
+"c": "VN",
+"g": "HN",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hà Nội FM 96",
+"q": "FM HANOI 96",
+"c": "VN",
+"g": "HN",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hải Phòng FM 102.2",
+"q": "Hai Phong FM",
+"c": "VN",
+"g": "PROV",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3ZZZ (Có Giờ Tiếng Việt)",
+"q": "3ZZZ",
+"c": "OS",
+"g": "AUVN",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Little Saigon Radio",
+"q": "Little Saigon Radio",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SEN Track",
+"q": "SEN Track",
+"c": "AU",
+"g": "VIC",
+"ge": "sport",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Gippsland",
+"q": "ABC Radio Gippsland",
+"c": "AU",
+"g": "VIC",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "1170 SEN Sydney",
+"q": "1170 SEN",
+"c": "AU",
+"g": "NSW",
+"ge": "sport",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Illawarra",
+"q": "ABC Radio Illawarra",
+"c": "AU",
+"g": "NSW",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SENQ",
+"q": "SENQ",
+"c": "AU",
+"g": "QLD",
+"ge": "sport",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Smooth FM Brisbane",
+"q": "Smooth FM Brisbane",
+"c": "AU",
+"g": "QLD",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Sunshine Coast",
+"q": "ABC Radio Sunshine Coast",
+"c": "AU",
+"g": "QLD",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Smooth FM Adelaide",
+"q": "Smooth FM Adelaide",
+"c": "AU",
+"g": "SA",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Smooth FM Perth",
+"q": "Smooth FM Perth",
+"c": "AU",
+"g": "WA",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "7HO FM Hobart",
+"q": "7HOFM",
+"c": "AU",
+"g": "TAS",
+"ge": "classic",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Ultra 106.5 Hobart",
+"q": "ultra106five",
+"c": "AU",
+"g": "TAS",
+"ge": "hits",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "ABC Alice Springs",
+"q": "ABC Radio Alice Springs",
+"c": "AU",
+"g": "NT",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "SBS PopDesi",
+"q": "SBS PopDesi",
+"c": "AU",
+"g": "NAT",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Hà Nội Community Radio",
+"q": "Hà Nội Community",
+"c": "VN",
+"g": "HN",
+"ge": "community",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "RFI Tiếng Việt",
+"q": "RFI Tiếng Việt",
+"c": "OS",
+"g": "OS",
+"ge": "news",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "RVA Tiếng Việt (Vatican)",
+"q": "RVA Vietnamese",
+"c": "OS",
+"g": "OS",
+"ge": "talk",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Bolsa Radio",
+"q": "Bolsa Radio VN",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Saigon Houston AM900",
+"q": "Saigon Houston AM900",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Saigon Radio 106.3 FM",
+"q": "Saigon Radio 106.3",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Viet Washington DC",
+"q": "VIET WASHINGTON DC",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "http://varadio.serverroom.net:7968/;",
+"co": "MP3",
+"br": 96
+},
+{
+"n": "Viet Radio 1560",
+"q": "VIET RADIO 1560",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "TNT Atlanta Radio",
+"q": "TNT Atlanta Radio",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Kali Saigon",
+"q": "KALI SAIGON",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Zing Bolero",
+"q": "ZING BOLERO",
+"c": "OS",
+"g": "OS",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "M Radio Vietnam",
+"q": "M Radio Vietnam",
+"c": "OS",
+"g": "OS",
+"ge": "pop",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Cherry Radio (Melbourne)",
+"q": "Cherry Radio",
+"c": "AU",
+"g": "AUVN",
+"ge": "viet",
+"u": "https://cherryradio.com.au/stream/tin-tuc.mp3",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "4EB 98.1 (Brisbane)",
+"q": "4EB",
+"c": "AU",
+"g": "AUVN",
+"ge": "viet",
+"u": "https://playerservices.streamtheworld.com/api/livestream-redirect/4EB.mp3",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "2TripleO 98.5 (Radio 2ooo, Sydney)",
+"q": "2TripleO",
+"c": "AU",
+"g": "AUVN",
+"ge": "viet",
+"u": "https://playerservices.streamtheworld.com/api/livestream-redirect/2OOO.mp3",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "VOV Mê Kông",
+"q": "VOV Mekong",
+"c": "VN",
+"g": "VOV",
+"ge": "talk",
+"u": "https://play.vovgiaothong.vn/live/mekong/playlist.m3u8",
+"co": "AAC",
+"br": 0
+},
+{
+"n": "Đài Cần Thơ",
+"q": "Can Tho",
+"c": "VN",
+"g": "PROV",
+"ge": "talk",
+"u": "https://live.canthotv.vn/live/radiocs2/playlist.m3u8",
+"co": "AAC",
+"br": 0
+},
+{
+"n": "Nostalgie (Nhạc Pháp Xưa)",
+"q": "Radio Nostalgie France",
+"c": "WW",
+"g": "MUSIC",
+"ge": "classic",
+"u": "https://streaming.nrjaudio.fm/oug7girb92oc?origine=tingfm",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "ICI 100% Chansons Françaises",
+"q": "ICI 100% Chansons",
+"c": "WW",
+"g": "MUSIC",
+"ge": "classic",
+"u": "https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac",
+"co": "AAC",
+"br": 192
+},
+{
+"n": "Radio Swiss Jazz",
+"q": "Radio Swiss Jazz",
+"c": "WW",
+"g": "MUSIC",
+"ge": "jazz",
+"u": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
+"co": "AAC",
+"br": 128
+},
+{
+"n": "Smooth Chill (Thư Giãn)",
+"q": "Smooth Chill",
+"c": "WW",
+"g": "MUSIC",
+"ge": "relax",
+"u": "https://media-ssl.musicradio.com/ChillMP3",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "ABC Classic 2 (Thính Phòng)",
+"q": "ABC Classic 2",
+"c": "WW",
+"g": "MUSIC",
+"ge": "classical",
+"u": "https://mediaserviceslive.akamaized.net/hls/live/2038317/classic2/index.m3u8",
+"co": "AAC",
+"br": 252
+},
+{
+"n": "Radio Paradise – Main Mix (FLAC)",
+"q": "Radio Paradise FLAC",
+"c": "WW",
+"g": "HIFI",
+"ge": "hits",
+"u": "https://stream.radioparadise.com/flac",
+"co": "FLAC",
+"br": 1411
+},
+{
+"n": "Radio Paradise – Mellow (FLAC)",
+"q": "Radio Paradise Mellow FLAC",
+"c": "WW",
+"g": "HIFI",
+"ge": "relax",
+"u": "https://stream.radioparadise.com/mellow-flac",
+"co": "FLAC",
+"br": 1411
+},
+{
+"n": "Radio Paradise – Rock (FLAC)",
+"q": "Radio Paradise Rock FLAC",
+"c": "WW",
+"g": "HIFI",
+"ge": "classic",
+"u": "https://stream.radioparadise.com/rock-flac",
+"co": "FLAC",
+"br": 1411
+},
+{
+"n": "Radio Paradise – Global (FLAC)",
+"q": "Radio Paradise Global FLAC",
+"c": "WW",
+"g": "HIFI",
+"ge": "relax",
+"u": "https://stream.radioparadise.com/global-flac",
+"co": "FLAC",
+"br": 1411
+},
+{
+"n": "Radio Paradise – Main Mix (AAC 320)",
+"q": "Radio Paradise AAC 320",
+"c": "WW",
+"g": "HIFI",
+"ge": "hits",
+"u": "https://stream.radioparadise.com/aac-320",
+"co": "AAC",
+"br": 320
+},
+{
+"n": "Rondo Classic Klasu (FLAC, Thính Phòng)",
+"q": "Rondo Classic Klasu",
+"c": "WW",
+"g": "HIFI",
+"ge": "classical",
+"u": "https://iradio.fi/klasu.flac",
+"co": "FLAC",
+"br": 1411
+},
+{
+"n": "FIP Hi-Fi",
+"q": "FIP",
+"c": "WW",
+"g": "HIFI",
+"ge": "hits",
+"u": "https://icecast.radiofrance.fr/fip-hifi.aac",
+"co": "AAC",
+"br": 192
+},
+{
+"n": "France Musique Hi-Fi (Thính Phòng)",
+"q": "France Musique",
+"c": "WW",
+"g": "HIFI",
+"ge": "classical",
+"u": "https://icecast.radiofrance.fr/francemusique-hifi.aac",
+"co": "AAC",
+"br": 192
+},
+{
+"n": "FIP Jazz Hi-Fi",
+"q": "FIP Jazz",
+"c": "WW",
+"g": "HIFI",
+"ge": "jazz",
+"u": "https://icecast.radiofrance.fr/fipjazz-hifi.aac",
+"co": "AAC",
+"br": 192
+},
+{
+"n": "FIP Groove Hi-Fi",
+"q": "FIP Groove",
+"c": "WW",
+"g": "HIFI",
+"ge": "pop",
+"u": "https://icecast.radiofrance.fr/fipgroove-hifi.aac",
+"co": "AAC",
+"br": 192
+},
+{
+"n": "Thánh Ca Gregorian (Calm Radio)",
+"q": "Calm Radio - Gregorian",
+"c": "WW",
+"g": "HYMN",
+"ge": "hymn",
+"u": "http://streams.calmradio.com/api/103/128/stream",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "Thánh Ca Gregorian (Radio Art)",
+"q": "Radio Art - Gregorian Chants",
+"c": "WW",
+"g": "HYMN",
+"ge": "hymn",
+"u": "http://air.radioart.com/fGregorian_chants.mp3",
+"co": "MP3",
+"br": 96
+},
+{
+"n": "Iowa Catholic Radio – Sacred Music",
+"q": "Iowa Catholic Radio: Sacred Music",
+"c": "WW",
+"g": "HYMN",
+"ge": "hymn",
+"u": "https://streaming.live365.com/a39922",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "Classical Catholic Radio",
+"q": "Classical Catholic Radio",
+"c": "WW",
+"g": "HYMN",
+"ge": "hymn",
+"u": "https://streaming.live365.com/a64105",
+"co": "MP3",
+"br": 128
+},
+{
+"n": "Ave Maria Radio",
+"q": "Ave Maria Radio - Ann Arbor, MI",
+"c": "WW",
+"g": "HYMN",
+"ge": "hymn",
+"u": "https://streaming.live365.com/a57262",
+"co": "MP3",
+"br": 320
+},
+{
+"n": "EWTN Catholic Radio",
+"q": "EWTN Catholic Radio",
+"c": "WW",
+"g": "HYMN",
+"ge": "talk",
+"u": "https://ewtn-ice.streamguys1.com/english-aac",
+"co": "AAC",
+"br": 0
+}
+],
+"pods": [
+{
+"k": "vnnews",
+"vi": "Tin Tức Tiếng Việt",
+"en": "Vietnamese News",
+"ids": [
+"1571503601",
+"1574624782",
+"1731182745",
+"161320292"
+],
+"news": true
+},
+{
+"k": "catholic",
+"vi": "Công Giáo",
+"en": "Catholic",
+"ids": [
+"1551917143",
+"1676412067",
+"1587296543",
+"1853452424",
+"1884241839",
+"1555201608",
+"1586455389",
+"1801959745",
+"1539568321",
+"129684370",
+"1151970163",
+"1065019039",
+"1709182712",
+"1649296291",
+"1856817410",
+"1486076129",
+"1584487075",
+"1579160895"
+]
+},
+{
+"k": "hymns",
+"vi": "Thánh Ca & Giờ Kinh",
+"en": "Hymns & Prayer",
+"ids": [
+"1516748346",
+"1896670849",
+"1503989676",
+"1861572093"
+]
+},
+{
+"k": "aunews",
+"vi": "Tin Tức Úc",
+"en": "Australian News",
+"ids": [
+"1713274928",
+"1896828280",
+"1349523628",
+"297778503",
+"297778504",
+"297778505",
+"73329715",
+"1527948302",
+"1436450976",
+"1444390972",
+"1821376327",
+"1775573992",
+"291212440",
+"92455788"
+],
+"news": true
+},
+{
+"k": "comedy",
+"vi": "Hài Kịch Úc",
+"en": "Australian Comedy",
+"ids": [
+"1121926361",
+"1852311207",
+"1459332175",
+"350709505",
+"1455446173"
+],
+"news": true
+},
+{
+"k": "music",
+"vi": "Âm Nhạc",
+"en": "Music",
+"ids": [
+"919801673",
+"364978669",
+"1441212236",
+"156556864",
+"1535418229",
+"788236947",
+"1868596227",
+"1495217848",
+"1516748346"
+]
+},
+{
+"k": "kids",
+"vi": "Thiếu Nhi",
+"en": "Kids",
+"ids": [
+"1851914571",
+"1674951226",
+"1468817120",
+"1376821352",
+"1491841381",
+"1093699006",
+"1450698399",
+"1532630528",
+"1610576181",
+"1454826120",
+"1257569536",
+"1233834541",
+"719585944"
+]
+},
+{
+"k": "stories",
+"vi": "Kể Chuyện & Sách Nói Tiếng Việt",
+"en": "Vietnamese Stories & Audiobooks",
+"ids": [
+"1571282770",
+"1505235567",
+"1573541336",
+"1651180294",
+"1833727223",
+"1538340531",
+"6814196004",
+"1702660933",
+"1567914655",
+"1671433065",
+"1734826819",
+"1517025287"
+]
+},
+{
+"k": "books",
+"vi": "Sách Nói Trọn Bộ",
+"en": "Whole Audiobooks",
+"ids": [],
+"books": true,
+"terms": [
+[
+"Hôm nay tôi đọc",
+"hom nay toi doc"
+],
+[
+"Sherlock Holmes sách nói",
+"sherlock"
+],
+[
+"Tuyển tập Sách nói Harry Potter",
+"harry potter"
+],
+[
+"Mật Mã Da Vinci",
+"da vinci"
+],
+[
+"Nhà giả kim Paulo Coelho",
+"gia kim"
+],
+[
+"Hoàng Tử Bé bản đầy đủ",
+"hoang tu be"
+],
+[
+"Không Gia Đình",
+"khong gia dinh"
+],
+[
+"Giết Con Chim Nhại",
+"chim nhai"
+],
+[
+"Sách Nói Tiểu Thuyết",
+"tieu thuyet"
+],
+[
+"Truyện Full Audio",
+"truyen full"
+],
+[
+"Nghe Sách Mỗi Ngày",
+"nghe sach"
+],
+[
+"Trạm Sách Audio",
+"tram sach"
+]
+]
+},
+{
+"k": "readstory",
+"vi": "Đọc Truyện",
+"en": "Story Reading",
+"ids": [
+"1520504264"
+],
+"terms": [
+[
+"Đài Hà Nội Đọc truyện đêm khuya",
+"doc truyen dem khuya"
+],
+[
+"VOV Đọc truyện đêm khuya",
+"doc truyen dem khuya"
+],
+[
+"Góc Sách Nói",
+"goc sach noi"
+],
+[
+"Thích Nghe Truyện",
+"thich nghe truyen"
+],
+[
+"Truyện Của Bà Ngoại",
+"ba ngoai"
+],
+[
+"Đọc truyện kinh điển đêm khuya",
+"kinh dien"
+],
+[
+"Nằm nghe đọc truyện Hathaya",
+"hathaya"
+],
+[
+"Read with me Hạnh",
+"read with me"
+],
+[
+"Truyện Dài Truyện Ngắn Lộc Lá",
+"truyen dai"
+]
+]
+},
+{
+"k": "vnlife",
+"vi": "Đời Sống, Sức Khỏe & Công Nghệ",
+"en": "Life, Health & Tech (Vietnamese)",
+"ids": [
+"1721476059",
+"1875832810",
+"1695535499",
+"1448603366",
+"1449746571",
+"1540283905",
+"1552132023",
+"6833558221",
+"1708937417"
+]
+},
+{
+"k": "english",
+"vi": "Tiếng Anh",
+"en": "In English",
+"ids": [
+"135067274",
+"1200361736",
+"1552309889",
+"1440133626",
+"1668721389",
+"94688506",
+"998568017",
+"1296350485",
+"213334232",
+"160904630"
+]
+}
+],
+"vnHours": [
+{
+"st": "SBS Tiếng Việt (SBS Radio 1)",
+"days": [
+0,
+1,
+2,
+3,
+4,
+5,
+6
+],
+"from": "19:00",
+"to": "21:00",
+"note": "SBS Việt ngữ mỗi ngày"
+},
+{
+"st": "3ZZZ (Có Giờ Tiếng Việt)",
+"days": [
+4
+],
+"from": "18:00",
+"to": "19:00",
+"note": "Chương trình tiếng Việt · giờ có thể thay đổi"
+},
+{
+"st": "4EB 98.1 (Brisbane)",
+"days": [
+0
+],
+"from": "18:00",
+"to": "19:00",
+"note": "Brisbane · giờ có thể thay đổi"
+},
+{
+"st": "2TripleO 98.5 (Radio 2ooo, Sydney)",
+"days": [
+0
+],
+"from": "21:00",
+"to": "22:00",
+"note": "Sydney · giờ có thể thay đổi"
+}
+]
+}

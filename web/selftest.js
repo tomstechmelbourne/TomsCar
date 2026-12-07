@@ -32,6 +32,7 @@
   function run(why) {
     if (busy && Date.now() - busy < 4000) return;
     if (!window.TCNative || !document.body || document.hidden) return;
+    if (window.__dkF && why !== 'again') return;   // 0.9.27 (#306): no white boxes any more — nothing to measure
     busy = Date.now(); clean();
     const mk = (c, l, w, h, txt) => { const d = document.createElement('div'); d.setAttribute('data-probe', '1');
       d.style.cssText = 'position:fixed;left:' + l + 'px;bottom:0;width:' + w + 'px;height:' + h + 'px;z-index:2147483647;pointer-events:none;background:' + c + ';border:1px solid #DDE3E8;border-radius:12px;font:600 13px sans-serif;color:#1A2630;padding:6px 10px;box-sizing:border-box';
@@ -85,11 +86,11 @@ window.tcTour = function (arg) {
   const u = window.__ui; if (!u) return;
   const A = String(arg || 'full');
   const S = [['home', {}], ['go', { goOpen: true }], ['ws', { goOpen: false, wsOpen: true }], ['rt', { wsOpen: false, scr: 'rt', rtFuelList: true }], ['rt-more', { rtMore: true }], ['search', { rtMore: false, scr: 'search' }],
-    ['settings', { scr: 'settings', grp: 'gd' }, ['setAdv', true]], ['set-gt', { grp: 'gt' }], ['exit', { scr: 'home', exitOpen: true }], ['flat-home', { exitOpen: false }, ['uiTheme', 'sam']], ['flat-set', { scr: 'settings', grp: 'gd' }],
-    ['grey-set', {}, ['dkMode', 'grey']], ['grey-home', { scr: 'home', goOpen: true }], ['grey-exit', { goOpen: false, exitOpen: true }],
-    ['rd-sign', { exitOpen: false, scr: 'home' }, ['roadPill', 'sign']], ['mp-card', {}, ['mpLook', 'card']],
-    ['idle-city', { idleOn: true, idleAt: Date.now() }, ['idleLayout', 'w3city']], ['end', { idleOn: false, scr: 'home' }, ['dkMode', 'auto']]];
-  const RESET = [['roadPill', 'blue'], ['uiTheme', 'sam3d'], ['mpLook', 'sam'], ['idleLayout', '3d'], ['setAdv', false]];
+    ['settings', { scr: 'settings', grp: 'gd' }, ['setAdv', true]], ['set-gt', { grp: 'gt' }], ['exit', { scr: 'home', exitOpen: true }], ['mus-now', { exitOpen: false, mpOpen: true, src: 'radio', mpTab: 'near' }], ['mus-vnh', { mpTab: 'vnh' }],
+    ['mus-log', { mpTab: 'plog' }], ['map-bright', { mpOpen: false, scr: 'home' }, ['mapStyle', 'bright']], ['map-xl', {}, ['mapText', 'xl']],
+    ['rd-sign', {}, ['roadPill', 'sign']], ['mp-card', {}, ['mpLook', 'card']],
+    ['idle-3d', { idleOn: true, idleAt: Date.now() }, ['idle3d', 'retro']], ['end', { idleOn: false, scr: 'home' }, ['mapStyle', 'auto']]];
+  const RESET = [['roadPill', 'blue'], ['mpLook', 'sam'], ['idleLayout', '3d'], ['idle3d', 'modern'], ['mapText', 'l'], ['mapStyle', 'auto'], ['setAdv', false]];
   const list = A === 'short' ? S.filter((s) => ['home', 'go', 'settings', 'end'].indexOf(s[0]) >= 0) : S;
   try { u.setState({ boot: null }); } catch (e) {}
   let i = 0;

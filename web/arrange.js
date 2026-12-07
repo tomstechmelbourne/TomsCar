@@ -129,6 +129,7 @@
     if (live) { live = JSON.parse(JSON.stringify(sn.lay)); ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet(); setTimeout(apply, 60); } };
   const applyPreset = (name, quiet) => { const u = ui(); if (!u) return; if (!quiet) undoSnap = snap();
     if (name === 'auto') { u.setS('layPreset', 'auto'); if (!quiet) toast('Tự đổi theo lúc: đậu xe, đang chạy, chỉ đường — chọn mẫu cho từng lúc trong Cài Đặt › Giao Diện'); return; }
+    window.__layApplied = name;
     ITEMS.forEach(([id]) => { CUR[id] = null; }); writeSheet();   // measure from the normal spots
     const mini0 = ['mini', 'nav'].indexOf(name) >= 0; u.setS('tabsMini', mini0); u.setS('mpDisc', mini0);   // tab size first, then measure
     setTimeout(() => requestAnimationFrame(() => { const P = plan(name), lay = {};
@@ -173,6 +174,15 @@
     u.setS('tabsMini', false); u.setS('mpDisc', false); u.setS('layPreset', 'mauA'); u.setS('hdrGo', true); done[k] = 1; u.setS('migr24', done);
     if (had) setTimeout(() => toast('Màn hình chính đổi qua Mẫu A · cách sắp xếp cũ của Tom nằm ở Bố cục của Tom ' + ((done.slot || 0) + 1)), 2500); };
   setTimeout(migrate24, 1500); window.tcMigr24 = migrate24;
+  // 0.9.27 (#309): Tom's own screen (7/12) is the start-up layout — Mẫu A with nothing moved; anything else Tom arranged goes to "Bố cục của Tom" first
+  const migrate27 = () => { const u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(migrate27, 400); return; }
+    const C = u.state.set, k = fk(), done = Object.assign({}, C.migr27 || {}); if (done[k] || !(C.migr24 || {})[k]) { if (!done[k]) setTimeout(migrate27, 800); return; }
+    const had = Object.keys((C.layXY || {})[k] || {}).length || (C.mpXY || {})[k] || C.tabsMini || C.mpDisc || (C.layPreset && C.layPreset !== 'mauA');
+    if (had) { const sn = snap(); const all = Object.assign({}, C.laySlots || {}), arr = (all[k] || [null, null, null]).slice(); let i = arr.findIndex((x) => !x); if (i < 0) i = 2; arr[i] = sn; all[k] = arr; u.setS('laySlots', all); done.slot = i; }
+    const L = Object.assign({}, C.layXY || {}); delete L[k]; u.setS('layXY', L); const M2 = Object.assign({}, C.mpXY || {}); delete M2[k]; u.setS('mpXY', M2);
+    u.setS('tabsMini', false); u.setS('mpDisc', false); u.setS('layPreset', 'mauA'); u.setS('hdrGo', true); done[k] = 1; u.setS('migr27', done);
+    if (had) setTimeout(() => toast('Màn hình chính về bố cục mặc định · cách sắp xếp cũ nằm ở Bố cục của Tom ' + ((done.slot || 0) + 1)), 3000); };
+  setTimeout(migrate27, 2200);
 
   // 0.9.25: settings that changed meaning or were removed — done once
   const migrate25 = () => { const u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(migrate25, 400); return; }

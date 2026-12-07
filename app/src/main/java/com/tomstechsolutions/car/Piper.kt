@@ -71,7 +71,7 @@ object Piper {
                 while (true) {   // GitHub sends the file from another host: follow the redirects ourselves (https → https)
                     c = url.openConnection() as java.net.HttpURLConnection
                     c.instanceFollowRedirects = false; c.connectTimeout = 15000; c.readTimeout = 30000
-                    c.setRequestProperty("User-Agent", "TomsCar/0.9.26")
+                    c.setRequestProperty("User-Agent", "TomsCar/0.9.27")
                     val code = c.responseCode
                     if (code in 300..399 && hops < 6) { url = java.net.URL(url, c.getHeaderField("Location")); c.disconnect(); hops++; continue }
                     if (code !in 200..299) throw Exception("HTTP $code")

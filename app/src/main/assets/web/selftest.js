@@ -53,6 +53,7 @@
   function run(why) {
     if (busy && Date.now() - busy < 4e3) return;
     if (!window.TCNative || !document.body || document.hidden) return;
+    if (window.__dkF && why !== "again") return;
     busy = Date.now();
     clean();
     const mk = (c, l, w, h, txt) => {
@@ -182,17 +183,17 @@ window.tcTour = function(arg) {
     ["settings", { scr: "settings", grp: "gd" }, ["setAdv", true]],
     ["set-gt", { grp: "gt" }],
     ["exit", { scr: "home", exitOpen: true }],
-    ["flat-home", { exitOpen: false }, ["uiTheme", "sam"]],
-    ["flat-set", { scr: "settings", grp: "gd" }],
-    ["grey-set", {}, ["dkMode", "grey"]],
-    ["grey-home", { scr: "home", goOpen: true }],
-    ["grey-exit", { goOpen: false, exitOpen: true }],
-    ["rd-sign", { exitOpen: false, scr: "home" }, ["roadPill", "sign"]],
+    ["mus-now", { exitOpen: false, mpOpen: true, src: "radio", mpTab: "near" }],
+    ["mus-vnh", { mpTab: "vnh" }],
+    ["mus-log", { mpTab: "plog" }],
+    ["map-bright", { mpOpen: false, scr: "home" }, ["mapStyle", "bright"]],
+    ["map-xl", {}, ["mapText", "xl"]],
+    ["rd-sign", {}, ["roadPill", "sign"]],
     ["mp-card", {}, ["mpLook", "card"]],
-    ["idle-city", { idleOn: true, idleAt: Date.now() }, ["idleLayout", "w3city"]],
-    ["end", { idleOn: false, scr: "home" }, ["dkMode", "auto"]]
+    ["idle-3d", { idleOn: true, idleAt: Date.now() }, ["idle3d", "retro"]],
+    ["end", { idleOn: false, scr: "home" }, ["mapStyle", "auto"]]
   ];
-  const RESET = [["roadPill", "blue"], ["uiTheme", "sam3d"], ["mpLook", "sam"], ["idleLayout", "3d"], ["setAdv", false]];
+  const RESET = [["roadPill", "blue"], ["mpLook", "sam"], ["idleLayout", "3d"], ["idle3d", "modern"], ["mapText", "l"], ["mapStyle", "auto"], ["setAdv", false]];
   const list = A === "short" ? S.filter((s) => ["home", "go", "settings", "end"].indexOf(s[0]) >= 0) : S;
   try {
     u.setState({ boot: null });

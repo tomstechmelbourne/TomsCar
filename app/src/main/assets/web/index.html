@@ -5,6 +5,7 @@
 <title>Tom's Car</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="blue27.css">
 <style>
 @font-face{font-family:'Chakra Petch';font-weight:400;src:url(fonts/ChakraPetch-Regular.ttf)}
 @font-face{font-family:'Chakra Petch';font-weight:500;src:url(fonts/ChakraPetch-Medium.ttf)}
@@ -48,7 +49,7 @@ body.theme-open #ui{display:none}
 body.narrow #scene{display:none}
 </style></head>
 <body><div id="stage"><div id="scene"></div><canvas id="lp"></canvas><div id="tcmap"></div><div id="ui"></div></div>
-<script>window.TC_VERSION = '0.9.26';</script>
+<script>window.TC_VERSION = '0.9.27';</script>
 <script src="logos/logos.js"></script>
 <script src="i18n.js"></script>
 <script src="idle.js"></script>
@@ -64,8 +65,8 @@ body.narrow #scene{display:none}
 <script src="scene.js"></script>
 <script src="app.js"></script>
 <script src="leaflet.js"></script>
-<script src="maplibre-gl.js"></script>
-<script src="glmap.js"></script>
+<script type="module">import * as m from './maplibre-gl.mjs'; window.maplibregl = m;</script>
+<script type="module" src="glmap.js"></script>
 <script src="nav.js"></script>
 <script src="schoolhol.js"></script>
 <script src="arrange.js"></script>

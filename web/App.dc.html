@@ -632,13 +632,14 @@ body:not(#x) #tcbar.sk-sam::after,body:not(#x) #tcbar.sk-sam::before{display:non
 body:not(#x) #tcbar.sk-sam [style*="color"]:not(button):not(.jbknob){color:inherit!important;text-shadow:none!important}
 body:not(#x) #tcbar.sk-sam [style*="color: #8FC3D3"],body:not(#x) #tcbar.sk-sam [style*="color: #CFE6EE"]{opacity:.9}
 body:not(#x) #tcbar.sk-sam .jbtrk{background:rgba(255,255,255,.3)!important}
-body:not(#x) #tcbar.sk-sam .jbbtn{background:#FFFFFF!important;color:#1F5FAE!important;border:0!important;box-shadow:inset 0 2px 0 #FFFFFF,inset 0 -3px 5px rgba(0,0,0,.16),0 3px 6px rgba(0,0,0,.28)!important}
-body:not(#x) #tcbar.sk-sam.sk-sam-n .jbbtn{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam .jbbtn{background:radial-gradient(circle at 38% 28%,#5B83AA,#345678 58%,#24425F)!important;color:#FFFFFF!important;border:0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.3)!important}
+html.tcn body:not(#x) #tcbar.sk-sam .jbbtn{background:radial-gradient(circle at 38% 28%,#3D5F82,#223850 58%,#162840)!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n .jbbtn{background:radial-gradient(circle at 38% 28%,#3D5F82,#223850 58%,#162840)!important;color:#FFFFFF!important}
 body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#E8F1F5"]{fill:currentColor}
 body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#E8F1F5"]{stroke:currentColor}
 body:not(#x) #tcbar.sk-sam [role="group"] button{color:inherit!important;border-radius:999px!important;padding:1px 7px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)!important;text-decoration:none!important}
-body:not(#x) #tcbar.sk-sam [role="group"] button[aria-pressed="true"]{background:#FFFFFF!important;color:#1F5FAE!important;box-shadow:none!important}
-body:not(#x) #tcbar.sk-sam.sk-sam-n [role="group"] button[aria-pressed="true"]{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam [role="group"] button[aria-pressed="true"]{background:#FBB040!important;color:#2A1A00!important;box-shadow:none!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n [role="group"] button[aria-pressed="true"]{background:#FBB040!important;color:#2A1A00!important}
 body:not(#x) #tcbar.sk-sam .jbcov{box-shadow:0 0 0 2px rgba(255,255,255,.65)!important}
 /* 0.9.23 (#255): speed panels */
 #tcspp .spsam{position:relative;width:96px;height:96px;border:0;border-radius:50%;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.28)}
@@ -1481,7 +1482,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true"></span></sc-if>
         </button>
         <div style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: center">
-          <span style="max-width: 100%; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songTitle}}</span>
+          <span class="mqwrap" style="max-width: 100%; font-size: 15px; font-weight: 700; text-align: center"><span class="mq">{{songTitle}}</span></span>
           <span role="group" aria-label="Chọn nguồn nghe" style="display: flex; gap: 8px; font-size: 10px; letter-spacing: 0.5px"><sc-for list="{{srcMenu}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; padding: 0 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 10px; font-weight: {{o.fw}}; color: {{o.tc}}; text-decoration: {{o.ul}}">{{o.label}}</button></sc-for></span>
           <sc-if value="{{jb.preOn}}" hint-placeholder-val="{{ false }}">
           <div role="group" aria-label="6 nút nhớ đài — bấm để nghe, bấm giữ để lưu đài đang nghe" style="width: 100%; display: flex; gap: 3px; margin-top: 2px"><sc-for list="{{jb.pre}}" as="r" hint-placeholder-count="6"><button data-ownhold="1" onClick="{{r.tap}}" onPointerDown="{{r.down}}" onPointerUp="{{r.up}}" aria-label="{{r.a}}" class="jbpre {{r.cls}}">{{r.n}}</button></sc-for></div>
@@ -1560,7 +1561,27 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
       </sc-if>
       <!-- bảng chọn bài / đài (trượt lên từ thanh nhạc) — 0.9.15 (#141): nhỏ gọn, chỉnh độ mờ, bấm ra ngoài là đóng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section id="tcmp" aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
+        <section id="tcmp" aria-label="Chọn bài và đài" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; {{mp.pos}}; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
+          <sc-if value="{{mp.now.on}}" hint-placeholder-val="{{ false }}">
+            <div class="mpnow" aria-label="Đang phát" style="margin: 8px 10px 2px; padding: 8px; border-radius: 16px; display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.08)">
+              <span style="width: 92px; height: 92px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: #2A4560; display: flex; align-items: center; justify-content: center; font-size: 34px">
+                <sc-if value="{{mp.now.artOn}}" hint-placeholder-val="{{ false }}"><img src="{{mp.now.art}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></sc-if>
+                <sc-if value="{{mp.now.artOff}}" hint-placeholder-val="{{ true }}">♪</sc-if>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span class="mqwrap" style="font-size: 16px; font-weight: 800"><span class="mq">{{mp.now.title}}</span></span>
+                <span style="font-size: 12px; color: #A9E3F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mp.now.sub}}</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 4px">
+                  <button onClick="{{mp.now.prev}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.prevL}}</button>
+                  <button onClick="{{mp.now.play}}" class="btn btn-o" style="height: 30px; padding: 0 10px; font-size: 12px">{{mp.now.playL}}</button>
+                  <button onClick="{{mp.now.next}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.nextL}}</button>
+                  <sc-if value="{{mp.now.heartOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{mp.now.heart}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">♡ Yêu Thích</button></sc-if>
+                  <sc-if value="{{mp.now.recOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{mp.now.rec}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.recL}}</button></sc-if>
+                  <button onClick="{{mp.now.log}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.logL}}</button>
+                </span>
+              </span>
+            </div>
+          </sc-if>
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
             <label title="Độ mờ bảng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">◐<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="Độ mờ bảng" style="width: 70px"></label>
@@ -2550,9 +2571,9 @@ function rnd(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.
 const DROPS = Array.from({ length: 46 }, (_, i) => ({ x: Math.round(rnd(i + 1) * 1270), dur: (5 + rnd(i + 50) * 4).toFixed(2), del: (-rnd(i + 99) * 9).toFixed(2), op: (0.3 + rnd(i + 7) * 0.5).toFixed(2) }));
 const GLASS = Array.from({ length: 12 }, (_, i) => { const s = Math.round(6 + rnd(i + 200) * 9); return { x: Math.round(rnd(i + 300) * 1260), y: Math.round(60 + rnd(i + 400) * 420), s, dur: (9 + rnd(i + 500) * 8).toFixed(1), del: (-rnd(i + 600) * 16).toFixed(1) }; });
 const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
-const DEFAULTS = { uiTheme: 'sam3d', uiScale: 0, bright: 'auto', idleBg: 'sky', tilt: 'auto', dkMode: 'auto', wmOn: true, viVoice: 'doan', enV: 'android', setAdv: false, hdrGo: true, rdFx: 'lane', rdHeat: true, layPreset: 'mauA', layPark: 'music', layDrive: 'wide', layNav: 'nav', tabsMini: false, boxBg: 'daynight', boxOp: 94, mpLook: 'sam', spPanel: 'sam', spTol: 2, spCal: 0, spCompass: true, setBg: 'sam', setOp: 88, idleFx: 'all', fx3d: 'modern', icSet: 'oneA', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', topNight: 'navy', topDrive: 'pill', topLunar: true, topPlace: true, topFx: true, wmStyle: 'wo', wmPos: 'tl', wmDrive: 'small', roadPill: 'blue', asVol: 100, asDuck: false, mpSkin: 'auto', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
+const DEFAULTS = { mapText: 'l', idle3d: 'modern', uiTheme: 'sam3d', uiScale: 0, bright: 'auto', idleBg: 'sky', tilt: 'auto', dkMode: 'auto', wmOn: true, viVoice: 'doan', enV: 'android', setAdv: false, hdrGo: true, rdFx: 'lane', rdHeat: true, layPreset: 'mauA', layPark: 'music', layDrive: 'wide', layNav: 'nav', tabsMini: false, boxBg: 'daynight', boxOp: 94, mpLook: 'sam', spPanel: 'sam', spTol: 2, spCal: 0, spCompass: true, setBg: 'sam', setOp: 88, idleFx: 'all', fx3d: 'modern', icSet: 'oneA', tabsV: false, tabShrink: true, wxStyle: 'glass', clkPill: 'analog', topNight: 'navy', topDrive: 'pill', topLunar: true, topPlace: true, topFx: true, wmStyle: 'wo', wmPos: 'tl', wmDrive: 'small', roadPill: 'blue', asVol: 100, asDuck: false, mpSkin: 'auto', mpWave: 'silk', mpDisc: false, zoomBtns: false, bootFx: 'random', vnVoice: 'doan', navVol: 80, mapEngine: 'gl', mapTilt: true, driveRec: true, startScr: 'home', splashSec: 3, idlePlace: true, idlePhoto: false, spWarn: true, navBanner: 'auto', navHeading: true, kbLock: false, bubbleOn: true, homeMap: true, autoMap: true, navVoice: true, navCams: true, navRotate: false, tripLog: true, lang: 'vi', clock: '24', unit: 'kmg', autoBoot: true, rainFx: true, calm: true, dimBottom: 70, dimMusic: 85, autoDim: true, edge: false, wave: 'tt', src: 'jukebox', shrink: true, obd: 'veepeak', tyre: true, oil: true, mapApp: 'waze', mapSide: 'left', rtView: 'road', rest: 2, offline: false, places: 'osm', dexFull: true, strip: 'right', hideTask: false, forceRes: false, reopen: true,
   privacy: false, autoPrivacy: true, autoSms: true, msgKeep: 30, spStyle: 'neon', spSize: 'M', spRing: true, spAuto: false, spSrc: 'gps', kmUnder: true, kmSeg: true, kmPost: true, limitEst: true, placePhotos: true, clkStyle: 'neon', clkDate: true, clkLunar: true, clkVN: false, clkDual: true, clkBlink: true, clkAuto: false, mapApp2: 'waze',
-  musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idle3d: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
+  musicApp: 'builtin', musicAppName: "Tom's Car", mpAlpha: 88, barAlpha: 90, waveOp: 90, waveH: 34, autoPlay: false, jbFollow: false, vizOn: true, lpTheme: 'lp_au', drawStyle: 'poly', cockpit2: 'lowpoly', gaugeAuto: true, gaugeManual: 'classic', autoScene: true, sceneMove: 'still', idleOn: true, wsCol: false, wsGuideOff: false, idleMin: 3, idleClock: 'min', idleWxBg: true, idleHourly: true, idleAppt: true, idleVN: false, ttsRate: 1, ttsPitch: 1, ttsVoice: '', hotSens: 1, hotMuteMusic: false, hotOn: true, cockpitAuto: false, mapStyle: 'auto', mapBright: 100, dashLayout: 'wheel', idleLayout: 'htc', odoOn: true, stateRules: true, parkMode: 'auto', mapIcons: 'blue', sunAuto: true, sunOn: false, trafficOn: true, hazardOn: true, vicKey: '', callSty: 'big', awayHide: true, quickReplies: ['Đang lái xe, lát gọi lại nha', 'Mình sắp tới rồi', 'OK, cảm ơn'], chimeOn: true, chimeSilent: true, chime: 'soft', chimeVol: 100, cathOn: true, tetAuto: true, voiceLang: 'auto', enVoice: 'android', laneOn: true, railOn: true, fuelOn: true, fuelType: 'U91', fuelKey: '', destWx: true, map3dBld: true, map3dTerrain: true, map3dSky: true, autoPitch: true, routeGlow: true, perfGuard: true };
 // app mẫu trong máy (ô chữ cái chỉ là hình mẫu, không phải logo)
 const APPS = [
   ['waze', 'Waze', 'map', '#2D8FD6', 'W'], ['gmaps', 'Google Maps', 'map', '#3C8F5A', 'GM'], ['here', 'HERE WeGo', 'map', '#2A6F8F', 'H'],
@@ -2903,7 +2924,8 @@ class Component extends DCLogic {
         Object.assign(stt('Chạy thử tại nhà', 'Giả lập xe chạy theo tuyến có sẵn (Deanside → M80) để coi chỉ làn, cảnh báo, giọng đọc', false, '', '', (window.NAV && window.NAV.demoOn && window.NAV.demoOn()) ? 'Dừng' : 'Chạy Thử', () => self.demoDrive()), { hasAct: true, stL: (window.NAV && window.NAV.demoOn && window.NAV.demoOn()) ? '● Đang chạy thử' : '', stC: '#7BD88F' })] },
       cho: { label: 'Màn Hình Chờ', icon: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', desc: 'Kiểu đồng hồ, âm lịch, lịch Công giáo, Tết, giờ VN', rows: [
         tg('idleOn', 'Màn hình chờ', 'Khi đậu xe và lâu không đụng màn hình'),
-        ch('idleLayout', 'Kiểu đồng hồ màn hình chờ', '3D theo kiểu Modern / Retro ở Giao Diện', [['3d', '3D (Modern / Retro)'], ['htc', 'HTC lật số'], ['mini', 'Lật số mini + 5 ngày'], ['flap', 'Bảng sân bay'], ['analog', 'Kim mặt kính'], ['minimal', 'Số lớn tối giản'], ['ios', 'iOS 6'], ['xiaomi', 'Xiaomi'], ['samsung', 'Samsung'], ['sony', 'Sony'], ['bloc', 'Lịch bloc'], ['nixie', 'Đèn Nixie'], ['word', 'Đồng hồ chữ'], ['dash', 'Táp-lô xe'], ['lcd', 'LCD xe cổ'], ['sky', 'Bầu trời theo giờ'], ['tet', 'Tết miền Nam'], ['abo', 'Thổ dân Úc'], ['flag', 'Cờ Úc'], ['jerseym', 'Áo vàng (nam)'], ['jerseyw', 'Áo vàng (nữ)'], ['w3win', '3D · Kính chắn gió'], ['w3globe', '3D · Quả cầu kính'], ['w3city', '3D · Thành phố'], ['w3num', '3D · Số kính ngoài trời'], ['w3isle', '3D · Đảo nổi'], ['w3house', '3D · Cửa sổ nhà'], ['w3card', '3D · Thẻ thời tiết One UI']]),
+        ch('idleLayout', 'Kiểu đồng hồ màn hình chờ', '16 kiểu', [['3d', '3D (Modern / Retro)'], ['htc', 'HTC lật số'], ['mini', 'Lật số mini + 5 ngày'], ['flap', 'Bảng sân bay'], ['ios', 'iOS 6'], ['samsung', 'Samsung'], ['sony', 'Sony'], ['bloc', 'Lịch bloc'], ['nixie', 'Đèn Nixie'], ['word', 'Đồng hồ chữ'], ['dash', 'Táp-lô xe'], ['lcd', 'LCD xe cổ'], ['sky', 'Bầu trời theo giờ'], ['tet', 'Tết miền Nam'], ['abo', 'Thổ dân Úc'], ['flag', 'Cờ Úc']]),
+        ...((C.idleLayout || '3d') === '3d' ? [ch('idle3d', 'Kiểu 3D', 'Modern: kính sáng hiện đại · Retro: màu cổ điển', [['modern', 'Modern'], ['retro', 'Retro']])] : []),
         ch('idleMin', 'Hiện màn hình chờ sau', 'Không bao giờ hiện khi đang chỉ đường hoặc xe đang chạy', [[0, 'Tắt'], [1, '1 phút'], [3, '3 phút'], [5, '5 phút'], [10, '10 phút']]),
         tg('tetAuto', 'Tự đổi sang kiểu Tết', 'Khoảng 2 tuần trước và sau Tết: màn hình chờ dùng kiểu Tết miền Nam'),
         tg('clkLunar', 'Ngày âm lịch', 'Hiện ngày âm lịch, Rằm, mùng 1, Tết — cả tiếng Việt lẫn tiếng Anh'),
@@ -2913,10 +2935,10 @@ class Component extends DCLogic {
         ch('idleBg', 'Nền màn hình chờ', 'Hình địa danh lấy từ Wikipedia / Wikimedia Commons (cần mạng) · trời động: mây trôi mượt khi đậu xe', [['photo', 'Hình địa danh'], ['sky', 'Trời động'], ['off', 'Không có']]),
         ch('idleFx', 'Hiệu ứng thời tiết màn hình chờ', 'Mưa có hạt mưa và giọt đọng trên kính, mưa phùn, giông chớp nhẹ, gió lá bay, sương mù, nắng có tia, đêm có sao', [['all', 'Mọi kiểu'], ['3d', 'Chỉ 3D'], ['off', 'Tắt']]),
         tg('idleAppt', 'Lịch hẹn', 'Từ Google Calendar')] },
-      gd: { label: 'Giao Diện', icon: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01', desc: 'Samsung 3D hoặc Samsung phẳng, cỡ chữ, bố cục, độ sáng', rows: [
-        ch('uiTheme', 'Giao diện', 'Mọi thanh, nút, menu, hộp thoại và Cài Đặt cùng một kiểu · ban ngày thanh xanh, ô trắng · ban đêm thanh navy, ô xám đậm · nền luôn là bản đồ', [['sam3d', 'Samsung 3D'], ['sam', 'Samsung (phẳng)']]),
+      gd: { label: 'Giao Diện', icon: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01', desc: 'Samsung 3D xanh xám, cỡ chữ, bố cục, độ sáng', rows: [
         Object.assign(tg('uiScaleAuto', 'Cỡ giao diện tự động', 'Theo màn hình: màn hình ngoài Z Fold8 to hơn, màn hình trong vừa, DeX 100% · tắt để tự kéo'), { on: C.uiScale ? 'false' : 'true', trackBg: C.uiScale ? '#2B4252' : '#FBB040', knobX: C.uiScale ? 4 : 32, tick: C.uiScale ? '' : '✓', stateL: C.uiScale ? 'Tắt' : 'Mở', stateC: C.uiScale ? '#8FC3D3' : '#FFD08A', toggle: () => self.setS('uiScale', C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)), rowTap: () => self.setS('uiScale', C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)) }),
         ...(C.uiScale ? [sld('uiScale', 'Cỡ giao diện', 'Kéo qua lại · 100% là cỡ gốc · chữ và nút to lên hay nhỏ lại cùng lúc', 80, 130, 100, '%')] : []),
+        Object.assign(sta('Trở về mặc định', 'Đưa màn hình chính về như cũ: 3 thanh trên cùng, 4 tab, nút tròn bên phải, thanh nhạc giữa dưới (Mẫu A)', 'Mặc Định', () => { self.setState({ scr: 'home' }); setTimeout(() => window.tcLayPreset && window.tcLayPreset('mauA'), 400); }), { k: 'layDefault' }),
         sta('Sắp xếp màn hình', 'Dời bảng tốc độ, nút trợ lý, 3 thanh trên cùng và 4 tab — cũng mở được bằng cách bấm giữ ⚙', 'Sắp Xếp', () => { self.setState({ scr: 'home' }); setTimeout(() => window.tcArrange && window.tcArrange(), 400); }),
         (() => { const PR = (window.tcLayPresets || []).filter((x) => x[0] !== 'auto'); return ch('layPreset', 'Mẫu bố cục màn hình', 'Chọn là các thanh tự về chỗ · vẫn kéo thả chỉnh tiếp được · Hoàn tác ở dưới', (window.tcLayPresets || [['samsung', 'Samsung']]).map((x) => [x[0], x[1]])); })(),
         tg('hdrGo', 'Ô gõ địa chỉ ở hàng trên cùng (Mẫu A)', 'Cài Đặt và Tắt app nằm ở cột nút tròn bên phải · màn hình hẹp tự để ô địa chỉ xuống hàng thứ hai'),
@@ -2929,7 +2951,7 @@ class Component extends DCLogic {
         tg('topLunar', 'Hiện ngày Âm lịch', 'vd T.2, 30 tháng 11 · ÂL 11/10'),
         tg('topPlace', 'Hiện tên khu đang ở', 'vd 📍 Deanside'),
         tg('topFx', 'Hiệu ứng thời tiết trên thanh', 'Mây trôi, nắng, lá bay, mưa, sương, sao ban đêm · trời đổi thì hiệu ứng chuyển dần'),
-        ch('roadPill', 'Kiểu thanh "Đang chạy trên"', 'Màu theo giao diện · hoặc bấm giữ thanh để đổi kiểu', [['blue', 'Thanh liền'], ['stuck', 'Dính liền thanh giờ'], ['txt', 'Chỉ có chữ'], ['speed', 'Kèm bảng tốc độ'], ['sign', 'Biển đường Úc']]),
+        ch('roadPill', 'Kiểu thanh "Đang chạy trên"', 'Màu theo giao diện · hoặc bấm giữ thanh để đổi kiểu', [['blue', 'Thanh liền'], ['txt', 'Chỉ có chữ'], ['speed', 'Kèm bảng tốc độ'], ['sign', 'Biển đường Úc']]),
         tg('rdHeat', 'Màu báo tốc độ', 'Thanh ửng cam khi gần giới hạn, đỏ khi chạy quá'),
         ch('bootFx', 'Hiệu ứng mở app', 'Chạm để bỏ qua · khoảng 1,5 giây', [['random', 'Ngẫu nhiên'], ['glass', 'Kính ghép lại'], ['logo', 'Logo xoay'], ['sky', 'Bầu trời mở ra'], ['flip', 'Lật thẻ 3D'], ['cube', 'Hộp xoay 3D'], ['doors', 'Cửa mở 3D'], ['tunnel', 'Đường hầm'], ['drive', 'Xe lướt tới'], ['off', 'Tắt']]),
         Object.assign(stt('Xem thử hiệu ứng mở app', 'Chạy thử ngay, không cần mở lại app', false, '', '', 'Xem Thử', () => { if (window.TCBoot) { const k = self.state.set.bootFx; window.TCBoot.play({ kind: !k || k === 'off' || k === 'full' || k === 'short' ? 'random' : k, mapFly: false }); } }), { stL: '' }),
@@ -2957,14 +2979,16 @@ class Component extends DCLogic {
         (() => { const hm0 = APP && window.tcHome ? window.tcHome() : null; return { isStatus: true, label: 'Nhà (điểm xuất phát Road Trip)', hint: hm0 ? 'Đã lưu: ' + hm0.name + ' — chuyến đi bắt đầu và chuyến về kết thúc ở đây' : 'Chưa lưu — gõ địa chỉ, dùng vị trí hiện tại hoặc chọn trên bản đồ', stL: hm0 ? '✓ ' + hm0.name : 'Chưa lưu', stC: hm0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: hm0 ? 'Sửa' : 'Đặt Nhà', act: () => self.setState({ dlg: 'pe', peKind: 'home', peQ: '', peRes: [] }) }; })(),
         (() => { const wk0 = window.NAV && window.NAV.getWork ? window.NAV.getWork() : null; return { isStatus: true, label: 'Chỗ Làm', hint: wk0 ? 'Đã lưu: ' + wk0.name : 'Chưa lưu', stL: wk0 ? '✓ ' + wk0.name : 'Chưa lưu', stC: wk0 ? '#7BD88F' : '#8FC3D3', hasAct: true, actL: wk0 ? 'Sửa' : 'Đặt Chỗ Làm', act: () => self.setState({ dlg: 'pe', peKind: 'work', peQ: '', peRes: [] }) }; })(),
         ch('mapEngine', 'Kiểu vẽ bản đồ', 'Vector: chữ luôn đứng thẳng, xoay mượt, nghiêng 3D · Kiểu cũ: dùng được bản đồ offline đã tải · đổi xong mở lại app', [['gl', 'Vector (mới)'], ['old', 'Kiểu cũ']]),
-        ch('mapStyle', 'Kiểu bản đồ', 'Thường: sáng ban ngày, tối ban đêm (theo giờ mặt trời mọc/lặn)', [['auto', 'Thường'], ['topo', 'Địa Hình'], ['sat', 'Vệ Tinh']]),
+        ch('mapStyle', 'Kiểu bản đồ', 'Liberty: nhà nổi khối, màu dịu · Bright: tươi và sáng hơn · ban đêm cả hai tự đổi qua bản đồ tối', [['auto', 'Liberty'], ['bright', 'Bright'], ['topo', 'Địa Hình'], ['sat', 'Vệ Tinh']]),
+        ch('mapText', 'Chữ trên bản đồ', 'Tên đường, tên chỗ · To dễ đọc khi liếc lúc chạy', [['m', 'Vừa'], ['l', 'To'], ['xl', 'Rất To']]),
         sld('mapBright', 'Độ sáng bản đồ', 'Kéo qua lại · bật Dịu Mắt thì tự giảm', 60, 130, 100, '%'),
         ch('mapIcons', 'Kiểu icon bản đồ', 'Mũi tên xe, điểm xuất phát, chặng ghé, điểm đến', [['blue', 'Xanh dương'], ['orange', 'Cam · điểm đến đỏ']]),
         tg('autoMap', 'Tự hiện bản đồ khi xe chạy', 'Trên 10 km/g: nền low-poly đổi sang bản đồ, Tìm Chỗ / Liên Lạc tự về bản đồ'),
         { isChoice: true, label: 'Nút tìm nhanh (Hành Trình)', hint: 'Chạm để bật/tắt từng nút — kết quả hiện ngay trên bản đồ, đang chỉ đường thì tìm dọc đường', opts: Object.keys(QC).map((k) => { const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF; const on = cur.indexOf(k) >= 0; return { label: QC[k][0] + ' ' + QC[k][1], on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS('qcList', on ? cur.filter((x) => x !== k) : cur.concat([k])) }; }) },
         tg('zoomBtns', 'Nút phóng to / thu nhỏ (+ −)', 'Tắt sẵn cho gọn — phóng to/thu nhỏ bằng 2 ngón tay hoặc chạm 2 lần trên bản đồ'),
         ch('tilt', 'Nghiêng bản đồ 3D khi chạy', 'Tự động: trong phố nghiêng ít, lên freeway nghiêng nhiều, gần chỗ rẽ tự phóng to · chỉ với bản đồ Vector, máy yếu thì app tự tắt cho mượt', [['auto', 'Tự động'], ['on', 'Luôn nghiêng'], ['off', 'Không nghiêng']]),
-        tg('map3dBld', 'Nhà 3D', 'Tòa nhà nổi khối · nhà gần xe hoặc che đường tự mờ đi'),
+        tg('mapAutoDl', 'Tự tải bản đồ đường Adelaide', 'Ở nhà có Wi-Fi thì tự tải bản đồ dọc Western Hwy · Dukes Hwy tới Woodville Gardens / Parafield Gardens (30 ngày 1 lần) — mất sóng vẫn có bản đồ'),
+        tg('map3dBld', 'Nhà 3D', 'Tòa nhà nổi khối · nhà gần xe hoặc che đường tự mờ đi · chạy trên 60 km/g thì tự tắt cho nhẹ'),
         tg('map3dTerrain', 'Đồi núi 3D', 'Địa hình nổi + bóng đồi · xài thêm chút dữ liệu mạng'),
         tg('map3dSky', 'Bầu trời và chân trời', 'Trời đổi màu theo giờ, sương mờ phía xa khi nghiêng bản đồ'),
         tg('routeGlow', 'Đường đi nổi', 'Dải sáng có mũi tên chạy theo hướng đi'),
@@ -3063,10 +3087,9 @@ class Component extends DCLogic {
         // 0.9.25 (#276): Tự kiểm tra — does the phone repaint the app dark? (real screen colour of a white square), dark mode, WebView
         // 0.9.25 (#276) / 0.9.26 (#301): Tự kiểm tra — squares + the real light boxes on screen, measured on the actual screen
         (() => { const pr = window.__probe, dg = window.__diag || {}, dm = C.dkMode || 'auto', on = !!window.__dkF;
-          const res = dm === 'grey' ? '● Tom chọn: luôn nền xám' : dm === 'light' ? '● Tom chọn: không đổi màu' : on ? '⚠ Máy ép màu tối · đã đổi qua nền xám' : !pr ? (APP ? 'Đang kiểm…' : 'Chỉ có trên máy thật') : !pr.ok ? 'Không đọc được màn hình (' + (pr.why || '?') + ')' : '✓ Màu đúng, không bị ép tối';
+          const res = dm === 'grey' ? '✓ Một kiểu xanh xám — không còn ô trắng để máy làm đen' : dm === 'light' ? '● Tom chọn: không đổi màu' : on ? '⚠ Máy ép màu tối · đã đổi qua nền xám' : !pr ? (APP ? 'Đang kiểm…' : 'Chỉ có trên máy thật') : !pr.ok ? 'Không đọc được màn hình (' + (pr.why || '?') + ')' : '✓ Màu đúng, không bị ép tối';
           return { isStatus: true, label: 'Tự kiểm tra màu', hint: (pr && pr.ok ? 'Ô trắng nhỏ ' + pr.white.join(',') + ' · ô lớn ' + (pr.big || pr.white).join(',') + ' · ' + (pr.boxes || 0) + ' ô thật, ' + (pr.bad || 0) + ' ô bị tối · ' : '') + 'Chế độ tối của máy: ' + (dg.night == null ? '?' : dg.night ? 'Bật' : 'Tắt') + ' · WebView ' + (dg.webview || '?') + (dg.algoDark != null ? ' · làm tối WebView: ' + (dg.algoDark ? 'cho phép' : 'tắt') : ''),
             stL: res, stC: on || dm !== 'auto' ? '#FFD08A' : pr && pr.ok ? '#7BD88F' : '#FFD08A', hasAct: !!APP, actL: 'Kiểm Lại', act: () => { try { localStorage.setItem('tc-dkf', '0'); } catch (e) {} window.__darkForced = false; window.__dkWhy = ''; self.setState({ dkf: Date.now() }); setTimeout(() => { if (window.tcSelfTest) window.tcSelfTest('again'); }, 700); try { window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} self.toast('Đang kiểm lại màu…'); } }; })(),
-        ch('dkMode', 'Máy ép màu tối', 'Menu, hộp thoại hay hàng Cài Đặt bị đen giữa ban ngày → chọn "Luôn nền xám" cho đều màu, dễ đọc', [['auto', 'Tự nhận ra'], ['grey', 'Luôn nền xám'], ['light', 'Không đổi']]),
         info('Khẩu hiệu', '', 'Focus On One Thing And Do It Well'),
         info('Biểu tượng dịch vụ', 'Theo AS 1742.6 (nền xanh, hình trắng)', 'Dựa theo bộ biển của QLD TMR — CC BY 4.0'),
         info('Logo hãng', 'Đóng sẵn trong app lúc build', 'Trang web chính thức của từng hãng'),
@@ -3075,7 +3098,7 @@ class Component extends DCLogic {
         info('Tìm đường', 'HERE (khi có khóa) · OSRM', '© HERE · OpenStreetMap')] }
     };
     // 0.9.26 (#303): Cài Đặt › Cơ Bản (the ~18 things Tom changes) or Nâng Cao (everything)
-    const BASIC = ['lang', 'chime', 'idleOn', 'uiTheme', 'uiScaleAuto', 'uiScale', 'bright', 'spPanel', 'spWarn', 'mapApp', 'fuelType', 'viVoice', 'navVoice', 'musicApp', 'callSty', 'privacy', 'dkMode', 'dexFull'];
+    const BASIC = ['lang', 'chime', 'idleOn', 'layDefault', 'mapStyle', 'mapText', 'uiScaleAuto', 'uiScale', 'bright', 'spPanel', 'spWarn', 'mapApp', 'fuelType', 'viVoice', 'navVoice', 'musicApp', 'callSty', 'privacy', 'dkMode', 'dexFull'];
     const BASIC_G = ['chung', 'khoa', 'quyen', 'gt'];
     const GALL = {}; Object.keys(GRP).forEach((g) => { GALL[g] = { label: GRP[g].label, rows: GRP[g].rows }; });   // search always looks everywhere
     if (!C.setAdv) Object.keys(GRP).forEach((g) => { GRP[g].rows = GRP[g].rows.filter((r) => r.k ? BASIC.indexOf(r.k) >= 0 : BASIC_G.indexOf(g) >= 0); if (!GRP[g].rows.length) delete GRP[g]; });
@@ -3487,9 +3510,9 @@ class Component extends DCLogic {
     const JBL = window.__jbLib;   // 0.9.22 (#246): Tom's Jukebox's own stations and podcast directory, also in Tom's Car's player
     if (BI) {
       const pg = APP ? (musReq({ cmd: 'podGroups' }) || []) : [{ k: 'follow', t: '⭐ Theo Dõi' }, { k: 'vnnews', t: 'Tin Tức Việt Nam' }];
-      biTabs = { music: [['songs', 'Bài Hát'], ['albums', 'Album'], ['artists', 'Nghệ Sĩ'], ['folders', 'Thư Mục'], ['favs', 'Yêu Thích'], ['queue', 'Đang Phát'], ['lyr', 'Lời Bài Hát']],
-        radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['au', 'Úc'], ['vn', 'Việt Nam']].concat((C.myRadio || []).length ? [['mine', 'Đài Của Tom']] : [], [['recs', 'Thâu Radio']]),
-        podcast: [['follow', 'Theo Dõi']].concat((C.myPods || []).length ? [['minep', 'Kênh Của Tom']] : [], pg.filter((g) => g.k !== 'follow').map((g) => [g.k, g.t]), [['psearch', 'Tìm'], ['dl', 'Đã Tải']]) };
+      biTabs = { music: [['songs', 'Bài Hát'], ['albums', 'Album'], ['artists', 'Nghệ Sĩ'], ['folders', 'Thư Mục'], ['favs', 'Yêu Thích'], ['queue', 'Đang Phát'], ['lyr', 'Lời Bài Hát'], ['plog', 'Nhật Ký']],
+        radio: [['near', 'Gần Đây'], ['fav', 'Yêu Thích'], ['vnh', 'Giờ Tiếng Việt'], ['au', 'Úc'], ['vn', 'Việt Nam']].concat((C.myRadio || []).length ? [['mine', 'Đài Của Tom']] : [], [['recs', 'Thâu Radio'], ['plog', 'Nhật Ký']]),
+        podcast: [['follow', 'Theo Dõi']].concat((C.myPods || []).length ? [['minep', 'Kênh Của Tom']] : [], pg.filter((g) => g.k !== 'follow').map((g) => [g.k, g.t]), [['psearch', 'Tìm'], ['dl', 'Đã Tải'], ['plog', 'Nhật Ký']]) };
     }
     const biTab = BI ? (biTabs[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : biTabs[S.src][0][0]) : '';
     if (BI && APP) {
@@ -3498,7 +3521,18 @@ class Component extends DCLogic {
       const wait = (L, empty) => L == null ? [{ t: 'Đang tải…', s: '', letter: '…', tile: '#2B2B2B', rad: '50%' }] : (L.length ? null : [{ t: empty, s: '', letter: '–', tile: '#2B2B2B', rad: '50%' }]);
       const curTitle = MD && MD.builtin ? MD.title : '';
       const D = S.musDrill, P = S.musPod;
-      if (S.src === 'music' && D && biTab === D.tab) {
+      if (biTab === 'plog') {   // 0.9.27 (#307): Nhật Ký Phát Nhạc — every stop / start and why
+        const L = musReq({ cmd: 'playLog', at: S.plogAt || 0 }); biSearch = false;
+        rowsRaw = wait(L, 'Chưa có gì — nhạc dừng lần nào app sẽ ghi lại ở đây') || L.slice(0, 200).map((r) => ({ t: r.t, s: r.s, letter: /^⏸|⚠|⏳/.test(r.t) ? '!' : /^🔵/.test(r.t) ? 'B' : '▶', tile: /^⏸|⚠/.test(r.t) ? '#7A3A1A' : /^⏳/.test(r.t) ? '#5A4A10' : /^🔵/.test(r.t) ? '#1F4C8B' : '#1E5A3A', rad: '50%' }));
+        biActs = [{ label: '↻ Làm Mới', run: () => { musDrop({ cmd: 'playLog', at: S.plogAt || 0 }); self.setState({ plogAt: Date.now() }); } }];
+        biFoot = 'Ghi lại mỗi lần nhạc dừng và lý do · gửi Claude nếu nhạc cứ tự dừng';
+      } else if (S.src === 'radio' && biTab === 'vnh') {   // 0.9.27 (#308): Giờ Tiếng Việt (from Tom's Jukebox)
+        const L = musReq({ cmd: 'vnHours' }); biSearch = false;
+        const dn = ['CN', 'T.2', 'T.3', 'T.4', 'T.5', 'T.6', 'T.7'], nd = new Date(), dw = nd.getDay(), hm = nd.getHours() * 60 + nd.getMinutes(), mm = (x) => +x.split(':')[0] * 60 + +x.split(':')[1];
+        rowsRaw = wait(L, 'Chưa có lịch') || L.map((v) => { const on = v.days.indexOf(dw) >= 0 && hm >= mm(v.from) && hm < mm(v.to);
+          return { t: (on ? '● ĐANG PHÁT · ' : '') + v.st, s: (v.days.length === 7 ? 'Mỗi ngày' : v.days.map((x) => dn[x]).join(', ')) + ' · ' + v.from + '–' + v.to + ' · ' + v.note, letter: on ? '●' : 'VN', tile: on ? '#B3261E' : '#1F4C6B', rad: '50%', cur: on, run: () => tcn('mus', JSON.stringify({ cmd: 'radioPlay', name: v.st })) }; });
+        biFoot = 'Giờ Melbourne · bấm để nghe · giờ có thể thay đổi';
+      } else if (S.src === 'music' && D && biTab === D.tab) {
         const o = { cmd: 'lib', view: D.view, key: D.key }; const L = musReq(o);
         biBack = { label: D.t, run: () => self.setState({ musDrill: null, panelAt: Date.now() }) };
         biActs = [{ label: '▶ Phát Hết', run: () => tcn('mus', JSON.stringify({ cmd: 'playLib', view: D.view, key: D.key })) }, { label: '⤮ Trộn', run: () => tcn('mus', JSON.stringify({ cmd: 'playLib', view: D.view, key: D.key, shuffle: true })) }];
@@ -3545,12 +3579,12 @@ class Component extends DCLogic {
           a2L: r.fav ? '★' : '☆', a2C: r.fav ? '#FBB040' : '#5E8496', a2: () => { tcn('mus', JSON.stringify({ cmd: 'radioFav', name: r.n })); musDrop(o); musDrop({ cmd: 'radioList', tab: 'fav', state: auSt }); } }));
         biFoot = biTab === 'near' ? 'Đang ở bang ' + auSt + ' · đi Road Trip qua bang khác app tự đổi qua đài cùng loại' : 'Radio qua mạng · ~30–60 MB/giờ';
       } else if (S.src === 'podcast' && P) {
-        const o = { cmd: 'podEps', feed: P.feed, id: P.id }; const L = musReq(o);
+        const o = { cmd: 'podEps', feed: P.feed, id: P.id, book: !!P.book }; const L = musReq(o);
         const fl = musReq({ cmd: 'podList', group: 'follow' }) || []; const isF = fl.some((x) => x.feed === P.feed);
         biBack = { label: P.t, run: () => self.setState({ musPod: null, panelAt: Date.now() }) };
         biActs = [{ label: '⬇ Tải Tất Cả', run: () => { tcn('mus', JSON.stringify({ cmd: 'dlAll', feed: P.feed, id: P.id, pod: P.t })); self.toast('Đang tải 10 tập mới nhất của ' + P.t + '…'); } },
           { label: isF ? '★ Đang Theo Dõi' : '☆ Theo Dõi', run: () => { tcn('mus', JSON.stringify({ cmd: 'podFollow', feed: P.feed, id: P.id, t: P.t, s: P.s || '', img: P.img || '' })); setTimeout(() => musDrop({ cmd: 'podList', group: 'follow' }), 300); } }];
-        rowsRaw = wait(L, 'Chưa lấy được danh sách tập') || flt(L).map((r) => ({ t: r.t, s: [r.date, r.dur, r.dl ? 'đã tải' : ''].filter(Boolean).join(' · '), letter: r.dl ? '✓' : 'P', tile: r.dl ? '#1E5A3A' : '#7A4BB5', rad: '8px', cur: MD && MD.podUrl === r.url, run: () => tcn('mus', JSON.stringify({ cmd: 'podPlay', url: r.url, t: r.t, pod: P.t })),
+        rowsRaw = wait(L, 'Chưa lấy được danh sách tập') || flt(L).map((r) => ({ t: r.t, s: [r.part, r.date, r.dur, r.dl ? 'đã tải' : ''].filter(Boolean).join(' · '), letter: r.dl ? '✓' : 'P', tile: r.dl ? '#1E5A3A' : '#7A4BB5', rad: '8px', cur: MD && MD.podUrl === r.url, run: () => tcn('mus', JSON.stringify({ cmd: 'podPlay', url: r.url, t: r.t, pod: P.t, feed: P.feed, book: !!P.book })),
           a2L: r.dl ? '✓' : '⬇ Tải', a2C: r.dl ? '#7BD88F' : '#FFD08A', a2: () => { if (r.dl) return; tcn('mus', JSON.stringify({ cmd: 'dl', url: r.url, t: r.t, pod: P.t })); setTimeout(() => musDrop(o), 15000); } }));
         biFoot = 'Tập đã tải tự xoá sau 3 ngày · ⏮ lùi 15 giây · ⏭ tới 30 giây';
       } else if (S.src === 'podcast' && biTab === 'dl') {
@@ -3611,9 +3645,19 @@ class Component extends DCLogic {
     if (typeof requestAnimationFrame !== 'undefined') { requestAnimationFrame(self.__measure); clearTimeout(self.__mT1); clearTimeout(self.__mT2); self.__mT1 = setTimeout(self.__measure, 180); self.__mT2 = setTimeout(self.__measure, 420); }   // panels that slide (top transition) are measured again when they settle
     if (!self.__layIv && typeof setInterval !== 'undefined') self.__layIv = setInterval(() => self.__measure && self.__measure(), 700);
     if (!self.__mpOut && typeof document !== 'undefined') { self.__mpOut = 1; document.addEventListener('pointerdown', (e) => { if (self.state.mpOpen && e.target && e.target.closest && !e.target.closest('#tcmp, .jbpill')) self.setState({ mpOpen: false }); }, true); }   // #141: tap outside closes the list
+    // 0.9.27 (#308): "Đang Phát" at the top of the music panel, like Tom's Jukebox (kiểu B): big cover, title, ♡, buttons with words
+    const nowOn = !!(BI && APP && MD && MD.builtin && MD.title);
+    const nowSt = nowOn && MD.kind === 'radio' ? MD.station : '';
+    const mpNow = { on: nowOn, art: MD && MD.art ? MD.art : '', artOn: !!(MD && MD.art), artOff: !(MD && MD.art), title: (MD && MD.title) || '', sub: nowOn ? (MD.kind === 'radio' ? (MD.station || 'Radio') + ' · TRỰC TIẾP' : (MD.artist || '')) : '',
+      playL: MD && MD.playing ? '⏸ Dừng' : '▶ Phát', play: () => tcn('mus', JSON.stringify({ cmd: 'toggle' })), prev: () => tcn('mus', JSON.stringify({ cmd: MD && MD.kind === 'podcast' ? 'skip' : 'prev', ms: -15000 })), next: () => tcn('mus', JSON.stringify({ cmd: MD && MD.kind === 'podcast' ? 'skip' : 'next', ms: 30000 })),
+      prevL: MD && MD.kind === 'podcast' ? '⏪ 15 giây' : MD && MD.kind === 'radio' ? '⏮ Đài trước' : '⏮ Bài trước', nextL: MD && MD.kind === 'podcast' ? '30 giây ⏩' : MD && MD.kind === 'radio' ? 'Đài kế ⏭' : 'Bài kế ⏭',
+      heartOn: !!nowSt, heart: () => { tcn('mus', JSON.stringify({ cmd: 'radioFav', name: nowSt })); musDrop({ cmd: 'radioList', tab: 'fav', state: auSt }); self.toast('Đã đổi Yêu Thích: ' + nowSt); },
+      recOn: !!nowSt, recL: MD && MD.rec ? '⏹ Ngưng thâu' : '⏺ Thâu', rec: () => tcn('mus', JSON.stringify({ cmd: 'rec' })),
+      logL: '📋 Nhật Ký', log: () => self.setState({ mpTab: 'plog', musDrill: null, musPod: null, panelAt: Date.now() }) };
     const mp = {
+      now: mpNow,
       open: mpOpen, touch: () => self.setState({ panelAt: Date.now() }), close: () => self.setState({ mpOpen: false }),
-      w: drive ? 470 : 440, h: drive ? 350 : 340, alpha: (mpA / 100).toFixed(2), alphaV: mpA, setAlpha: (e) => self.setS('mpAlpha', +e.target.value),
+      w: drive ? 470 : 440, h: (drive ? 350 : 340) + (nowOn ? 112 : 0), alpha: (mpA / 100).toFixed(2), alphaV: mpA, setAlpha: (e) => self.setS('mpAlpha', +e.target.value),
       backOn: !!biBack || biActs.length > 0, backL: biBack ? biBack.label : '', back: biBack ? biBack.run : () => {}, backShow: !!biBack, acts: biBack || biActs.length ? biActs : [], searchOn: BI ? biSearch : true, footOn: !drive,
       srcs: [['music', 'Nhạc'], ['radio', 'Radio'], ['podcast', 'Podcast']].map(([k, label]) => { const on = S.src === k; return { label, on: on ? 'true' : 'false', bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => { if (APP && k === 'podcast' && !BI) 0; self.setState({ src: k, mpTab: (BI ? biTabs : TABS)[k][0][0], nowT: '', nowS: '', mpQ: '', musDrill: null, musPod: null, panelAt: Date.now() }); } }; }),
       srcNote: S.src === 'music' ? (APP ? 'Nguồn: ' + ((MD && MD.app) || 'app nhạc đang phát') : "Nguồn: Tom's Car") : S.src === 'radio' ? 'Radio qua mạng · ~30–60 MB/giờ' : 'Podcast',
@@ -3635,7 +3679,7 @@ class Component extends DCLogic {
       { t: 'Bài trước', re: /(bài trước|lùi bài|quay lại bài|previous)/, run: () => { tcn('media', 'prev'); sayV('Dạ'); } },
       { t: 'Lớn tiếng', re: /(lớn tiếng|to lên|lớn lên|tăng âm|vặn to|volume up|louder|turn it up)/, run: () => { tcn('media', 'volup'); tcn('media', 'volup'); sayV('Dạ'); } },
       { t: 'Nhỏ tiếng', re: /(nhỏ tiếng|nhỏ lại|nhỏ xuống|giảm âm|vặn nhỏ|volume down|quieter|turn it down)/, run: () => { tcn('media', 'voldown'); tcn('media', 'voldown'); sayV('Dạ'); } },
-      { t: 'Đổi giao diện', re: /((đổi|mở|chọn|thay) (kiểu )?giao diện|change (the )?theme|open themes?)/, run: () => { const nx = C.uiTheme === 'sam' ? 'sam3d' : 'sam'; self.setState({ va: false }); self.setS('uiTheme', nx); self.say(nx === 'sam' ? 'Dạ, đổi qua Samsung phẳng' : 'Dạ, đổi qua Samsung 3D'); } },
+      { t: 'Đổi giao diện', re: /((đổi|mở|chọn|thay) (kiểu )?giao diện|change (the )?theme|open themes?)/, run: () => { self.setState({ va: false, scr: 'settings', grp: 'gd' }); self.say('Dạ, mở Cài Đặt giao diện nè'); } },
       // 0.9.20 (#220): mark a moment while driving; open or send a trip by voice
       { t: 'Bản đồ sai', re: /(bản đồ sai|map sai|báo sai đường|map is wrong)/, run: () => { self.setState({ va: false, dlg: 'mapbad' }); sayV('Dạ, sai chỗ nào Tom?'); } },
       { t: 'Đánh dấu', re: /(đánh dấu|danh dau|ghi lại chỗ này|mark this|bookmark)/, run: () => { if (window.NAV) window.NAV.mark('voice'); self.toast('⚑ Đã đánh dấu chỗ này'); sayV('Dạ, đã đánh dấu'); } },
@@ -3857,7 +3901,7 @@ class Component extends DCLogic {
       vn: vnT, vnI: vnH >= 6 && vnH < 18 ? '☀' : '☾',
       tap: tapNoHold('clk', () => clk.tap()), down: holdDown('clk', () => { const L = ['analog', 'big', 'dash', 'bloc', 'dual'], nx = L[(L.indexOf(ckst) + 1) % L.length]; self.setS('clkPill', nx); self.toast('Thanh đồng hồ: ' + CKN[nx]); }), up: holdUp };
     // 0.9.23 (#251): 8 Samsung-style looks + the Australian road sign; the old looks become 'Nền xanh'
-    const RDK = ['blue', 'stuck', 'txt', 'speed', 'sign'];   // 0.9.26 (#303): shapes only — colours follow the theme
+    const RDK = ['blue', 'txt', 'speed', 'sign'];   // 0.9.26 (#303): shapes only — colours follow the theme
     const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : 'blue', RDN = { blue: 'Nền xanh', wblue: 'Trắng viền xanh', stuck: 'Dính liền thanh giờ', type: 'Màu theo loại đường', glass: 'Kính xanh trong', txt: 'Chỉ có chữ', speed: 'Kèm bảng tốc độ', dark: 'Tối viền xanh', sign: 'Biển đường Úc' };
     const rdRef = (PL && (PL.ref || PL.road_ref)) || (() => { const m = String(street).match(/\b([MABC]\d{1,3})\b/); return m ? m[1] : ''; })();
     const rdName = String(street).replace(/\s*\(([MABC]\d{1,3})\)\s*/, '').replace(/\b(Road)\b/, 'Rd').replace(/\b(Drive)\b/, 'Dr').replace(/\b(Street)\b/, 'St').replace(/\b(Boulevard)\b/, 'Blvd').replace(/\b(Highway)\b/, 'Hwy').replace(/\b(Freeway)\b/, 'Fwy');
@@ -3921,8 +3965,7 @@ class Component extends DCLogic {
       aria: wxT + ' ' + (WXVI[wk] || '') + (samPlace ? ', ' + samPlace : '') + ', ' + clk.h + ':' + clk.m,
       wxTap: tapNoHold('sam', () => wxc.open()), clkTap: tapNoHold('sam', () => clk.tap()),
       // 0.9.24 (#265): hold the bar → next look (at night: next night colour)
-      // 0.9.26 (#303): hold the bar → Samsung 3D ⇄ Samsung (phẳng)
-      down: holdDown('sam', () => { const nx = C.uiTheme === 'sam' ? 'sam3d' : 'sam'; self.setS('uiTheme', nx); self.toast('Giao diện: ' + (nx === 'sam' ? 'Samsung (phẳng)' : 'Samsung 3D')); }), up: holdUp };
+      down: holdDown('sam', () => { self.setState({ scr: 'settings', grp: 'gd' }); }), up: holdUp };   // 0.9.27 (#306): one look only — holding opens Cài Đặt › Giao Diện
     if (samMode === 'two') { sam.parts = []; sam.icS = 0; sam.tFs = 0; sam.temp = ''; }
     const openTheme = () => self.setState({ scr: 'theme', last: Date.now() });
     // ---- Giao Diện: chọn cảnh, kiểu vẽ, buồng lái, đồng hồ; điều khiển lớp cảnh (mục 9, 22, 27, 28) ----
@@ -4111,7 +4154,7 @@ class Component extends DCLogic {
       const WXEN = { clear: 'Sunny', night: 'Clear', cloudy: 'Cloudy', rain: 'Rain', storm: 'Storm', fog: 'Fog' };
       const lunD = lun ? (EN ? 'Lunar ' + lun[0] + '/' + lun[1] + (lun[0] === 15 ? ' · Full moon' : lun[0] === 1 ? (lun[1] === 1 ? ' · Lunar New Year' : ' · New moon') : '') : lunTxt) : '';
       const angOf = (t) => { if (!t) return null; const x = new Date(t); return ((x.getHours() % 12) + x.getMinutes() / 60) * 30; };
-      const ist2 = ilay === '3d' ? (fxKey === 'retro' ? 'r3d' : 'm3d') : ({ glass: 'mini', htc: 'htc', analog: 'analog' }[ilay] || ilay);   // 0.9.19 (#207)
+      const ist2 = ilay === '3d' ? (C.idle3d === 'retro' ? 'r3d' : 'm3d') : ({ glass: 'mini', htc: 'htc', analog: 'analog' }[ilay] || ilay);   // 0.9.19 (#207)
       const dDays = days.map((x, i) => ({ n: i === 0 ? (EN ? 'Today' : 'Hôm nay') : DOWS[new Date(x.d + 'T12:00').getDay()].replace(/^(.)(.*)$/, (m, a, b) => EN ? a + b.toLowerCase() : m), code: x.code === 'cloud' ? 'cloudy' : (x.code || 'cloudy'), hi: Math.round(x.hi), lo: Math.round(x.lo), l: ((x.lo - dlo) / rng * 100).toFixed(0), w: Math.max(6, (x.hi - x.lo) / rng * 100).toFixed(0) }));
       const descE = WX ? ((EN ? WXEN : WXVI)[wk] || '') : (EN ? 'Getting the weather…' : 'Đang lấy thời tiết…');
       const plName = (PL && (PL.suburb || PL.street)) || '';
@@ -4149,7 +4192,7 @@ class Component extends DCLogic {
     if (S.scr === 'trip' || S.scr === 'contacts') S.scr = 'home';   // 0.9.14 (#131), 0.9.15 (#149)
     const shell = !nar && (S.scr === 'home' || S.scr === 'rt');
     if (window.tcLangSync) window.tcLangSync(C.lang === 'en' ? 'en' : 'vi');
-    if (NV) { NV.cfg.engine = C.mapEngine || 'gl'; NV.cfg.tilt = C.mapTilt !== false; NV.cfg.hereKey = C.hereKey || ''; NV.cfg.rec = !!C.driveRec; NV.cfg.rotate = C.navHeading !== false; NV.cfg.cams = C.navCams !== false; NV.cfg.histOff = C.tripLog === false; NV.cfg.parkMode = C.parkMode || 'auto'; NV.cfg.icons = C.mapIcons || 'blue'; NV.cfg.trafficOn = C.trafficOn !== false; NV.cfg.hazardOn = C.hazardOn !== false; NV.cfg.vicKey = C.vicKey || ''; NV.cfg.mute = C.navVoice === false; NV.cfg.clip = C.vnVoice === 'doan' || C.vnVoice === 'son'; NV.cfg.voiceLang = C.voiceLang || 'auto'; NV.cfg.lanes = C.laneOn !== false; NV.cfg.rail = C.railOn !== false; NV.cfg.fuel = C.fuelOn !== false; NV.cfg.fuelKey = C.fuelKey || ''; NV.cfg.fuelType = C.fuelType || 'U91'; NV.cfg.destWx = C.destWx !== false; NV.cfg.bld3d = C.map3dBld !== false; NV.cfg.terrain = C.map3dTerrain !== false; NV.cfg.sky = C.map3dSky !== false; NV.cfg.autoPitch = C.autoPitch !== false; NV.cfg.glow = C.routeGlow !== false; NV.cfg.perf = C.perfGuard !== false; NV.cfg.restH = +C.rest || 2; }
+    if (NV) { NV.cfg.engine = C.mapEngine || 'gl'; NV.cfg.autoDl = C.mapAutoDl !== false; NV.cfg.tilt = C.mapTilt !== false; NV.cfg.hereKey = C.hereKey || ''; NV.cfg.rec = !!C.driveRec; NV.cfg.rotate = C.navHeading !== false; NV.cfg.cams = C.navCams !== false; NV.cfg.histOff = C.tripLog === false; NV.cfg.parkMode = C.parkMode || 'auto'; NV.cfg.icons = C.mapIcons || 'blue'; NV.cfg.trafficOn = C.trafficOn !== false; NV.cfg.hazardOn = C.hazardOn !== false; NV.cfg.vicKey = C.vicKey || ''; NV.cfg.mute = C.navVoice === false; NV.cfg.clip = C.vnVoice === 'doan' || C.vnVoice === 'son'; NV.cfg.voiceLang = C.voiceLang || 'auto'; NV.cfg.lanes = C.laneOn !== false; NV.cfg.rail = C.railOn !== false; NV.cfg.fuel = C.fuelOn !== false; NV.cfg.fuelKey = C.fuelKey || ''; NV.cfg.fuelType = C.fuelType || 'U91'; NV.cfg.destWx = C.destWx !== false; NV.cfg.bld3d = C.map3dBld !== false; NV.cfg.textScale = ({ m: 1, l: 1.25, xl: 1.5 })[C.mapText || 'l'] || 1.25; NV.cfg.terrain = C.map3dTerrain !== false; NV.cfg.sky = C.map3dSky !== false; NV.cfg.autoPitch = C.autoPitch !== false; NV.cfg.glow = C.routeGlow !== false; NV.cfg.perf = C.perfGuard !== false; NV.cfg.restH = +C.rest || 2; }
     const navV = NV && NV.st.route ? NV.navView() : null;
     const navAct = !!(navV && navV.active);
     const arrived = !!(NV && NV.st.arrivedAt && !navAct && Date.now() - NV.st.arrivedAt < 45000);
@@ -4462,7 +4505,7 @@ class Component extends DCLogic {
       }));
       const vis = S.scr === 'rt' && rtPts;
       NV.onPlaceClick = null;
-      NV.sync({ show: mapShow, night: night0, style: C.mapStyle || 'auto', bright: C.calm ? Math.min(C.mapBright || 100, 85) : (C.mapBright || 100), van: hereLL, brg: LV.bearing || 0, spd: LV.speed || 0, drive,
+      NV.sync({ show: mapShow, night: night0, style: C.mapStyle || 'auto', bright: (C.bright === 'sun' ? Math.max(C.mapBright || 100, 110) : (C.bright === 'calm' || (samNight && drive)) ? Math.min(C.mapBright || 100, 85) : (C.mapBright || 100)),   // 0.9.27 (#312): full brightness by day; softer only at night while driving van: hereLL, brg: LV.bearing || 0, spd: LV.speed || 0, drive,
         padL: S.scr === 'rt' && !pnlMin ? 430 : (S.scr === 'home' && S.wsOpen && !S.qc ? 420 : 40),   // 0.9.19 (#189): only the open Workspace column takes the left side
         padR: S.scr === 'home' && navV && !navAct ? 530 : 90,   // #131: the route sheet sits bottom-right (84 + 420 + gap)
         padB: 110,
@@ -4606,8 +4649,10 @@ class Component extends DCLogic {
     const dragB = self.__drag && self.__drag.kind === 'bar' ? self.__drag : null, dragD = self.__drag && self.__drag.kind === 'disc' ? self.__drag : null;
     const mpLk0 = C.mpLook;   // #294: Viên thuốc gọn is shorter, Thẻ lớn có bìa taller
     const barW = mpPos ? mpPos.W : mpLk0 === 'pillc' ? (drive ? 440 : 480) : mpLk0 === 'card' ? (drive ? 600 : 640) : (drive ? 600 : 660), barH = mpPos ? 72 : mpLk0 === 'pillc' ? 60 : mpLk0 === 'card' ? 112 : 80;
-    const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : null;
+    const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : (shell && !discOn && (window.__layApplied || C.layPreset || 'mauA') === 'mauA' ? clampXY(Math.round((mSW - barW) / 2), mSH - 16 - barH, barW, barH) : null);   // 0.9.27 (#309): Mẫu A — music bar in the middle at the bottom
     const barXY = dragB ? { x: dragB.x, y: dragB.y } : barXY0;
+    // 0.9.27 (#309): the song / station panel opens right above the music bar, wherever the bar is
+    if (typeof mp === 'object' && mp) mp.pos = barXY && !discOn ? 'left: ' + Math.round(Math.max(8, Math.min(mSW - mp.w - 8, barXY.x + barW / 2 - mp.w / 2))) + 'px; bottom: ' + Math.round(Math.max(8, Math.min(mSH - mp.h - 8, mSH - barXY.y + 8))) + 'px' : 'right: 20px; bottom: 88px';
     const discXY0 = C.discXY && C.discXY[fk] ? clampXY(C.discXY[fk].x, C.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
     const discXY = dragD ? { x: dragD.x, y: dragD.y } : discXY0;
     self.__barCustom = !!barXY0 || discOn;   // the speed panel then keeps its own spot above where the bar normally sits
@@ -4741,7 +4786,7 @@ class Component extends DCLogic {
     const bxLight = !dkF && (bxK === 'white' || bxK === 'blue' || (bxK === 'daynight' && !samNight) || (bxK === 'map' && mapLight));
     // 0.9.25 (#280/#284): 'Đen' became 'Xanh navy' (old 'black' read as navy); a forced-dark phone gets the dark grey Cài Đặt
     const sbR = C.setBg === 'auto26' ? (samNight ? 'dark' : 'sam') : C.setBg === 'black' ? 'navy' : (C.setBg || 'sam'), sbK0 = dkF && (sbR === 'sam' || sbR === 'light' || (sbR === 'follow')) ? 'dark' : sbR, sbSam = sbK0 === 'sam', sbK = sbK0 === 'follow' ? (bxLight ? 'light' : 'dark') : sbSam ? 'light' : sbK0;
-    if (typeof document !== 'undefined') { const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100); if (document.body.style.getPropertyValue('--bxop') !== v2) { document.body.style.setProperty('--bxop', v2); document.body.style.setProperty('--bxW', 'rgba(255,255,255,' + v2 + ')'); document.body.style.setProperty('--bxB', 'rgba(221,236,255,' + v2 + ')'); document.body.style.setProperty('--bxG', 'rgba(44,51,57,' + v2 + ')'); } if (document.body.style.getPropertyValue('--gow') !== goW + 'px') document.body.style.setProperty('--gow', goW + 'px'); const sk = (topCkW + 12 + topRdW - 44 - 36) + 'px'; if (document.body.style.getPropertyValue('--stkW') !== sk) document.body.style.setProperty('--stkW', sk); const spk = String(Math.max(0.7, Math.min(1.3, (C.spSizeP != null ? +C.spSizeP : ({ S: 75, M: 100, L: 125 })[C.spSize] || 100) / 100))); if (document.body.style.getPropertyValue('--spk') !== spk) document.body.style.setProperty('--spk', spk); }   // #253 #296
+    if (typeof document !== 'undefined') { const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100); if (document.body.style.getPropertyValue('--bxop') !== v2) { document.body.style.setProperty('--bxop', v2); document.body.style.setProperty('--bxW', 'rgba(255,255,255,' + v2 + ')'); document.body.style.setProperty('--bxB', 'rgba(221,236,255,' + v2 + ')'); } { const g2 = (samNight ? 'rgba(34,56,80,' : 'rgba(52,86,120,') + v2 + ')'; if (document.body.style.getPropertyValue('--bxG') !== g2) document.body.style.setProperty('--bxG', g2); document.documentElement.classList.toggle('tcn', !!samNight); } if (document.body.style.getPropertyValue('--gow') !== goW + 'px') document.body.style.setProperty('--gow', goW + 'px'); const sk = (topCkW + 12 + topRdW - 44 - 36) + 'px'; if (document.body.style.getPropertyValue('--stkW') !== sk) document.body.style.setProperty('--stkW', sk); const spk = String(Math.max(0.7, Math.min(1.3, (C.spSizeP != null ? +C.spSizeP : ({ S: 75, M: 100, L: 125 })[C.spSize] || 100) / 100))); if (document.body.style.getPropertyValue('--spk') !== spk) document.body.style.setProperty('--spk', spk); }   // #253 #296
     if (typeof document !== 'undefined') { const so = Number(C.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100); if (document.body.style.getPropertyValue('--sbop') !== v) document.body.style.setProperty('--sbop', v); }
     { const fxK = fxKey; const lite = fxLite;
       const cls = (fxK === 'off' || lite ? '' : 'fx-' + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? ' fx-glass' : '')) + (lite ? ' fx-lite' : '') + (moving ? ' fx-moving' : '') + ((moving && C.tabShrink !== false) || C.tabsMini ? ' tabs-mini' : '') + (C.tabsV ? ' tabs-v' : '') + ' ics-' + icSet + (bxLight ? ' bx-light' : ' bx-grey') + (bxK === 'blue' && !dkF ? ' bx-blue' : '') + (dkF ? ' dk-forced' : '') + (samNight ? ' sam-night' : '') + (layA ? ' lay-a' : '') + (goTop ? ' go-top' : '') + (rdst === 'stuck' ? ' rd-stuck' : '') + ' sps-' + (C.spAuto ? 'neon' : (STY[C.spStyle] ? C.spStyle : 'neon')) + (() => { const TL = ['flat', 'oneui3d', 'glass3d', 'puffy', 'metal', 'frame', 'glow'], a = TL.indexOf(C.topLook) >= 0 ? C.topLook : 'flat', one = (k) => C.topLookSep && TL.indexOf(C[k]) >= 0 ? C[k] : a; return ' tl-ck-' + one('topLookCk') + ' tl-rd-' + one('topLookRd') + ' tl-go-' + one('topLookGo'); })() + (sbSam ? ' sb-sam' : '') + (sbK === 'dark' ? ' sb-dark' : sbK === 'light' ? ' sb-light' : sbK === 'navy' ? ' sb-navy' : '') + ' tod-' + (typeof tod !== 'undefined' ? tod : 'day') + (fxLite || moving ? '' : ' wxg-' + (window.__wxState ? (window.__wxState.kind === 'drizzle' || window.__wxState.kind === 'storm' ? 'rain' : window.__wxState.kind) : 'clear')) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? ' obd-on' : '');

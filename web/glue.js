@@ -519,7 +519,28 @@
     if (d.lat != null && d.lon != null) { fetchWx(d.lat, d.lon); fetchLimit(d.lat, d.lon, d.bearing, d.speed || 0); checkSpeeding(d.speed || 0); loadRadio(d.lat, d.lon); checkRegion(d.lat, d.lon); }
     push(patch); window.__lastLive = { lat: live.lat, lon: live.lon, speed: live.speed, acc: live.acc, fresh: live.fresh, place: live.place };
     // 0.9.9: live navigation + trip log (nav.js) — once per new GPS fix
+    if (d.lat != null && d.lon != null) corridor(d);
     if (window.NAV && d.lat != null && d.fix !== lastFix) { lastFix = d.fix; try { window.NAV.tick({ lat: d.lat, lon: d.lon, spd: d.speed || 0, acc: d.acc > 0 ? d.acc : 999, brg: d.bearing, still: !!d.still, dr: !!d.__dr }); } catch (e) { console.log('NAV ' + e); } }
+  };
+  // 0.9.27 (#314-2): at home on Wi-Fi → download the Melbourne–Adelaide corridor + the two Adelaide suburbs, once per 30 days
+  let corrBusy = false, corrTry = 0;
+  const corridor = (d) => {
+    try {
+      const N = window.NAV; if (!N || !N.prefetch || corrBusy || !(N.cfg && N.cfg.autoDl !== false) || (d.speed || 0) > 3) return;
+      if (Date.now() - corrTry < 10 * 60e3) return;
+      const cn = navigator.connection; if (!cn || cn.type !== 'wifi' || navigator.onLine === false) return;
+      const h = window.tcHome(); if (!h || h.lat == null) return;
+      const dk = Math.hypot((d.lat - h.lat) * 111, (d.lon - h.lon) * 88); if (dk > 0.4) return;
+      const last = +(localStorage.getItem('tc-corr-at') || 0); if (Date.now() - last < 30 * 864e5) return;
+      corrTry = Date.now(); corrBusy = true;
+      const SUB = [[-34.8670, 138.5480], [-34.7890, 138.6110]];   // Woodville Gardens, Parafield Gardens
+      N.realRoute([h.lat, h.lon], SUB[0]).then((r) => {
+        if (!r || !r.pts || r.pts.length < 2) { corrBusy = false; return; }
+        const pts = r.pts.slice(); SUB.forEach(([la, lo]) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) pts.push([la + i * 0.012, lo + j * 0.015]); });
+        N.prefetch(pts).then((res) => { corrBusy = false; try { localStorage.setItem('tc-corr-at', String(Date.now())); } catch (e) {}
+          const U = [window.__uiComp, window.__ui].find((x) => x && x.toast); if (U) U.toast(res.bad ? 'Đã tải bản đồ đường Adelaide (' + res.bad + ' mảnh lỗi)' : 'Đã tải xong bản đồ đường Adelaide — mất sóng vẫn xem được'); });
+      }).catch(() => { corrBusy = false; });
+    } catch (e) { corrBusy = false; }
   };
   let lastFix = -1, stillAt = null;
   window.__liveLL = () => live.lat != null ? [live.lat, live.lon] : null;

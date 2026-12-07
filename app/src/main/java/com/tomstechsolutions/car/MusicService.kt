@@ -23,14 +23,40 @@ class MusicService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        // 0.9.27 (#307): radio and podcasts keep more ahead (up to 2 minutes), so a weak signal while driving does not stop the sound
+        val load = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+            .setBufferDurationsMs(30_000, 120_000, 2_500, 6_000)
+            .setPrioritizeTimeOverSizeThresholds(true).build()
         val p = ExoPlayer.Builder(this)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setLoadControl(load)
             .build()
         p.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) Music.saveLast() }
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) { Music.saveLast() }
+            // 0.9.27 (#307): Nhật Ký Phát Nhạc — every stop and start, and why
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                Music.log((if (playWhenReady) "▶ Phát lại" else "⏸ Dừng") + " · " + when (reason) {
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> if (Music.ownCmdRecent()) "do Tom bấm trong app" else "lệnh từ ngoài (đầu xe / Bluetooth / tai nghe / app khác)"
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "app khác giành loa hẳn"
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> "Bluetooth / tai nghe vừa ngắt"
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE -> "lệnh từ thiết bị khác"
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM -> "hết bài"
+                    else -> "lý do $reason" })
+            }
+            override fun onPlaybackSuppressionReasonChanged(r: Int) {
+                if (r == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) Music.log("⏸ Tạm dừng · app khác giành loa trong giây lát (" + Music.focusHolder() + ")")
+                else if (r == Player.PLAYBACK_SUPPRESSION_REASON_NONE) Music.log("▶ Phát tiếp · đã lấy lại loa")
+                else Music.log("⏸ Tạm dừng · hệ thống (mã $r)")
+            }
+            override fun onPlaybackStateChanged(st: Int) {
+                if (st == Player.STATE_BUFFERING && p.playWhenReady) Music.log("⏳ Đang chờ tải · sóng yếu / mạng chậm")
+                else if (st == Player.STATE_READY && Music.wasBuffering()) Music.log("▶ Tải xong, phát tiếp")
+                Music.setBuffering(st == Player.STATE_BUFFERING)
+            }
+            override fun onPlayerError(e: androidx.media3.common.PlaybackException) { Music.log("⚠ Lỗi phát · " + e.errorCodeName) }
         })
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

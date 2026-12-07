@@ -226,7 +226,7 @@
   const OFM = 'https://tiles.openfreemap.org/styles/';
   const rasterStyle = (T) => ({ version: 8, sources: Object.assign({}, ...T.L.map((l, i) => ({ ['r' + i]: { type: 'raster', tiles: l[0].indexOf('{s}') >= 0 ? ['a', 'b', 'c'].map((x) => l[0].replace('{s}', x)) : [l[0]], tileSize: 256, maxzoom: l[1], attribution: i === 0 ? T.a : '' } }))),
     layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0b1620' } }].concat(T.L.map((l, i) => ({ id: 'r' + i, type: 'raster', source: 'r' + i }))) });
-  const glStyle = (key) => key === 'light' ? OFM + 'liberty' : key === 'dark' ? OFM + 'dark' : rasterStyle(TILES[key] || TILES.light);
+  const glStyle = (key) => key === 'light' ? OFM + 'liberty' : key === 'bright' ? OFM + 'bright' : key === 'dark' ? OFM + 'dark' : rasterStyle(TILES[key] || TILES.light);
   let routeL = null, routeC = null, altL = [], trailL = null, van = null, /*car*/ marks = [], follow = true, userAt = 0, lastVan = null, lastSig = '', fittedSig = '';
   const mkLayer = (T) => {
     const CTL = window.L.TileLayer.extend({ createTile(c, done) { const img = document.createElement('img'); img.alt = ''; const url = this.getTileUrl(c); img.onload = () => done(null, img); img.onerror = () => { if (img.__f) { done(new Error('tile'), img); return; } img.__f = 1; idbGet(url).then((b) => { if (b) img.src = URL.createObjectURL(b); else done(new Error('tile'), img); }); }; img.src = url; return img; } });
@@ -235,6 +235,7 @@
   const ensure = () => {
     if (map) return true;
     box = document.getElementById('tcmap'); if (!box) return false;
+    if (!window.GLL && NAV.cfg.engine !== 'old' && performance.now() < 6000) return false;   // 0.9.27 (#313): MapLibre 6 loads as a module, a moment after the page
     GLM = !!(window.GLL && window.GLL.ok && NAV.cfg.engine !== 'old' && navigator.onLine !== false && !NAV.__glFailed);
     NAV.engine = GLM ? 'gl' : 'old';
     if (GLM) {
@@ -325,12 +326,14 @@
     if (!o.show) { NAV.__shown = false; return; }
     if (!ensure()) return;
     NAV.padL = o.padL || 40; NAV.padR = o.padR || 80; NAV.padB = o.padB || 130;
-    let key = o.style === 'auto' || !TILES[o.style] ? (o.night ? 'dark' : 'light') : o.style;
+    let key = o.style === 'auto' || o.style === 'bright' || !TILES[o.style] ? (o.night ? 'dark' : (o.style === 'bright' && GLM ? 'bright' : 'light')) : o.style;   // 0.9.27 (#313): Bright by day if Tom picks it
     // #102: satellite photos are heavy — whole-trip view (zoomed out) and fast driving use the light map instead
     if (key === 'sat' && (map.getZoom() < 10 || (o.satFast !== false && (o.spd || 0) > 80))) key = o.night ? 'dark' : 'light';
     if (GLM) {
       if (layerKey !== key) { layerKey = key; map.setStyle(key, glStyle(key)); }
       const cv = map.gl.getCanvas(); const flt = o.bright && o.bright !== 100 ? 'brightness(' + (o.bright / 100) + ')' : ''; if (cv.style.filter !== flt) cv.style.filter = flt;
+      if (map.setTextScale) map.setTextScale(NAV.cfg.textScale || 1.25);
+      if (map.setHouseNumbers) { const S0 = NAV.st; map.setHouseNumbers(!!(S0.active && S0.remain != null && S0.remain < 300) || (map.getZoom && map.getZoom() >= 18)); }
       const sz = box.clientWidth + 'x' + box.clientHeight;
       if (box.clientWidth && (sz !== box.__sz || !NAV.__shown)) { box.__sz = sz; NAV.__shown = true; map.invalidateSize(); startLoop(); }
     } else {
@@ -354,8 +357,8 @@
         S.alts.forEach((a, i) => { if (a === R) return; const l = Lf.polyline(a.pts, { color: '#7d8f9c', weight: 7, opacity: 0.75 }).addTo(map); l.on('click', () => NAV.pickAlt(i)); altL.push(l); });
         // 0.9.17 (#170): "Đường đi nổi" — a soft glow under the route and direction arrows along it (vector map)
         if (GLM && NAV.cfg.glow !== false) routeG = Lf.polyline(R.pts, { color: '#7ff0ff', weight: 24, opacity: 0.32, blur: 10, lineCap: 'round' }).addTo(map);
-        routeC = Lf.polyline(R.pts, { color: '#0b5f7a', weight: 12, opacity: 0.9, lineCap: 'round' }).addTo(map);
-        routeL = Lf.polyline(R.pts, { color: '#2fd0f5', weight: 7, opacity: 1, lineCap: 'round', arrows: GLM && NAV.cfg.glow !== false }).addTo(map);
+        routeC = Lf.polyline(R.pts, { color: '#FFFFFF', weight: 14, opacity: 0.95, lineCap: 'round' }).addTo(map);   // 0.9.27 (#314): white edge so the route never mixes with yellow roads
+        routeL = Lf.polyline(R.pts, { color: '#1A73E8', weight: 9, opacity: 1, lineCap: 'round', arrows: GLM && NAV.cfg.glow !== false }).addTo(map);
         const wps = S.wps || [];
         wps.forEach((w, i) => { if (i === 0) { marks.push(pin([w.lat, w.lon], startDot(''), 300).addTo(map)); return; } const last = i === wps.length - 1; marks.push(pin([w.lat, w.lon], last ? destPin(w.name, w.logo) : stopPin(String(i), w.name, w.logo, false), 500).addTo(map)); });
         if (!wps.length && R.pts.length) marks.push(pin(R.pts[0], startDot(''), 300).addTo(map));
@@ -415,7 +418,7 @@
       passedL0 = S.idx + ':' + R.id;
       const k = Math.min(R.pts.length - 1, (S.idx || 0) + 1), cut = S.snap ? S.snap.p : R.pts[k];
       const done = R.pts.slice(0, k).concat([cut]), rest = [cut].concat(R.pts.slice(k));
-      if (!passedL) passedL = Lf.polyline(done, { color: '#8a97a3', weight: 7, opacity: 0.85, lineCap: 'round' }).addTo(map); else passedL.setLatLngs(done);
+      if (!passedL) passedL = Lf.polyline(done, { color: '#9AA6B2', weight: 9, opacity: 0.55, lineCap: 'round' }).addTo(map); else passedL.setLatLngs(done);
       routeL.setLatLngs(rest); if (routeC) routeC.setLatLngs(rest);
       if (passedL._map || passedL.map) passedL.bringToBack();
     }
@@ -476,7 +479,7 @@
   const Cam = { z: null, b: 0, p: 0, last: 0, slow: 0, n: 0 };
   NAV.lowFx = false;
   const apply3d = () => { if (!GLM || !map || !map.set3d) return; const S = NAV.st, hr = new Date().getHours() + new Date().getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
-    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff, terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
+    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),   // 0.9.27 (#314): off when driving fast terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
       tod: (hr >= 5.5 && hr < 7) || (hr >= 18 && hr < 20) ? 'dusk' : hr >= 7 && hr < 18 ? 'day' : 'night', bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6 }); };
   const glFrame = (ts) => {
     const S = NAV.st, busy = S.active || Car.drive, easing = Cam.easing;

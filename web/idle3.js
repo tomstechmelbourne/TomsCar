@@ -28,7 +28,7 @@
 #tcidle .r3sub{font-size:20px;color:#c8d0d6;margin-top:10px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #tcidle .r3s{position:absolute;left:70px;right:70px;bottom:74px}
 #tcidle .r3row{display:flex;gap:22px;justify-content:flex-end;position:relative;z-index:2;-webkit-box-reflect:below 10px linear-gradient(transparent 55%,rgba(255,255,255,.3))}
-#tcidle .r3tile{display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:linear-gradient(180deg,rgba(78,86,96,.95),rgba(26,30,36,.96) 50%,rgba(8,10,14,.97) 51%,rgba(30,34,40,.96));border:1px solid rgba(0,0,0,.7);box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.38)}
+#tcidle .r3tile{display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:linear-gradient(180deg,rgba(104,140,176,.96),rgba(58,92,126,.96) 50%,rgba(40,70,102,.97) 51%,rgba(62,96,130,.96));border:1px solid rgba(20,40,62,.7);box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.38)}
 #tcidle .r3tile b{font-size:36px;font-weight:500}
 #tcidle .r3tile small{display:block;font-size:16px;color:#b9c4cc}
 #tcidle .r3shelf{position:absolute;left:0;right:0;bottom:-18px;height:30px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(200,212,224,.12));transform:perspective(420px) rotateX(58deg);border:1px solid rgba(255,255,255,.5);border-radius:4px;box-shadow:0 8px 14px rgba(0,0,0,.45)}

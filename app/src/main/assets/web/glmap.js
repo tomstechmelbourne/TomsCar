@@ -61,7 +61,7 @@
         const fold = () => { const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
         this.gl.once('load', () => setTimeout(fold, 300)); this.gl.once('idle', () => setTimeout(fold, 300));
         el.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.maplibregl-ctrl-attrib-button')) { clearTimeout(this._attT); this._attT = setTimeout(fold, 5000); } }, true); } catch (e) {}
-      this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); });
+      this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); this._tsDone = 0; this._applyText(); this._applyHno(); if (this._fading) { this._fading = 0; const c = this.gl.getCanvas(); c.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { c.style.opacity = '1'; }); } });
       this.gl.on('click', (e) => {
         const f = this.gl.queryRenderedFeatures(e.point, { layers: this._lines.filter((l) => l.clicks.length && this.gl.getLayer(l.id)).map((l) => l.id) });
         if (f && f.length) { const l = this._lines.find((x) => x.id === f[0].layer.id); if (l) { l.clicks.forEach((fn) => fn(e)); return; } }
@@ -94,7 +94,27 @@
           g.setSky(o.sky ? { 'sky-color': SKY[0], 'horizon-color': SKY[1], 'fog-color': SKY[2], 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.8 } : { 'sky-color': 'rgba(0,0,0,0)', 'horizon-color': 'rgba(0,0,0,0)', 'fog-color': 'rgba(0,0,0,0)', 'fog-ground-blend': 1, 'atmosphere-blend': 0 }); }
       } catch (e) { /* style still loading — style.load applies it again */ }
     }
-    setStyle(key, style) { if (this.styleKey === key) return; this.styleKey = key; this.gl.setStyle(style, { diff: false }); }
+    // 0.9.27 (#314): day ⇄ night changes gently — the map dims out, the new colours load, then it brightens back in
+    setStyle(key, style) { if (this.styleKey === key) return; const was = this.styleKey; this.styleKey = key;
+      const dn = (k) => k === 'dark' || k === 'dark2' ? 'n' : 'd', c = this.gl.getCanvas();
+      if (was && dn(was) !== dn(key) && c) { this._fading = 1; c.style.transition = 'opacity .6s ease'; c.style.opacity = '0.2'; setTimeout(() => { try { this.gl.setStyle(style, { diff: false }); } catch (e) {} }, 600); setTimeout(() => { if (this._fading) { this._fading = 0; c.style.opacity = '1'; } }, 5000); }
+      else this.gl.setStyle(style, { diff: false }); }
+    // 0.9.27 (#314): bigger street names on the car screen (Vừa / To / Rất To)
+    setTextScale(f) { f = +f || 1; if (f === this._tScale) return; this._tScale = f; this._tsDone = 0; this._applyText(); }
+    _applyText() { const g = this.gl, f = this._tScale || 1; if (this._tsDone === f) return; try { const st = g.getStyle(); if (!st) return;
+        this._ts = this._ts && this._tsStyle === st.name ? this._ts : {}; this._tsStyle = st.name;
+        (st.layers || []).forEach((l) => { if (l.type !== 'symbol' || !l.layout || !l.layout['text-field'] || /^tc-/.test(l.id)) return;
+          if (!(l.id in this._ts)) this._ts[l.id] = l.layout['text-size'] == null ? 16 : l.layout['text-size'];
+          const o = this._ts[l.id]; let v = null; if (typeof o === 'number') v = Math.round(o * f * 10) / 10; else if (Array.isArray(o)) v = ['*', o, f];
+          if (v != null) g.setLayoutProperty(l.id, 'text-size', v); });
+        this._tsDone = f; } catch (e) {} }
+    // 0.9.27 (#314): house numbers on the street when close to where Tom is going
+    setHouseNumbers(on) { on = !!on; if (on === this._hno) return; this._hno = on; this._applyHno(); }
+    _applyHno() { const g = this.gl; try { const st = g.getStyle(); if (!st) return; const vec = Object.keys(st.sources || {}).find((k) => st.sources[k].type === 'vector'); if (!vec) return;
+        if (!g.getLayer('tc-hno')) g.addLayer({ id: 'tc-hno', type: 'symbol', source: vec, 'source-layer': 'housenumber', minzoom: 15.5,
+          layout: { 'text-field': ['to-string', ['get', 'housenumber']], 'text-size': 13 * (this._tScale || 1), 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': false, 'text-padding': 2 },
+          paint: { 'text-color': this.styleKey === 'dark' || this.styleKey === 'dark2' ? '#FFE08A' : '#7A2E00', 'text-halo-color': this.styleKey === 'dark' || this.styleKey === 'dark2' ? '#000000' : '#FFFFFF', 'text-halo-width': 1.6 } });
+        g.setLayoutProperty('tc-hno', 'visibility', this._hno ? 'visible' : 'none'); } catch (e) {} }
     // 0.9.22 (#243): our route / traffic lines go above every road and bridge layer (the first label can sit before the bridges, which then hid the route under the M1)
     _routeBefore() { const L = (this.gl.getStyle() || {}).layers || []; let last = -1;
       L.forEach((l, i) => { if (l.type !== 'symbol' && !/^tc-|^tcl|^tcr/.test(l.id) && (l['source-layer'] === 'transportation' || /bridge|road|highway|motorway|tunnel|street|rail|aeroway/i.test(l.id))) last = i; });

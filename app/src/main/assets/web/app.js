@@ -319,6 +319,8 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
+    mapText: "l",
+    idle3d: "modern",
     uiTheme: "sam3d",
     uiScale: 0,
     bright: "auto",
@@ -461,7 +463,6 @@ window.__AppComp = function() {
     idleClock: "min",
     idleWxBg: true,
     idleHourly: true,
-    idle3d: true,
     idleAppt: true,
     idleVN: false,
     ttsRate: 1,
@@ -1360,7 +1361,8 @@ window.__AppComp = function() {
         ] },
         cho: { label: "M\xE0n H\xECnh Ch\u1EDD", icon: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", desc: "Ki\u1EC3u \u0111\u1ED3ng h\u1ED3, \xE2m l\u1ECBch, l\u1ECBch C\xF4ng gi\xE1o, T\u1EBFt, gi\u1EDD VN", rows: [
           tg("idleOn", "M\xE0n h\xECnh ch\u1EDD", "Khi \u0111\u1EADu xe v\xE0 l\xE2u kh\xF4ng \u0111\u1EE5ng m\xE0n h\xECnh"),
-          ch("idleLayout", "Ki\u1EC3u \u0111\u1ED3ng h\u1ED3 m\xE0n h\xECnh ch\u1EDD", "3D theo ki\u1EC3u Modern / Retro \u1EDF Giao Di\u1EC7n", [["3d", "3D (Modern / Retro)"], ["htc", "HTC l\u1EADt s\u1ED1"], ["mini", "L\u1EADt s\u1ED1 mini + 5 ng\xE0y"], ["flap", "B\u1EA3ng s\xE2n bay"], ["analog", "Kim m\u1EB7t k\xEDnh"], ["minimal", "S\u1ED1 l\u1EDBn t\u1ED1i gi\u1EA3n"], ["ios", "iOS 6"], ["xiaomi", "Xiaomi"], ["samsung", "Samsung"], ["sony", "Sony"], ["bloc", "L\u1ECBch bloc"], ["nixie", "\u0110\xE8n Nixie"], ["word", "\u0110\u1ED3ng h\u1ED3 ch\u1EEF"], ["dash", "T\xE1p-l\xF4 xe"], ["lcd", "LCD xe c\u1ED5"], ["sky", "B\u1EA7u tr\u1EDDi theo gi\u1EDD"], ["tet", "T\u1EBFt mi\u1EC1n Nam"], ["abo", "Th\u1ED5 d\xE2n \xDAc"], ["flag", "C\u1EDD \xDAc"], ["jerseym", "\xC1o v\xE0ng (nam)"], ["jerseyw", "\xC1o v\xE0ng (n\u1EEF)"], ["w3win", "3D \xB7 K\xEDnh ch\u1EAFn gi\xF3"], ["w3globe", "3D \xB7 Qu\u1EA3 c\u1EA7u k\xEDnh"], ["w3city", "3D \xB7 Th\xE0nh ph\u1ED1"], ["w3num", "3D \xB7 S\u1ED1 k\xEDnh ngo\xE0i tr\u1EDDi"], ["w3isle", "3D \xB7 \u0110\u1EA3o n\u1ED5i"], ["w3house", "3D \xB7 C\u1EEDa s\u1ED5 nh\xE0"], ["w3card", "3D \xB7 Th\u1EBB th\u1EDDi ti\u1EBFt One UI"]]),
+          ch("idleLayout", "Ki\u1EC3u \u0111\u1ED3ng h\u1ED3 m\xE0n h\xECnh ch\u1EDD", "16 ki\u1EC3u", [["3d", "3D (Modern / Retro)"], ["htc", "HTC l\u1EADt s\u1ED1"], ["mini", "L\u1EADt s\u1ED1 mini + 5 ng\xE0y"], ["flap", "B\u1EA3ng s\xE2n bay"], ["ios", "iOS 6"], ["samsung", "Samsung"], ["sony", "Sony"], ["bloc", "L\u1ECBch bloc"], ["nixie", "\u0110\xE8n Nixie"], ["word", "\u0110\u1ED3ng h\u1ED3 ch\u1EEF"], ["dash", "T\xE1p-l\xF4 xe"], ["lcd", "LCD xe c\u1ED5"], ["sky", "B\u1EA7u tr\u1EDDi theo gi\u1EDD"], ["tet", "T\u1EBFt mi\u1EC1n Nam"], ["abo", "Th\u1ED5 d\xE2n \xDAc"], ["flag", "C\u1EDD \xDAc"]]),
+          ...(C.idleLayout || "3d") === "3d" ? [ch("idle3d", "Ki\u1EC3u 3D", "Modern: k\xEDnh s\xE1ng hi\u1EC7n \u0111\u1EA1i \xB7 Retro: m\xE0u c\u1ED5 \u0111i\u1EC3n", [["modern", "Modern"], ["retro", "Retro"]])] : [],
           ch("idleMin", "Hi\u1EC7n m\xE0n h\xECnh ch\u1EDD sau", "Kh\xF4ng bao gi\u1EDD hi\u1EC7n khi \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng ho\u1EB7c xe \u0111ang ch\u1EA1y", [[0, "T\u1EAFt"], [1, "1 ph\xFAt"], [3, "3 ph\xFAt"], [5, "5 ph\xFAt"], [10, "10 ph\xFAt"]]),
           tg("tetAuto", "T\u1EF1 \u0111\u1ED5i sang ki\u1EC3u T\u1EBFt", "Kho\u1EA3ng 2 tu\u1EA7n tr\u01B0\u1EDBc v\xE0 sau T\u1EBFt: m\xE0n h\xECnh ch\u1EDD d\xF9ng ki\u1EC3u T\u1EBFt mi\u1EC1n Nam"),
           tg("clkLunar", "Ng\xE0y \xE2m l\u1ECBch", "Hi\u1EC7n ng\xE0y \xE2m l\u1ECBch, R\u1EB1m, m\xF9ng 1, T\u1EBFt \u2014 c\u1EA3 ti\u1EBFng Vi\u1EC7t l\u1EABn ti\u1EBFng Anh"),
@@ -1375,10 +1377,13 @@ window.__AppComp = function() {
           ch("idleFx", "Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt m\xE0n h\xECnh ch\u1EDD", "M\u01B0a c\xF3 h\u1EA1t m\u01B0a v\xE0 gi\u1ECDt \u0111\u1ECDng tr\xEAn k\xEDnh, m\u01B0a ph\xF9n, gi\xF4ng ch\u1EDBp nh\u1EB9, gi\xF3 l\xE1 bay, s\u01B0\u01A1ng m\xF9, n\u1EAFng c\xF3 tia, \u0111\xEAm c\xF3 sao", [["all", "M\u1ECDi ki\u1EC3u"], ["3d", "Ch\u1EC9 3D"], ["off", "T\u1EAFt"]]),
           tg("idleAppt", "L\u1ECBch h\u1EB9n", "T\u1EEB Google Calendar")
         ] },
-        gd: { label: "Giao Di\u1EC7n", icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01", desc: "Samsung 3D ho\u1EB7c Samsung ph\u1EB3ng, c\u1EE1 ch\u1EEF, b\u1ED1 c\u1EE5c, \u0111\u1ED9 s\xE1ng", rows: [
-          ch("uiTheme", "Giao di\u1EC7n", "M\u1ECDi thanh, n\xFAt, menu, h\u1ED9p tho\u1EA1i v\xE0 C\xE0i \u0110\u1EB7t c\xF9ng m\u1ED9t ki\u1EC3u \xB7 ban ng\xE0y thanh xanh, \xF4 tr\u1EAFng \xB7 ban \u0111\xEAm thanh navy, \xF4 x\xE1m \u0111\u1EADm \xB7 n\u1EC1n lu\xF4n l\xE0 b\u1EA3n \u0111\u1ED3", [["sam3d", "Samsung 3D"], ["sam", "Samsung (ph\u1EB3ng)"]]),
+        gd: { label: "Giao Di\u1EC7n", icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01", desc: "Samsung 3D xanh x\xE1m, c\u1EE1 ch\u1EEF, b\u1ED1 c\u1EE5c, \u0111\u1ED9 s\xE1ng", rows: [
           Object.assign(tg("uiScaleAuto", "C\u1EE1 giao di\u1EC7n t\u1EF1 \u0111\u1ED9ng", "Theo m\xE0n h\xECnh: m\xE0n h\xECnh ngo\xE0i Z Fold8 to h\u01A1n, m\xE0n h\xECnh trong v\u1EEBa, DeX 100% \xB7 t\u1EAFt \u0111\u1EC3 t\u1EF1 k\xE9o"), { on: C.uiScale ? "false" : "true", trackBg: C.uiScale ? "#2B4252" : "#FBB040", knobX: C.uiScale ? 4 : 32, tick: C.uiScale ? "" : "\u2713", stateL: C.uiScale ? "T\u1EAFt" : "M\u1EDF", stateC: C.uiScale ? "#8FC3D3" : "#FFD08A", toggle: () => self.setS("uiScale", C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)), rowTap: () => self.setS("uiScale", C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)) }),
           ...C.uiScale ? [sld("uiScale", "C\u1EE1 giao di\u1EC7n", "K\xE9o qua l\u1EA1i \xB7 100% l\xE0 c\u1EE1 g\u1ED1c \xB7 ch\u1EEF v\xE0 n\xFAt to l\xEAn hay nh\u1ECF l\u1EA1i c\xF9ng l\xFAc", 80, 130, 100, "%")] : [],
+          Object.assign(sta("Tr\u1EDF v\u1EC1 m\u1EB7c \u0111\u1ECBnh", "\u0110\u01B0a m\xE0n h\xECnh ch\xEDnh v\u1EC1 nh\u01B0 c\u0169: 3 thanh tr\xEAn c\xF9ng, 4 tab, n\xFAt tr\xF2n b\xEAn ph\u1EA3i, thanh nh\u1EA1c gi\u1EEFa d\u01B0\u1EDBi (M\u1EABu A)", "M\u1EB7c \u0110\u1ECBnh", () => {
+            self.setState({ scr: "home" });
+            setTimeout(() => window.tcLayPreset && window.tcLayPreset("mauA"), 400);
+          }), { k: "layDefault" }),
           sta("S\u1EAFp x\u1EBFp m\xE0n h\xECnh", "D\u1EDDi b\u1EA3ng t\u1ED1c \u0111\u1ED9, n\xFAt tr\u1EE3 l\xFD, 3 thanh tr\xEAn c\xF9ng v\xE0 4 tab \u2014 c\u0169ng m\u1EDF \u0111\u01B0\u1EE3c b\u1EB1ng c\xE1ch b\u1EA5m gi\u1EEF \u2699", "S\u1EAFp X\u1EBFp", () => {
             self.setState({ scr: "home" });
             setTimeout(() => window.tcArrange && window.tcArrange(), 400);
@@ -1400,7 +1405,7 @@ window.__AppComp = function() {
           tg("topLunar", "Hi\u1EC7n ng\xE0y \xC2m l\u1ECBch", "vd T.2, 30 th\xE1ng 11 \xB7 \xC2L 11/10"),
           tg("topPlace", "Hi\u1EC7n t\xEAn khu \u0111ang \u1EDF", "vd \u{1F4CD} Deanside"),
           tg("topFx", "Hi\u1EC7u \u1EE9ng th\u1EDDi ti\u1EBFt tr\xEAn thanh", "M\xE2y tr\xF4i, n\u1EAFng, l\xE1 bay, m\u01B0a, s\u01B0\u01A1ng, sao ban \u0111\xEAm \xB7 tr\u1EDDi \u0111\u1ED5i th\xEC hi\u1EC7u \u1EE9ng chuy\u1EC3n d\u1EA7n"),
-          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "M\xE0u theo giao di\u1EC7n \xB7 ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u", [["blue", "Thanh li\u1EC1n"], ["stuck", "D\xEDnh li\u1EC1n thanh gi\u1EDD"], ["txt", "Ch\u1EC9 c\xF3 ch\u1EEF"], ["speed", "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"]]),
+          ch("roadPill", 'Ki\u1EC3u thanh "\u0110ang ch\u1EA1y tr\xEAn"', "M\xE0u theo giao di\u1EC7n \xB7 ho\u1EB7c b\u1EA5m gi\u1EEF thanh \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u", [["blue", "Thanh li\u1EC1n"], ["txt", "Ch\u1EC9 c\xF3 ch\u1EEF"], ["speed", "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9"], ["sign", "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc"]]),
           tg("rdHeat", "M\xE0u b\xE1o t\u1ED1c \u0111\u1ED9", "Thanh \u1EEDng cam khi g\u1EA7n gi\u1EDBi h\u1EA1n, \u0111\u1ECF khi ch\u1EA1y qu\xE1"),
           ch("bootFx", "Hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1m \u0111\u1EC3 b\u1ECF qua \xB7 kho\u1EA3ng 1,5 gi\xE2y", [["random", "Ng\u1EABu nhi\xEAn"], ["glass", "K\xEDnh gh\xE9p l\u1EA1i"], ["logo", "Logo xoay"], ["sky", "B\u1EA7u tr\u1EDDi m\u1EDF ra"], ["flip", "L\u1EADt th\u1EBB 3D"], ["cube", "H\u1ED9p xoay 3D"], ["doors", "C\u1EEDa m\u1EDF 3D"], ["tunnel", "\u0110\u01B0\u1EDDng h\u1EA7m"], ["drive", "Xe l\u01B0\u1EDBt t\u1EDBi"], ["off", "T\u1EAFt"]]),
           Object.assign(stt("Xem th\u1EED hi\u1EC7u \u1EE9ng m\u1EDF app", "Ch\u1EA1y th\u1EED ngay, kh\xF4ng c\u1EA7n m\u1EDF l\u1EA1i app", false, "", "", "Xem Th\u1EED", () => {
@@ -1444,7 +1449,8 @@ window.__AppComp = function() {
             return { isStatus: true, label: "Ch\u1ED7 L\xE0m", hint: wk0 ? "\u0110\xE3 l\u01B0u: " + wk0.name : "Ch\u01B0a l\u01B0u", stL: wk0 ? "\u2713 " + wk0.name : "Ch\u01B0a l\u01B0u", stC: wk0 ? "#7BD88F" : "#8FC3D3", hasAct: true, actL: wk0 ? "S\u1EEDa" : "\u0110\u1EB7t Ch\u1ED7 L\xE0m", act: () => self.setState({ dlg: "pe", peKind: "work", peQ: "", peRes: [] }) };
           })(),
           ch("mapEngine", "Ki\u1EC3u v\u1EBD b\u1EA3n \u0111\u1ED3", "Vector: ch\u1EEF lu\xF4n \u0111\u1EE9ng th\u1EB3ng, xoay m\u01B0\u1EE3t, nghi\xEAng 3D \xB7 Ki\u1EC3u c\u0169: d\xF9ng \u0111\u01B0\u1EE3c b\u1EA3n \u0111\u1ED3 offline \u0111\xE3 t\u1EA3i \xB7 \u0111\u1ED5i xong m\u1EDF l\u1EA1i app", [["gl", "Vector (m\u1EDBi)"], ["old", "Ki\u1EC3u c\u0169"]]),
-          ch("mapStyle", "Ki\u1EC3u b\u1EA3n \u0111\u1ED3", "Th\u01B0\u1EDDng: s\xE1ng ban ng\xE0y, t\u1ED1i ban \u0111\xEAm (theo gi\u1EDD m\u1EB7t tr\u1EDDi m\u1ECDc/l\u1EB7n)", [["auto", "Th\u01B0\u1EDDng"], ["topo", "\u0110\u1ECBa H\xECnh"], ["sat", "V\u1EC7 Tinh"]]),
+          ch("mapStyle", "Ki\u1EC3u b\u1EA3n \u0111\u1ED3", "Liberty: nh\xE0 n\u1ED5i kh\u1ED1i, m\xE0u d\u1ECBu \xB7 Bright: t\u01B0\u01A1i v\xE0 s\xE1ng h\u01A1n \xB7 ban \u0111\xEAm c\u1EA3 hai t\u1EF1 \u0111\u1ED5i qua b\u1EA3n \u0111\u1ED3 t\u1ED1i", [["auto", "Liberty"], ["bright", "Bright"], ["topo", "\u0110\u1ECBa H\xECnh"], ["sat", "V\u1EC7 Tinh"]]),
+          ch("mapText", "Ch\u1EEF tr\xEAn b\u1EA3n \u0111\u1ED3", "T\xEAn \u0111\u01B0\u1EDDng, t\xEAn ch\u1ED7 \xB7 To d\u1EC5 \u0111\u1ECDc khi li\u1EBFc l\xFAc ch\u1EA1y", [["m", "V\u1EEBa"], ["l", "To"], ["xl", "R\u1EA5t To"]]),
           sld("mapBright", "\u0110\u1ED9 s\xE1ng b\u1EA3n \u0111\u1ED3", "K\xE9o qua l\u1EA1i \xB7 b\u1EADt D\u1ECBu M\u1EAFt th\xEC t\u1EF1 gi\u1EA3m", 60, 130, 100, "%"),
           ch("mapIcons", "Ki\u1EC3u icon b\u1EA3n \u0111\u1ED3", "M\u0169i t\xEAn xe, \u0111i\u1EC3m xu\u1EA5t ph\xE1t, ch\u1EB7ng gh\xE9, \u0111i\u1EC3m \u0111\u1EBFn", [["blue", "Xanh d\u01B0\u01A1ng"], ["orange", "Cam \xB7 \u0111i\u1EC3m \u0111\u1EBFn \u0111\u1ECF"]]),
           tg("autoMap", "T\u1EF1 hi\u1EC7n b\u1EA3n \u0111\u1ED3 khi xe ch\u1EA1y", "Tr\xEAn 10 km/g: n\u1EC1n low-poly \u0111\u1ED5i sang b\u1EA3n \u0111\u1ED3, T\xECm Ch\u1ED7 / Li\xEAn L\u1EA1c t\u1EF1 v\u1EC1 b\u1EA3n \u0111\u1ED3"),
@@ -1455,7 +1461,8 @@ window.__AppComp = function() {
           }) },
           tg("zoomBtns", "N\xFAt ph\xF3ng to / thu nh\u1ECF (+ \u2212)", "T\u1EAFt s\u1EB5n cho g\u1ECDn \u2014 ph\xF3ng to/thu nh\u1ECF b\u1EB1ng 2 ng\xF3n tay ho\u1EB7c ch\u1EA1m 2 l\u1EA7n tr\xEAn b\u1EA3n \u0111\u1ED3"),
           ch("tilt", "Nghi\xEAng b\u1EA3n \u0111\u1ED3 3D khi ch\u1EA1y", "T\u1EF1 \u0111\u1ED9ng: trong ph\u1ED1 nghi\xEAng \xEDt, l\xEAn freeway nghi\xEAng nhi\u1EC1u, g\u1EA7n ch\u1ED7 r\u1EBD t\u1EF1 ph\xF3ng to \xB7 ch\u1EC9 v\u1EDBi b\u1EA3n \u0111\u1ED3 Vector, m\xE1y y\u1EBFu th\xEC app t\u1EF1 t\u1EAFt cho m\u01B0\u1EE3t", [["auto", "T\u1EF1 \u0111\u1ED9ng"], ["on", "Lu\xF4n nghi\xEAng"], ["off", "Kh\xF4ng nghi\xEAng"]]),
-          tg("map3dBld", "Nh\xE0 3D", "T\xF2a nh\xE0 n\u1ED5i kh\u1ED1i \xB7 nh\xE0 g\u1EA7n xe ho\u1EB7c che \u0111\u01B0\u1EDDng t\u1EF1 m\u1EDD \u0111i"),
+          tg("mapAutoDl", "T\u1EF1 t\u1EA3i b\u1EA3n \u0111\u1ED3 \u0111\u01B0\u1EDDng Adelaide", "\u1EDE nh\xE0 c\xF3 Wi-Fi th\xEC t\u1EF1 t\u1EA3i b\u1EA3n \u0111\u1ED3 d\u1ECDc Western Hwy \xB7 Dukes Hwy t\u1EDBi Woodville Gardens / Parafield Gardens (30 ng\xE0y 1 l\u1EA7n) \u2014 m\u1EA5t s\xF3ng v\u1EABn c\xF3 b\u1EA3n \u0111\u1ED3"),
+          tg("map3dBld", "Nh\xE0 3D", "T\xF2a nh\xE0 n\u1ED5i kh\u1ED1i \xB7 nh\xE0 g\u1EA7n xe ho\u1EB7c che \u0111\u01B0\u1EDDng t\u1EF1 m\u1EDD \u0111i \xB7 ch\u1EA1y tr\xEAn 60 km/g th\xEC t\u1EF1 t\u1EAFt cho nh\u1EB9"),
           tg("map3dTerrain", "\u0110\u1ED3i n\xFAi 3D", "\u0110\u1ECBa h\xECnh n\u1ED5i + b\xF3ng \u0111\u1ED3i \xB7 x\xE0i th\xEAm ch\xFAt d\u1EEF li\u1EC7u m\u1EA1ng"),
           tg("map3dSky", "B\u1EA7u tr\u1EDDi v\xE0 ch\xE2n tr\u1EDDi", "Tr\u1EDDi \u0111\u1ED5i m\xE0u theo gi\u1EDD, s\u01B0\u01A1ng m\u1EDD ph\xEDa xa khi nghi\xEAng b\u1EA3n \u0111\u1ED3"),
           tg("routeGlow", "\u0110\u01B0\u1EDDng \u0111i n\u1ED5i", "D\u1EA3i s\xE1ng c\xF3 m\u0169i t\xEAn ch\u1EA1y theo h\u01B0\u1EDBng \u0111i"),
@@ -1616,7 +1623,7 @@ window.__AppComp = function() {
           // 0.9.25 (#276) / 0.9.26 (#301): Tự kiểm tra — squares + the real light boxes on screen, measured on the actual screen
           (() => {
             const pr = window.__probe, dg = window.__diag || {}, dm = C.dkMode || "auto", on = !!window.__dkF;
-            const res = dm === "grey" ? "\u25CF Tom ch\u1ECDn: lu\xF4n n\u1EC1n x\xE1m" : dm === "light" ? "\u25CF Tom ch\u1ECDn: kh\xF4ng \u0111\u1ED5i m\xE0u" : on ? "\u26A0 M\xE1y \xE9p m\xE0u t\u1ED1i \xB7 \u0111\xE3 \u0111\u1ED5i qua n\u1EC1n x\xE1m" : !pr ? APP ? "\u0110ang ki\u1EC3m\u2026" : "Ch\u1EC9 c\xF3 tr\xEAn m\xE1y th\u1EADt" : !pr.ok ? "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c m\xE0n h\xECnh (" + (pr.why || "?") + ")" : "\u2713 M\xE0u \u0111\xFAng, kh\xF4ng b\u1ECB \xE9p t\u1ED1i";
+            const res = dm === "grey" ? "\u2713 M\u1ED9t ki\u1EC3u xanh x\xE1m \u2014 kh\xF4ng c\xF2n \xF4 tr\u1EAFng \u0111\u1EC3 m\xE1y l\xE0m \u0111en" : dm === "light" ? "\u25CF Tom ch\u1ECDn: kh\xF4ng \u0111\u1ED5i m\xE0u" : on ? "\u26A0 M\xE1y \xE9p m\xE0u t\u1ED1i \xB7 \u0111\xE3 \u0111\u1ED5i qua n\u1EC1n x\xE1m" : !pr ? APP ? "\u0110ang ki\u1EC3m\u2026" : "Ch\u1EC9 c\xF3 tr\xEAn m\xE1y th\u1EADt" : !pr.ok ? "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c m\xE0n h\xECnh (" + (pr.why || "?") + ")" : "\u2713 M\xE0u \u0111\xFAng, kh\xF4ng b\u1ECB \xE9p t\u1ED1i";
             return {
               isStatus: true,
               label: "T\u1EF1 ki\u1EC3m tra m\xE0u",
@@ -1644,7 +1651,6 @@ window.__AppComp = function() {
               }
             };
           })(),
-          ch("dkMode", "M\xE1y \xE9p m\xE0u t\u1ED1i", 'Menu, h\u1ED9p tho\u1EA1i hay h\xE0ng C\xE0i \u0110\u1EB7t b\u1ECB \u0111en gi\u1EEFa ban ng\xE0y \u2192 ch\u1ECDn "Lu\xF4n n\u1EC1n x\xE1m" cho \u0111\u1EC1u m\xE0u, d\u1EC5 \u0111\u1ECDc', [["auto", "T\u1EF1 nh\u1EADn ra"], ["grey", "Lu\xF4n n\u1EC1n x\xE1m"], ["light", "Kh\xF4ng \u0111\u1ED5i"]]),
           info("Kh\u1EA9u hi\u1EC7u", "", "Focus On One Thing And Do It Well"),
           info("Bi\u1EC3u t\u01B0\u1EE3ng d\u1ECBch v\u1EE5", "Theo AS 1742.6 (n\u1EC1n xanh, h\xECnh tr\u1EAFng)", "D\u1EF1a theo b\u1ED9 bi\u1EC3n c\u1EE7a QLD TMR \u2014 CC BY 4.0"),
           info("Logo h\xE3ng", "\u0110\xF3ng s\u1EB5n trong app l\xFAc build", "Trang web ch\xEDnh th\u1EE9c c\u1EE7a t\u1EEBng h\xE3ng"),
@@ -1653,7 +1659,7 @@ window.__AppComp = function() {
           info("T\xECm \u0111\u01B0\u1EDDng", "HERE (khi c\xF3 kh\xF3a) \xB7 OSRM", "\xA9 HERE \xB7 OpenStreetMap")
         ] }
       };
-      const BASIC = ["lang", "chime", "idleOn", "uiTheme", "uiScaleAuto", "uiScale", "bright", "spPanel", "spWarn", "mapApp", "fuelType", "viVoice", "navVoice", "musicApp", "callSty", "privacy", "dkMode", "dexFull"];
+      const BASIC = ["lang", "chime", "idleOn", "layDefault", "mapStyle", "mapText", "uiScaleAuto", "uiScale", "bright", "spPanel", "spWarn", "mapApp", "fuelType", "viVoice", "navVoice", "musicApp", "callSty", "privacy", "dkMode", "dexFull"];
       const BASIC_G = ["chung", "khoa", "quyen", "gt"];
       const GALL = {};
       Object.keys(GRP).forEach((g) => {
@@ -2571,9 +2577,9 @@ window.__AppComp = function() {
       if (BI) {
         const pg = APP ? musReq({ cmd: "podGroups" }) || [] : [{ k: "follow", t: "\u2B50 Theo D\xF5i" }, { k: "vnnews", t: "Tin T\u1EE9c Vi\u1EC7t Nam" }];
         biTabs = {
-          music: [["songs", "B\xE0i H\xE1t"], ["albums", "Album"], ["artists", "Ngh\u1EC7 S\u0129"], ["folders", "Th\u01B0 M\u1EE5c"], ["favs", "Y\xEAu Th\xEDch"], ["queue", "\u0110ang Ph\xE1t"], ["lyr", "L\u1EDDi B\xE0i H\xE1t"]],
-          radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat((C.myRadio || []).length ? [["mine", "\u0110\xE0i C\u1EE7a Tom"]] : [], [["recs", "Th\xE2u Radio"]]),
-          podcast: [["follow", "Theo D\xF5i"]].concat((C.myPods || []).length ? [["minep", "K\xEAnh C\u1EE7a Tom"]] : [], pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]), [["psearch", "T\xECm"], ["dl", "\u0110\xE3 T\u1EA3i"]])
+          music: [["songs", "B\xE0i H\xE1t"], ["albums", "Album"], ["artists", "Ngh\u1EC7 S\u0129"], ["folders", "Th\u01B0 M\u1EE5c"], ["favs", "Y\xEAu Th\xEDch"], ["queue", "\u0110ang Ph\xE1t"], ["lyr", "L\u1EDDi B\xE0i H\xE1t"], ["plog", "Nh\u1EADt K\xFD"]],
+          radio: [["near", "G\u1EA7n \u0110\xE2y"], ["fav", "Y\xEAu Th\xEDch"], ["vnh", "Gi\u1EDD Ti\u1EBFng Vi\u1EC7t"], ["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat((C.myRadio || []).length ? [["mine", "\u0110\xE0i C\u1EE7a Tom"]] : [], [["recs", "Th\xE2u Radio"], ["plog", "Nh\u1EADt K\xFD"]]),
+          podcast: [["follow", "Theo D\xF5i"]].concat((C.myPods || []).length ? [["minep", "K\xEAnh C\u1EE7a Tom"]] : [], pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]), [["psearch", "T\xECm"], ["dl", "\u0110\xE3 T\u1EA3i"], ["plog", "Nh\u1EADt K\xFD"]])
         };
       }
       const biTab = BI ? biTabs[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : biTabs[S.src][0][0] : "";
@@ -2585,7 +2591,25 @@ window.__AppComp = function() {
         const wait = (L, empty) => L == null ? [{ t: "\u0110ang t\u1EA3i\u2026", s: "", letter: "\u2026", tile: "#2B2B2B", rad: "50%" }] : L.length ? null : [{ t: empty, s: "", letter: "\u2013", tile: "#2B2B2B", rad: "50%" }];
         const curTitle = MD && MD.builtin ? MD.title : "";
         const D = S.musDrill, P = S.musPod;
-        if (S.src === "music" && D && biTab === D.tab) {
+        if (biTab === "plog") {
+          const L = musReq({ cmd: "playLog", at: S.plogAt || 0 });
+          biSearch = false;
+          rowsRaw = wait(L, "Ch\u01B0a c\xF3 g\xEC \u2014 nh\u1EA1c d\u1EEBng l\u1EA7n n\xE0o app s\u1EBD ghi l\u1EA1i \u1EDF \u0111\xE2y") || L.slice(0, 200).map((r) => ({ t: r.t, s: r.s, letter: /^⏸|⚠|⏳/.test(r.t) ? "!" : /^🔵/.test(r.t) ? "B" : "\u25B6", tile: /^⏸|⚠/.test(r.t) ? "#7A3A1A" : /^⏳/.test(r.t) ? "#5A4A10" : /^🔵/.test(r.t) ? "#1F4C8B" : "#1E5A3A", rad: "50%" }));
+          biActs = [{ label: "\u21BB L\xE0m M\u1EDBi", run: () => {
+            musDrop({ cmd: "playLog", at: S.plogAt || 0 });
+            self.setState({ plogAt: Date.now() });
+          } }];
+          biFoot = "Ghi l\u1EA1i m\u1ED7i l\u1EA7n nh\u1EA1c d\u1EEBng v\xE0 l\xFD do \xB7 g\u1EEDi Claude n\u1EBFu nh\u1EA1c c\u1EE9 t\u1EF1 d\u1EEBng";
+        } else if (S.src === "radio" && biTab === "vnh") {
+          const L = musReq({ cmd: "vnHours" });
+          biSearch = false;
+          const dn = ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"], nd = /* @__PURE__ */ new Date(), dw = nd.getDay(), hm2 = nd.getHours() * 60 + nd.getMinutes(), mm2 = (x) => +x.split(":")[0] * 60 + +x.split(":")[1];
+          rowsRaw = wait(L, "Ch\u01B0a c\xF3 l\u1ECBch") || L.map((v) => {
+            const on = v.days.indexOf(dw) >= 0 && hm2 >= mm2(v.from) && hm2 < mm2(v.to);
+            return { t: (on ? "\u25CF \u0110ANG PH\xC1T \xB7 " : "") + v.st, s: (v.days.length === 7 ? "M\u1ED7i ng\xE0y" : v.days.map((x) => dn[x]).join(", ")) + " \xB7 " + v.from + "\u2013" + v.to + " \xB7 " + v.note, letter: on ? "\u25CF" : "VN", tile: on ? "#B3261E" : "#1F4C6B", rad: "50%", cur: on, run: () => tcn("mus", JSON.stringify({ cmd: "radioPlay", name: v.st })) };
+          });
+          biFoot = "Gi\u1EDD Melbourne \xB7 b\u1EA5m \u0111\u1EC3 nghe \xB7 gi\u1EDD c\xF3 th\u1EC3 thay \u0111\u1ED5i";
+        } else if (S.src === "music" && D && biTab === D.tab) {
           const o = { cmd: "lib", view: D.view, key: D.key };
           const L = musReq(o);
           biBack = { label: D.t, run: () => self.setState({ musDrill: null, panelAt: Date.now() }) };
@@ -2679,7 +2703,7 @@ window.__AppComp = function() {
           }));
           biFoot = biTab === "near" ? "\u0110ang \u1EDF bang " + auSt + " \xB7 \u0111i Road Trip qua bang kh\xE1c app t\u1EF1 \u0111\u1ED5i qua \u0111\xE0i c\xF9ng lo\u1EA1i" : "Radio qua m\u1EA1ng \xB7 ~30\u201360 MB/gi\u1EDD";
         } else if (S.src === "podcast" && P) {
-          const o = { cmd: "podEps", feed: P.feed, id: P.id };
+          const o = { cmd: "podEps", feed: P.feed, id: P.id, book: !!P.book };
           const L = musReq(o);
           const fl2 = musReq({ cmd: "podList", group: "follow" }) || [];
           const isF = fl2.some((x) => x.feed === P.feed);
@@ -2696,12 +2720,12 @@ window.__AppComp = function() {
           ];
           rowsRaw = wait(L, "Ch\u01B0a l\u1EA5y \u0111\u01B0\u1EE3c danh s\xE1ch t\u1EADp") || flt(L).map((r) => ({
             t: r.t,
-            s: [r.date, r.dur, r.dl ? "\u0111\xE3 t\u1EA3i" : ""].filter(Boolean).join(" \xB7 "),
+            s: [r.part, r.date, r.dur, r.dl ? "\u0111\xE3 t\u1EA3i" : ""].filter(Boolean).join(" \xB7 "),
             letter: r.dl ? "\u2713" : "P",
             tile: r.dl ? "#1E5A3A" : "#7A4BB5",
             rad: "8px",
             cur: MD && MD.podUrl === r.url,
-            run: () => tcn("mus", JSON.stringify({ cmd: "podPlay", url: r.url, t: r.t, pod: P.t })),
+            run: () => tcn("mus", JSON.stringify({ cmd: "podPlay", url: r.url, t: r.t, pod: P.t, feed: P.feed, book: !!P.book })),
             a2L: r.dl ? "\u2713" : "\u2B07 T\u1EA3i",
             a2C: r.dl ? "#7BD88F" : "#FFD08A",
             a2: () => {
@@ -2819,12 +2843,40 @@ window.__AppComp = function() {
           if (self.state.mpOpen && e.target && e.target.closest && !e.target.closest("#tcmp, .jbpill")) self.setState({ mpOpen: false });
         }, true);
       }
+      const nowOn = !!(BI && APP && MD && MD.builtin && MD.title);
+      const nowSt = nowOn && MD.kind === "radio" ? MD.station : "";
+      const mpNow = {
+        on: nowOn,
+        art: MD && MD.art ? MD.art : "",
+        artOn: !!(MD && MD.art),
+        artOff: !(MD && MD.art),
+        title: MD && MD.title || "",
+        sub: nowOn ? MD.kind === "radio" ? (MD.station || "Radio") + " \xB7 TR\u1EF0C TI\u1EBEP" : MD.artist || "" : "",
+        playL: MD && MD.playing ? "\u23F8 D\u1EEBng" : "\u25B6 Ph\xE1t",
+        play: () => tcn("mus", JSON.stringify({ cmd: "toggle" })),
+        prev: () => tcn("mus", JSON.stringify({ cmd: MD && MD.kind === "podcast" ? "skip" : "prev", ms: -15e3 })),
+        next: () => tcn("mus", JSON.stringify({ cmd: MD && MD.kind === "podcast" ? "skip" : "next", ms: 3e4 })),
+        prevL: MD && MD.kind === "podcast" ? "\u23EA 15 gi\xE2y" : MD && MD.kind === "radio" ? "\u23EE \u0110\xE0i tr\u01B0\u1EDBc" : "\u23EE B\xE0i tr\u01B0\u1EDBc",
+        nextL: MD && MD.kind === "podcast" ? "30 gi\xE2y \u23E9" : MD && MD.kind === "radio" ? "\u0110\xE0i k\u1EBF \u23ED" : "B\xE0i k\u1EBF \u23ED",
+        heartOn: !!nowSt,
+        heart: () => {
+          tcn("mus", JSON.stringify({ cmd: "radioFav", name: nowSt }));
+          musDrop({ cmd: "radioList", tab: "fav", state: auSt });
+          self.toast("\u0110\xE3 \u0111\u1ED5i Y\xEAu Th\xEDch: " + nowSt);
+        },
+        recOn: !!nowSt,
+        recL: MD && MD.rec ? "\u23F9 Ng\u01B0ng th\xE2u" : "\u23FA Th\xE2u",
+        rec: () => tcn("mus", JSON.stringify({ cmd: "rec" })),
+        logL: "\u{1F4CB} Nh\u1EADt K\xFD",
+        log: () => self.setState({ mpTab: "plog", musDrill: null, musPod: null, panelAt: Date.now() })
+      };
       const mp = {
+        now: mpNow,
         open: mpOpen,
         touch: () => self.setState({ panelAt: Date.now() }),
         close: () => self.setState({ mpOpen: false }),
         w: drive ? 470 : 440,
-        h: drive ? 350 : 340,
+        h: (drive ? 350 : 340) + (nowOn ? 112 : 0),
         alpha: (mpA / 100).toFixed(2),
         alphaV: mpA,
         setAlpha: (e) => self.setS("mpAlpha", +e.target.value),
@@ -2922,10 +2974,8 @@ window.__AppComp = function() {
           sayV("D\u1EA1");
         } },
         { t: "\u0110\u1ED5i giao di\u1EC7n", re: /((đổi|mở|chọn|thay) (kiểu )?giao diện|change (the )?theme|open themes?)/, run: () => {
-          const nx = C.uiTheme === "sam" ? "sam3d" : "sam";
-          self.setState({ va: false });
-          self.setS("uiTheme", nx);
-          self.say(nx === "sam" ? "D\u1EA1, \u0111\u1ED5i qua Samsung ph\u1EB3ng" : "D\u1EA1, \u0111\u1ED5i qua Samsung 3D");
+          self.setState({ va: false, scr: "settings", grp: "gd" });
+          self.say("D\u1EA1, m\u1EDF C\xE0i \u0110\u1EB7t giao di\u1EC7n n\xE8");
         } },
         // 0.9.20 (#220): mark a moment while driving; open or send a trip by voice
         { t: "B\u1EA3n \u0111\u1ED3 sai", re: /(bản đồ sai|map sai|báo sai đường|map is wrong)/, run: () => {
@@ -3442,7 +3492,7 @@ window.__AppComp = function() {
         }),
         up: holdUp
       };
-      const RDK = ["blue", "stuck", "txt", "speed", "sign"];
+      const RDK = ["blue", "txt", "speed", "sign"];
       const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : "blue", RDN = { blue: "N\u1EC1n xanh", wblue: "Tr\u1EAFng vi\u1EC1n xanh", stuck: "D\xEDnh li\u1EC1n thanh gi\u1EDD", type: "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng", glass: "K\xEDnh xanh trong", txt: "Ch\u1EC9 c\xF3 ch\u1EEF", speed: "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9", dark: "T\u1ED1i vi\u1EC1n xanh", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc" };
       const rdRef = PL && (PL.ref || PL.road_ref) || (() => {
         const m = String(street).match(/\b([MABC]\d{1,3})\b/);
@@ -3592,11 +3642,8 @@ window.__AppComp = function() {
         wxTap: tapNoHold("sam", () => wxc.open()),
         clkTap: tapNoHold("sam", () => clk.tap()),
         // 0.9.24 (#265): hold the bar → next look (at night: next night colour)
-        // 0.9.26 (#303): hold the bar → Samsung 3D ⇄ Samsung (phẳng)
         down: holdDown("sam", () => {
-          const nx = C.uiTheme === "sam" ? "sam3d" : "sam";
-          self.setS("uiTheme", nx);
-          self.toast("Giao di\u1EC7n: " + (nx === "sam" ? "Samsung (ph\u1EB3ng)" : "Samsung 3D"));
+          self.setState({ scr: "settings", grp: "gd" });
         }),
         up: holdUp
       };
@@ -4009,7 +4056,7 @@ window.__AppComp = function() {
           const x = new Date(t);
           return (x.getHours() % 12 + x.getMinutes() / 60) * 30;
         };
-        const ist2 = ilay === "3d" ? fxKey === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
+        const ist2 = ilay === "3d" ? C.idle3d === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
         const dDays = days.map((x, i) => ({ n: i === 0 ? EN ? "Today" : "H\xF4m nay" : DOWS[(/* @__PURE__ */ new Date(x.d + "T12:00")).getDay()].replace(/^(.)(.*)$/, (m, a, b) => EN ? a + b.toLowerCase() : m), code: x.code === "cloud" ? "cloudy" : x.code || "cloudy", hi: Math.round(x.hi), lo: Math.round(x.lo), l: ((x.lo - dlo) / rng * 100).toFixed(0), w: Math.max(6, (x.hi - x.lo) / rng * 100).toFixed(0) }));
         const descE = WX ? (EN ? WXEN : WXVI)[wk] || "" : EN ? "Getting the weather\u2026" : "\u0110ang l\u1EA5y th\u1EDDi ti\u1EBFt\u2026";
         const plName = PL && (PL.suburb || PL.street) || "";
@@ -4093,6 +4140,7 @@ window.__AppComp = function() {
       if (window.tcLangSync) window.tcLangSync(C.lang === "en" ? "en" : "vi");
       if (NV) {
         NV.cfg.engine = C.mapEngine || "gl";
+        NV.cfg.autoDl = C.mapAutoDl !== false;
         NV.cfg.tilt = C.mapTilt !== false;
         NV.cfg.hereKey = C.hereKey || "";
         NV.cfg.rec = !!C.driveRec;
@@ -4114,6 +4162,7 @@ window.__AppComp = function() {
         NV.cfg.fuelType = C.fuelType || "U91";
         NV.cfg.destWx = C.destWx !== false;
         NV.cfg.bld3d = C.map3dBld !== false;
+        NV.cfg.textScale = { m: 1, l: 1.25, xl: 1.5 }[C.mapText || "l"] || 1.25;
         NV.cfg.terrain = C.map3dTerrain !== false;
         NV.cfg.sky = C.map3dSky !== false;
         NV.cfg.autoPitch = C.autoPitch !== false;
@@ -5129,11 +5178,8 @@ window.__AppComp = function() {
           show: mapShow,
           night: night0,
           style: C.mapStyle || "auto",
-          bright: C.calm ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
-          van: hereLL,
-          brg: LV.bearing || 0,
-          spd: LV.speed || 0,
-          drive,
+          bright: C.bright === "sun" ? Math.max(C.mapBright || 100, 110) : C.bright === "calm" || samNight && drive ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
+          // 0.9.27 (#312): full brightness by day; softer only at night while driving van: hereLL, brg: LV.bearing || 0, spd: LV.speed || 0, drive,
           padL: S.scr === "rt" && !pnlMin ? 430 : S.scr === "home" && S.wsOpen && !S.qc ? 420 : 40,
           // 0.9.19 (#189): only the open Workspace column takes the left side
           padR: S.scr === "home" && navV && !navAct ? 530 : 90,
@@ -5578,8 +5624,9 @@ window.__AppComp = function() {
       const dragB = self.__drag && self.__drag.kind === "bar" ? self.__drag : null, dragD = self.__drag && self.__drag.kind === "disc" ? self.__drag : null;
       const mpLk0 = C.mpLook;
       const barW = mpPos ? mpPos.W : mpLk0 === "pillc" ? drive ? 440 : 480 : mpLk0 === "card" ? drive ? 600 : 640 : drive ? 600 : 660, barH = mpPos ? 72 : mpLk0 === "pillc" ? 60 : mpLk0 === "card" ? 112 : 80;
-      const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : null;
+      const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : shell && !discOn && (window.__layApplied || C.layPreset || "mauA") === "mauA" ? clampXY(Math.round((mSW - barW) / 2), mSH - 16 - barH, barW, barH) : null;
       const barXY = dragB ? { x: dragB.x, y: dragB.y } : barXY0;
+      if (typeof mp === "object" && mp) mp.pos = barXY && !discOn ? "left: " + Math.round(Math.max(8, Math.min(mSW - mp.w - 8, barXY.x + barW / 2 - mp.w / 2))) + "px; bottom: " + Math.round(Math.max(8, Math.min(mSH - mp.h - 8, mSH - barXY.y + 8))) + "px" : "right: 20px; bottom: 88px";
       const discXY0 = C.discXY && C.discXY[fk] ? clampXY(C.discXY[fk].x, C.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
       const discXY = dragD ? { x: dragD.x, y: dragD.y } : discXY0;
       self.__barCustom = !!barXY0 || discOn;
@@ -6003,7 +6050,11 @@ window.__AppComp = function() {
           document.body.style.setProperty("--bxop", v2);
           document.body.style.setProperty("--bxW", "rgba(255,255,255," + v2 + ")");
           document.body.style.setProperty("--bxB", "rgba(221,236,255," + v2 + ")");
-          document.body.style.setProperty("--bxG", "rgba(44,51,57," + v2 + ")");
+        }
+        {
+          const g2 = (samNight ? "rgba(34,56,80," : "rgba(52,86,120,") + v2 + ")";
+          if (document.body.style.getPropertyValue("--bxG") !== g2) document.body.style.setProperty("--bxG", g2);
+          document.documentElement.classList.toggle("tcn", !!samNight);
         }
         if (document.body.style.getPropertyValue("--gow") !== goW + "px") document.body.style.setProperty("--gow", goW + "px");
         const sk2 = topCkW + 12 + topRdW - 44 - 36 + "px";
@@ -7240,13 +7291,14 @@ body:not(#x) #tcbar.sk-sam::after,body:not(#x) #tcbar.sk-sam::before{display:non
 body:not(#x) #tcbar.sk-sam [style*="color"]:not(button):not(.jbknob){color:inherit!important;text-shadow:none!important}
 body:not(#x) #tcbar.sk-sam [style*="color: #8FC3D3"],body:not(#x) #tcbar.sk-sam [style*="color: #CFE6EE"]{opacity:.9}
 body:not(#x) #tcbar.sk-sam .jbtrk{background:rgba(255,255,255,.3)!important}
-body:not(#x) #tcbar.sk-sam .jbbtn{background:#FFFFFF!important;color:#1F5FAE!important;border:0!important;box-shadow:inset 0 2px 0 #FFFFFF,inset 0 -3px 5px rgba(0,0,0,.16),0 3px 6px rgba(0,0,0,.28)!important}
-body:not(#x) #tcbar.sk-sam.sk-sam-n .jbbtn{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam .jbbtn{background:radial-gradient(circle at 38% 28%,#5B83AA,#345678 58%,#24425F)!important;color:#FFFFFF!important;border:0!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.3)!important}
+html.tcn body:not(#x) #tcbar.sk-sam .jbbtn{background:radial-gradient(circle at 38% 28%,#3D5F82,#223850 58%,#162840)!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n .jbbtn{background:radial-gradient(circle at 38% 28%,#3D5F82,#223850 58%,#162840)!important;color:#FFFFFF!important}
 body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [fill="#E8F1F5"]{fill:currentColor}
 body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FBB040"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#FFFFFF"],body:not(#x) #tcbar.sk-sam .jbbtn svg [stroke="#E8F1F5"]{stroke:currentColor}
 body:not(#x) #tcbar.sk-sam [role="group"] button{color:inherit!important;border-radius:999px!important;padding:1px 7px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)!important;text-decoration:none!important}
-body:not(#x) #tcbar.sk-sam [role="group"] button[aria-pressed="true"]{background:#FFFFFF!important;color:#1F5FAE!important;box-shadow:none!important}
-body:not(#x) #tcbar.sk-sam.sk-sam-n [role="group"] button[aria-pressed="true"]{background:#E7EEF6!important;color:#123A6B!important}
+body:not(#x) #tcbar.sk-sam [role="group"] button[aria-pressed="true"]{background:#FBB040!important;color:#2A1A00!important;box-shadow:none!important}
+body:not(#x) #tcbar.sk-sam.sk-sam-n [role="group"] button[aria-pressed="true"]{background:#FBB040!important;color:#2A1A00!important}
 body:not(#x) #tcbar.sk-sam .jbcov{box-shadow:0 0 0 2px rgba(255,255,255,.65)!important}
 /* 0.9.23 (#255): speed panels */
 #tcspp .spsam{position:relative;width:96px;height:96px;border:0;border-radius:50%;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.28)}
@@ -8089,7 +8141,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           <sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><span class="jbdot" aria-hidden="true"></span></sc-if>
         </button>
         <div style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; align-items: center">
-          <span style="max-width: 100%; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center">{{songTitle}}</span>
+          <span class="mqwrap" style="max-width: 100%; font-size: 15px; font-weight: 700; text-align: center"><span class="mq">{{songTitle}}</span></span>
           <span role="group" aria-label="Ch\u1ECDn ngu\u1ED3n nghe" style="display: flex; gap: 8px; font-size: 10px; letter-spacing: 0.5px"><sc-for list="{{srcMenu}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="border: 0; padding: 0 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 10px; font-weight: {{o.fw}}; color: {{o.tc}}; text-decoration: {{o.ul}}">{{o.label}}</button></sc-for></span>
           <sc-if value="{{jb.preOn}}" hint-placeholder-val="{{ false }}">
           <div role="group" aria-label="6 n\xFAt nh\u1EDB \u0111\xE0i \u2014 b\u1EA5m \u0111\u1EC3 nghe, b\u1EA5m gi\u1EEF \u0111\u1EC3 l\u01B0u \u0111\xE0i \u0111ang nghe" style="width: 100%; display: flex; gap: 3px; margin-top: 2px"><sc-for list="{{jb.pre}}" as="r" hint-placeholder-count="6"><button data-ownhold="1" onClick="{{r.tap}}" onPointerDown="{{r.down}}" onPointerUp="{{r.up}}" aria-label="{{r.a}}" class="jbpre {{r.cls}}">{{r.n}}</button></sc-for></div>
@@ -8168,7 +8220,27 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
       </sc-if>
       <!-- b\u1EA3ng ch\u1ECDn b\xE0i / \u0111\xE0i (tr\u01B0\u1EE3t l\xEAn t\u1EEB thanh nh\u1EA1c) \u2014 0.9.15 (#141): nh\u1ECF g\u1ECDn, ch\u1EC9nh \u0111\u1ED9 m\u1EDD, b\u1EA5m ra ngo\xE0i l\xE0 \u0111\xF3ng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; right: 20px; bottom: 88px; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
+        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; {{mp.pos}}; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
+          <sc-if value="{{mp.now.on}}" hint-placeholder-val="{{ false }}">
+            <div class="mpnow" aria-label="\u0110ang ph\xE1t" style="margin: 8px 10px 2px; padding: 8px; border-radius: 16px; display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.08)">
+              <span style="width: 92px; height: 92px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: #2A4560; display: flex; align-items: center; justify-content: center; font-size: 34px">
+                <sc-if value="{{mp.now.artOn}}" hint-placeholder-val="{{ false }}"><img src="{{mp.now.art}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></sc-if>
+                <sc-if value="{{mp.now.artOff}}" hint-placeholder-val="{{ true }}">\u266A</sc-if>
+              </span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span class="mqwrap" style="font-size: 16px; font-weight: 800"><span class="mq">{{mp.now.title}}</span></span>
+                <span style="font-size: 12px; color: #A9E3F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{mp.now.sub}}</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 4px">
+                  <button onClick="{{mp.now.prev}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.prevL}}</button>
+                  <button onClick="{{mp.now.play}}" class="btn btn-o" style="height: 30px; padding: 0 10px; font-size: 12px">{{mp.now.playL}}</button>
+                  <button onClick="{{mp.now.next}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.nextL}}</button>
+                  <sc-if value="{{mp.now.heartOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{mp.now.heart}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">\u2661 Y\xEAu Th\xEDch</button></sc-if>
+                  <sc-if value="{{mp.now.recOn}}" hint-placeholder-val="{{ false }}"><button onClick="{{mp.now.rec}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.recL}}</button></sc-if>
+                  <button onClick="{{mp.now.log}}" class="btn" style="height: 30px; padding: 0 8px; font-size: 12px">{{mp.now.logL}}</button>
+                </span>
+              </span>
+            </div>
+          </sc-if>
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
             <label title="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">\u25D0<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="width: 70px"></label>
