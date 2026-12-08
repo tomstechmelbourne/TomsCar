@@ -451,6 +451,12 @@
     if (t >= st - M) return 'dusk';
     return 'day';
   };
+  /* 0.9.31 (#348): auto night = 15 min after the real sunset until 15 min before sunrise (clock fallback 19:45-06:15) */
+  window.tcIsNight = function (now) {
+    const t = (now || new Date()).getTime(), sd = window.__sunDays, Q = 900000;
+    if (sd && sd.rise) { for (let i = 0; i < sd.rise.length; i++) { const rr = new Date(sd.rise[i]).getTime(), ss = new Date(sd.set[i]).getTime(); if (isNaN(rr) || isNaN(ss)) continue; if (t < ss + 12 * 3600000 && t > rr - 18 * 3600000) return t > ss + Q || t < rr - Q; } }
+    const h = new Date(t).getHours() + new Date(t).getMinutes() / 60; return h >= 19.75 || h < 6.25;
+  };
   // ---- trip: direction, start time, today's distance, parked time ----
   let trip = null, lastKm = null, dirVotes = 0, today = (() => { try { const t = JSON.parse(localStorage.getItem('tc-today') || 'null'); return t && t.day === new Date().toDateString() ? t : null; } catch (e) { return null; } })();
   let lastT = Date.now(), parkedSince = Date.now();

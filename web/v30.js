@@ -76,6 +76,12 @@ body.sb-dark #tcmpv,body.sb-navy #tcmpv{background:linear-gradient(180deg,rgba(1
     const tf = k < 0.999 ? 'scale(' + k.toFixed(3) + ')' : ''; if (box.style.transform !== tf) { box.style.transform = tf; box.style.transformOrigin = '50% 0'; }
     const mh = Math.round(h * k) + 'px'; if (box.style.marginBottom !== (k < 0.999 ? Math.round(h * k - h) + 'px' : '0px')) box.style.marginBottom = k < 0.999 ? Math.round(h * k - h) + 'px' : '0px'; void mh; }, 400);
 
+  /* 0.9.31 (#349): the direction pill in the top row wears exactly the road pill's look (day, night, every style) */
+  const nvSt = document.createElement('style'); document.head.appendChild(nvSt);
+  setInterval(() => { const src = document.getElementById('tcdevpill'); if (!src || !document.querySelector('.nvtop')) return; const c = getComputedStyle(src);
+    const css = 'html:not(#a) body:not(#a):not(#b):not(#c):not(#d) :is(.nvtop,.nvtopthen){background:' + (c.backgroundImage !== 'none' ? c.backgroundImage : c.backgroundColor) + '!important;box-shadow:' + c.boxShadow + '!important;color:' + c.color + '!important}';
+    if (nvSt.textContent !== css) nvSt.textContent = css; }, 500);
+
   /* ================= flip sound (#345) — a short soft click made here, no sound file ================= */
   let AC = null;
   window.tcFlipSnd = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;

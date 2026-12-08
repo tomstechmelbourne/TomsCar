@@ -491,8 +491,8 @@
   const Cam = { z: null, b: 0, p: 0, last: 0, slow: 0, n: 0 };
   NAV.lowFx = false;
   const apply3d = () => { if (!GLM || !map || !map.set3d) return; const S = NAV.st, hr = new Date().getHours() + new Date().getMinutes() / 60, perfOff = NAV.cfg.perf !== false && NAV.lowFx;
-    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),   /* 0.9.27 (#314): off when driving fast · 0.9.29 (#332): was a // comment that hid terrain, sky and dark */ terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark',
-      tod: (hr >= 5.5 && hr < 7) || (hr >= 18 && hr < 20) ? 'dusk' : hr >= 7 && hr < 18 ? 'day' : 'night', bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6 }); };
+    map.set3d({ bld: NAV.cfg.bld3d !== false && !perfOff && !(Car.drive && (Car.spd || 0) > 60),   /* 0.9.27 (#314): off when driving fast · 0.9.29 (#332): was a // comment that hid terrain, sky and dark */ terrain: NAV.cfg.terrain !== false && !perfOff, sky: NAV.cfg.sky !== false, dark: map.styleKey === 'dark' || map.styleKey === 'dark2',
+      /* 0.9.31 (#348): the sky / fog follows the chosen map look, not the clock (a day map at 8 pm was fogged dark) */ tod: (map.styleKey === 'dark' || map.styleKey === 'dark2') ? 'night' : (window.tcTod && window.tcTod() === 'dusk') ? 'dusk' : 'day', bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6 }); };
   const glFrame = (ts) => {
     const S = NAV.st, busy = S.active || Car.drive, easing = Cam.easing;
     const fps = busy || easing ? 30 : 8;
@@ -921,7 +921,7 @@
       // 0.9.19 (#195): a moment later add more choices (detours, the familiar way) — the fastest stays picked
       const seq = (S.planSeq = (S.planSeq || 0) + 1);
       moreRoutes(wps, rs).then((all) => { if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {})
-        .then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).catch(() => {});   /* 0.9.30 (#343): no way lower than the van */
+        .then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).then(() => NAV.rgDirtCheck && NAV.rgDirtCheck(seq)).catch(() => {});   /* 0.9.31 (#354) */   /* 0.9.30 (#343): no way lower than the van */
       return rs;
     }).catch((e) => { S.planning = false; S.err = 'Không tìm được đường — kiểm tra mạng rồi thử lại'; redraw(); throw e; });
   };
@@ -1618,6 +1618,7 @@
         HZ.banner = { kind: 'roo', text: 'Khu vực có kangaroo' + (dk ? ' · trời tối, chạy chậm lại' : ''), sub: Math.round(a / 100) * 100 + ' m phía trước', at: now, lvl: dk ? 'watch' : 'yellow' };
         rgSay(VEN() ? 'Kangaroo area ahead, slow down' : 'Khu vực có kangaroo, chạy chậm lại', C.rooVoice); redraw(); }); }
     lowWarn(items, ahead, p, now);   /* 0.9.30 (#343) */
+    curveWarn(now); glareWarn(p, now, moving);   /* 0.9.31 (#352 #353) */
     // weather flags on the route (#325): 5 km before
     if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => { const k = 'wx' + f.kind + f.km; if (RG.said[k]) return; const nr = nearRoute([f.lat, f.lon], 3000); if (!nr || nr.ahead < 0 || nr.ahead > 5500) return; RG.said[k] = now;
       HZ.banner = { kind: f.kind, text: f.tip.replace(/^\S+ /, ''), sub: 'khoảng ' + Math.max(1, Math.round(nr.ahead / 1000)) + ' km phía trước', at: now, lvl: 'watch' };
@@ -1655,6 +1656,70 @@
         const good = rs.filter((r) => !r.low.length); if (!good.length) { toast('🚧 Không tìm được đường tránh chỗ thấp ' + mFmt(cur.low[0].h) + ' m — coi kỹ biển báo'); return; }
         good.forEach((r) => { r.label = 'Tránh chỗ thấp' + (NAV.mainRoad(r) ? ' · ' + NAV.mainRoad(r) : ''); }); S.alts = good.concat(S.alts); NAV.pickAlt(0);
         toast('🚧 Đã chọn đường tránh chỗ thấp ' + mFmt(cur.low[0].h) + ' m'); }).catch(() => { NAV.cfg.avoidArea = keep; }); }); };
+  // =====================================================================================================
+  // 0.9.31 (#352) — sharp curve ahead, from the shape of the route, when the van is fast
+  // =====================================================================================================
+  const TURNY = /turn|end of road|roundabout|rotary|fork|ramp|merge|arrive|depart|exit/;
+  NAV.curveScan = (R, a0, v) => { if (!R || !R.pts || !R.cum || R.pts.length < 3) return null; const tot = R.cum[R.cum.length - 1];
+    const look = Math.min(800, Math.max(250, v / 3.6 * 18)); let best = null;
+    for (let d = a0 + 60; d <= Math.min(tot - 45, a0 + look); d += 20) {
+      const A = posAlong(R, d - 40), B = posAlong(R, d), Cc = posAlong(R, d + 40); if (dist(A, B) < 25 || dist(B, Cc) < 25) continue;
+      const turn = Math.abs(((bearingOf(B, Cc) - bearingOf(A, B)) + 540) % 360 - 180); if (turn < 10) continue;   /* the two 40 m chords turn by turn° → radius ≈ 40 m / turn */
+      if ((R.steps || []).some((st) => Math.abs((st.at || 0) - d) < 70 && TURNY.test(String(st.mtype || '')))) continue;   /* a corner at a junction is already a spoken turn */
+      const rad = 40 / (turn * Math.PI / 180), adv = Math.round(Math.sqrt(3.0 * rad) * 3.6 / 5) * 5;
+      if (!best || adv < best.adv) best = { at: d, ahead: d - a0, turn: Math.round(turn), rad: Math.round(rad), adv };
+      if (best && d - best.at > 120) break; }
+    return best; };
+  const curveWarn = (now) => { const C = NAV.cfg, S = NAV.st, R = S.route; if (C.curveOn === false || !S.active || !R) return; const v = Car.spd || 0; if (v < 55) return;
+    const c = NAV.curveScan(R, S.along || 0, v); if (!c || v < c.adv + 8 || c.ahead < 80) return;
+    const k = 'cv' + R.id + ':' + Math.round(c.at / 150); if (RG.said[k] && now - RG.said[k] < 600000) return; RG.said[k] = now;
+    HZ.banner = { kind: 'curve', text: 'Phía trước cua gắt · giảm tốc độ', sub: Math.round(c.ahead / 50) * 50 + ' m nữa · nên chạy khoảng ' + c.adv + ' km/g', at: now, lvl: 'yellow' };
+    rgSay(VEN() ? 'Sharp curve ahead, slow down' : 'Phía trước cua gắt, giảm tốc độ', true); redraw(); };
+  // =====================================================================================================
+  // 0.9.31 (#353) — sun glare: the sun low (under 25°) and within ~25° of the way the van faces
+  // =====================================================================================================
+  NAV.sunPos = (t, lat, lon) => { const d = t / 86400000 - 10957.5, g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d,
+      L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD,
+      ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)),
+      gmst = (18.697374558 + 24.06570982441908 * d) % 24, ha = ((gmst * 15 + lon) * RAD - ra), la = lat * RAD;
+    const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha));
+    const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(ha));
+    return { el: el / RAD, az: (az / RAD + 360) % 360 }; };
+  NAV.glareAt = (t, p, brg) => { const s = NAV.sunPos(t, p[0], p[1]); if (s.el < 1 || s.el > 25) return false; return Math.abs(((s.az - brg) + 540) % 360 - 180) < 25; };
+  /* stretches of a route with glare: pts, start time (ms), average speed km/h → [{fromKm, toKm, t}] */
+  NAV.glareStretches = (pts, t0, kmh) => { const out = []; if (!pts || pts.length < 2) return out; const smp = sampleEvery(pts, 1000); let along = 0, cur = null;
+    for (let i = 1; i < smp.length; i++) { const seg = dist(smp[i - 1], smp[i]); const t = typeof t0 === 'function' ? t0(along / 1000) : t0 + (along / 1000) / (kmh || 80) * 3600000; along += seg;
+      const g = NAV.glareAt(t, smp[i - 1], bearingOf(smp[i - 1], smp[i]));
+      if (g) { if (!cur) { cur = { fromKm: Math.round((along - seg) / 1000), toKm: 0, t }; out.push(cur); } cur.toKm = Math.round(along / 1000); } else if (cur && along / 1000 - cur.toKm > 3) cur = null; }
+    return out.filter((x) => x.toKm - x.fromKm >= 1); };
+  const glareWarn = (p, now, moving) => { const C = NAV.cfg, S = NAV.st, R = S.route; if (C.glareOn === false || !moving) return; const v = Math.max(40, Car.spd || 0);
+    if (S.active && R && R.pts) { const a0 = S.along || 0, tot = R.cum[R.cum.length - 1];
+      for (let m = 0; m <= v / 3.6 * 720 && a0 + m < tot - 100; m += 500) { const A = posAlong(R, a0 + m), B = posAlong(R, a0 + m + 100), t = now + m / (v / 3.6) * 1000;
+        if (!NAV.glareAt(t, A, bearingOf(A, B))) continue; const mins = Math.round(m / (v / 3.6) / 60), k = 'gl' + R.id + ':' + Math.round((a0 + m) / 5000);
+        if (RG.said[k] || (RG.glAt && now - RG.glAt < 1200000)) return; RG.said[k] = now; RG.glAt = now;
+        HZ.banner = { kind: 'glare', text: 'Nắng chói ' + (mins <= 1 ? 'ngay phía trước' : 'khoảng ' + mins + ' phút nữa'), sub: 'Mặt trời thấp trước mặt · chuẩn bị kính râm, hạ tấm che nắng', at: now, lvl: 'yellow' };
+        rgSay(VEN() ? 'Sun glare ahead, get your sunglasses ready' : 'Phía trước nắng chói, chuẩn bị kính râm', true); redraw(); return; }
+      return; }
+    if (Car.brg == null || (RG.glAt && now - RG.glAt < 1200000) || !NAV.glareAt(now, p, Car.brg)) return; RG.glAt = now;
+    HZ.banner = { kind: 'glare', text: 'Nắng chói trước mặt', sub: 'Mặt trời thấp · hạ tấm che nắng, chạy chậm lại', at: now, lvl: 'yellow' }; redraw(); };
+  // =====================================================================================================
+  // 0.9.31 (#354) — dirt / gravel roads on the planned way (OpenStreetMap surface), prefer sealed roads
+  // =====================================================================================================
+  const DIRT = 'unpaved|gravel|fine_gravel|dirt|ground|earth|compacted|sand|mud|grass|pebblestone|rock|woodchips';
+  const dirtOf = (r, ways) => { const hits = []; ways.forEach((w) => { const g = w.geometry || []; for (let j = 0; j < g.length; j += Math.max(1, Math.floor(g.length / 6))) { const o = onLine(r.pts, [g[j].lat, g[j].lon], 12); if (o) hits.push(o.along); } });
+    hits.sort((a, b) => a - b); const runs = []; hits.forEach((a) => { const l = runs[runs.length - 1]; if (l && a - l.b < 600) l.b = a; else runs.push({ a, b: a }); });
+    runs.forEach((x) => { x.a = Math.max(0, x.a - 150); x.b += 150; }); const km = runs.reduce((t, x) => t + (x.b - x.a), 0) / 1000; return { km: Math.round(km * 10) / 10, runs }; };
+  NAV.dirtOf = dirtOf;
+  NAV.rgDirtCheck = (seq) => { const C = NAV.cfg, S = NAV.st; if (C.dirtOn === false || !S.alts || !S.alts.length) return Promise.resolve();
+    const qs = S.alts.slice(0, 3).map((r) => { const tot = r.cum ? r.cum[r.cum.length - 1] : 0, sm = sampleEvery(r.pts, Math.max(150, tot / 500)).slice(0, 520);
+      return '[out:json][timeout:25];way(around:15,' + sm.map((q) => q[0].toFixed(5) + ',' + q[1].toFixed(5)).join(',') + ')["highway"]["surface"~"^(' + DIRT + ')$"];out tags geom;'; });
+    return Promise.all(qs.map((q) => fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) }).then((x) => x.json()).then((j) => (j.elements || []).filter((e) => e.type === 'way')).catch(() => null)))
+      .then((res) => { if (S.planSeq !== seq || S.active) return; S.alts.slice(0, 3).forEach((r, i) => { r.dirt = res[i] ? dirtOf(r, res[i]) : null; if (r.dirt && r.dirt.km >= 0.5 && r.label && r.label.indexOf('🟫') < 0) r.label = '🟫 ' + String(r.dirt.km).replace('.', ',') + ' km đường đất · ' + r.label; });
+        const cur = S.route; if (!cur || !cur.dirt || cur.dirt.km < 1) { redraw(); return; }
+        const kmS = String(cur.dirt.km).replace('.', ','), first = Math.round(cur.dirt.runs[0].a / 1000);
+        let bi = -1; S.alts.forEach((r, i) => { if (r !== cur && r.dirt && r.dirt.km < cur.dirt.km / 2 && (r.dur || 0) <= (cur.dur || 0) * 1.25 && (bi < 0 || r.dirt.km < S.alts[bi].dirt.km)) bi = i; });
+        if (bi >= 0) { NAV.pickAlt(bi); toast('🟫 Đường nhanh nhất có ' + kmS + ' km đường đất / sỏi — đã chọn đường nhựa'); say('Đường nhanh nhất có khúc đường đất, mình chọn đường nhựa'); return; }
+        toast('🟫 Đường này có ' + kmS + ' km đường đất / sỏi (từ km ' + first + ') — chạy chậm, coi chừng đá văng'); say('Đường này có khúc đường đất khoảng ' + Math.max(1, Math.round(cur.dirt.km)) + ' cây số'); redraw(); }); };
   const sampleEvery = (pts, m) => { const o = []; let acc = m; for (let i = 0; i < pts.length; i++) { if (i) acc += dist(pts[i - 1], pts[i]); if (acc >= m || i === pts.length - 1) { o.push(pts[i]); acc = 0; } } return o; };
   // =====================================================================================================
   // 0.9.30 (#344) — long road tunnels: the map turns dark inside; with no GPS the arrow keeps going through the tunnel

@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.30 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.31 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -88,6 +88,14 @@ object Music {
     private val plog = ArrayList<String>()
     @Volatile private var lastOwn = 0L
     @Volatile private var buffering = false
+    // 0.9.31 (#347): music watchdog state (MusicService checks it every 2 s)
+    @Volatile private var wdReason: String? = null
+    @Volatile private var wdTime = 0L
+    @Volatile private var drive = false
+    fun wdArm(why: String?) { wdReason = why; wdTime = System.currentTimeMillis() }
+    fun wdWhy(): String? = wdReason
+    fun wdAt(): Long = wdTime
+    fun driving(): Boolean = drive
     fun ownCmdRecent(): Boolean = System.currentTimeMillis() - lastOwn < 3000
     fun wasBuffering(): Boolean = buffering
     fun setBuffering(b: Boolean) { buffering = b }
@@ -165,7 +173,8 @@ object Music {
         when (cm) {
             "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else if (c.isPlaying) c.pause() else c.play() }
             "play" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else c.play() }
-            "pause" -> ctrl?.pause()
+            "pause" -> { wdArm(null); ctrl?.pause() }
+            "drive" -> drive = o.optBoolean("on")   // 0.9.31 (#347): the page says when the car is moving
             "boost" -> { if (o.has("music")) Boost.setMusic(o.optInt("music", 100)); if (o.has("nav")) Boost.setVoices(o.optInt("nav", 100), o.optInt("asst", Boost.asst)) }   // 0.9.28 (#329)
             "boostReset" -> Boost.reset()
             "beat" -> Boost.beat(o.optBoolean("on"))   // 0.9.28 (#321)
@@ -175,7 +184,7 @@ object Music {
             "skip" -> ctrl?.let { it.seekTo(maxOf(0L, it.currentPosition + o.optLong("ms"))) }
             "shuffle" -> ctrl?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled }
             "repeat" -> ctrl?.let { it.repeatMode = when (it.repeatMode) { Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL; Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF } }
-            "stop" -> { rec.stop(); ctrl?.stop(); ctrl?.clearMediaItems(); kind = "" }
+            "stop" -> { wdArm(null); rec.stop(); ctrl?.stop(); ctrl?.clearMediaItems(); kind = "" }
             "resume" -> connect { resumeLast() }
             "jump" -> ctrl?.let { val i = o.optInt("i"); if (i in 0 until it.mediaItemCount) { it.seekTo(i, 0); it.play() } }
             "queue" -> ctrl?.let { c -> val a = JSONArray(); for (i in 0 until minOf(c.mediaItemCount, 300)) { val m = c.getMediaItemAt(i).mediaMetadata; a.put(JSONObject().put("t", m.title?.toString() ?: "").put("s", m.artist?.toString() ?: "").put("i", i).put("on", i == c.currentMediaItemIndex)) }; reply(req, JSONObject().put("items", a)) }

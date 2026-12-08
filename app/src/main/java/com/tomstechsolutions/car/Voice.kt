@@ -305,7 +305,10 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
         try { val am = a.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
             val r = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                 .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
-            am.requestAudioFocus(r); focusReq = r } catch (_: Exception) {}
+            am.requestAudioFocus(r); focusReq = r
+            // 0.9.31 (#347): never hold the music down longer than 15 s, even if a voice part errors out
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (focusReq === r) { duckOff(); if (floorFrom >= 0) { val f = floorFrom; floorFrom = -1; try { am.setStreamVolume(AudioManager.STREAM_MUSIC, f, 0) } catch (_: Exception) {}; Vol.lifting = false } } }, 15000)
+        } catch (_: Exception) {}
     }
     private fun duckOff() {
         val r = focusReq ?: return; focusReq = null

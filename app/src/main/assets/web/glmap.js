@@ -61,7 +61,7 @@
         const fold = () => { const a = el.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
         this.gl.once('load', () => setTimeout(fold, 300)); this.gl.once('idle', () => setTimeout(fold, 300));
         el.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.maplibregl-ctrl-attrib-button')) { clearTimeout(this._attT); this._attT = setTimeout(fold, 5000); } }, true); } catch (e) {}
-      this.gl.on('style.load', () => { this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); this._tsDone = 0; this._applyText(); this._applyHno(); if (this._fading) { this._fading = 0; const c = this.gl.getCanvas(); c.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { c.style.opacity = '1'; }); } });
+      this.gl.on('style.load', () => { this._loadedKey = this._appliedKey; this._nightLift(); this._lines.forEach((l) => this._addLine(l)); this._3dk = ''; if (this._3d) this._apply3d(); this._tsDone = 0; this._applyText(); this._applyHno(); if (this._fading) { this._fading = 0; const c = this.gl.getCanvas(); c.style.transition = 'opacity 1.4s ease'; requestAnimationFrame(() => { c.style.opacity = '1'; }); } });
       this.gl.on('click', (e) => {
         const f = this.gl.queryRenderedFeatures(e.point, { layers: this._lines.filter((l) => l.clicks.length && this.gl.getLayer(l.id)).map((l) => l.id) });
         if (f && f.length) { const l = this._lines.find((x) => x.id === f[0].layer.id); if (l) { l.clicks.forEach((fn) => fn(e)); return; } }
@@ -82,12 +82,13 @@
       try {
         const st = g.getStyle(), vec = Object.keys(st.sources || {}).find((k) => st.sources[k].type === 'vector');
         if (o.bld && vec && !st.layers.some((l) => l.type === 'fill-extrusion')) g.addLayer({ id: 'tc-bld3d', type: 'fill-extrusion', source: vec, 'source-layer': 'building', minzoom: 14.5,
-          paint: { 'fill-extrusion-color': o.dark ? '#33404c' : '#d8d2c6', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 7], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0], 'fill-extrusion-opacity': 0.6 } }, this._firstSymbol());
-        (g.getStyle().layers || []).filter((l) => l.type === 'fill-extrusion').forEach((l) => { g.setLayoutProperty(l.id, 'visibility', o.bld ? 'visible' : 'none'); if (o.bld) g.setPaintProperty(l.id, 'fill-extrusion-opacity', o.bldOp || 0.6); });
+          paint: { 'fill-extrusion-color': o.dark ? '#6E7884' : '#d8d2c6', 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 7], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], ['get', 'min_height'], 0], 'fill-extrusion-opacity': 0.6 } }, this._firstSymbol());
+        (g.getStyle().layers || []).filter((l) => l.type === 'fill-extrusion').forEach((l) => { g.setLayoutProperty(l.id, 'visibility', o.bld ? 'visible' : 'none'); if (o.bld) { g.setPaintProperty(l.id, 'fill-extrusion-opacity', o.bldOp || 0.6); if (o.dark) g.setPaintProperty(l.id, 'fill-extrusion-color', '#6E7884'); else if (l.id === 'tc-bld3d') g.setPaintProperty(l.id, 'fill-extrusion-color', '#d8d2c6'); } });   /* 0.9.31 (#348): mid-grey 3D buildings at night */
         if (o.terrain) {
           if (!g.getSource('tcdem')) g.addSource('tcdem', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
           if (!g.getSource('tcdemh')) g.addSource('tcdemh', { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
-          if (!g.getLayer('tc-hill')) g.addLayer({ id: 'tc-hill', type: 'hillshade', source: 'tcdemh', paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': o.dark ? '#000000' : '#5b5141' } }, this._firstSymbol());
+          if (!g.getLayer('tc-hill')) g.addLayer({ id: 'tc-hill', type: 'hillshade', source: 'tcdemh', paint: { 'hillshade-exaggeration': 0.3, 'hillshade-shadow-color': '#5b5141' } }, this._firstSymbol());
+          g.setLayoutProperty('tc-hill', 'visibility', o.dark ? 'none' : 'visible');   /* 0.9.31 (#348): no black hill shading at night */
           g.setTerrain({ source: 'tcdem', exaggeration: 1.3 });
         } else { try { g.setTerrain(null); } catch (e) {} if (g.getLayer('tc-hill')) g.removeLayer('tc-hill'); }
         if (g.setSky) { const SKY = { day: ['#7fb8ee', '#d9ecf8', '#e9eef2'], dusk: ['#45507a', '#f2a65a', '#c9a58a'], night: ['#050b1f', '#1b2c4f', '#1a2333'] }[o.tod] || ['#7fb8ee', '#d9ecf8', '#e9eef2'];
@@ -95,10 +96,32 @@
       } catch (e) { /* style still loading — style.load applies it again */ }
     }
     // 0.9.27 (#314): day ⇄ night changes gently — the map dims out, the new colours load, then it brightens back in
-    setStyle(key, style) { if (this.styleKey === key) return; const was = this.styleKey; this.styleKey = key;
+    setStyle(key, style) { this._styles = this._styles || {}; this._styles[key] = style; if (this.styleKey === key) return; const was = this.styleKey; this.styleKey = key;
       const dn = (k) => k === 'dark' || k === 'dark2' ? 'n' : 'd', c = this.gl.getCanvas();
-      if (was && dn(was) !== dn(key) && c) { this._fading = 1; c.style.transition = 'opacity .6s ease'; c.style.opacity = '0.2'; setTimeout(() => { try { this.gl.setStyle(style, { diff: false }); } catch (e) {} }, 600); setTimeout(() => { if (this._fading) { this._fading = 0; c.style.opacity = '1'; } }, 5000); }
-      else this.gl.setStyle(style, { diff: false }); }
+      if (was && dn(was) !== dn(key) && c) { this._fading = 1; c.style.transition = 'opacity .6s ease'; c.style.opacity = '0.2'; setTimeout(() => { if (this.styleKey === key) this._put(key); }, 600); setTimeout(() => { if (this._fading) { this._fading = 0; c.style.opacity = '1'; } }, 5000); }
+      else this._put(key);
+      this._watchStyle(); }
+    /* 0.9.31 (#348): every style put is remembered, and a check every 3 s makes sure the map really shows the chosen day / night look */
+    _put(key) { this._appliedKey = key; this._appliedAt = Date.now(); try { this.gl.setStyle(this._styles[key], { diff: false }); } catch (e) { this._appliedKey = ''; } }
+    _isDarkKey(k) { return k === 'dark' || k === 'dark2'; }
+    _bgDark() { try { const st = this.gl.getStyle(), bg = st && (st.layers || []).find((l) => l.type === 'background'); const v = bg && bg.paint && bg.paint['background-color']; if (typeof v !== 'string') return null;
+      const d = document.createElement('i'); d.style.color = v; document.body.appendChild(d); const m = getComputedStyle(d).color.match(/[\d.]+/g); d.remove(); if (!m) return null;
+      return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 90; } catch (e) { return null; } }
+    _watchStyle() { if (this._wst) return; this._wst = setInterval(() => { const k = this.styleKey; if (!k || !this._styles || !this._styles[k] || this._fading) return;
+      const late = Date.now() - (this._appliedAt || 0) > 8000;
+      if (this._loadedKey !== k) { if (late || this._appliedKey !== k) { this._fixN = (this._fixN || 0) + 1; this._put(k); } return; }
+      if ((k === 'light' || k === 'bright') && late && this._bgDark() === true) { this._fixN = (this._fixN || 0) + 1; this._put(k); }
+      window.__tcStyleFix = this._fixN || 0; }, 3000); }
+    /* 0.9.31 (#348): brighter night map - light-grey roads, pale-yellow main roads, white names, no black hills */
+    _nightLift() { if (!this._isDarkKey(this.styleKey)) return; const g = this.gl; try {
+      (g.getStyle().layers || []).forEach((l) => { const id = l.id.toLowerCase(), sl = (l['source-layer'] || '').toLowerCase();
+        if (l.type === 'hillshade') g.setLayoutProperty(l.id, 'visibility', 'none');
+        else if (l.type === 'background') g.setPaintProperty(l.id, 'background-color', '#26313C');
+        else if (l.type === 'fill' && /water/.test(id + sl)) g.setPaintProperty(l.id, 'fill-color', '#1E3A56');
+        else if (l.type === 'fill-extrusion') g.setPaintProperty(l.id, 'fill-extrusion-color', '#6E7884');
+        else if (l.type === 'line' && /transportation|road|highway|street|bridge|tunnel/.test(id + ' ' + sl) && !/rail|ferry|path|casing|outline|case|tc-/.test(id)) g.setPaintProperty(l.id, 'line-color', /motorway|trunk|primary|major/.test(id) ? '#EEDC9A' : '#AEB8C2');
+        else if (l.type === 'symbol' && l.layout && l.layout['text-field']) { g.setPaintProperty(l.id, 'text-color', '#FFFFFF'); g.setPaintProperty(l.id, 'text-halo-color', 'rgba(12,20,30,0.92)'); g.setPaintProperty(l.id, 'text-halo-width', 1.4); } });
+    } catch (e) {} }
     // 0.9.27 (#314): bigger street names on the car screen (Vừa / To / Rất To)
     setTextScale(f) { f = +f || 1; if (f === this._tScale) return; this._tScale = f; this._tsDone = 0; this._applyText(); }
     _applyText() { const g = this.gl, f = this._tScale || 1; if (this._tsDone === f) return; try { const st = g.getStyle(); if (!st) return;

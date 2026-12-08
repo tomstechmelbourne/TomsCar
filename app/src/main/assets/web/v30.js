@@ -76,6 +76,15 @@ body.sb-dark #tcmpv,body.sb-navy #tcmpv{background:linear-gradient(180deg,rgba(1
     const mh = Math.round(h * k) + "px";
     if (box.style.marginBottom !== (k < 0.999 ? Math.round(h * k - h) + "px" : "0px")) box.style.marginBottom = k < 0.999 ? Math.round(h * k - h) + "px" : "0px";
   }, 400);
+  const nvSt = document.createElement("style");
+  document.head.appendChild(nvSt);
+  setInterval(() => {
+    const src = document.getElementById("tcdevpill");
+    if (!src || !document.querySelector(".nvtop")) return;
+    const c = getComputedStyle(src);
+    const css = "html:not(#a) body:not(#a):not(#b):not(#c):not(#d) :is(.nvtop,.nvtopthen){background:" + (c.backgroundImage !== "none" ? c.backgroundImage : c.backgroundColor) + "!important;box-shadow:" + c.boxShadow + "!important;color:" + c.color + "!important}";
+    if (nvSt.textContent !== css) nvSt.textContent = css;
+  }, 500);
   let AC = null;
   window.tcFlipSnd = () => {
     try {

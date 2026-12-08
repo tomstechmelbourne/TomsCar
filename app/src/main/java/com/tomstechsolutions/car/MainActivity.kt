@@ -121,20 +121,30 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             tick.run()
         } catch (_: Exception) { }
     }
+    // 0.9.31 (#347): the chime always gives the audio back - on finish, on error, when a new chime cuts in, and after 8 s at most
+    private var chimeFocus: Any? = null
+    private fun chimeFree(am: AudioManager) {
+        val f = chimeFocus; chimeFocus = null
+        try { if (f != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(f as android.media.AudioFocusRequest) } catch (_: Exception) {}
+    }
     private fun playChime(am: AudioManager, name: String, v: Float) {
+        chimePlayer?.let { try { it.release() } catch (_: Exception) {} }
+        chimePlayer = null
+        chimeFree(am)
         try {
-            chimePlayer?.let { try { it.release() } catch (_: Exception) {} }
             val attrs = android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             val focus = if (Build.VERSION.SDK_INT >= 26) android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(attrs).build() else null
-            if (focus != null) am.requestAudioFocus(focus)
+            if (focus != null) { am.requestAudioFocus(focus); chimeFocus = focus }
             val afd = assets.openFd("web/sounds/$name.ogg")
             val mp = android.media.MediaPlayer(); chimePlayer = mp
             mp.setAudioAttributes(attrs)
             mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); afd.close()
             mp.setVolume(v, v)
-            mp.setOnCompletionListener { it.release(); if (chimePlayer === it) chimePlayer = null; if (focus != null) am.abandonAudioFocusRequest(focus) }
+            mp.setOnCompletionListener { try { it.release() } catch (_: Exception) {}; if (chimePlayer === it) { chimePlayer = null; chimeFree(am) } }
+            mp.setOnErrorListener { p, _, _ -> try { p.release() } catch (_: Exception) {}; if (chimePlayer === p) { chimePlayer = null; chimeFree(am) }; true }
             mp.prepare(); mp.start()
-        } catch (_: Exception) { }
+            Handler(Looper.getMainLooper()).postDelayed({ if (chimePlayer === mp) { try { mp.release() } catch (_: Exception) {}; chimePlayer = null; chimeFree(am) } }, 8000)
+        } catch (_: Exception) { chimePlayer?.let { try { it.release() } catch (_: Exception) {} }; chimePlayer = null; chimeFree(am) }
     }
 
     private fun buildWeb(loader: WebViewAssetLoader) {
@@ -232,7 +242,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
 
         askPermissions()
         val bm = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        obd = Obd(bm?.adapter) { prefs.getString("obd", null) }
+        obd = Obd(bm?.adapter, { prefs.getString("obd", null) }, { prefs.getBoolean("obdOn", false) })
         phone = Phone(this)
         radio = Radio(this)
         vol = Vol(this) { main.post { if (ready) push() } }.also { it.start() }
@@ -460,7 +470,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.30")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.31")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -785,7 +795,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
     private fun useObd(d: BluetoothDevice) {
         prefs.edit().putString("obd", d.address).apply()
         obd?.stop(); val bm = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        obd = Obd(bm?.adapter) { prefs.getString("obd", null) }.also { it.start() }
+        obd = Obd(bm?.adapter, { prefs.getString("obd", null) }, { prefs.getBoolean("obdOn", false) }).also { it.start() }
         Launcher.toast(this, "Đang nối " + btName(d) + "…")
     }
 
@@ -1070,6 +1080,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                         arg.startsWith("cfg:") -> try { voice.config(JSONObject(arg.removePrefix("cfg:"))) } catch (_: Exception) {}
                         else -> {}
                     }
+                    "obdOn" -> { prefs.edit().putBoolean("obdOn", arg == "1").apply(); if (hasBtPermission()) obd?.start(); obd?.poke() }   // 0.9.31 (#347)
                     "say" -> voice.say(arg, "nav")
                     "sayA" -> voice.say(arg, "asst")   // 0.9.28 (#329): Hey Tom answers have their own Tăng âm
                     "geocode" -> Thread { val r = try { geocodeText(arg) } catch (_: Throwable) { JSONObject() }; main.post { js("tcGeo", r.toString()) } }.start()   // own thread, never waits behind other jobs (#98)

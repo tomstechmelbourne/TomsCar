@@ -40,6 +40,9 @@ class MusicService : MediaSessionService() {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) { Music.saveLast() }
             // 0.9.27 (#307): Nhật Ký Phát Nhạc — every stop and start, and why
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                // 0.9.31 (#347): the watchdog only steps in when the music stopped without Tom asking
+                if (playWhenReady || reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST || reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) Music.wdArm(null)
+                else Music.wdArm(when (reason) { Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "app khác giành loa hẳn"; Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> "Bluetooth vừa ngắt"; else -> "lý do $reason" })
                 Music.log((if (playWhenReady) "▶ Phát lại" else "⏸ Dừng") + " · " + when (reason) {
                     Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> if (Music.ownCmdRecent()) "do Tom bấm trong app" else "lệnh từ ngoài (đầu xe / Bluetooth / tai nghe / app khác)"
                     Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "app khác giành loa hẳn"
@@ -58,8 +61,9 @@ class MusicService : MediaSessionService() {
                 else if (st == Player.STATE_READY && Music.wasBuffering()) Music.log("▶ Tải xong, phát tiếp")
                 Music.setBuffering(st == Player.STATE_BUFFERING)
             }
-            override fun onPlayerError(e: androidx.media3.common.PlaybackException) { Music.log("⚠ Lỗi phát · " + e.errorCodeName) }
+            override fun onPlayerError(e: androidx.media3.common.PlaybackException) { Music.log("⚠ Lỗi phát · " + e.errorCodeName); Music.wdArm("lỗi phát " + e.errorCodeName) }
         })
+        wdLoop(p)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         session = MediaSession.Builder(this, p).setSessionActivity(open).setCallback(object : MediaSession.Callback {
@@ -67,6 +71,32 @@ class MusicService : MediaSessionService() {
             override fun onAddMediaItems(s: MediaSession, c: MediaSession.ControllerInfo, items: MutableList<androidx.media3.common.MediaItem>) =
                 com.google.common.util.concurrent.Futures.immediateFuture(items.map { it.buildUpon().setUri(it.localConfiguration?.uri ?: android.net.Uri.parse(it.mediaId)).build() }.toMutableList())
         }).build()
+    }
+
+    // 0.9.31 (#347): while driving, music that stopped for more than 5 s without Tom pausing it starts again (at most 3 times in 2 minutes)
+    private val wdH = android.os.Handler(android.os.Looper.getMainLooper())
+    private val wdTries = ArrayList<Long>()
+    private var supSince = 0L
+    private fun wdLoop(p: ExoPlayer) {
+        wdH.postDelayed({
+            try {
+                val now = System.currentTimeMillis()
+                val am = getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
+                val inCall = am.mode == android.media.AudioManager.MODE_IN_CALL || am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION || am.mode == android.media.AudioManager.MODE_RINGTONE
+                wdTries.removeAll { now - it > 120_000 }
+                if (p.playWhenReady && p.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { if (supSince == 0L) supSince = now } else supSince = 0L
+                val why = Music.wdWhy()
+                val stuck = supSince > 0 && now - supSince > 15_000
+                if (Music.driving() && !inCall && wdTries.size < 3 && p.mediaItemCount > 0 && ((why != null && !p.playWhenReady && now - Music.wdAt() > 5000) || stuck)) {
+                    wdTries.add(now)
+                    Music.log("🔁 Tự phát lại · nhạc tắt hơn " + (if (stuck) "15" else "5") + " giây khi đang chạy, Tom không bấm dừng (" + (if (stuck) "app khác giữ loa: " + Music.focusHolder() else why) + ")")
+                    if (stuck) p.pause()
+                    if (p.playbackState == Player.STATE_IDLE) p.prepare()
+                    p.play(); Music.wdArm(null); supSince = 0L
+                }
+            } catch (_: Exception) {}
+            if (session != null) wdLoop(p)
+        }, 2000)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -78,6 +108,7 @@ class MusicService : MediaSessionService() {
 
     override fun onDestroy() {
         Music.saveLast()
+        wdH.removeCallbacksAndMessages(null)
         session?.run { player.release(); release() }
         session = null
         super.onDestroy()

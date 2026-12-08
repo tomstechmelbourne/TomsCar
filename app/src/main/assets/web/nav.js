@@ -1230,8 +1230,9 @@
       /* 0.9.27 (#314): off when driving fast · 0.9.29 (#332): was a // comment that hid terrain, sky and dark */
       terrain: NAV.cfg.terrain !== false && !perfOff,
       sky: NAV.cfg.sky !== false,
-      dark: map.styleKey === "dark",
-      tod: hr >= 5.5 && hr < 7 || hr >= 18 && hr < 20 ? "dusk" : hr >= 7 && hr < 18 ? "day" : "night",
+      dark: map.styleKey === "dark" || map.styleKey === "dark2",
+      /* 0.9.31 (#348): the sky / fog follows the chosen map look, not the clock (a day map at 8 pm was fogged dark) */
+      tod: map.styleKey === "dark" || map.styleKey === "dark2" ? "night" : window.tcTod && window.tcTod() === "dusk" ? "dusk" : "day",
       bldOp: S.active && S.toNext != null && S.toNext < 250 ? 0.35 : 0.6
     });
   };
@@ -2236,7 +2237,7 @@
         lab2(all);
         redraw();
       }).catch(() => {
-      }).then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).catch(() => {
+      }).then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).then(() => NAV.rgDirtCheck && NAV.rgDirtCheck(seq)).catch(() => {
       });
       return rs;
     }).catch((e) => {
@@ -4150,6 +4151,8 @@
       });
     }
     lowWarn(items, ahead, p, now);
+    curveWarn(now);
+    glareWarn(p, now, moving);
     if (C.wxRoute !== false && S.active && R) RG.wx.flags.forEach((f) => {
       const k = "wx" + f.kind + f.km;
       if (RG.said[k]) return;
@@ -4250,6 +4253,153 @@
       }).catch(() => {
         NAV.cfg.avoidArea = keep;
       });
+    });
+  };
+  const TURNY = /turn|end of road|roundabout|rotary|fork|ramp|merge|arrive|depart|exit/;
+  NAV.curveScan = (R, a0, v) => {
+    if (!R || !R.pts || !R.cum || R.pts.length < 3) return null;
+    const tot = R.cum[R.cum.length - 1];
+    const look = Math.min(800, Math.max(250, v / 3.6 * 18));
+    let best = null;
+    for (let d = a0 + 60; d <= Math.min(tot - 45, a0 + look); d += 20) {
+      const A = posAlong(R, d - 40), B = posAlong(R, d), Cc = posAlong(R, d + 40);
+      if (dist(A, B) < 25 || dist(B, Cc) < 25) continue;
+      const turn = Math.abs((bearingOf(B, Cc) - bearingOf(A, B) + 540) % 360 - 180);
+      if (turn < 10) continue;
+      if ((R.steps || []).some((st) => Math.abs((st.at || 0) - d) < 70 && TURNY.test(String(st.mtype || "")))) continue;
+      const rad = 40 / (turn * Math.PI / 180), adv = Math.round(Math.sqrt(3 * rad) * 3.6 / 5) * 5;
+      if (!best || adv < best.adv) best = { at: d, ahead: d - a0, turn: Math.round(turn), rad: Math.round(rad), adv };
+      if (best && d - best.at > 120) break;
+    }
+    return best;
+  };
+  const curveWarn = (now) => {
+    const C = NAV.cfg, S = NAV.st, R = S.route;
+    if (C.curveOn === false || !S.active || !R) return;
+    const v = Car.spd || 0;
+    if (v < 55) return;
+    const c = NAV.curveScan(R, S.along || 0, v);
+    if (!c || v < c.adv + 8 || c.ahead < 80) return;
+    const k = "cv" + R.id + ":" + Math.round(c.at / 150);
+    if (RG.said[k] && now - RG.said[k] < 6e5) return;
+    RG.said[k] = now;
+    HZ.banner = { kind: "curve", text: "Ph\xEDa tr\u01B0\u1EDBc cua g\u1EAFt \xB7 gi\u1EA3m t\u1ED1c \u0111\u1ED9", sub: Math.round(c.ahead / 50) * 50 + " m n\u1EEFa \xB7 n\xEAn ch\u1EA1y kho\u1EA3ng " + c.adv + " km/g", at: now, lvl: "yellow" };
+    rgSay(VEN() ? "Sharp curve ahead, slow down" : "Ph\xEDa tr\u01B0\u1EDBc cua g\u1EAFt, gi\u1EA3m t\u1ED1c \u0111\u1ED9", true);
+    redraw();
+  };
+  NAV.sunPos = (t, lat, lon) => {
+    const d = t / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 36e-8 * d) * RAD, ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L)), gmst = (18.697374558 + 24.06570982441908 * d) % 24, ha = (gmst * 15 + lon) * RAD - ra, la = lat * RAD;
+    const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha));
+    const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(ha));
+    return { el: el / RAD, az: (az / RAD + 360) % 360 };
+  };
+  NAV.glareAt = (t, p, brg) => {
+    const s = NAV.sunPos(t, p[0], p[1]);
+    if (s.el < 1 || s.el > 25) return false;
+    return Math.abs((s.az - brg + 540) % 360 - 180) < 25;
+  };
+  NAV.glareStretches = (pts, t0, kmh) => {
+    const out = [];
+    if (!pts || pts.length < 2) return out;
+    const smp = sampleEvery(pts, 1e3);
+    let along2 = 0, cur = null;
+    for (let i = 1; i < smp.length; i++) {
+      const seg = dist(smp[i - 1], smp[i]);
+      const t = typeof t0 === "function" ? t0(along2 / 1e3) : t0 + along2 / 1e3 / (kmh || 80) * 36e5;
+      along2 += seg;
+      const g = NAV.glareAt(t, smp[i - 1], bearingOf(smp[i - 1], smp[i]));
+      if (g) {
+        if (!cur) {
+          cur = { fromKm: Math.round((along2 - seg) / 1e3), toKm: 0, t };
+          out.push(cur);
+        }
+        cur.toKm = Math.round(along2 / 1e3);
+      } else if (cur && along2 / 1e3 - cur.toKm > 3) cur = null;
+    }
+    return out.filter((x) => x.toKm - x.fromKm >= 1);
+  };
+  const glareWarn = (p, now, moving) => {
+    const C = NAV.cfg, S = NAV.st, R = S.route;
+    if (C.glareOn === false || !moving) return;
+    const v = Math.max(40, Car.spd || 0);
+    if (S.active && R && R.pts) {
+      const a0 = S.along || 0, tot = R.cum[R.cum.length - 1];
+      for (let m = 0; m <= v / 3.6 * 720 && a0 + m < tot - 100; m += 500) {
+        const A = posAlong(R, a0 + m), B = posAlong(R, a0 + m + 100), t = now + m / (v / 3.6) * 1e3;
+        if (!NAV.glareAt(t, A, bearingOf(A, B))) continue;
+        const mins = Math.round(m / (v / 3.6) / 60), k = "gl" + R.id + ":" + Math.round((a0 + m) / 5e3);
+        if (RG.said[k] || RG.glAt && now - RG.glAt < 12e5) return;
+        RG.said[k] = now;
+        RG.glAt = now;
+        HZ.banner = { kind: "glare", text: "N\u1EAFng ch\xF3i " + (mins <= 1 ? "ngay ph\xEDa tr\u01B0\u1EDBc" : "kho\u1EA3ng " + mins + " ph\xFAt n\u1EEFa"), sub: "M\u1EB7t tr\u1EDDi th\u1EA5p tr\u01B0\u1EDBc m\u1EB7t \xB7 chu\u1EA9n b\u1ECB k\xEDnh r\xE2m, h\u1EA1 t\u1EA5m che n\u1EAFng", at: now, lvl: "yellow" };
+        rgSay(VEN() ? "Sun glare ahead, get your sunglasses ready" : "Ph\xEDa tr\u01B0\u1EDBc n\u1EAFng ch\xF3i, chu\u1EA9n b\u1ECB k\xEDnh r\xE2m", true);
+        redraw();
+        return;
+      }
+      return;
+    }
+    if (Car.brg == null || RG.glAt && now - RG.glAt < 12e5 || !NAV.glareAt(now, p, Car.brg)) return;
+    RG.glAt = now;
+    HZ.banner = { kind: "glare", text: "N\u1EAFng ch\xF3i tr\u01B0\u1EDBc m\u1EB7t", sub: "M\u1EB7t tr\u1EDDi th\u1EA5p \xB7 h\u1EA1 t\u1EA5m che n\u1EAFng, ch\u1EA1y ch\u1EADm l\u1EA1i", at: now, lvl: "yellow" };
+    redraw();
+  };
+  const DIRT = "unpaved|gravel|fine_gravel|dirt|ground|earth|compacted|sand|mud|grass|pebblestone|rock|woodchips";
+  const dirtOf = (r, ways) => {
+    const hits = [];
+    ways.forEach((w) => {
+      const g = w.geometry || [];
+      for (let j = 0; j < g.length; j += Math.max(1, Math.floor(g.length / 6))) {
+        const o = onLine(r.pts, [g[j].lat, g[j].lon], 12);
+        if (o) hits.push(o.along);
+      }
+    });
+    hits.sort((a, b) => a - b);
+    const runs = [];
+    hits.forEach((a) => {
+      const l = runs[runs.length - 1];
+      if (l && a - l.b < 600) l.b = a;
+      else runs.push({ a, b: a });
+    });
+    runs.forEach((x) => {
+      x.a = Math.max(0, x.a - 150);
+      x.b += 150;
+    });
+    const km = runs.reduce((t, x) => t + (x.b - x.a), 0) / 1e3;
+    return { km: Math.round(km * 10) / 10, runs };
+  };
+  NAV.dirtOf = dirtOf;
+  NAV.rgDirtCheck = (seq) => {
+    const C = NAV.cfg, S = NAV.st;
+    if (C.dirtOn === false || !S.alts || !S.alts.length) return Promise.resolve();
+    const qs = S.alts.slice(0, 3).map((r) => {
+      const tot = r.cum ? r.cum[r.cum.length - 1] : 0, sm = sampleEvery(r.pts, Math.max(150, tot / 500)).slice(0, 520);
+      return "[out:json][timeout:25];way(around:15," + sm.map((q) => q[0].toFixed(5) + "," + q[1].toFixed(5)).join(",") + ')["highway"]["surface"~"^(' + DIRT + ')$"];out tags geom;';
+    });
+    return Promise.all(qs.map((q) => fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: "data=" + encodeURIComponent(q) }).then((x) => x.json()).then((j) => (j.elements || []).filter((e) => e.type === "way")).catch(() => null))).then((res) => {
+      if (S.planSeq !== seq || S.active) return;
+      S.alts.slice(0, 3).forEach((r, i) => {
+        r.dirt = res[i] ? dirtOf(r, res[i]) : null;
+        if (r.dirt && r.dirt.km >= 0.5 && r.label && r.label.indexOf("\u{1F7EB}") < 0) r.label = "\u{1F7EB} " + String(r.dirt.km).replace(".", ",") + " km \u0111\u01B0\u1EDDng \u0111\u1EA5t \xB7 " + r.label;
+      });
+      const cur = S.route;
+      if (!cur || !cur.dirt || cur.dirt.km < 1) {
+        redraw();
+        return;
+      }
+      const kmS = String(cur.dirt.km).replace(".", ","), first = Math.round(cur.dirt.runs[0].a / 1e3);
+      let bi = -1;
+      S.alts.forEach((r, i) => {
+        if (r !== cur && r.dirt && r.dirt.km < cur.dirt.km / 2 && (r.dur || 0) <= (cur.dur || 0) * 1.25 && (bi < 0 || r.dirt.km < S.alts[bi].dirt.km)) bi = i;
+      });
+      if (bi >= 0) {
+        NAV.pickAlt(bi);
+        toast("\u{1F7EB} \u0110\u01B0\u1EDDng nhanh nh\u1EA5t c\xF3 " + kmS + " km \u0111\u01B0\u1EDDng \u0111\u1EA5t / s\u1ECFi \u2014 \u0111\xE3 ch\u1ECDn \u0111\u01B0\u1EDDng nh\u1EF1a");
+        say("\u0110\u01B0\u1EDDng nhanh nh\u1EA5t c\xF3 kh\xFAc \u0111\u01B0\u1EDDng \u0111\u1EA5t, m\xECnh ch\u1ECDn \u0111\u01B0\u1EDDng nh\u1EF1a");
+        return;
+      }
+      toast("\u{1F7EB} \u0110\u01B0\u1EDDng n\xE0y c\xF3 " + kmS + " km \u0111\u01B0\u1EDDng \u0111\u1EA5t / s\u1ECFi (t\u1EEB km " + first + ") \u2014 ch\u1EA1y ch\u1EADm, coi ch\u1EEBng \u0111\xE1 v\u0103ng");
+      say("\u0110\u01B0\u1EDDng n\xE0y c\xF3 kh\xFAc \u0111\u01B0\u1EDDng \u0111\u1EA5t kho\u1EA3ng " + Math.max(1, Math.round(cur.dirt.km)) + " c\xE2y s\u1ED1");
+      redraw();
     });
   };
   const sampleEvery = (pts, m) => {

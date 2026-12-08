@@ -15,7 +15,7 @@ import java.util.UUID
  * Tries the standard OBD-II protocol search first (ATSP0); if the car answers nothing,
  * it walks the older protocols a 2006 Toyota diesel may use (ISO 9141-2, KWP2000 slow/fast).
  */
-class Obd(private val adapter: BluetoothAdapter?, private val pickAddress: () -> String?) {
+class Obd(private val adapter: BluetoothAdapter?, private val pickAddress: () -> String?, private val enabled: () -> Boolean = { true }) {
 
     @Volatile var connected = false
         private set
@@ -44,6 +44,8 @@ class Obd(private val adapter: BluetoothAdapter?, private val pickAddress: () ->
         thread = Thread({ loop() }, "TomsCar-OBD").apply { isDaemon = true; start() }
     }
 
+    fun poke() { thread?.interrupt() }   // 0.9.31: wake the loop (e.g. Tom just turned OBD on)
+
     fun stop() {
         running = false
         try { socket?.close() } catch (_: Exception) {}
@@ -68,19 +70,22 @@ class Obd(private val adapter: BluetoothAdapter?, private val pickAddress: () ->
     private fun loop() {
         var wait = 3000L; var fails = 0
         while (running) {
+            // 0.9.31 (#347): no Bluetooth tries at all unless Tom turned on "Dùng cục OBD" — every try made the car audio drop
+            if (!enabled()) { clear("Đã tắt (Cài Đặt › Xe › Dùng cục OBD)"); fails = 0; wait = 3000L; sleep(3000); continue }
             val dev = findDevice()
             if (dev == null) { clear("Chưa thấy cục OBD"); sleep(8000); continue }
             try {
                 status = "Đang nối…"
-                if (fails < 3 || fails % 5 == 0) try { Music.log("🔵 Bluetooth · đang thử nối cục OBD (${dev.name ?: "?"})") } catch (_: Throwable) {}
+                try { Music.log("🔵 Bluetooth · đang thử nối cục OBD (${dev.name ?: "?"})") } catch (_: Throwable) {}
                 try { adapter?.cancelDiscovery() } catch (_: SecurityException) {}
                 val s = dev.createRfcommSocketToServiceRecord(spp)
                 socket = s
                 s.connect()
                 val inp = s.inputStream; val out = s.outputStream
                 init(inp, out)
-                connected = true; wait = 3000L; fails = 0; status = "Đã nối"
-                while (running && s.isConnected) {
+                connected = true; status = "Đã nối"; val upAt = System.currentTimeMillis()
+                while (running && s.isConnected && enabled()) {
+                    if (System.currentTimeMillis() - upAt > 30_000L) { wait = 3000L; fails = 0 }   // 0.9.31 (#347): only 30 s of steady connection counts as a success
                     speed = pid(inp, out, "010D", 1)?.let { it[0].toDouble() }
                     rpm = pid(inp, out, "010C", 2)?.let { (it[0] * 256 + it[1]) / 4.0 }
                     coolant = pid(inp, out, "0105", 1)?.let { it[0] - 40.0 }
@@ -94,7 +99,8 @@ class Obd(private val adapter: BluetoothAdapter?, private val pickAddress: () ->
             clear("Mất kết nối OBD")
             // 0.9.27 (#307): after 6 tries in a row, wait a minute between tries — each try makes the Bluetooth radio busy and can make car audio stutter
             fails++
-            sleep(if (fails > 6) 60_000L else wait); wait = (wait * 2).coerceAtMost(8000L)   // 0.9.12 (#108): try again often, so it connects soon after the car starts
+            // 0.9.31 (#347): 3 misses (or connect-then-drop) in a row → wait 5 minutes before the next try
+            sleep(if (fails >= 3) 300_000L else wait); wait = (wait * 2).coerceAtMost(8000L)   // 0.9.12 (#108): try again often, so it connects soon after the car starts
         }
     }
 

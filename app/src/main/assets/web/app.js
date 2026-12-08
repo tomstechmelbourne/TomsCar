@@ -319,6 +319,10 @@ window.__AppComp = function() {
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
   const DEFAULTS = {
+    obdOn: false,
+    curveOn: true,
+    glareOn: true,
+    dirtOn: true,
     flipSec: true,
     flipSnd: false,
     glassTint: true,
@@ -783,6 +787,7 @@ window.__AppComp = function() {
       if (!APP) return;
       tcn("media", "app:" + (C.musicApp && C.musicApp !== "jukebox" ? C.musicApp : "builtin"));
       tcn("bubble", C.bubbleOn === false ? "off" : "on");
+      tcn("obdOn", C.obdOn || C.spSrc === "obd" ? "1" : "0");
       tcn("voice", "cfg:" + JSON.stringify({ lang: C.lang === "en" ? "en" : "vi", clip: C.vnVoice || "", rate: +C.ttsRate || 1, pitch: +C.ttsPitch || 1, voice: C.ttsVoice || "", sens: C.hotSens == null ? 1 : +C.hotSens, muteMusic: !!C.hotMuteMusic, hot: C.hotOn !== false, navVol: +C.navVol || 80, asVol: C.asVol == null ? 100 : +C.asVol, duck: !!C.asDuck, slang: C.voiceLang && C.voiceLang !== "auto" ? C.voiceLang : C.lang === "en" ? "en" : "vi", enVoice: C.enVoice || "android", enName: C.enVoiceName || "" }));
     }
     componentWillUnmount() {
@@ -977,7 +982,7 @@ window.__AppComp = function() {
     setS(k, v) {
       const n0 = Object.assign({}, this.state.set, { [k]: v }), n = window.tcLock26 && n0.migr26 ? window.tcLock26(n0) : n0;
       this.save({ set: n });
-      if (/^(musicApp|tts|hot|bubbleOn|vnVoice|viVoice|enV|voiceLang|enVoice|lang|navVol|asVol|asDuck)/.test(k)) this.syncNative(n);
+      if (/^(obdOn|spSrc|musicApp|tts|hot|bubbleOn|vnVoice|viVoice|enV|voiceLang|enVoice|lang|navVol|asVol|asDuck)/.test(k)) this.syncNative(n);
       if (k === "jbFollow" && v) tcn("media", "jbquery");
     }
     toast(t) {
@@ -1137,9 +1142,10 @@ window.__AppComp = function() {
       const d = new Date(S.now);
       const samTod = window.tcTod ? window.tcTod(d) : d.getHours() < 6 || d.getHours() >= 20 ? "night" : "day";
       const dnMode = C.dayNight || "auto";
-      const samNight = window.__tcTunnel && C.tunOn !== false ? true : dnMode === "day" ? false : dnMode === "night" ? true : samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
+      const samNight = window.__tcTunnel && C.tunOn !== false ? true : dnMode === "day" ? false : dnMode === "night" ? true : window.tcIsNight ? window.tcIsNight(d) : samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
       const stW = window.__stageW || 1280, layA = C.hdrGo !== false && stW >= 1180;
-      const topU = stW - 40 - 24, topCkW = Math.round(topU * (drive ? 0.21 : 0.28)), goW = layA ? Math.round((topU - topCkW) / 2) : Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10))), topRdW = topU - topCkW - goW;
+      const navTop = layA && !!(window.NAV && window.NAV.st && window.NAV.st.active);
+      const topU = stW - 40 - 24, topCkW = navTop ? Math.round(topU / 3) : Math.round(topU * (drive ? 0.21 : 0.28)), goW = navTop ? topU - 2 * Math.round(topU / 3) : layA ? Math.round((topU - topCkW) / 2) : Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10))), topRdW = topU - topCkW - goW;
       const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
       const ON = { bg: "#FBB040", fg: "#2A1A00" }, OFF = { bg: "#0D2C40", fg: "#CFE6EE" };
       const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
@@ -1178,6 +1184,14 @@ window.__AppComp = function() {
       const spdRaw = !APP ? drive ? S.speed : 0 : C.spSrc === "obd" ? LV.obdSpeed != null ? LV.obdSpeed : LV.gpsSpeed : LV.gpsSpeed != null ? LV.gpsSpeed : LV.obdSpeed;
       const spd0 = spdRaw != null ? spdRaw < 5 && C.spSrc !== "obd" && LV.obdSpeed == null && (LV.acc == null || LV.acc > 12) || spdRaw < 3 ? 0 : spdRaw : APP && LV.fresh ? 0 : null;
       const lost = APP ? spd0 == null : drive && S.noGps;
+      if (spd0 >= 10) self.__mvAt = Date.now();
+      {
+        const mv = !!self.__mvAt && Date.now() - self.__mvAt < 18e4;
+        if (APP && self.__mvSent !== mv) {
+          self.__mvSent = mv;
+          tcn("mus", JSON.stringify({ cmd: "drive", on: mv }));
+        }
+      }
       const spd = Math.max(0, Math.round((spd0 || 0) + (spd0 > 3 ? C.spCal || 0 : 0)));
       const styKey = C.spAuto ? "neon" : C.spStyle;
       const st = STY[styKey] || STY.neon;
@@ -1614,6 +1628,12 @@ window.__AppComp = function() {
             self.setS("vanH", +e.target.value);
             if (!C.vanSet) self.setS("vanSet", true);
           } }),
+          tg("curveOn", "\u21AA B\xE1o tr\u01B0\u1EDBc kh\xFAc cua g\u1EAFt", '\u0110ang ch\u1EA1y nhanh m\xE0 ph\xEDa tr\u01B0\u1EDBc c\xF3 kh\xFAc cua g\u1EAFt (t\xEDnh theo h\xECnh con \u0111\u01B0\u1EDDng) th\xEC hi\u1EC7n b\u1EA3ng v\xE0ng v\xE0 n\xF3i "Ph\xEDa tr\u01B0\u1EDBc cua g\u1EAFt, gi\u1EA3m t\u1ED1c \u0111\u1ED9"'),
+          /* 0.9.31 (#352) */
+          tg("glareOn", "\u{1F60E} B\xE1o tr\u01B0\u1EDBc n\u1EAFng ch\xF3i", "M\u1EB7t tr\u1EDDi th\u1EA5p ngay tr\u01B0\u1EDBc m\u1EB7t (s\xE1ng s\u1EDBm / chi\u1EC1u t\u1ED1i) \xB7 b\xE1o tr\u01B0\u1EDBc kho\u1EA3ng 10 ph\xFAt \xB7 Road Trip li\u1EC7t k\xEA c\xE1c kh\xFAc b\u1ECB ch\xF3i"),
+          /* 0.9.31 (#353) */
+          tg("dirtOn", "\u{1F7EB} B\xE1o \u0111\u01B0\u1EDDng \u0111\u1EA5t / s\u1ECFi", "L\xFAc ch\u1ECDn \u0111\u01B0\u1EDDng \u0111i: b\xE1o kh\xFAc \u0111\u01B0\u1EDDng ch\u01B0a tr\xE1ng nh\u1EF1a (OpenStreetMap) v\xE0 \u01B0u ti\xEAn \u0111\u01B0\u1EDDng nh\u1EF1a n\u1EBFu kh\xF4ng \u0111i xa h\u01A1n bao nhi\xEAu"),
+          /* 0.9.31 (#354) */
           tg("borderOn", "\u{1F5FA} Nh\u1EAFc tr\u01B0\u1EDBc khi v\xF4 Nam \xDAc", "C\xF2n ~25 km t\u1EDBi ranh VIC \u2192 SA: nh\u1EAFc b\u1ECF tr\xE1i c\xE2y, rau t\u01B0\u01A1i + \u0111\u1ED3ng h\u1ED3 SA ch\u1EADm 30 ph\xFAt"),
           tg("railOn", "B\xE1o tr\u01B0\u1EDBc \u0111\u01B0\u1EDDng ray xe l\u1EEDa", "Ch\u1ED7 \u0111\u01B0\u1EDDng ray c\u1EAFt ngang \u0111\u01B0\u1EDDng (level crossing) \u2014 d\u1EEF li\u1EC7u OpenStreetMap"),
           tg("trafficOn", "K\u1EB9t xe, tai n\u1EA1n tr\xEAn b\u1EA3n \u0111\u1ED3", "\u0110\u01B0\u1EDDng \u0111\u1ED5i m\xE0u cam/\u0111\u1ECF khi ch\u1EADm/k\u1EB9t \xB7 bi\u1EC3u t\u01B0\u1EE3ng tai n\u1EA1n, l\xE0m \u0111\u01B0\u1EDDng, ch\u1EB7n \u0111\u01B0\u1EDDng \xB7 gi\u1ECDng b\xE1o tr\u01B0\u1EDBc \xB7 c\xF3 \u0111\u01B0\u1EDDng nhanh h\u01A1n th\xEC h\u1ECFi"),
@@ -1717,6 +1737,7 @@ window.__AppComp = function() {
           ch("msgKeep", "T\u1EF1 xo\xE1 tin nh\u1EAFn \u0111\xE3 l\u01B0u (WhatsApp, Messenger\u2026)", "Tin b\u1EAFt t\u1EEB th\xF4ng b\xE1o", [[7, "7 ng\xE0y"], [30, "30 ng\xE0y"], [0, "Kh\xF4ng xo\xE1"]])
         ] },
         xe: { label: "Xe & OBD-II", icon: "M5 17h14M6 17V9l2-4h8l2 4v8M7 17v2M17 17v2M8 12h.01M16 12h.01", desc: "C\u1EE5c OBD-II, h\u1ED3 s\u01A1 xe, nh\u1EAFc b\u1EA3o d\u01B0\u1EE1ng", rows: [
+          tg("obdOn", "\u{1F50C} D\xF9ng C\u1EE5c OBD", "T\u1EAFt th\xEC app kh\xF4ng \u0111\u1EE5ng t\u1EDBi Bluetooth c\u1EE7a c\u1EE5c OBD (\u0111\u1EE1 l\xE0m nh\u1EA1c tr\xEAn xe b\u1ECB kh\u1EF1ng). B\u1EADt khi \u0111\xE3 c\u1EAFm c\u1EE5c OBD."),
           stt("C\u1EE5c OBD-II", LV.obd ? "\u0110\xE3 n\u1ED1i \xB7 " + (LV.obd.protocol || "") : "Veepeak OBDCheck BLE (Bluetooth)", !!LV.obd, "\u0110\xE3 n\u1ED1i", "Ch\u01B0a n\u1ED1i", "Ch\u1ECDn C\u1EE5c OBD", () => tcn("settings")),
           info("H\u1ED3 s\u01A1 xe", "M\xE1y d\u1EA7u \xB7 c\u1ED5ng OBD 16 ch\xE2n", "Toyota HiAce 200 \xB7 04/2006"),
           info("\xC1p su\u1EA5t v\u1ECF (b\u01A1m ngu\u1ED9i)", "195R15C", "350 kPa tr\u01B0\u1EDBc / sau"),
@@ -4379,7 +4400,7 @@ window.__AppComp = function() {
         NV.cfg.engine = "gl";
         NV.cfg.icons = "blue";
         NV.cfg.autoDl = C.mapAutoDl !== false;
-        ["camVoice", "rooOn", "rooVoice", "restOn", "borderOn", "wxRoute", "wxVoice", "lowOn", "tunOn"].forEach((k) => {
+        ["camVoice", "rooOn", "rooVoice", "restOn", "borderOn", "wxRoute", "wxVoice", "lowOn", "tunOn", "curveOn", "glareOn", "dirtOn"].forEach((k) => {
           NV.cfg[k] = C[k] !== false;
         });
         NV.cfg.vanH = C.vanSet ? (C.vanH || 230) / 100 : 0;
@@ -4564,10 +4585,10 @@ window.__AppComp = function() {
       });
       const pnlMin = !!(S.pnlMin || {})[S.scr];
       const goTop = layA && shell && S.scr === "home" && !navAct && !arrived && mapShow;
-      const ctlTop = layA ? navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : goTop ? 152 : 112 : navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
+      const ctlTop = layA ? goTop ? 152 : 112 : navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
       {
         const spOn = (C.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
-        const nB = (zoomOn0 ? 2 : 0) + 3 + (fitOn0 ? 1 : 0) + (layA ? 3 : 1), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0 + (layA ? 16 : 10), h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
+        const nB = (zoomOn0 ? 2 : 0) + 2 + (fitOn0 ? 1 : 0) + (layA ? 3 : 1), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0 + (layA ? 16 : 10), h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
         if (h > 0) {
           const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14);
           spp.k = k.toFixed(3);
@@ -4686,14 +4707,18 @@ window.__AppComp = function() {
         chipAllW: 408,
         chipRowW: self.__chipRowW || 426,
         chipsOn: shell && S.scr === "home" && !navAct && !navV && !arrived && mapShow && !dropOpen && !S.goMenu && !(S.nField === "go" && S.nRes && S.nRes.length),
-        bannerOn: shell && navAct && mapShow && bnSize === "big",
+        bannerOn: shell && navAct && mapShow && bnSize === "big" && !layA,
+        topOn: shell && navAct && mapShow && layA && bnSize !== "tiny",
         ...(() => {
           const L = navV && navV.lane, on = !!(L && shell && navAct && mapShow && !nar);
           const AR = { straight: "M20 52V10M8 22l12-12 12 12", "slight right": "M14 52V30l16-16M18 12h12v12", right: "M12 52V26h22M26 16l10 10-10 10", "sharp right": "M12 52V18l20 20M22 40h12V28", "slight left": "M26 52V30L10 14M22 12H10v12", left: "M28 52V26H6M14 16L4 26l10 10", "sharp left": "M28 52V18L8 38M18 40H6V28", uturn: "M28 52V18a8 8 0 0 0-16 0v12M4 24l8 8 8-8", none: "M20 52V10M8 22l12-12 12 12" };
           const lanes = on ? L.lanes.map((x) => ({ d: AR[x.ind] || AR.straight, op: x.ok ? 1 : 0.32 })) : [];
-          return { laneOn: on, laneArr: lanes, laneArrOn: lanes.length > 0, laneExitOn: !!(on && L.exit), laneExit: on ? L.exit : "", laneRefs: on ? L.refs.map((r) => ({ r })) : [], laneDest: on ? L.dest : "", laneDist: on ? L.dist : "", laneR: 470 };
+          return { laneOn: on, laneArr: lanes, laneArrOn: lanes.length > 0, laneExitOn: !!(on && L.exit), laneExit: on ? L.exit : "", laneRefs: on ? L.refs.map((r) => ({ r })) : [], laneDest: on ? L.dest : "", laneDist: on ? L.dist : "", laneR: layA ? 80 : 470, laneT: layA ? 134 : 88 };
         })(),
-        bnMini: shell && navAct && mapShow && bnSize === "mini",
+        /* 0.9.31 (#349, Tom's idea): while guiding, the direction banner sits in the top row where the address box was (it is hidden then), right of the road bar and clear of the round buttons — the buttons no longer move down, so the speed panel keeps its size */
+        tinyT: layA ? 18 : 88,
+        topW: goW,
+        bnMini: shell && navAct && mapShow && bnSize === "mini" && !layA,
         bnTiny: shell && navAct && mapShow && bnSize === "tiny",
         waitGps: shell && navAct && mapShow && waitGps,
         gpsTop: navAct ? 96 : ctlTop - 44,
@@ -5250,6 +5275,16 @@ window.__AppComp = function() {
         } else if (C.rooOn !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F998} Ch\u01B0a th\u1EA5y bi\u1EC3n kangaroo tr\xEAn b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng (d\u1EEF li\u1EC7u c\xF3 th\u1EC3 thi\u1EBFu)", c: "#8FC3D3" });
         if (C.navCams !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 / \u0111\xE8n \u0111\u1ECF s\xE1t \u0111\u01B0\u1EDDng: " + rgS.cams, c: "#A9E3F2" });
         if (C.restOn !== false && rgS.rests.length) rgLines.push({ t: "\u2615 Ngh\u1EC9 m\u1EC7t m\u1ED7i ~2 ti\u1EBFng: " + rgS.rests.map((r) => (r.name || "tr\u1EA1m ngh\u1EC9") + " (km " + r.km + ")").join(" \xB7 "), c: "#7BD88F" });
+        if (C.glareOn !== false && NV.glareStretches && fuelPts) {
+          const gk2 = fuelKey + ":" + baseMin + ":" + (/* @__PURE__ */ new Date()).toDateString();
+          if (!self.__glC || self.__glC.k !== gk2) {
+            const d0 = /* @__PURE__ */ new Date();
+            d0.setHours(0, 0, 0, 0);
+            self.__glC = { k: gk2, v: NV.glareStretches(fuelPts, (km) => d0.getTime() + timeAt(km) * 6e4) };
+          }
+          const gl = self.__glC.v;
+          if (gl.length) rgLines.push({ t: "\u{1F60E} N\u1EAFng ch\xF3i (m\u1EB7t tr\u1EDDi th\u1EA5p tr\u01B0\u1EDBc m\u1EB7t): " + gl.slice(0, 5).map((g) => "km " + g.fromKm + "\u2013" + g.toKm + " (~" + new Date(g.t).toTimeString().slice(0, 5) + ")").join(", ") + (gl.length > 5 ? "\u2026" : "") + " \xB7 nh\u1EDB mang k\xEDnh r\xE2m", c: "#FFD08A" });
+        }
         if (C.wxRoute !== false) rgS.wx.slice(0, 4).forEach((f) => rgLines.push({ t: f.tip + " \xB7 km " + f.km, c: f.kind === "wind" ? "#CFE6EE" : f.kind === "rain" ? "#8EC5FF" : "#FF9A7A" }));
       }
       const rtp = {
@@ -5449,7 +5484,7 @@ window.__AppComp = function() {
           show: mapShow,
           night: night0,
           style: C.mapStyle || "auto",
-          bright: C.bright === "sun" ? Math.max(C.mapBright || 100, 110) : C.bright === "calm" || samNight && drive ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
+          bright: C.bright === "sun" ? Math.max(C.mapBright || 100, 110) : C.bright === "calm" ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
           /* 0.9.27 (#312): full brightness by day; softer only at night while driving — 0.9.29 (#331): this note used to be a // comment and hid van/brg/spd/drive */
           van: hereLL,
           brg: LV.bearing || 0,
@@ -6709,7 +6744,7 @@ window.__AppComp = function() {
           const h = window.NAV && window.NAV.hzView ? window.NAV.hzView() : {};
           const b = h.banner, o = h.offer, ok = shell && mapShow;
           const BG = { emergency: "rgba(150,18,24,0.97)", watch: "rgba(170,84,0,0.97)", advice: "rgba(20,56,82,0.97)", yellow: "rgba(176,128,0,0.97)" };
-          const IC2 = { crash: "\u{1F4A5}", works: "\u{1F6A7}", closed: "\u26D4", broke: "\u{1F697}", flood: "\u{1F30A}", hazard: "\u26A0\uFE0F", event: "\u{1F3AA}", jam: "\u{1F422}", fire: "\u{1F525}", storm: "\u26C8", other: "\u2757", cam: "\u{1F4F7}", red: "\u{1F6A6}", roo: "\u{1F998}", rest: "\u2615", wind: "\u{1F4A8}", rain: "\u{1F327}", heat: "\u{1F525}", border: "\u{1F5FA}", low: "\u{1F6A7}", tun: "\u{1F687}" };
+          const IC2 = { crash: "\u{1F4A5}", works: "\u{1F6A7}", closed: "\u26D4", broke: "\u{1F697}", flood: "\u{1F30A}", hazard: "\u26A0\uFE0F", event: "\u{1F3AA}", jam: "\u{1F422}", fire: "\u{1F525}", storm: "\u26C8", other: "\u2757", cam: "\u{1F4F7}", red: "\u{1F6A6}", roo: "\u{1F998}", rest: "\u2615", wind: "\u{1F4A8}", rain: "\u{1F327}", heat: "\u{1F525}", border: "\u{1F5FA}", low: "\u{1F6A7}", tun: "\u{1F687}", curve: "\u21AA\uFE0F", glare: "\u{1F60E}", dirt: "\u{1F7EB}" };
           return {
             bannerOn: ok && !!b,
             text: b ? b.text : "",
@@ -7176,6 +7211,7 @@ body.fx-moving .gl.ckp,body.fx-moving .gl.rdp:not(.rdp-sign),body.fx-moving .gl.
 /* 0.9.20 (#212): direction banner style 4 \u2014 frosted glass, the arrow on a green tile */
 .nvb{background:rgba(10,34,30,0.42)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.22),inset 0 1px 0 rgba(255,255,255,0.3),0 10px 28px rgba(0,0,0,0.35)!important;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
 .nvb .nvbic{background:linear-gradient(180deg,#14A06E,#0B6E4B);border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.3)}
+.nvtop .nvbic{background:linear-gradient(180deg,#14A06E,#0B6E4B);border-radius:12px;padding:4px;box-sizing:border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 2px 6px rgba(0,0,0,0.3)}
 body.fx-moving .nvb,body.fx-lite .nvb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,34,30,0.82)!important}
 /* 0.9.20 (#217): 12 icon sets for the main buttons \u2014 tabs (blue), map (teal), system (silver), music (coral).
    Separate from the 3D look; press = shrink then bounce back; an orange dot under the active tab. */
@@ -8019,7 +8055,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
 
       <!-- 0.9.17 (#169): b\u1EA3ng ch\u1EC9 l\xE0n ki\u1EC3u freeway \xDAc (n\u1EC1n xanh l\xE1, ch\u1EEF tr\u1EAFng, s\u1ED1 \u0111\u01B0\u1EDDng ch\u1EEF v\xE0ng) -->
       <sc-if value="{{nv.laneOn}}" hint-placeholder-val="{{ false }}">
-        <div data-hzcover="1" role="img" aria-label="B\u1EA3ng ch\u1EC9 l\xE0n: {{nv.laneDest}} \xB7 {{nv.laneDist}}" class="fadein" style="position: absolute; right: {{nv.laneR}}px; top: 88px; width: 400px; box-sizing: border-box; padding: 10px 12px 8px; border-radius: 10px; background: #006A43; box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 6px #006A43, 0 10px 28px rgba(0,0,0,0.5); z-index: 7; color: #FFFFFF; font-family: 'Barlow Semi Condensed', Overpass, sans-serif">
+        <div data-hzcover="1" role="img" aria-label="B\u1EA3ng ch\u1EC9 l\xE0n: {{nv.laneDest}} \xB7 {{nv.laneDist}}" class="fadein" style="position: absolute; right: {{nv.laneR}}px; top: {{nv.laneT}}px; width: 400px; box-sizing: border-box; padding: 10px 12px 8px; border-radius: 10px; background: #006A43; box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 0 6px #006A43, 0 10px 28px rgba(0,0,0,0.5); z-index: 7; color: #FFFFFF; font-family: 'Barlow Semi Condensed', Overpass, sans-serif">
           <div style="display: flex; align-items: center; gap: 8px; min-height: 34px">
             <sc-if value="{{nv.laneExitOn}}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; padding: 3px 7px; border-radius: 5px; background: #FFFFFF; color: #006A43; font-weight: 700"><span style="font-size: 11px; letter-spacing: 1px">EXIT</span><span style="font-size: 20px">{{nv.laneExit}}</span></span></sc-if>
             <sc-for list="{{nv.laneRefs}}" as="rf" hint-placeholder-count="1"><span style="flex-shrink: 0; padding: 2px 8px; border-radius: 4px; background: #006A43; box-shadow: inset 0 0 0 2px #FFFFFF; color: #FFD200; font-size: 22px; font-weight: 700">{{rf.r}}</span></sc-for>
@@ -8042,6 +8078,15 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           <sc-if value="{{nv.thenIcoOn}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #D8FFF0; white-space: nowrap; overflow: hidden"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path d="{{nv.thenIcoD}}" fill="none" stroke="#D8FFF0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{nv.thenDist}} \xB7 {{nv.thenShort}}</span></sc-if>
         </button>
       </sc-if>
+      <!-- 0.9.31 (#349): while guiding, the direction is a pill in the top row, the same size as the clock and road pills -->
+      <sc-if value="{{nv.topOn}}" hint-placeholder-val="{{ false }}">
+        <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng" class="pnl gl rdp rdp-blue rds-blue nvtop" style="position: absolute; right: 20px; top: 14px; width: {{nv.topW}}px; height: 72px; box-sizing: border-box; padding: 0 18px 0 10px; display: flex; align-items: center; gap: 12px; z-index: 7; border: 0; border-radius: 36px; cursor: pointer; font-family: inherit; color: #FFFFFF; text-align: left; overflow: hidden">
+          <svg class="nvbic" width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="tnum" style="font-size: 28px; font-weight: 800; line-height: 1">{{nv.dist}}</span><span style="font-size: 16px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.shortText}}</span></span>
+          <span style="position: absolute; left: 74px; right: 26px; bottom: 7px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.22); overflow: hidden"><span style="display: block; height: 100%; width: {{nv.bar}}%; background: #FFFFFF"></span></span>
+        </button>
+        <sc-if value="{{nv.thenIcoOn}}" hint-placeholder-val="{{ false }}"><span class="pnl gl rdp rdp-blue rds-blue nvtopthen" style="position: absolute; right: 20px; top: 92px; max-width: {{nv.topW}}px; height: 34px; box-sizing: border-box; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; z-index: 7"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path d="{{nv.thenIcoD}}" fill="none" stroke="#D8FFF0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>r\u1ED3i {{nv.thenDist}} \xB7 {{nv.thenShort}}</span></sc-if>
+      </sc-if>
       <sc-if value="{{nv.bnMini}}" hint-placeholder-val="{{ false }}">
         <button data-zone="1" onClick="{{nv.bnTap}}" aria-label="B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng g\u1ECDn \u2014 ch\u1EA1m \u0111\u1EC3 \u0111\u1ED5i c\u1EE1" class="pnl nvb" style="position: absolute; right: 20px; top: 88px; max-width: 430px; height: 52px; box-sizing: border-box; padding: 0 16px 0 10px; display: flex; align-items: center; gap: 10px; background: rgba(12,92,66,0.94); box-shadow: 0 8px 24px rgba(0,0,0,0.45); z-index: 7; border: 0; border-radius: 26px; cursor: pointer; font-family: inherit; color: #FFFFFF">
           <svg class="nvbic" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink: 0"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -8050,7 +8095,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
         </button>
       </sc-if>
       <sc-if value="{{nv.bnTiny}}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{nv.bnTap}}" aria-label="Ch\u1EC9 \u0111\u01B0\u1EDDng \u0111ang \u1EA9n \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n" class="pnl" style="position: absolute; right: 20px; top: 88px; width: 64px; height: 64px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(12,92,66,0.9); z-index: 7; border: 0; border-radius: 16px; cursor: pointer; font-family: inherit; color: #FFFFFF">
+        <button onClick="{{nv.bnTap}}" aria-label="Ch\u1EC9 \u0111\u01B0\u1EDDng \u0111ang \u1EA9n \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n" class="pnl" style="position: absolute; right: 20px; top: {{nv.tinyT}}px; width: 64px; height: 64px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(12,92,66,0.9); z-index: 7; border: 0; border-radius: 16px; cursor: pointer; font-family: inherit; color: #FFFFFF">
           <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="{{nv.icoD}}" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           <span class="tnum" style="font-size: 11px; font-weight: 700">{{nv.dist}}</span>
         </button>
@@ -8090,12 +8135,13 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
         </div>
       </sc-if>
 
+      <!-- 0.9.31 (#350): the two round voice buttons sit stacked above the mic; the arrival pill and \u2715 are in the mic row -->
       <sc-if value="{{nv.etaMini}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; display: flex; gap: 8px; z-index: 6; align-items: center"><button onClick="{{av.tap}}" aria-label="\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD {{av.pL}}" aria-expanded="{{av.onA}}" class="pnl glb asvbtn" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; cursor: pointer; pointer-events: auto; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD08A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.2"></circle><path d="M2.5 20c.6-3.4 2.8-5.4 5.5-5.4s4.9 2 5.5 5.4"></path><path d="M16 8.5a3.5 3.5 0 0 1 0 5"></path><path d="M18.6 6a7 7 0 0 1 0 10"></path></svg></button><button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; pointer-events: auto">{{nv.voiceIc}}</button><button onClick="{{nv.etaTap}}" aria-label="Gi\u1EDD t\u1EDBi \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n n\xFAt" class="pnl glb" style="position: relative; height: 46px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6; border: 0; border-radius: 23px; cursor: pointer; font-family: inherit; color: #E8F1F5; white-space: nowrap"><span class="tnum" style="font-size: 20px; font-weight: 800; color: #7BD88F">{{nv.eta}}</span><span style="font-size: 14px">\xB7 {{nv.left}} \xB7 {{nv.km}}</span></button><button onClick="{{nv.stopAsk}}" aria-label="D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; color: #FF9A9E">\u2715</button></div>
+        <div class="etarnd" style="position: absolute; left: 30px; bottom: 96px; display: flex; flex-direction: column-reverse; gap: 8px; z-index: 6"><button onClick="{{av.tap}}" aria-label="\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD {{av.pL}}" aria-expanded="{{av.onA}}" class="pnl glb asvbtn" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; cursor: pointer; pointer-events: auto; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD08A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.2"></circle><path d="M2.5 20c.6-3.4 2.8-5.4 5.5-5.4s4.9 2 5.5 5.4"></path><path d="M16 8.5a3.5 3.5 0 0 1 0 5"></path><path d="M18.6 6a7 7 0 0 1 0 10"></path></svg></button><button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="pnl glb" style="width: 46px; height: 46px; border: 0; border-radius: 23px; padding: 0; font-size: 20px; cursor: pointer; pointer-events: auto">{{nv.voiceIc}}</button></div>
       </sc-if>
       <!-- th\u1EBB gi\u1EDD t\u1EDBi (\u0111ang ch\u1EA1y) -->
       <sc-if value="{{nv.etaOn}}" hint-placeholder-val="{{ false }}">
-        <div data-hzcover="1" class="pnl glb" style="position: absolute; left: {{nv.etaL}}px; bottom: 100px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
+        <div data-hzcover="1" class="pnl glb" style="position: absolute; left: 94px; bottom: 22px; width: {{nv.etaW}}px; height: 66px; box-sizing: border-box; padding: 0 8px 0 16px; display: flex; align-items: center; gap: 8px; z-index: 6">
           <div style="flex: 1; min-width: 0"><div class="tnum" style="font-size: 24px; font-weight: 800; color: #7BD88F; line-height: 1.1; white-space: nowrap">{{nv.eta}} <span style="font-size: 13px; font-weight: 600; color: #CFE6EE">t\u1EDBi n\u01A1i</span></div><div style="font-size: 13px; color: #CFE6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{nv.left}} \xB7 {{nv.km}} \xB7 {{nv.dest}}</div></div>
           <button onClick="{{nv.etaTap}}" aria-label="Thu g\u1ECDn" class="btn" style="width: 40px; height: 48px; padding: 0">\u25BE</button>
           <button onClick="{{av.tap}}" aria-label="\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD {{av.pL}}" aria-expanded="{{av.onA}}" class="btn asvbtn" style="width: 48px; height: 48px; padding: 0; cursor: pointer; pointer-events: auto; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD08A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.2"></circle><path d="M2.5 20c.6-3.4 2.8-5.4 5.5-5.4s4.9 2 5.5 5.4"></path><path d="M16 8.5a3.5 3.5 0 0 1 0 5"></path><path d="M18.6 6a7 7 0 0 1 0 10"></path></svg></button><button onClick="{{nv.voice}}" aria-label="{{nv.voiceA}}" class="btn" style="width: 48px; height: 48px; padding: 0; font-size: 20px">{{nv.voiceIc}}</button><button onClick="{{nv.vlTap}}" aria-label="\u0110\u1ED5i gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng Vi\u1EC7t / English" class="btn" style="width: 46px; height: 48px; padding: 0; font-size: 14px; font-weight: 800; color: #FFD08A">{{nv.vlT}}</button>
@@ -8129,7 +8175,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
               <sc-for list="{{nv.lyOpts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" role="menuitemradio" aria-checked="{{o.on}}" class="btn" style="height: 46px; justify-content: flex-start; padding: 0 12px; font-size: 16px; color: {{o.fg}}; background: {{o.bg}}">{{o.ic}} {{o.label}}</button></sc-for>
             </div>
           </sc-if>
-          <button id="tccompass" onClick="{{nv.compass}}" aria-label="La b\xE0n \u2014 v\u1EC1 v\u1ECB tr\xED xe, theo h\u01B0\u1EDBng xe ch\u1EA1y" class="btn glr" style="width: {{nv.cbS}}px; height: {{nv.cbS}}px; padding: 0"><svg id="tccompassN" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="transition: transform 0.15s linear"><path d="M17 3 L22 17 L12 17 Z" fill="#FF5A4E"></path><path d="M17 31 L12 17 L22 17 Z" fill="#E8F1F5"></path><text x="17" y="12.5" text-anchor="middle" font-size="6.5" font-weight="800" fill="#FFFFFF" font-family="Overpass, sans-serif">N</text></svg></button>
+          <!-- 0.9.31 (#349): no compass button (Tom: cho g\u1ECDn) -->
           <!-- 0.9.15 (#146): b\u1EA3ng t\u1ED1c \u0111\u1ED9 d\u01B0\u1EDBi La B\xE0n \u2014 3 ki\u1EC3u (b\u1EA5m \u0111\u1EC3 \u0111\u1ED5i ki\u1EC3u) \xB7 0.9.16 (#151): t\u1EF1 thu nh\u1ECF, kh\xF4ng \u0111\xE8 thanh nh\u1EA1c -->
           <div id="tcspp" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px; transform-origin: top right; transform: scale({{spp.k}}); margin-top: {{spp.mt}}px">
           <sc-if value="{{spp.schoolOn}}" hint-placeholder-val="{{ false }}"><span class="spschool" role="status"><span style="font-size: 10px; font-weight: 800; letter-spacing: 0.5px">V\xD9NG TR\u01AF\u1EDCNG</span><span class="tnum" style="font-size: 26px; font-weight: 800; line-height: 1">40</span><span style="font-size: 10px">{{spp.schoolT}}</span></span></sc-if>
@@ -8404,6 +8450,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
       <!-- thanh d\u01B0\u1EDBi c\xF9ng (l\xE0m m\u1EDD) -->
       <div data-zone="1" data-fly="bl" class="dimbox" style="position: absolute; left: 20px; bottom: 22px; display: flex; gap: 8px; opacity: {{opBottom}}">
         <button id="tcasb" onClick="{{micTap}}" onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" aria-label="Tr\u1EE3 l\xFD gi\u1ECDng n\xF3i ({{micA}}) \u2014 b\u1EA5m \u0111\u1EC3 n\xF3i, b\u1EA5m gi\u1EEF \u0111\u1EC3 b\u1EADt/t\u1EAFt Hey Tom" class="asb {{micCls}}" style="position: relative; width: 66px; height: 66px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none"><span class="asw asw1" aria-hidden="true"></span><span class="asw asw2" aria-hidden="true"></span><svg class="asring" width="66" height="66" viewBox="0 0 66 66" aria-hidden="true"><circle class="asr-hot" cx="33" cy="33" r="31" fill="none" stroke-width="2"></circle><circle class="asr-run" cx="33" cy="33" r="31" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="48 147"></circle></svg><span class="asball"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="display: block"><rect x="9" y="2.5" width="6" height="11.5" rx="3" class="asmic"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3.2M8.5 21.2h7" class="asmicl"></path><sc-if value="{{micOff}}" hint-placeholder-val="{{ false }}"><path d="M3 3l18 18" stroke="#FF9A9E" stroke-width="2.6"></path></sc-if></svg></span></button>
+        <sc-if value="{{nv.etaMini}}" hint-placeholder-val="{{ false }}"><div class="etarow" style="display: flex; gap: 8px; align-items: center"><button onClick="{{nv.etaTap}}" aria-label="Gi\u1EDD t\u1EDBi \u2014 ch\u1EA1m \u0111\u1EC3 hi\u1EC7n n\xFAt" class="pnl glb" style="position: relative; height: 56px; align-self: center; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 28px; cursor: pointer; font-family: inherit; color: #E8F1F5; white-space: nowrap"><span class="tnum" style="font-size: 20px; font-weight: 800; color: #7BD88F">{{nv.eta}}</span><span style="font-size: 14px">\xB7 {{nv.left}} \xB7 {{nv.km}}</span></button><button onClick="{{nv.stopAsk}}" aria-label="D\u1EEBng ch\u1EC9 \u0111\u01B0\u1EDDng" class="pnl glb" style="width: 56px; height: 56px; align-self: center; border: 0; border-radius: 28px; padding: 0; font-size: 22px; cursor: pointer; color: #FF9A9E">\u2715</button></div></sc-if>
         <sc-if value="{{obdOn}}" hint-placeholder-val="{{ false }}">
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">NHI\u1EC6T M\xC1Y</span><span style="font-size: 20px; font-weight: 700">{{engT}}</span><sc-if value="{{obdHintOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FBB040; white-space: nowrap">{{obdHint}}</span></sc-if></div>
         <div class="pnl glb" style="width: 120px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center"><span class="lbl">B\xCCNH \u0110I\u1EC6N</span><span style="font-size: 20px; font-weight: 700">{{voltT}}</span></div>
