@@ -1,0 +1,14 @@
+12-09 21:04:00.582  4186  4186 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~Jf2MNaIixQ7HEI4AbNPFVg==/com.google.android.webview-C-JIYtGrcDzDDUBi0j8uIw==/WebViewGoogle.apk): ok
+12-09 21:04:00.593  4186  4232 I chromium: [1209/210400.593363:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-09 21:04:00.594  4186  4232 I chromium: [1209/210400.594483:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-09 21:04:00.650   576  1799 I ActivityManager: Start proc 4247:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-09 21:04:00.684  4247  4247 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-09 21:04:00.819  4247  4266 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-09 21:04:00.821  4247  4266 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-09 21:04:01.229  4247  4266 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-09 21:04:10.408  1266  2268 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@b0f05a1
+12-09 21:04:13.032  4186  4258 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream5
+12-09 21:04:16.299  1266  2268 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@ac1c783
+12-09 21:04:16.887  4186  4186 I chromium: [INFO:CONSOLE(5)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.mjs (5)
+12-09 21:04:20.490  4186  4258 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream15
+12-09 21:04:21.501  4186  4258 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream17
