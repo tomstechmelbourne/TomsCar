@@ -1,0 +1,32 @@
+12-09 20:58:18.087  4506  4506 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~qM7o6I0KHx0t4pg-AAJ17g==/com.google.android.webview-xd0ambdUPb7G0LVh7FPboA==/WebViewGoogle.apk): ok
+12-09 20:58:18.092  4506  4526 I chromium: [1209/205818.092703:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-09 20:58:18.092  4506  4526 I chromium: [1209/205818.092918:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-09 20:58:18.153   576   608 I ActivityManager: Start proc 4531:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-09 20:58:18.202  4531  4531 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-09 20:58:18.263  4531  4560 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-09 20:58:18.263  4531  4560 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-09 20:58:18.696  4506  4534 E WebViewAssetLoader: 	at WV.q6.a(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:86)
+12-09 20:58:18.696  4506  4534 E WebViewAssetLoader: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:15)
+12-09 20:58:18.731  4531  4560 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-09 20:58:26.151  1249  2306 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@3a05cd2
+12-09 20:58:28.430  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] car-arrow PASS -37.7445,144.7352", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:28.430  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 0 b-car", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:29.739  4506  4552 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream5
+12-09 20:58:31.609  4506  4506 I chromium: [INFO:CONSOLE(5)] "Image "wood-pattern" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.mjs (5)
+12-09 20:58:38.021  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] locate PASS 0 m, zoom 15.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:38.021  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 1 b-locate", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:43.989  4506  4552 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream7
+12-09 20:58:48.869  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] route-preview PASS 1959 m", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:48.869  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 2 b-preview", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:54.898   576   679 D ActivityManager: freezing 2598 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-09 20:58:56.349  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] locate-while-preview PASS 0 m, zoom 15.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:58:56.349  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 3 b-prev-locate", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:02.358  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] second-tap-shows-route PASS zoom 13.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:02.358  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 4 b-prev-fit", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:12.365  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] driving-view-follows-car PASS active true, 0 m", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:12.365  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 5 b-nav", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:15.438   576  3296 D ActivityManager: sync unfroze 2598 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 5
+12-09 20:59:15.445   576   711 I ActivityManager: Killing 2598:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a144i0 (adj 0): isolated not needed
+12-09 20:59:16.417  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[check] music-plays PASS SBS playing", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:16.417  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 6 b-music", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-09 20:59:19.373  4506  4506 I chromium: [INFO:CONSOLE(1083)] "[tour] 7 end", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)

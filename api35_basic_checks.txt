@@ -1,0 +1,7 @@
+[check] car-arrow PASS -37.7445,144.7352", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] locate PASS 0 m, zoom 15.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] route-preview PASS 1959 m", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] locate-while-preview PASS 0 m, zoom 15.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] second-tap-shows-route PASS zoom 13.5", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] driving-view-follows-car PASS active true, 0 m", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+[check] music-plays PASS SBS playing", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)

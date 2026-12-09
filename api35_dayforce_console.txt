@@ -1,0 +1,40 @@
+12-02 13:01:46.653  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 13 map-xl", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:01:48.161  6961  6961 I chromium: [INFO:CONSOLE(5)] "layers[highway-shield-non-us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-02 13:01:48.161  6961  6961 I chromium: [INFO:CONSOLE(5)] "layers[highway-shield-us-interstate].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-02 13:01:48.161  6961  6961 I chromium: [INFO:CONSOLE(5)] "layers[road_shield_us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-02 13:01:48.164  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 0 home", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:01:48.396  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 7 set-gt", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:01:53.642  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 14 rd-sign", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:01:55.142  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 1 go", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:01:55.393  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 8 exit", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:00.658  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 15 mp-card", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:02.141  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 2 ws", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:02.411  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 9 mus-now", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:07.677  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 16 idle-3d", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:09.233  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 3 rt", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:09.658  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 10 mus-vnh", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:14.687  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 17 end", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:15.295  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(8772)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_OPERATION : glRenderbufferStorage: 
+12-02 13:02:15.295  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glClear: framebuffer incomplete
+12-02 13:02:15.297  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.298  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.298  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.298  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_OPERATION : glRenderbufferStorage: ", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glClear: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.324  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.531  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glClear: framebuffer incomplete
+12-02 13:02:15.533  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.534  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.544  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.545  6961  7032 E chromium: [ERROR:gles2_cmd_decoder.cc(4280)] [.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete
+12-02 13:02:15.663  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glClear: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.663  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.663  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.663  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:15.663  6961  6961 I chromium: [INFO:CONSOLE(0)] "[.WebGL-0x18cc02ec6300]GL ERROR :GL_INVALID_FRAMEBUFFER_OPERATION : glDrawElements: framebuffer incomplete", source: https://appassets.androidplatform.net/assets/web/index.html (0)
+12-02 13:02:16.186  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 4 rt-more", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
+12-02 13:02:16.397  6961  6961 I chromium: [INFO:CONSOLE(1083)] "[tour] 11 mus-log", source: https://appassets.androidplatform.net/assets/web/glue.js (1083)
