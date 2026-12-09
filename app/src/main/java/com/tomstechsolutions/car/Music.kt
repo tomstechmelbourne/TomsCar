@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.31 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.32 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -407,7 +407,7 @@ object Music {
             } catch (_: Exception) { msg("Không tìm được — kiểm tra mạng") }
             return a
         }
-        val cache = prefs.getString("pg2_$group", null); val at = prefs.getLong("pgAt2_$group", 0)
+        val cache = prefs.getString("pg3_$group", null); val at = prefs.getLong("pgAt3_$group", 0)   // 0.9.32 (#369): pg3 = the longer channel lists
         if (cache != null && System.currentTimeMillis() - at < 24 * 3600_000L) return JSONArray(cache)
         val g = data().optJSONArray("pods")?.let { arr -> (0 until arr.length()).map { arr.getJSONObject(it) }.firstOrNull { it.optString("k") == group } } ?: return JSONArray()
         val ids = g.optJSONArray("ids") ?: JSONArray(); val idl = (0 until ids.length()).map { ids.getString(it) }
@@ -428,7 +428,7 @@ object Music {
                 if (hit != null) { val f = hit.optString("feedUrl"); var dup = false; for (k in 0 until a.length()) if (a.getJSONObject(k).optString("feed") == f) dup = true
                     if (!dup) a.put(JSONObject().put("t", hit.optString("collectionName")).put("s", hit.optString("artistName")).put("feed", f).put("img", hit.optString("artworkUrl600")).put("id", hit.optString("collectionId"))); break } } }
         if (g.optBoolean("books")) for (k in 0 until a.length()) a.getJSONObject(k).put("book", true)
-        if (a.length() > 0) prefs.edit().putString("pg2_$group", a.toString()).putLong("pgAt2_$group", System.currentTimeMillis()).apply()
+        if (a.length() > 0) prefs.edit().putString("pg3_$group", a.toString()).putLong("pgAt3_$group", System.currentTimeMillis()).apply()
         return a
     }
     private val dateFmts = listOf("EEE, dd MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "EEE, dd MMM yyyy HH:mm Z", "dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd")

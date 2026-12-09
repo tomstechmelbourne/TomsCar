@@ -18,6 +18,7 @@
   const sc = () => window.__stageScale || 1;
   const W = () => window.__stageW || 1280, H = () => window.__stageH || 720;
   const fk = () => {
+    if (window.__tcPvFk) return window.__tcPvFk;
     const u = ui();
     const LV = u && u.state.live || {};
     if (LV.dex || !window.TCNative) return "d";
@@ -528,6 +529,7 @@
   };
   window.tcLaySlot = (i, save) => save ? saveSlot(i) : loadSlot(i);
   window.tcLayPresets = PRESETS;
+  window.tcLayFk = fk;
   let gripBox = null;
   const grips = () => {
     if (!live) return;

@@ -1373,7 +1373,45 @@
 "1731182745",
 "161320292"
 ],
-"news": true
+"news": true,
+"terms": [
+[
+"BBC Tiếng Việt",
+"bbc"
+],
+[
+"VOA Tiếng Việt",
+"voa"
+],
+[
+"SBS Vietnamese",
+"sbs"
+],
+[
+"Người Việt Online",
+"nguoi viet"
+],
+[
+"VnExpress podcast",
+"vnexpress"
+],
+[
+"Tuổi Trẻ podcast",
+"tuoi tre"
+],
+[
+"Thanh Niên podcast",
+"thanh nien"
+],
+[
+"RFA Tiếng Việt",
+"rfa"
+],
+[
+"RFI Tiếng Việt",
+"rfi"
+]
+]
 },
 {
 "k": "catholic",
@@ -1409,6 +1447,32 @@
 "1896670849",
 "1503989676",
 "1861572093"
+],
+"terms": [
+[
+"Thánh Ca Công Giáo",
+"thanh ca"
+],
+[
+"Lời Chúa Mỗi Ngày",
+"loi chua"
+],
+[
+"Kinh Thánh Mỗi Ngày",
+"kinh thanh"
+],
+[
+"Pray As You Go",
+"pray as you go"
+],
+[
+"Catholic Hymns",
+"hymn"
+],
+[
+"Gregorian Chant",
+"chant"
+]
 ]
 },
 {
@@ -1444,7 +1508,29 @@
 "350709505",
 "1455446173"
 ],
-"news": true
+"news": true,
+"terms": [
+[
+"Hamish & Andy",
+"hamish"
+],
+[
+"The Chaser Report",
+"chaser"
+],
+[
+"Wilosophy Wil Anderson",
+"wilosophy"
+],
+[
+"Will & Woody",
+"woody"
+],
+[
+"Fitzy & Wippa",
+"fitzy"
+]
+]
 },
 {
 "k": "music",

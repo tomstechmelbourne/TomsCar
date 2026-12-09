@@ -1,6 +1,7 @@
 (function() {
   "use strict";
-  const N = window.TCNative || null;
+  const N = window.__TCPV ? { call: function() {
+  } } : window.TCNative || null;
   const call = (action, arg) => {
     try {
       if (N) N.call(action, arg == null ? "" : String(arg));

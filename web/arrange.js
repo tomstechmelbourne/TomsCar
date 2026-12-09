@@ -16,7 +16,7 @@
   const sc = () => window.__stageScale || 1;
   const W = () => window.__stageW || 1280, H = () => window.__stageH || 720;
   // 0.9.26 (#303): each screen keeps its own layout — DeX, phone, and the Fold's 4:3 inner screen
-  const fk = () => { const u = ui(); const LV = (u && u.state.live) || {}; if (LV.dex || !window.TCNative) return 'd'; const ar = innerWidth / Math.max(1, innerHeight); return ar >= 1.1 && ar < 1.45 ? 'pf' : 'p'; };
+  const fk = () => { if (window.__tcPvFk) return window.__tcPvFk; const u = ui(); const LV = (u && u.state.live) || {}; if (LV.dex || !window.TCNative) return 'd'; const ar = innerWidth / Math.max(1, innerHeight); return ar >= 1.1 && ar < 1.45 ? 'pf' : 'p'; };
   const offs = () => { const u = ui(); const L = (u && u.state.set.layXY) || {}; const o = Object.assign({}, L[fk()] || {});
     // 0.9.21 kept one place for the whole tab row — carry it over to each tab
     if (o.tabs) { ['t0', 't1', 't2', 't3'].forEach((k) => { if (!o[k]) o[k] = { x: o.tabs.x, y: o.tabs.y }; }); delete o.tabs; } return o; };
@@ -158,6 +158,7 @@
   window.tcLayUndo = () => { if (!undoSnap) { toast('Chưa có gì để hoàn tác'); return; } const s0 = undoSnap; undoSnap = snap(); restore(s0); toast('Đã quay lại bố cục trước'); };
   window.tcLaySlot = (i, save) => (save ? saveSlot(i) : loadSlot(i));
   window.tcLayPresets = PRESETS;
+  window.tcLayFk = fk;   /* 0.9.32: the Cài Đặt preview uses the same screen key */
   let gripBox = null;
   const grips = () => { if (!live) return; const root = document.getElementById('stage') || document.body; if (!gripBox) { gripBox = document.createElement('div'); gripBox.className = 'arrgrips'; root.appendChild(gripBox); }
     let h = ''; ITEMS.forEach(([id]) => { const e = el(id); if (!e) return; const r = rectOf(e); h += '<i class="' + (id === sel ? 'on' : '') + '" style="left:' + Math.round(r.x - 11) + 'px;top:' + Math.round(r.y - 11) + 'px">⋮⋮</i>'; });

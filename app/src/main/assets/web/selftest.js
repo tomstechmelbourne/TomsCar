@@ -52,7 +52,7 @@
   }
   function run(why) {
     if (busy && Date.now() - busy < 4e3) return;
-    if (!window.TCNative || !document.body || document.hidden) return;
+    if (window.__TCPV || !window.TCNative || !document.body || document.hidden) return;
     if (window.__dkF && why !== "again") return;
     busy = Date.now();
     clean();
@@ -152,7 +152,7 @@
   setTimeout(run, 4500);
   setTimeout(() => {
     try {
-      window.TCNative && window.TCNative.call("diag", "");
+      !window.__TCPV && window.TCNative && window.TCNative.call("diag", "");
     } catch (e) {
     }
   }, 5e3);
@@ -161,7 +161,7 @@
       setTimeout(run, 1500);
       setTimeout(() => {
         try {
-          window.TCNative && window.TCNative.call("diag", "");
+          !window.__TCPV && window.TCNative && window.TCNative.call("diag", "");
         } catch (e) {
         }
       }, 1200);

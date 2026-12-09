@@ -50,7 +50,8 @@ body.theme-open #ui{display:none}
 body.narrow #scene{display:none}
 </style></head>
 <body><div id="stage"><div id="scene"></div><canvas id="lp"></canvas><div id="tcmap"></div><div id="ui"></div></div>
-<script>window.TC_VERSION = '0.9.31';</script>
+<script>window.TC_VERSION = '0.9.32';</script>
+<script src="pv.js"></script>
 <script src="logos/logos.js"></script>
 <script src="i18n.js"></script>
 <script src="idle.js"></script>
@@ -80,6 +81,7 @@ body.narrow #scene{display:none}
 <script src="idle4.js"></script>
 <script src="v30.js"></script>
 <script src="v31.js"></script>
+<script src="v32.js"></script>
 <script src="lowpoly.js"></script>
 <script>
 window.__tc = dcMount(document.getElementById('scene'), window.__SCENE_TPL, window.__SceneComp, window.__SCENE_PROPS, { post: function (v, c) { v = (window.tcPost ? window.tcPost(v, c) : v) || v; return window.tcScenePost ? window.tcScenePost(v, c) : v; } });

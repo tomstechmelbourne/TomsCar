@@ -31,7 +31,7 @@
   }
   function run(why) {
     if (busy && Date.now() - busy < 4000) return;
-    if (!window.TCNative || !document.body || document.hidden) return;
+    if (window.__TCPV || !window.TCNative || !document.body || document.hidden) return;
     if (window.__dkF && why !== 'again') return;   // 0.9.27 (#306): no white boxes any more — nothing to measure
     busy = Date.now(); clean();
     const mk = (c, l, w, h, txt) => { const d = document.createElement('div'); d.setAttribute('data-probe', '1');
@@ -77,8 +77,8 @@
   // a menu, dialog or Cài Đặt just opened with light boxes on screen → measure those (at most once every 20 s)
   let lastReal = 0;
   window.tcProbeSoon = function (why) { if (window.__darkForced || Date.now() - lastReal < 20000) return; lastReal = Date.now(); setTimeout(() => run('open'), 700); };
-  setTimeout(run, 4500); setTimeout(() => { try { window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} }, 5000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { setTimeout(run, 1500); setTimeout(() => { try { window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} }, 1200); } });
+  setTimeout(run, 4500); setTimeout(() => { try { !window.__TCPV && window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} }, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { setTimeout(run, 1500); setTimeout(() => { try { !window.__TCPV && window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} }, 1200); } });
   setInterval(() => run('open'), 600000);
 })();
 /* emulator check (tools/darktest.sh): walk the main screens, one every 7 s, and log each step */

@@ -1,7 +1,8 @@
 // glue.js – connects the two Tom's Car layers (scene = Main board, ui = App board) to the Android shell (window.TCNative).
 (function () {
   'use strict';
-  const N = window.TCNative || null;
+  /* 0.9.32: inside the Cài Đặt preview frame nothing reaches the phone */
+  const N = window.__TCPV ? { call: function () {} } : (window.TCNative || null);
   const call = (action, arg) => { try { if (N) N.call(action, arg == null ? '' : String(arg)); } catch (e) { console.log('TCN ' + e); } };
   window.TCN = N ? { call } : null;
   if (N) document.body.classList.add('app');

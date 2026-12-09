@@ -1,5 +1,5 @@
 window.__AppComp = function() {
-  const APP = !!(typeof window !== "undefined" && (window.TCNative || window.TCN));
+  const APP = !!(typeof window !== "undefined" && (window.__TCPV || window.TCNative || window.TCN));
   const tcn = (a, b) => {
     try {
       if (window.TCN) window.TCN.call(a, b == null ? "" : String(b));
@@ -318,6 +318,8 @@ window.__AppComp = function() {
     return { x: Math.round(rnd(i + 300) * 1260), y: Math.round(60 + rnd(i + 400) * 420), s, dur: (9 + rnd(i + 500) * 8).toFixed(1), del: (-rnd(i + 600) * 16).toFixed(1) };
   });
   const WAVE = Array.from({ length: 48 }, (_, i) => ({ h: Math.round(5 + rnd(i + 700) * 13), del: (-rnd(i + 800) * 1.1).toFixed(2) }));
+  const MP_LOOKS = [["sam", "Samsung"], ["pillc", "Vi\xEAn thu\u1ED1c g\u1ECDn"], ["card", "Th\u1EBB l\u1EDBn c\xF3 b\xECa"], ["vinyl", "\u0110\u0129a than quay"], ["old", "Ki\u1EC3u c\u0169"]];
+  const MP_WAVES = [["silk", "S\xF3ng l\u1EE5a"], ["layers", "S\xF3ng 3D l\u1EDBp"], ["ripple", "V\xF2ng tr\xF2n lan"], ["radial", "Ph\u1ED5 tr\xF2n quanh \u0111\u0129a"], ["rain", "M\u01B0a h\u1EA1t"], ["sea", "S\xF3ng bi\u1EC3n"], ["eq", "V\u1EA1ch equalizer"], ["aurora", "D\u1EA3i c\u1EF1c quang"], ["dots", "H\u1EA1t s\xE1ng"], ["j70", "S\xF3ng L\u1EE5a \u0110a S\u1EAFc"], ["j71", "C\u1EF1c Quang M\u1EC1m"], ["j72", "S\xF3ng \u0110\u1ED1i X\u1EE9ng Ph\xE1t S\xE1ng"], ["j73", "C\u1ED9t Bo Tr\xF2n \u0110a S\u1EAFc"], ["j74", "Gi\u1ECDt M\xE0u Nh\u1EA3y"], ["j75", "D\xF2ng Ch\u1EA3y Neon"], ["j76", "L\u1EE5a Bay Nhi\u1EC1u L\u1EDBp"], ["j77", "L\u1EE5a Xo\u1EAFn Pastel"]];
   const DEFAULTS = {
     obdOn: false,
     curveOn: true,
@@ -783,12 +785,12 @@ window.__AppComp = function() {
         }
       }, 1500);
     }
-    syncNative(C) {
+    syncNative(C2) {
       if (!APP) return;
-      tcn("media", "app:" + (C.musicApp && C.musicApp !== "jukebox" ? C.musicApp : "builtin"));
-      tcn("bubble", C.bubbleOn === false ? "off" : "on");
-      tcn("obdOn", C.obdOn || C.spSrc === "obd" ? "1" : "0");
-      tcn("voice", "cfg:" + JSON.stringify({ lang: C.lang === "en" ? "en" : "vi", clip: C.vnVoice || "", rate: +C.ttsRate || 1, pitch: +C.ttsPitch || 1, voice: C.ttsVoice || "", sens: C.hotSens == null ? 1 : +C.hotSens, muteMusic: !!C.hotMuteMusic, hot: C.hotOn !== false, navVol: +C.navVol || 80, asVol: C.asVol == null ? 100 : +C.asVol, duck: !!C.asDuck, slang: C.voiceLang && C.voiceLang !== "auto" ? C.voiceLang : C.lang === "en" ? "en" : "vi", enVoice: C.enVoice || "android", enName: C.enVoiceName || "" }));
+      tcn("media", "app:" + (C2.musicApp && C2.musicApp !== "jukebox" ? C2.musicApp : "builtin"));
+      tcn("bubble", C2.bubbleOn === false ? "off" : "on");
+      tcn("obdOn", C2.obdOn || C2.spSrc === "obd" ? "1" : "0");
+      tcn("voice", "cfg:" + JSON.stringify({ lang: C2.lang === "en" ? "en" : "vi", clip: C2.vnVoice || "", rate: +C2.ttsRate || 1, pitch: +C2.ttsPitch || 1, voice: C2.ttsVoice || "", sens: C2.hotSens == null ? 1 : +C2.hotSens, muteMusic: !!C2.hotMuteMusic, hot: C2.hotOn !== false, navVol: +C2.navVol || 80, asVol: C2.asVol == null ? 100 : +C2.asVol, duck: !!C2.asDuck, slang: C2.voiceLang && C2.voiceLang !== "auto" ? C2.voiceLang : C2.lang === "en" ? "en" : "vi", enVoice: C2.enVoice || "android", enName: C2.enVoiceName || "" }));
     }
     componentWillUnmount() {
       clearInterval(this.tick);
@@ -797,8 +799,7 @@ window.__AppComp = function() {
     }
     // 0.9.12 (#111): which screen opens after the splash, and how long the splash stays
     startScr() {
-      const C = this.state.set || {};
-      let k = C.startScr || "home";
+      let k = "home";
       if (k === "last") {
         try {
           k = localStorage.getItem("tc-lastScr") || "home";
@@ -819,12 +820,12 @@ window.__AppComp = function() {
     }
     // 0.9.18 (#180): opening effects (boot.js). "Tắt" keeps the old logo screen (Màn hình chào).
     bootFx() {
-      const C = this.state.set || {};
-      let k = C.bootFx || "random";
+      const C2 = this.state.set || {};
+      let k = C2.bootFx || "random";
       if (k === "full" || k === "short") k = "random";
       if (!window.TCBoot || k === "off") return false;
       this.setState({ boot: null, scr: this.startScr(), last: Date.now() });
-      setTimeout(() => window.TCBoot.play({ kind: k, mapFly: true, lang: C.lang === "en" ? "en" : "vi" }), 30);
+      setTimeout(() => window.TCBoot.play({ kind: k, mapFly: true, lang: C2.lang === "en" ? "en" : "vi" }), 30);
       return true;
     }
     startBoot() {
@@ -844,7 +845,7 @@ window.__AppComp = function() {
         window.addEventListener("pagehide", mark);
       }
       if (this.bootFx()) return;
-      const C = this.state.set || {}, sec = C.splashSec == null ? 3 : +C.splashSec;
+      const C2 = this.state.set || {}, sec = C2.splashSec == null ? 3 : +C2.splashSec;
       if (!sec) {
         this.setState({ boot: null, scr: this.startScr(), last: Date.now() });
         return;
@@ -946,8 +947,8 @@ window.__AppComp = function() {
       }, 800);
     }
     bugReport() {
-      const C = this.state.set || {};
-      const safe = Object.assign({}, C);
+      const C2 = this.state.set || {};
+      const safe = Object.assign({}, C2);
       ["hereKey", "vicKey", "fuelKey"].forEach((k) => {
         if (safe[k]) safe[k] = "(c\xF3)";
       });
@@ -957,7 +958,7 @@ window.__AppComp = function() {
         ver: window.TC_VERSION || "",
         at: (/* @__PURE__ */ new Date()).toISOString(),
         screen: this.state.scr,
-        lang: C.lang || "vi",
+        lang: C2.lang || "vi",
         size: [window.__stageW, window.__stageH, window.innerWidth, window.innerHeight],
         errors: (window.__tcErrs || []).slice(-40),
         settings: safe,
@@ -1081,10 +1082,10 @@ window.__AppComp = function() {
       }, 350);
     }
     renderVals() {
-      const self = this, S = this.state, C = window.tcLock26 ? window.tcLock26(S.set) : S.set;
+      const self = this, S = this.state, C2 = window.tcLock26 ? window.tcLock26(S.set) : S.set;
       const LV = S.live || {};
       const fxLite = !!(window.NAV && NAV.lowFx) || !!(window.TCBoot && TCBoot.weak && TCBoot.weak()) || !!(LV.bat && LV.bat.level != null && LV.bat.level < 15 && !LV.bat.charging);
-      const fxRetro = C.fx3d === "retro" && !fxLite;
+      const fxRetro = C2.fx3d === "retro" && !fxLite;
       const holdDown = (key, hold, ms) => (e) => {
         clearTimeout(self.__hbT);
         self.__hbEat = null;
@@ -1115,7 +1116,7 @@ window.__AppComp = function() {
         fn();
       };
       const drive = APP ? (LV.speed || 0) >= 8 : S.drive;
-      const kbLk = drive && C.kbLock === true;
+      const kbLk = drive && C2.kbLock === true;
       {
         const vNow = APP ? LV.speed || 0 : S.drive ? 40 : 0, tN = Date.now();
         if (vNow >= 10) {
@@ -1134,22 +1135,22 @@ window.__AppComp = function() {
       const moving = !!self.__moving;
       const FX_ALL = ["off", "modern", "retro", "kinhnoi", "kinhlong", "giay", "carbon", "goda"], FX_GLASS = ["kinhnoi", "kinhlong"];
       const fxKey = (() => {
-        const k = C.fx3d || "modern";
+        const k = C2.fx3d || "modern";
         return ["off", "modern", "retro", "carbon", "goda"].indexOf(k) >= 0 ? k : "modern";
       })();
       const icSet = "oneA";
       const p2 = (n) => String(n).padStart(2, "0");
       const d = new Date(S.now);
       const samTod = window.tcTod ? window.tcTod(d) : d.getHours() < 6 || d.getHours() >= 20 ? "night" : "day";
-      const dnMode = C.dayNight || "auto";
-      const samNight = window.__tcTunnel && C.tunOn !== false ? true : dnMode === "day" ? false : dnMode === "night" ? true : window.tcIsNight ? window.tcIsNight(d) : samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C.topNight || "navy";
-      const stW = window.__stageW || 1280, layA = C.hdrGo !== false && stW >= 1180;
+      const dnMode = C2.dayNight || "auto";
+      const samNight = window.__tcTunnel && C2.tunOn !== false ? true : dnMode === "day" ? false : dnMode === "night" ? true : window.tcIsNight ? window.tcIsNight(d) : samTod === "night" || samTod === "dusk" && d.getHours() >= 20, samN = C2.topNight || "navy";
+      const stW = window.__stageW || 1280, layA = C2.hdrGo !== false && stW >= 1180;
       const navTop = layA && !!(window.NAV && window.NAV.st && window.NAV.st.active);
       const topU = stW - 40 - 24, topCkW = navTop ? Math.round(topU / 3) : Math.round(topU * (drive ? 0.21 : 0.28)), goW = navTop ? topU - 2 * Math.round(topU / 3) : layA ? Math.round((topU - topCkW) / 2) : Math.round(Math.max(380, Math.min(470, stW - 20 - 20 - 420 - 10 - 320 - 10))), topRdW = topU - topCkW - goW;
-      const clock = C.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
+      const clock = C2.clock === "24" ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : (d.getHours() % 12 || 12) + ":" + p2(d.getMinutes()) + (d.getHours() < 12 ? " SA" : " CH");
       const ON = { bg: "#FBB040", fg: "#2A1A00" }, OFF = { bg: "#0D2C40", fg: "#CFE6EE" };
       const go = (scr) => () => self.setState({ scr, dlg: null, listOpen: false, exitOpen: false, createOpen: false });
-      const priv = C.privacy;
+      const priv = C2.privacy;
       const nar = APP && !!S.narrow;
       let dk = { on: false }, mpPos = null;
       if (!S.boot && S.scr !== self.__lastScr) {
@@ -1166,23 +1167,23 @@ window.__AppComp = function() {
         const on = S.scr === k;
         return { label, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: go(k) };
       });
-      const idle = S.now - S.last > 5e3 && C.autoDim && !S.boot;
-      const opBottom = idle ? C.dimBottom / 100 : 1;
-      const opMusic = idle ? C.dimMusic / 100 : 1;
+      const idle = S.now - S.last > 5e3 && C2.autoDim && !S.boot;
+      const opBottom = idle ? C2.dimBottom / 100 : 1;
+      const opMusic = idle ? C2.dimMusic / 100 : 1;
       const CALL = APP ? LV.call && LV.call.state ? LV.call : null : S.call ? { state: S.call, since: S.callAt } : null;
       const inCall = !!CALL;
       const MD = LV.media || null;
-      const BI0 = (C.musicApp || "builtin") === "builtin";
+      const BI0 = (C2.musicApp || "builtin") === "builtin";
       const playing = APP ? S.src === "radio" && !BI0 ? !!(LV.radio && LV.radio.playing) : !!(MD && MD.playing) : S.playing;
-      const showWave = playing && C.wave !== "off" && !drive && !inCall && S.src === "music";
-      const waveBars = WAVE.map((w, i) => ({ h: C.wave === "tt" ? w.h : 6 + i % 4 * 3, del: w.del, cls: "wv", c: i < 20 ? "#FBB040" : "rgba(95,212,240,0.75)" }));
+      const showWave = playing && C2.wave !== "off" && !drive && !inCall && S.src === "music";
+      const waveBars = WAVE.map((w, i) => ({ h: C2.wave === "tt" ? w.h : 6 + i % 4 * 3, del: w.del, cls: "wv", c: i < 20 ? "#FBB040" : "rgba(95,212,240,0.75)" }));
       const wxCode0 = APP ? LV.wx && LV.wx.code : "rain";
       const rainy = wxCode0 === "rain" || wxCode0 === "storm";
-      const rainOn = C.rainFx && !drive && rainy;
+      const rainOn = C2.rainFx && !drive && rainy;
       const LM = APP ? LV.limit : { v: ZONES[S.zone][0], est: S.zone === "none", school: S.zone === "school", label: ZONES[S.zone][1], at: S.popAt, ahead: S.pendZone ? ZONES[S.pendZone][0] : null };
       const zinfo = [LM ? LM.v : 0, LM ? LM.label || "" : ""], est = !!(LM && LM.est) && APP, limDis = !!(LM && LM.dis), lim = LM && !est && !limDis ? LM.v : 999;
-      const spdRaw = !APP ? drive ? S.speed : 0 : C.spSrc === "obd" ? LV.obdSpeed != null ? LV.obdSpeed : LV.gpsSpeed : LV.gpsSpeed != null ? LV.gpsSpeed : LV.obdSpeed;
-      const spd0 = spdRaw != null ? spdRaw < 5 && C.spSrc !== "obd" && LV.obdSpeed == null && (LV.acc == null || LV.acc > 12) || spdRaw < 3 ? 0 : spdRaw : APP && LV.fresh ? 0 : null;
+      const spdRaw = !APP ? drive ? S.speed : 0 : C2.spSrc === "obd" ? LV.obdSpeed != null ? LV.obdSpeed : LV.gpsSpeed : LV.gpsSpeed != null ? LV.gpsSpeed : LV.obdSpeed;
+      const spd0 = spdRaw != null ? spdRaw < 5 && C2.spSrc !== "obd" && LV.obdSpeed == null && (LV.acc == null || LV.acc > 12) || spdRaw < 3 ? 0 : spdRaw : APP && LV.fresh ? 0 : null;
       const lost = APP ? spd0 == null : drive && S.noGps;
       if (spd0 >= 10) self.__mvAt = Date.now();
       {
@@ -1192,12 +1193,12 @@ window.__AppComp = function() {
           tcn("mus", JSON.stringify({ cmd: "drive", on: mv }));
         }
       }
-      const spd = Math.max(0, Math.round((spd0 || 0) + (spd0 > 3 ? C.spCal || 0 : 0)));
-      const styKey = C.spAuto ? "neon" : C.spStyle;
+      const spd = Math.max(0, Math.round((spd0 || 0) + (spd0 > 3 ? C2.spCal || 0 : 0)));
+      const styKey = C2.spAuto ? "neon" : C2.spStyle;
       const st = STY[styKey] || STY.neon;
       const over = LM ? spd - lim : 0;
       const col = lost ? "#5E8496" : over > 3 && !est ? "#FF7A7A" : over >= 1 ? "#FFC46B" : st.base;
-      const spPct = C.spSizeP != null ? +C.spSizeP : { S: 75, M: 100, L: 125 }[C.spSize] || 100, sz = [Math.round(94 * spPct / 100), Math.round(230 * (0.6 + 0.4 * spPct / 100))];
+      const spPct = C2.spSizeP != null ? +C2.spSizeP : { S: 75, M: 100, L: 125 }[C2.spSize] || 100, sz = [Math.round(94 * spPct / 100), Math.round(230 * (0.6 + 0.4 * spPct / 100))];
       const parked = !drive;
       const fs0 = styKey === "analog" ? Math.round(sz[0] * 0.5) : sz[0];
       const needle = polar(135 + 270 * Math.min(spd, 160) / 160, 70);
@@ -1206,7 +1207,7 @@ window.__AppComp = function() {
           if (APP) self.setState({ dlg: "limfix" });
         },
         num: lost ? "\u2013 \u2013" : String(spd),
-        unit: C.unit === "mph" ? "mph" : "km/g",
+        unit: C2.unit === "mph" ? "mph" : "km/g",
         fs: parked ? Math.round(fs0 * 0.62) : fs0,
         ring: parked ? Math.round(sz[1] * 0.7) : sz[1],
         mt: styKey === "analog" ? 60 : 0,
@@ -1216,7 +1217,7 @@ window.__AppComp = function() {
         ls: st.ls,
         c: col,
         glow: lost ? "none" : st.glow,
-        showRing: C.spRing && styKey !== "analog" && !parked,
+        showRing: C2.spRing && styKey !== "analog" && !parked,
         analog: styKey === "analog",
         rally: styKey === "rally" && !parked,
         arcBg: arcPath(1, 90),
@@ -1232,9 +1233,9 @@ window.__AppComp = function() {
         statsOpen: S.statsOpen && parked,
         aria: "T\u1ED1c \u0111\u1ED9 " + (lost ? "m\u1EA5t GPS" : spd + " km/g"),
         limShow: !!LM,
-        limBottom: !!LM && (C.spPanel || "a") === "off",
+        limBottom: !!LM && (C2.spPanel || "a") === "off",
         roadB: window.NAV && window.NAV.st.active && !nar && (S.scr === "home" || S.scr === "rt") ? S.etaOpen ? 176 : 156 : 128,
-        roadOn: (C.spPanel || "a") !== "off" && !!(zinfo[1] && !est),
+        roadOn: (C2.spPanel || "a") !== "off" && !!(zinfo[1] && !est),
         road: zinfo[1],
         lim: !LM ? "" : est ? "--" : limDis ? "?" : LM.v,
         limAria: !LM ? "" : est ? "Ch\u01B0a r\xF5 gi\u1EDBi h\u1EA1n t\u1ED1c \u0111\u1ED9" : limDis ? "Hai b\u1EA3n \u0111\u1ED3 ghi kh\xE1c nhau: " + LM.v + " v\xE0 " + LM.alt : "Gi\u1EDBi h\u1EA1n " + LM.v,
@@ -1254,9 +1255,9 @@ window.__AppComp = function() {
         } };
       });
       const prevSheet = !!(window.NAV && NAV.st.route && !NAV.st.active && S.scr === "home" && !(NAV.st.arrivedAt && Date.now() - NAV.st.arrivedAt < 45e3));
-      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = ["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C.spPanel) >= 0 ? C.spPanel : "sam", limOk = !!LM, tolr = [0, 2, 5].indexOf(C.spTol) >= 0 ? C.spTol : 2;
+      const shl0 = !nar && (S.scr === "home" || S.scr === "rt") && !prevSheet, sppK = ["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C2.spPanel) >= 0 ? C2.spPanel : "sam", limOk = !!LM, tolr = [0, 2, 5].indexOf(C2.spTol) >= 0 ? C2.spTol : 2;
       const overP = limOk && !lost && spd > lim + tolr, nearP = limOk && !lost && !overP && spd >= lim - 5;
-      if (APP && overP && !self.__overWas && C.spWarn !== false && S.now - (self.__tingAt || 0) > 2e4) {
+      if (APP && overP && !self.__overWas && C2.spWarn !== false && S.now - (self.__tingAt || 0) > 2e4) {
         self.__tingAt = S.now;
         tcn("ting");
       }
@@ -1272,7 +1273,7 @@ window.__AppComp = function() {
           return 0;
         }
       })();
-      const HD8 = C.lang === "en" ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] : ["B", "\u0110B", "\u0110", "\u0110N", "N", "TN", "T", "TB"];
+      const HD8 = C2.lang === "en" ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] : ["B", "\u0110B", "\u0110", "\u0110N", "N", "TN", "T", "TB"];
       const statsOn = !!S.spStats && S.now - S.spStats < 6e3;
       const spp = {
         k: (self.__sppK || 1).toFixed(3),
@@ -1328,21 +1329,51 @@ window.__AppComp = function() {
         up: holdUp
       };
       const VS = window.__voiceState || {};
-      const tg = (k, label, hint) => ({ k, isToggle: true, label, hint, on: C[k] ? "true" : "false", trackBg: C[k] ? "#FBB040" : "#2B4252", knobX: C[k] ? 32 : 4, tick: C[k] ? "\u2713" : "", stateL: C[k] ? "M\u1EDF" : "T\u1EAFt", stateC: C[k] ? "#FFD08A" : "#8FC3D3", toggle: () => {
-        self.setS(k, !C[k]);
-        self.preview(k, !C[k]);
+      const tg = (k, label, hint) => ({ k, isToggle: true, label, hint, on: C2[k] ? "true" : "false", trackBg: C2[k] ? "#FBB040" : "#2B4252", knobX: C2[k] ? 32 : 4, tick: C2[k] ? "\u2713" : "", stateL: C2[k] ? "M\u1EDF" : "T\u1EAFt", stateC: C2[k] ? "#FFD08A" : "#8FC3D3", toggle: () => {
+        self.setS(k, !C2[k]);
+        self.preview(k, !C2[k]);
       }, rowTap: () => {
-        self.setS(k, !C[k]);
-        self.preview(k, !C[k]);
+        self.setS(k, !C2[k]);
+        self.preview(k, !C2[k]);
       }, rowCur: "pointer" });
       const sld = (k, label, hint, min, max, def, unit) => {
-        const v = C[k] != null ? C[k] : def;
-        const bA = (C.barAlpha != null ? C.barAlpha : 90) / 100, wO = (C.waveOp != null ? C.waveOp : 90) / 100, wH = C.waveH != null ? C.waveH : 34;
-        return { k, isSlider: true, label, hint, min, max, val: v, valL: v + unit, slide: (e) => self.setS(k, +e.target.value), bp: /^(barAlpha|waveOp|waveH)$/.test(k), bpA: bA.toFixed(2), bpO: wO.toFixed(2), bpH: Math.round(Math.min(40, wH * 40 / 72)) };
+        const v = C2[k] != null ? C2[k] : def;
+        const bA = (C2.barAlpha != null ? C2.barAlpha : 90) / 100, wO = (C2.waveOp != null ? C2.waveOp : 90) / 100, wH = C2.waveH != null ? C2.waveH : 34;
+        return {
+          k,
+          isSlider: true,
+          label,
+          hint,
+          min,
+          max,
+          val: v,
+          valL: v + unit,
+          slide: (e) => self.setS(k, +e.target.value),
+          bp: /^(barAlpha|waveOp|waveH)$/.test(k),
+          bpA: bA.toFixed(2),
+          bpO: wO.toFixed(2),
+          bpH: Math.round(Math.min(40, wH * 40 / 72)),
+          /* 0.9.32 (#363 #372): a small sample right next to the slider */
+          bpBot: k === "dimBottom",
+          bpMus: k === "dimMusic",
+          bpPan: k === "mpAlpha",
+          bpV: (v / 100).toFixed(2)
+        };
       };
+      const PVG = { gd: "home", toc: "speed", map: "home", cho: "idle" };
       const PEEK = { icoSet: 1, rdFx: 1, rdHeat: 1, fx3d: 1, icSet: 1, wxStyle: 1, clkPill: 1, roadPill: 1, topNight: 1, topDrive: 1, boxBg: 1, boxOp: 1, topLook: 1, topLookCk: 1, topLookRd: 1, topLookGo: 1, wmStyle: 1, wmPos: 1, wmDrive: 1, topFx: 1, mpSkin: 1, mpWave: 1, mpDisc: 1, spStyle: 1, spSize: 1, spSizeP: 1, spRing: 1, spAuto: 1, dimBottom: 1, dimMusic: 1, clkStyle: 1, clkAuto: 1, clkDate: 1, spPanel: 1, mapStyle: 1, mapBright: 1, strip: 1, mapIcons: 1, sunOn: 1 };
       self.preview = (k, v) => {
         clearTimeout(self.__pvT);
+        if (S.scr === "settings" && (PVG[S.grp] != null || S.grp === "nhac") && !(S.setQ && S.setQ.trim())) {
+          if (k === "bootFx" && window.tcPvSend) window.tcPvSend({ fx: 1 });
+          if (k === "chimeVol") tcn("chime", JSON.stringify({ name: "chime_" + (C2.chime || "soft"), vol: v, test: true }));
+          else if (/^(vnVoice|viVoice|ttsRate|ttsPitch|ttsVoice|enVoice|enV|enVoiceName|voiceLang)$/.test(k)) setTimeout(() => tcn("voice", "test"), 450);
+          else if (k === "callSty" || k === "navBanner") {
+            self.setState({ pv: { k, at: Date.now() } });
+            self.__pvT = setTimeout(() => self.setState({ pv: null }), 4500);
+          }
+          return;
+        }
         if (k === "callSty" || k === "navBanner") {
           self.setState({ pv: { k, at: Date.now() } });
           self.__pvT = setTimeout(() => self.setState({ pv: null }), 4500);
@@ -1362,7 +1393,7 @@ window.__AppComp = function() {
           }, 4e3);
           return;
         }
-        if (k === "chimeVol") tcn("chime", JSON.stringify({ name: "chime_" + (C.chime || "soft"), vol: v, test: true }));
+        if (k === "chimeVol") tcn("chime", JSON.stringify({ name: "chime_" + (C2.chime || "soft"), vol: v, test: true }));
         else if (/^(vnVoice|viVoice|ttsRate|ttsPitch|ttsVoice)$/.test(k)) setTimeout(() => tcn("voice", "test"), 450);
         else if (/^(enVoice|enV|enVoiceName|voiceLang)$/.test(k)) setTimeout(() => tcn("voice", "test"), 450);
       };
@@ -1383,8 +1414,12 @@ window.__AppComp = function() {
         }, true);
       }
       const ch = (k, label, hint, opts) => ({ k, isChoice: true, label, hint, opts: opts.map(([v, l]) => {
-        const on = C[k] === v;
+        const on = C2[k] === v;
         return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
+          if (k === "layPreset" && window.tcPvOn && window.tcPvOn()) {
+            window.tcPvSend({ lay: v });
+            return;
+          }
           if (k === "layPreset" && window.tcLayPreset) {
             self.setState({ scr: "home" });
             setTimeout(() => window.tcLayPreset(v), 450);
@@ -1402,8 +1437,8 @@ window.__AppComp = function() {
       const MT = (() => {
         const obdKm = LV.obd && LV.obd.odo != null ? Math.round(LV.obd.odo) : null, gpsKm = Math.round(window.tcOdoTotal ? window.tcOdoTotal() : 0);
         const kmNow = obdKm != null ? obdKm : gpsKm, kmSrc = obdKm != null ? "ODO xe" : "km app \u0111\u1EBFm b\u1EB1ng GPS";
-        const M2 = C.mt || {}, today = Date.now();
-        const save = (k, v) => self.setS("mt", Object.assign({}, C.mt || {}, { [k]: v }));
+        const M2 = C2.mt || {}, today = Date.now();
+        const save = (k, v) => self.setS("mt", Object.assign({}, C2.mt || {}, { [k]: v }));
         const ym = (o) => {
           const d2 = /* @__PURE__ */ new Date();
           d2.setMonth(d2.getMonth() + o, 1);
@@ -1427,18 +1462,18 @@ window.__AppComp = function() {
           return { k, label, due, left: left2, dLeft, st: left2 <= 0 ? "Qu\xE1 h\u1EA1n " + (-left2).toLocaleString("en-AU") + " km" : dLeft <= 0 ? "Qu\xE1 h\u1EA1n theo th\xE1ng" : "C\xF2n " + left2.toLocaleString("en-AU") + " km ho\u1EB7c " + dLeft + " ng\xE0y", c: due ? "#FFB060" : "#7BD88F" };
         };
         const dateItem = (k, label) => {
-          const d2 = daysTo(C[k]);
+          const d2 = daysTo(C2[k]);
           if (d2 == null) return { k, label, due: false, st: "Ch\u01B0a \u0111\u1EB7t th\xE1ng h\u1EBFt h\u1EA1n", c: "#8FC3D3" };
           const due = d2 <= 14;
-          return { k, label, due, st: d2 < 0 ? "\u0110\xE3 t\u1EDBi th\xE1ng h\u1EBFt h\u1EA1n (" + ymL(C[k]) + ")" : "H\u1EBFt h\u1EA1n " + ymL(C[k]) + " \xB7 c\xF2n " + d2 + " ng\xE0y", c: due ? "#FFB060" : "#7BD88F" };
+          return { k, label, due, st: d2 < 0 ? "\u0110\xE3 t\u1EDBi th\xE1ng h\u1EBFt h\u1EA1n (" + ymL(C2[k]) + ")" : "H\u1EBFt h\u1EA1n " + ymL(C2[k]) + " \xB7 c\xF2n " + d2 + " ng\xE0y", c: due ? "#FFB060" : "#7BD88F" };
         };
         const tyreLeft = M2.tyre ? 14 - Math.floor((today - M2.tyre.at) / 864e5) : null;
         const items2 = [
-          kmItem("oil", "Thay nh\u1EDBt", +C.oilEvery || 1e4, 12),
-          kmItem("fuelf", "Thay l\u1ECDc d\u1EA7u diesel", +C.fuelfEvery || 2e4, 24),
+          kmItem("oil", "Thay nh\u1EDBt", +C2.oilEvery || 1e4, 12),
+          kmItem("fuelf", "Thay l\u1ECDc d\u1EA7u diesel", +C2.fuelfEvery || 2e4, 24),
           dateItem("regoM", "Rego"),
           dateItem("insM", "B\u1EA3o hi\u1EC3m"),
-          C.tyre !== false ? { k: "tyre", label: "B\u01A1m v\u1ECF", due: tyreLeft != null && tyreLeft <= 0, st: tyreLeft == null ? "Ch\u01B0a ghi l\u1EA7n b\u01A1m cu\u1ED1i" : tyreLeft <= 0 ? "T\u1EDBi ng\xE0y b\u01A1m v\u1ECF" : "C\xF2n " + tyreLeft + " ng\xE0y", c: tyreLeft != null && tyreLeft <= 0 ? "#FFB060" : "#7BD88F" } : null
+          C2.tyre !== false ? { k: "tyre", label: "B\u01A1m v\u1ECF", due: tyreLeft != null && tyreLeft <= 0, st: tyreLeft == null ? "Ch\u01B0a ghi l\u1EA7n b\u01A1m cu\u1ED1i" : tyreLeft <= 0 ? "T\u1EDBi ng\xE0y b\u01A1m v\u1ECF" : "C\xF2n " + tyreLeft + " ng\xE0y", c: tyreLeft != null && tyreLeft <= 0 ? "#FFB060" : "#7BD88F" } : null
         ].filter(Boolean);
         const did = (k) => {
           save(k, { km: kmNow, at: Date.now() });
@@ -1451,13 +1486,13 @@ window.__AppComp = function() {
           ch("fuelfEvery", "Thay l\u1ECDc d\u1EA7u diesel m\u1ED7i", "Ho\u1EB7c 24 th\xE1ng", [[15e3, "15.000 km"], [2e4, "20.000 km"], [3e4, "30.000 km"], [4e4, "40.000 km"]]),
           ch("regoM", "Rego h\u1EBFt h\u1EA1n th\xE1ng", items2[2].st + " \xB7 nh\u1EAFc tr\u01B0\u1EDBc 2 tu\u1EA7n", months),
           ch("insM", "B\u1EA3o hi\u1EC3m h\u1EBFt h\u1EA1n th\xE1ng", items2[3].st + " \xB7 nh\u1EAFc tr\u01B0\u1EDBc 2 tu\u1EA7n", months),
-          ...C.tyre !== false ? [{ isStatus: true, label: "\u{1F6DE} B\u01A1m v\u1ECF", hint: items2[4].st, stL: "", stC: items2[4].c, hasAct: true, actL: "V\u1EEBa B\u01A1m", act: () => did("tyre") }] : []
+          ...C2.tyre !== false ? [{ isStatus: true, label: "\u{1F6DE} B\u01A1m v\u1ECF", hint: items2[4].st, stL: "", stC: items2[4].c, hasAct: true, actL: "V\u1EEBa B\u01A1m", act: () => did("tyre") }] : []
         ];
         return { items: items2, rows: rows2, due: items2.filter((x) => x.due) };
       })();
-      if (APP && C.oil !== false && MT.due.length && !drive && !self.__mtT) {
+      if (APP && C2.oil !== false && MT.due.length && !drive && !self.__mtT) {
         const day2 = (/* @__PURE__ */ new Date()).toDateString();
-        if ((C.mtSaid || "") !== day2) {
+        if ((C2.mtSaid || "") !== day2) {
           self.__mtT = setTimeout(() => {
             self.__mtT = null;
             const st2 = self.state.set;
@@ -1474,17 +1509,21 @@ window.__AppComp = function() {
           ch("lang", "Ng\xF4n ng\u1EEF", "Ch\u1EEF tr\xEAn m\u1ECDi m\xE0n h\xECnh", [["vi", "Ti\u1EBFng Vi\u1EC7t"], ["en", "English"]]),
           ch("clock", "Ki\u1EC3u gi\u1EDD", "M\u1EB7c \u0111\u1ECBnh 24h", [["24", "24h"], ["12", "12h"]]),
           ch("unit", "\u0110\u01A1n v\u1ECB t\u1ED1c \u0111\u1ED9", "M\u1EB7c \u0111\u1ECBnh km/g", [["kmg", "km/g"], ["mph", "mph"]]),
-          ch("startScr", "M\u1EDF app th\xEC v\xE0o", "Sau m\xE0n h\xECnh ch\xE0o \xB7 app t\u1EF1 m\u1EDF l\u1EA1i sau s\u1EF1 c\u1ED1 th\xEC v\u1EC1 \u0111\xFAng m\xE0n h\xECnh \u0111ang xem", [["home", "H\xE0nh Tr\xECnh"], ["rt", "Road Trip"], ["search", "T\xECm Ch\u1ED7"], ["ws", "Workspace g\u1EA7n nh\u1EA5t"], ["last", "M\xE0n h\xECnh l\xFAc t\u1EAFt app"]]),
-          info("M\u1EDF app v\xE0o th\u1EB3ng", "Lu\xF4n v\xE0o tab n\xE0y sau m\xE0n h\xECnh ch\xE0o", "H\xE0nh Tr\xECnh"),
           stt("Nh\u1EDB m\u1ECDi l\u1EF1a ch\u1ECDn khi tho\xE1t", "Giao di\u1EC7n, t\xEDnh n\u0103ng, Workspace, ch\u1EB7ng Road Trip\u2026", true, "Lu\xF4n nh\u1EDB", "", "", null),
           Object.assign(ch("chime", "Nh\u1EA1c ch\xE0o khi m\u1EDF app", "Kho\u1EA3ng 2 gi\xE2y \xB7 k\xEAu khi m\u1EDF app sau Tho\xE1t H\u1EB3n \xB7 b\u1EA5m l\xE0 nghe th\u1EED", [["off", "T\u1EAFt"], ["soft", "Nh\u1EB9 Nh\xE0ng"], ["modern", "Hi\u1EC7n \u0110\u1EA1i"], ["engine", "N\u1ED5 M\xE1y"]]), { k: "chime", opts: [["off", "T\u1EAFt"], ["soft", "Nh\u1EB9 Nh\xE0ng"], ["modern", "Hi\u1EC7n \u0110\u1EA1i"], ["engine", "N\u1ED5 M\xE1y"]].map(([v, l]) => {
-            const on = (C.chime || "soft") === v;
+            const on = (C2.chime || "soft") === v;
             return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
               self.setS("chime", v);
-              if (v !== "off") tcn("chime", JSON.stringify({ name: "chime_" + v, vol: C.chimeVol == null ? 60 : C.chimeVol, test: true }));
+              if (v !== "off") tcn("chime", JSON.stringify({ name: "chime_" + v, vol: C2.chimeVol == null ? 60 : C2.chimeVol, test: true }));
             } };
-          }) }),
-          ch("chimeVol", "\xC2m l\u01B0\u1EE3ng nh\u1EA1c ch\xE0o", "So v\u1EDBi \xE2m l\u01B0\u1EE3ng nh\u1EA1c c\u1EE7a m\xE1y", [[30, "Nh\u1ECF"], [60, "V\u1EEBa"], [100, "L\u1EDBn"]]),
+          }).concat((C2.chime || "soft") === "off" ? [] : [{ label: "\u2502 \xC2m l\u01B0\u1EE3ng:", on: "false", bg: "transparent", fg: "#8FC3D3", pick: () => {
+          } }].concat([[30, "\u{1F508} Nh\u1ECF"], [60, "\u{1F509} V\u1EEBa"], [100, "\u{1F50A} L\u1EDBn"]].map(([v, l]) => {
+            const on = (C2.chimeVol == null ? 60 : C2.chimeVol) === v;
+            return { label: l, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
+              self.setS("chimeVol", v);
+              self.preview("chimeVol", v);
+            } };
+          }))) }),
           Object.assign(stt("Sao l\u01B0u c\xE0i \u0111\u1EB7t", "M\u1ECDi l\u1EF1a ch\u1ECDn, ch\u1ED7 quen, l\u1ECBch s\u1EED chuy\u1EBFn \u0111i, c\xE1c kh\xF3a \u2192 1 file trong T\u1EA3i V\u1EC1 (Download)", false, "", "", "Sao L\u01B0u", () => self.backup()), { stL: S.bkAt ? "\u2713 L\u1EA7n tr\u01B0\u1EDBc " + S.bkAt : "Ch\u01B0a sao l\u01B0u", stC: S.bkAt ? "#7BD88F" : "#8FC3D3" }),
           Object.assign(stt("Kh\xF4i ph\u1EE5c t\u1EEB file", "Ch\u1ECDn file sao l\u01B0u Tom\u2019s Car (m\xE1y c\u0169 ho\u1EB7c m\xE1y m\u1EDBi \u0111\u1EC1u \u0111\u01B0\u1EE3c)", false, "", "", "Kh\xF4i Ph\u1EE5c", () => self.restore()), { stL: "", stC: "#8FC3D3" }),
           Object.assign(stt("B\xE1o l\u1ED7i nhanh", "Gom \u1EA3nh m\xE0n h\xECnh + nh\u1EADt k\xFD l\u1ED7i + GPS 5 ph\xFAt g\u1EA7n nh\u1EA5t th\xE0nh 1 file \u0111\u1EC3 g\u1EEDi Claude", false, "", "", "B\xE1o L\u1ED7i", () => self.bugReport()), { stL: "", stC: "#8FC3D3" }),
@@ -1496,16 +1535,16 @@ window.__AppComp = function() {
             const IL = [["3d", "3D (Modern / Retro)"], ["fclassic", "L\u1EADt c\u1ED5 \u0111i\u1EC3n \u0111en tr\u1EAFng"], ["flap", "B\u1EA3ng s\xE2n bay (l\u1EADt s\u1ED1)"], ["fglass", "L\u1EADt k\xEDnh trong su\u1ED1t"], ["fneon", "L\u1EADt neon"], ["fgrad", "L\u1EADt chuy\u1EC3n m\xE0u theo gi\u1EDD"], ["fwood", "L\u1EADt g\u1ED7 c\u1ED5"], ["gwid", "Widget k\xEDnh"], ["htc", "HTC l\u1EADt s\u1ED1"], ["mini", "L\u1EADt s\u1ED1 mini + 5 ng\xE0y"], ["ios", "iOS 6"], ["samsung", "Samsung"], ["sony", "Sony"], ["bloc", "L\u1ECBch bloc"], ["nixie", "\u0110\xE8n Nixie"], ["word", "\u0110\u1ED3ng h\u1ED3 ch\u1EEF"], ["sky", "B\u1EA7u tr\u1EDDi theo gi\u1EDD"], ["tet", "T\u1EBFt mi\u1EC1n Nam"], ["abo", "Th\u1ED5 d\xE2n \xDAc"], ["flag", "C\u1EDD \xDAc"]];
             return ch("idleLayout", "Ki\u1EC3u \u0111\u1ED3ng h\u1ED3 m\xE0n h\xECnh ch\u1EDD", IL.length + " ki\u1EC3u \xB7 ch\u1ECDn l\xE0 xem th\u1EED", IL);
           })(),
-          ...(window.__tcFlipKinds || []).indexOf(C.idleLayout) >= 0 ? [tg("flipSec", "Hi\u1EC7n gi\xE2y", "Th\xEAm 2 \xF4 gi\xE2y l\u1EADt b\xEAn ph\u1EA3i (c\xE1c ki\u1EC3u l\u1EADt m\u1EDBi)"), tg("flipSnd", "Ti\u1EBFng l\u1EADt s\u1ED1", 'K\xEAu nh\u1EB9 "t\xE1ch" m\u1ED7i khi \u0111\u1ED5i ph\xFAt')] : [],
+          ...(window.__tcFlipKinds || []).indexOf(C2.idleLayout) >= 0 ? [tg("flipSec", "Hi\u1EC7n gi\xE2y", "Th\xEAm 2 \xF4 gi\xE2y l\u1EADt b\xEAn ph\u1EA3i (c\xE1c ki\u1EC3u l\u1EADt m\u1EDBi)"), tg("flipSnd", "Ti\u1EBFng l\u1EADt s\u1ED1", 'K\xEAu nh\u1EB9 "t\xE1ch" m\u1ED7i khi \u0111\u1ED5i ph\xFAt')] : [],
           ch("clkFont", "Ki\u1EC3u ch\u1EEF \u0111\u1ED3ng h\u1ED3 v\xE0 widget", "Cho c\xE1c ki\u1EC3u l\u1EADt m\u1EDBi v\xE0 Widget k\xEDnh", [["thin", "M\u1EA3nh"], ["bold", "\u0110\u1EADm"], ["round", "Bo tr\xF2n"], ["classic", "C\u1ED5 \u0111i\u1EC3n"]]),
-          ...["fglass", "gwid"].indexOf(C.idleLayout) >= 0 ? [tg("glassTint", "K\xEDnh nhu\u1ED9m theo h\xECnh n\u1EC1n", "K\xEDnh ng\u1EA3 theo m\xE0u h\xECnh \u0111\u1ECBa danh, kh\xF4ng c\xF3 h\xECnh th\xEC theo m\xE0u tr\u1EDDi trong ng\xE0y")] : [],
-          ...(C.idleLayout || "3d") === "3d" ? [ch("idle3d", "Ki\u1EC3u 3D", "Modern: k\xEDnh s\xE1ng hi\u1EC7n \u0111\u1EA1i \xB7 Retro: m\xE0u c\u1ED5 \u0111i\u1EC3n", [["modern", "Modern"], ["retro", "Retro"]])] : [],
+          ...["fglass", "gwid"].indexOf(C2.idleLayout) >= 0 ? [tg("glassTint", "K\xEDnh nhu\u1ED9m theo h\xECnh n\u1EC1n", "K\xEDnh ng\u1EA3 theo m\xE0u h\xECnh \u0111\u1ECBa danh, kh\xF4ng c\xF3 h\xECnh th\xEC theo m\xE0u tr\u1EDDi trong ng\xE0y")] : [],
+          ...(C2.idleLayout || "3d") === "3d" ? [ch("idle3d", "Ki\u1EC3u 3D", "Modern: k\xEDnh s\xE1ng hi\u1EC7n \u0111\u1EA1i \xB7 Retro: m\xE0u c\u1ED5 \u0111i\u1EC3n", [["modern", "Modern"], ["retro", "Retro"]])] : [],
           ch("idleMin", "Hi\u1EC7n m\xE0n h\xECnh ch\u1EDD sau", "Kh\xF4ng bao gi\u1EDD hi\u1EC7n khi \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng ho\u1EB7c xe \u0111ang ch\u1EA1y", [[0, "T\u1EAFt"], [1, "1 ph\xFAt"], [3, "3 ph\xFAt"], [5, "5 ph\xFAt"], [10, "10 ph\xFAt"]]),
           tg("tetAuto", "T\u1EF1 \u0111\u1ED5i sang ki\u1EC3u T\u1EBFt", "Kho\u1EA3ng 2 tu\u1EA7n tr\u01B0\u1EDBc v\xE0 sau T\u1EBFt: m\xE0n h\xECnh ch\u1EDD d\xF9ng ki\u1EC3u T\u1EBFt mi\u1EC1n Nam"),
           tg("clkLunar", "Ng\xE0y \xE2m l\u1ECBch", "Hi\u1EC7n ng\xE0y \xE2m l\u1ECBch, R\u1EB1m, m\xF9ng 1, T\u1EBFt \u2014 c\u1EA3 ti\u1EBFng Vi\u1EC7t l\u1EABn ti\u1EBFng Anh"),
           tg("cathOn", "L\u1ECBch C\xF4ng gi\xE1o", "L\u1EC5 h\xF4m nay \xB7 m\xF9a ph\u1EE5ng v\u1EE5 \xB7 m\xE0u \xE1o l\u1EC5 \u2014 hi\u1EC7n d\u01B0\u1EDBi \u0111\u1ED3ng h\u1ED3 m\xE0n h\xECnh ch\u1EDD"),
           Object.assign(tg("clkVN", "Gi\u1EDD Vi\u1EC7t Nam", "Gi\u1EDD S\xE0i G\xF2n tr\xEAn thanh tr\xEAn c\xF9ng v\xE0 m\xE0n h\xECnh ch\u1EDD"), { toggle: () => {
-            const v = !C.clkVN;
+            const v = !C2.clkVN;
             self.setS("clkVN", v);
             self.setS("idleVN", v);
           } }),
@@ -1516,8 +1555,8 @@ window.__AppComp = function() {
         ] },
         gd: { label: "Giao Di\u1EC7n", icon: "M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9zM7.5 11.5h.01M10.5 7.5h.01M15.5 7.5h.01", desc: "Samsung 3D xanh x\xE1m, c\u1EE1 ch\u1EEF, b\u1ED1 c\u1EE5c, \u0111\u1ED9 s\xE1ng", rows: [
           Object.assign(ch("dayNight", "Ng\xE0y / \u0110\xEAm", "M\xE0u c\xE1c thanh, \xF4, menu v\xE0 b\u1EA3n \u0111\u1ED3 \xB7 T\u1EF1 \u0111\u1ED9ng \u0111\u1ED5i theo gi\u1EDD m\u1EB7t tr\u1EDDi \xB7 b\u1EA5m gi\u1EEF thanh gi\u1EDD \u0111\u1EC3 \u0111\u1ED5i nhanh", [["auto", "T\u1EF1 \u0111\u1ED9ng"], ["day", "Lu\xF4n Ban Ng\xE0y"], ["night", "Lu\xF4n Ban \u0110\xEAm"]]), { k: "dayNight" }),
-          Object.assign(tg("uiScaleAuto", "C\u1EE1 giao di\u1EC7n t\u1EF1 \u0111\u1ED9ng", "Theo m\xE0n h\xECnh: m\xE0n h\xECnh ngo\xE0i Z Fold8 to h\u01A1n, m\xE0n h\xECnh trong v\u1EEBa, DeX 100% \xB7 t\u1EAFt \u0111\u1EC3 t\u1EF1 k\xE9o"), { on: C.uiScale ? "false" : "true", trackBg: C.uiScale ? "#2B4252" : "#FBB040", knobX: C.uiScale ? 4 : 32, tick: C.uiScale ? "" : "\u2713", stateL: C.uiScale ? "T\u1EAFt" : "M\u1EDF", stateC: C.uiScale ? "#8FC3D3" : "#FFD08A", toggle: () => self.setS("uiScale", C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)), rowTap: () => self.setS("uiScale", C.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)) }),
-          ...C.uiScale ? [sld("uiScale", "C\u1EE1 giao di\u1EC7n", "K\xE9o qua l\u1EA1i \xB7 100% l\xE0 c\u1EE1 g\u1ED1c \xB7 ch\u1EEF v\xE0 n\xFAt to l\xEAn hay nh\u1ECF l\u1EA1i c\xF9ng l\xFAc", 80, 130, 100, "%")] : [],
+          Object.assign(tg("uiScaleAuto", "C\u1EE1 giao di\u1EC7n t\u1EF1 \u0111\u1ED9ng", "Theo m\xE0n h\xECnh: m\xE0n h\xECnh ngo\xE0i Z Fold8 to h\u01A1n, m\xE0n h\xECnh trong v\u1EEBa, DeX 100% \xB7 t\u1EAFt \u0111\u1EC3 t\u1EF1 k\xE9o"), { on: C2.uiScale ? "false" : "true", trackBg: C2.uiScale ? "#2B4252" : "#FBB040", knobX: C2.uiScale ? 4 : 32, tick: C2.uiScale ? "" : "\u2713", stateL: C2.uiScale ? "T\u1EAFt" : "M\u1EDF", stateC: C2.uiScale ? "#8FC3D3" : "#FFD08A", toggle: () => self.setS("uiScale", C2.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)), rowTap: () => self.setS("uiScale", C2.uiScale ? 0 : Math.round((window.__uiAutoScale || 1) * 100)) }),
+          ...C2.uiScale ? [sld("uiScale", "C\u1EE1 giao di\u1EC7n", "K\xE9o qua l\u1EA1i \xB7 100% l\xE0 c\u1EE1 g\u1ED1c \xB7 ch\u1EEF v\xE0 n\xFAt to l\xEAn hay nh\u1ECF l\u1EA1i c\xF9ng l\xFAc", 80, 130, 100, "%")] : [],
           Object.assign(sta("Tr\u1EDF v\u1EC1 m\u1EB7c \u0111\u1ECBnh", "\u0110\u01B0a m\xE0n h\xECnh ch\xEDnh v\u1EC1 nh\u01B0 c\u0169: 3 thanh tr\xEAn c\xF9ng, 4 tab, n\xFAt tr\xF2n b\xEAn ph\u1EA3i, thanh nh\u1EA1c gi\u1EEFa d\u01B0\u1EDBi (M\u1EABu A)", "M\u1EB7c \u0110\u1ECBnh", () => {
             self.setState({ scr: "home" });
             setTimeout(() => window.tcLayPreset && window.tcLayPreset("mauA"), 400);
@@ -1531,10 +1570,10 @@ window.__AppComp = function() {
             return ch("layPreset", "M\u1EABu b\u1ED1 c\u1EE5c m\xE0n h\xECnh", "Ch\u1ECDn l\xE0 c\xE1c thanh t\u1EF1 v\u1EC1 ch\u1ED7 \xB7 v\u1EABn k\xE9o th\u1EA3 ch\u1EC9nh ti\u1EBFp \u0111\u01B0\u1EE3c \xB7 Ho\xE0n t\xE1c \u1EDF d\u01B0\u1EDBi", (window.tcLayPresets || [["samsung", "Samsung"]]).map((x) => [x[0], x[1]]));
           })(),
           tg("hdrGo", "\xD4 g\xF5 \u0111\u1ECBa ch\u1EC9 \u1EDF h\xE0ng tr\xEAn c\xF9ng (M\u1EABu A)", "C\xE0i \u0110\u1EB7t v\xE0 T\u1EAFt app n\u1EB1m \u1EDF c\u1ED9t n\xFAt tr\xF2n b\xEAn ph\u1EA3i \xB7 m\xE0n h\xECnh h\u1EB9p t\u1EF1 \u0111\u1EC3 \xF4 \u0111\u1ECBa ch\u1EC9 xu\u1ED1ng h\xE0ng th\u1EE9 hai"),
-          ...(C.layPreset || "samsung") === "auto" ? [ch("layPark", "Khi \u0111\u1EADu xe d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layDrive", "Khi \u0111ang ch\u1EA1y d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layNav", "Khi ch\u1EC9 \u0111\u01B0\u1EDDng d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto"))] : [],
+          ...(C2.layPreset || "samsung") === "auto" ? [ch("layPark", "Khi \u0111\u1EADu xe d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layDrive", "Khi \u0111ang ch\u1EA1y d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto")), ch("layNav", "Khi ch\u1EC9 \u0111\u01B0\u1EDDng d\xF9ng", "", (window.tcLayPresets || []).filter((x) => x[0] !== "auto"))] : [],
           { isStatus: true, label: "B\u1ED1 c\u1EE5c c\u1EE7a Tom", hint: "B\u1EA5m \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 b\u1EA5m L\u01B0u \u0111\u1EC3 c\u1EA5t b\u1ED1 c\u1EE5c \u0111ang c\xF3 v\xF4 \xF4 \u0111\xF3", stL: "", hasAct: true, actL: "Ho\xE0n T\xE1c", act: () => window.tcLayUndo && window.tcLayUndo() },
           ...[0, 1, 2].map((k) => {
-            const sl = ((C.laySlots || {})[LV.dex || !APP ? "d" : "p"] || [])[k];
+            const sl = ((C2.laySlots || {})[LV.dex || !APP ? "d" : "p"] || [])[k];
             return { isStatus: true, label: "\xD4 " + (k + 1), hint: sl ? "M\u1EABu g\u1ED1c: " + ((window.tcLayPresets || []).find((x) => x[0] === sl.preset) || [0, "t\u1EF1 s\u1EAFp"])[1] : "C\xF2n tr\u1ED1ng", stL: sl ? "\u2713" : "", stC: "#7BD88F", hasAct: true, actL: sl ? "M\u1EDF" : "L\u01B0u", act: () => window.tcLaySlot && window.tcLaySlot(k, !sl) };
           }),
           ch("icoSet", "B\u1ED9 icon n\xFAt tr\xF2n", "C\xE1c n\xFAt tr\xF2n tr\xEAn m\xE0n h\xECnh ch\xEDnh: C\xE0i \u0110\u1EB7t, Tho\xE1t, \u1EA8n app, V\u1EC1 v\u1ECB tr\xED xe, La b\xE0n\u2026", [["sam", "Samsung 3D"], ["gl", "K\xEDnh s\xE1ng"], ["gd", "K\xEDnh t\u1ED1i"]]),
@@ -1595,7 +1634,7 @@ window.__AppComp = function() {
           sld("mapBright", "\u0110\u1ED9 s\xE1ng b\u1EA3n \u0111\u1ED3", "K\xE9o qua l\u1EA1i \xB7 b\u1EADt D\u1ECBu M\u1EAFt th\xEC t\u1EF1 gi\u1EA3m", 60, 130, 100, "%"),
           tg("autoMap", "T\u1EF1 hi\u1EC7n b\u1EA3n \u0111\u1ED3 khi xe ch\u1EA1y", "Tr\xEAn 10 km/g: n\u1EC1n low-poly \u0111\u1ED5i sang b\u1EA3n \u0111\u1ED3, T\xECm Ch\u1ED7 / Li\xEAn L\u1EA1c t\u1EF1 v\u1EC1 b\u1EA3n \u0111\u1ED3"),
           { isChoice: true, label: "N\xFAt t\xECm nhanh (H\xE0nh Tr\xECnh)", hint: "Ch\u1EA1m \u0111\u1EC3 b\u1EADt/t\u1EAFt t\u1EEBng n\xFAt \u2014 k\u1EBFt qu\u1EA3 hi\u1EC7n ngay tr\xEAn b\u1EA3n \u0111\u1ED3, \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\xECm d\u1ECDc \u0111\u01B0\u1EDDng", opts: Object.keys(QC).map((k) => {
-            const cur = Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF;
+            const cur = Array.isArray(C2.qcList) && C2.qcList.length ? C2.qcList : QC_DEF;
             const on = cur.indexOf(k) >= 0;
             return { label: QC[k][0] + " " + QC[k][1], on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => self.setS("qcList", on ? cur.filter((x) => x !== k) : cur.concat([k])) };
           }) },
@@ -1615,7 +1654,7 @@ window.__AppComp = function() {
           ch("navHeading", "H\u01B0\u1EDBng b\u1EA3n \u0111\u1ED3 khi ch\u1EC9 \u0111\u01B0\u1EDDng", "Theo h\u01B0\u1EDBng xe: h\u01B0\u1EDBng ch\u1EA1y lu\xF4n \u1EDF ph\xEDa tr\xEAn, nh\u01B0 Google Maps \xB7 n\xFAt la b\xE0n c\u0169ng \u0111\u1ED5i \u0111\u01B0\u1EE3c", [[true, "Theo h\u01B0\u1EDBng xe"], [false, "H\u01B0\u1EDBng B\u1EAFc"]]),
           ch("navBanner", "B\u0103ng ch\u1EC9 \u0111\u01B0\u1EDDng", "Ch\u1EA1m v\xE0o b\u0103ng khi \u0111ang ch\u1EA1y c\u0169ng \u0111\u1ED5i \u0111\u01B0\u1EE3c", [["auto", "G\u1ECDn, t\u1EF1 to khi g\u1EA7n ch\u1ED7 r\u1EBD"], ["big", "Lu\xF4n l\u1EDBn"], ["hide", "\u1EA8n, ch\u1EC9 \u0111\u1ECDc gi\u1ECDng"]]),
           tg("laneOn", "B\u1EA3ng ch\u1EC9 l\xE0n (ki\u1EC3u freeway \xDAc)", "M\u0169i t\xEAn t\u1EEBng l\xE0n, l\xE0n n\xEAn \u0111i s\xE1ng l\xEAn \xB7 \u0111\u01B0\u1EDDng thi\u1EBFu d\u1EEF li\u1EC7u l\xE0n th\xEC ch\u1EC9 hi\u1EC7n b\u1EA3ng xanh"),
-          Object.assign(tg("navCams", "Camera t\u1ED1c \u0111\u1ED9, \u0111\xE8n \u0111\u1ECF + v\xF9ng tr\u01B0\u1EDDng h\u1ECDc", "Hi\u1EC7n tr\xEAn b\u1EA3n \u0111\u1ED3, b\xE1o tr\u01B0\u1EDBc ~500 m \u2014 c\u1EA3 khi kh\xF4ng ch\u1EC9 \u0111\u01B0\u1EDDng \xB7 d\u1EEF li\u1EC7u OpenStreetMap, c\xF3 th\u1EC3 thi\u1EBFu ch\u1ED7 \xB7 camera di \u0111\u1ED9ng (xe c\u1EA3nh s\xE1t) kh\xF4ng b\xE1o \u0111\u01B0\u1EE3c"), { on: C.navCams !== false ? "true" : "false" }),
+          Object.assign(tg("navCams", "Camera t\u1ED1c \u0111\u1ED9, \u0111\xE8n \u0111\u1ECF + v\xF9ng tr\u01B0\u1EDDng h\u1ECDc", "Hi\u1EC7n tr\xEAn b\u1EA3n \u0111\u1ED3, b\xE1o tr\u01B0\u1EDBc ~500 m \u2014 c\u1EA3 khi kh\xF4ng ch\u1EC9 \u0111\u01B0\u1EDDng \xB7 d\u1EEF li\u1EC7u OpenStreetMap, c\xF3 th\u1EC3 thi\u1EBFu ch\u1ED7 \xB7 camera di \u0111\u1ED9ng (xe c\u1EA3nh s\xE1t) kh\xF4ng b\xE1o \u0111\u01B0\u1EE3c"), { on: C2.navCams !== false ? "true" : "false" }),
           tg("camVoice", "Camera: n\xF3i b\u1EB1ng gi\u1ECDng", "T\u1EAFt th\xEC ch\u1EC9 hi\u1EC7n b\u1EA3ng"),
           tg("rooOn", "\u{1F998} C\u1EA3nh b\xE1o kangaroo", "Bi\u1EC3n b\xE1o kangaroo / th\xFA b\u0103ng qua \u0111\u01B0\u1EDDng tr\xEAn OpenStreetMap \xB7 b\u1EA3ng v\xE0ng ban ng\xE0y, cam l\xFAc ch\u1EA1ng v\u1EA1ng v\xE0 ban \u0111\xEAm \xB7 d\u1EEF li\u1EC7u kh\xF4ng \u0111\u1EE7 h\u1EBFt m\u1ECDi ch\u1ED7"),
           tg("rooVoice", "Kangaroo: n\xF3i b\u1EB1ng gi\u1ECDng", "T\u1EAFt th\xEC ch\u1EC9 hi\u1EC7n b\u1EA3ng"),
@@ -1624,9 +1663,9 @@ window.__AppComp = function() {
           tg("restOn", "\u2615 Nh\u1EAFc ngh\u1EC9 m\u1EC7t", 'L\xE1i li\xEAn t\u1EE5c \u0111\u1EE7 gi\u1EDD (ch\u1EC9nh \u1EDF "Nh\u1EAFc ngh\u1EC9 ch\xE2n m\u1ED7i") th\xEC nh\u1EAFc ngh\u1EC9, k\xE8m ch\u1ED7 ngh\u1EC9 g\u1EA7n nh\u1EA5t ph\xEDa tr\u01B0\u1EDBc \xB7 d\u1EEBng 15 ph\xFAt l\xE0 t\xEDnh l\u1EA1i'),
           tg("lowOn", "\u{1F6A7} C\u1EA3nh b\xE1o c\u1EA7u / h\u1EA7m th\u1EA5p", "So v\u1EDBi chi\u1EC1u cao xe b\xEAn d\u01B0\u1EDBi \xB7 ch\u1ECDn \u0111\u01B0\u1EDDng \u0111i th\xEC tr\xE1nh ch\u1ED7 th\u1EA5p h\u01A1n xe, \u0111ang ch\u1EA1y th\xEC b\xE1o tr\u01B0\u1EDBc ~800 m \xB7 d\u1EEF li\u1EC7u OpenStreetMap, c\xF3 th\u1EC3 thi\u1EBFu ch\u1ED7 \u2014 v\u1EABn nh\xECn bi\u1EC3n b\xE1o"),
           /* 0.9.30 (#343) */
-          Object.assign(sld("vanH", "Chi\u1EC1u cao xe", "\u0110o t\u1EEB m\u1EB7t \u0111\u1EA5t t\u1EDBi ch\u1ED7 cao nh\u1EA5t, t\xEDnh lu\xF4n gi\xE1 mui / thang tr\xEAn mui", 150, 400, 230, " cm"), { valL: C.vanSet ? (C.vanH || 230) + " cm" : "Ch\u01B0a nh\u1EADp", slide: (e) => {
+          Object.assign(sld("vanH", "Chi\u1EC1u cao xe", "\u0110o t\u1EEB m\u1EB7t \u0111\u1EA5t t\u1EDBi ch\u1ED7 cao nh\u1EA5t, t\xEDnh lu\xF4n gi\xE1 mui / thang tr\xEAn mui", 150, 400, 230, " cm"), { valL: C2.vanSet ? (C2.vanH || 230) + " cm" : "Ch\u01B0a nh\u1EADp", slide: (e) => {
             self.setS("vanH", +e.target.value);
-            if (!C.vanSet) self.setS("vanSet", true);
+            if (!C2.vanSet) self.setS("vanSet", true);
           } }),
           tg("curveOn", "\u21AA B\xE1o tr\u01B0\u1EDBc kh\xFAc cua g\u1EAFt", '\u0110ang ch\u1EA1y nhanh m\xE0 ph\xEDa tr\u01B0\u1EDBc c\xF3 kh\xFAc cua g\u1EAFt (t\xEDnh theo h\xECnh con \u0111\u01B0\u1EDDng) th\xEC hi\u1EC7n b\u1EA3ng v\xE0ng v\xE0 n\xF3i "Ph\xEDa tr\u01B0\u1EDBc cua g\u1EAFt, gi\u1EA3m t\u1ED1c \u0111\u1ED9"'),
           /* 0.9.31 (#352) */
@@ -1657,7 +1696,7 @@ window.__AppComp = function() {
           tg("tripLog", "Nh\u1EADt k\xFD & ghi chuy\u1EBFn \u0111i", "T\u1EF1 ghi ch\u1ED7 \u0111\u1EADu h\u01A1n 3 ph\xFAt, v\u1ECB tr\xED GPS, c\xE2u ch\u1EC9 \u0111\u01B0\u1EDDng\u2026 \u0111\u1EC3 xem l\u1EA1i ho\u1EB7c g\u1EEDi Claude s\u1EEDa l\u1ED7i b\u1EA3n \u0111\u1ED3 \u2014 ch\u1EC9 l\u01B0u trong m\xE1y n\xE0y, kh\xF4ng g\u1EEDi \u0111i \u0111\xE2u"),
           tg("odoOn", "\u0110\u1ED3ng h\u1ED3 km ki\u1EC3u cu\u1ED9n", "Trip A, Trip B, km t\u1EDBi ch\u1EB7ng k\u1EBF, v\xF2ng % chuy\u1EBFn"),
           sta("C\xE1c chuy\u1EBFn \u0111i", window.NAV ? window.NAV.tripMeta.length + " chuy\u1EBFn trong m\xE1y \xB7 gi\u1EEF 14 ng\xE0y, c\xF3 \u2691/\u26A0 gi\u1EEF 30 ng\xE0y, \u2B50 gi\u1EEF lu\xF4n" : "", "M\u1EDF Danh S\xE1ch", () => self.openTrips()),
-          Object.assign(stt("G\u1EEDi l\u1EA7n ghi hi\u1EC7n t\u1EA1i", window.NAV ? "L\u1EA7n m\u1EDF app n\xE0y: " + window.NAV.recInfo().min + " ph\xFAt \xB7 k\xE8m l\u1EA7n tr\u01B0\u1EDBc" : "", false, "", C.driveRec ? "Ch\u01B0a g\u1EEDi" : 'B\u1EADt "Ghi chuy\u1EBFn \u0111i" tr\u01B0\u1EDBc', C.driveRec ? "G\u1EEDi" : "", () => {
+          Object.assign(stt("G\u1EEDi l\u1EA7n ghi hi\u1EC7n t\u1EA1i", window.NAV ? "L\u1EA7n m\u1EDF app n\xE0y: " + window.NAV.recInfo().min + " ph\xFAt \xB7 k\xE8m l\u1EA7n tr\u01B0\u1EDBc" : "", false, "", C2.driveRec ? "Ch\u01B0a g\u1EEDi" : 'B\u1EADt "Ghi chuy\u1EBFn \u0111i" tr\u01B0\u1EDBc', C2.driveRec ? "G\u1EEDi" : "", () => {
             const NV1 = window.NAV;
             if (!NV1) return;
             const v = window.TC_VERSION || "";
@@ -1692,18 +1731,18 @@ window.__AppComp = function() {
           ch("mpLook", "Ki\u1EC3u thanh nh\u1EA1c", "Samsung: xanh nh\u01B0 thanh gi\u1EDD, ban \u0111\xEAm theo m\xE0u ban \u0111\xEAm c\u1EE7a thanh gi\u1EDD", [["sam", "Samsung"], ["pillc", "Vi\xEAn thu\u1ED1c g\u1ECDn"], ["card", "Th\u1EBB l\u1EDBn c\xF3 b\xECa"], ["vinyl", "\u0110\u0129a than quay"], ["old", "Ki\u1EC3u c\u0169"]]),
           ch("mpWave", "S\xF3ng nh\u1EA1c", "\u0110\u1EADu xe: s\xF3ng nh\u1EA3y theo nh\u1ECBp nh\u1EA1c (b\u1EADt b\xEAn d\u01B0\u1EDBi) \xB7 xe ch\u1EA1y: s\xF3ng ch\u1EA1y \u0111\u1EC1u, ch\u1EADm l\u1EA1i \xB7 8 ki\u1EC3u \u0111a s\u1EAFc l\u1EA5y t\u1EEB Tom\u2019s Jukebox", [["silk", "S\xF3ng l\u1EE5a"], ["layers", "S\xF3ng 3D l\u1EDBp"], ["ripple", "V\xF2ng tr\xF2n lan"], ["radial", "Ph\u1ED5 tr\xF2n quanh \u0111\u0129a"], ["rain", "M\u01B0a h\u1EA1t"], ["sea", "S\xF3ng bi\u1EC3n"], ["eq", "V\u1EA1ch equalizer"], ["aurora", "D\u1EA3i c\u1EF1c quang"], ["dots", "H\u1EA1t s\xE1ng"], ["j70", "S\xF3ng L\u1EE5a \u0110a S\u1EAFc"], ["j71", "C\u1EF1c Quang M\u1EC1m"], ["j72", "S\xF3ng \u0110\u1ED1i X\u1EE9ng Ph\xE1t S\xE1ng"], ["j73", "C\u1ED9t Bo Tr\xF2n \u0110a S\u1EAFc"], ["j74", "Gi\u1ECDt M\xE0u Nh\u1EA3y"], ["j75", "D\xF2ng Ch\u1EA3y Neon"], ["j76", "L\u1EE5a Bay Nhi\u1EC1u L\u1EDBp"], ["j77", "L\u1EE5a Xo\u1EAFn Pastel"], ["off", "T\u1EAFt"]]),
           Object.assign(tg("waveBeat", "S\xF3ng theo nh\u1ECBp nh\u1EA1c", "L\xFAc \u0111\u1EADu xe s\xF3ng nh\u1EA3y theo nh\u1ECBp \xB7 xe ch\u1EA1y th\xEC ch\u1EA1y \u0111\u1EC1u \xB7 c\u1EA7n quy\u1EC1n Micro (ch\u1EC9 \u0111\u1ECDc \u0111\u1ED9 l\u1EDBn ti\u1EBFng nh\u1EA1c, kh\xF4ng th\xE2u g\xEC)"), { toggle: () => {
-            const on = !C.waveBeat;
+            const on = !C2.waveBeat;
             self.setS("waveBeat", on);
             if (on && APP) tcn("perm", "mic");
           }, rowTap: () => {
-            const on = !C.waveBeat;
+            const on = !C2.waveBeat;
             self.setS("waveBeat", on);
             if (on && APP) tcn("perm", "mic");
           } }),
-          tg("mpDisc", "Thu thanh nh\u1EA1c th\xE0nh \u0111\u0129a", "Ho\u1EB7c ch\u1EA1m 2 l\u1EA7n v\xE0o ch\u1ED7 tr\u1ED1ng tr\xEAn thanh nh\u1EA1c \xB7 ch\u1EA1m 2 l\u1EA7n v\xE0o \u0111\u0129a \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\u1EF1 thu"),
-          stt("V\u1ECB tr\xED thanh nh\u1EA1c v\xE0 \u0111\u0129a", "B\u1EA5m gi\u1EEF thanh nh\u1EA1c (ho\u1EB7c \u0111\u0129a) n\u1EEDa gi\xE2y r\u1ED3i k\xE9o \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c \xB7 th\u1EA3 g\u1EA7n m\xE9p t\u1EF1 h\xEDt v\xF4", !(C.mpXY && C.mpXY[LV.dex || !APP ? "d" : "p"]) && !(C.discXY && C.discXY[LV.dex || !APP ? "d" : "p"]), "Ch\u1ED7 m\u1EB7c \u0111\u1ECBnh", "\u0110\xE3 d\u1EDDi ch\u1ED7", "\u0110\u1EB7t L\u1EA1i V\u1ECB Tr\xED", () => {
+          tg("mpDisc", "Thu thanh nh\u1EA1c th\xE0nh \u0111\u0129a", "Ho\u1EB7c ch\u1EA1m 2 l\u1EA7n v\xE0o h\xECnh \u0111\u0129a tr\xEAn thanh nh\u1EA1c \xB7 ch\u1EA1m 2 l\u1EA7n v\xE0o \u0111\u0129a nh\u1ECF \u0111\u1EC3 m\u1EDF l\u1EA1i \xB7 tr\xEAn thanh: ch\u1EA1m 2 l\u1EA7n ch\u1ED7 tr\u1ED1ng = \u0111\u1ED5i s\xF3ng, b\u1EA5m gi\u1EEF r\u1ED3i bu\xF4ng = \u0111\u1ED5i giao di\u1EC7n \xB7 \u0111ang ch\u1EC9 \u0111\u01B0\u1EDDng th\xEC t\u1EF1 thu"),
+          stt("V\u1ECB tr\xED thanh nh\u1EA1c v\xE0 \u0111\u0129a", "B\u1EA5m gi\u1EEF thanh nh\u1EA1c (ho\u1EB7c \u0111\u0129a) n\u1EEDa gi\xE2y r\u1ED3i k\xE9o \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c \xB7 th\u1EA3 g\u1EA7n m\xE9p t\u1EF1 h\xEDt v\xF4", !(C2.mpXY && C2.mpXY[LV.dex || !APP ? "d" : "p"]) && !(C2.discXY && C2.discXY[LV.dex || !APP ? "d" : "p"]), "Ch\u1ED7 m\u1EB7c \u0111\u1ECBnh", "\u0110\xE3 d\u1EDDi ch\u1ED7", "\u0110\u1EB7t L\u1EA1i V\u1ECB Tr\xED", () => {
             const k = LV.dex || !APP ? "d" : "p";
-            const a = Object.assign({}, C.mpXY || {}), b = Object.assign({}, C.discXY || {});
+            const a = Object.assign({}, C2.mpXY || {}), b = Object.assign({}, C2.discXY || {});
             delete a[k];
             delete b[k];
             self.setS("mpXY", a);
@@ -1712,8 +1751,10 @@ window.__AppComp = function() {
           }),
           sld("waveOp", "\u0110\u1ED9 \u0111\u1EADm s\xF3ng nh\u1EA1c", "S\xF3ng \u1EDF m\xE9p d\u01B0\u1EDBi thanh nh\u1EA1c", 20, 100, 90, "%"),
           sld("waveH", "\u0110\u1ED9 cao s\xF3ng nh\u1EA1c", "S\xF3ng th\u1EA5p hay cao l\xEAn trong thanh nh\u1EA1c", 12, 70, 34, " px"),
-          { isStatus: true, label: "\u0110\xE0i radio c\u1EE7a Tom", hint: "S\u1EEDa t\xEAn, xo\xE1, th\xEAm \u0111\xE0i \xB7 hi\u1EC7n \u1EDF tab \u0110\xE0i C\u1EE7a Tom b\xEAn Radio", stL: (C.myRadio || []).length + " \u0111\xE0i", stC: "#7BD88F", hasAct: true, actL: "S\u1EEDa", act: () => self.setState({ dlg: "mylist", mlKind: "radio", mlEdit: null, mlName: "", mlUrl: "" }) },
-          { isStatus: true, label: "K\xEAnh podcast c\u1EE7a Tom", hint: "S\u1EEDa t\xEAn, xo\xE1, th\xEAm k\xEAnh b\u1EB1ng \u0111\u1ECBa ch\u1EC9 RSS \xB7 hi\u1EC7n \u1EDF tab K\xEAnh C\u1EE7a Tom b\xEAn Podcast", stL: (C.myPods || []).length + " k\xEAnh", stC: "#7BD88F", hasAct: true, actL: "S\u1EEDa", act: () => self.setState({ dlg: "mylist", mlKind: "pod", mlEdit: null, mlName: "", mlUrl: "" }) },
+          sld("mpAlpha", "\u0110\u1ED9 m\u1EDD b\u1EA3ng Nh\u1EA1c / Radio / Podcast", "K\xE9o qua tr\xE1i cho b\u1EA3ng trong h\u01A1n, th\u1EA5y b\u1EA3n \u0111\u1ED3 ph\xEDa sau \xB7 b\u1EA3ng m\u1EABu b\xEAn c\u1EA1nh \u0111\u1ED5i li\u1EC1n", 30, 100, 88, "%"),
+          /* 0.9.32 (#372) */
+          { isStatus: true, label: "\u0110\xE0i radio c\u1EE7a Tom", hint: "S\u1EEDa t\xEAn, xo\xE1, th\xEAm \u0111\xE0i \xB7 hi\u1EC7n \u1EDF tab \u0110\xE0i C\u1EE7a Tom b\xEAn Radio", stL: (C2.myRadio || []).length + " \u0111\xE0i", stC: "#7BD88F", hasAct: true, actL: "S\u1EEDa", act: () => self.setState({ dlg: "mylist", mlKind: "radio", mlEdit: null, mlName: "", mlUrl: "" }) },
+          { isStatus: true, label: "K\xEAnh podcast c\u1EE7a Tom", hint: "S\u1EEDa t\xEAn, xo\xE1, th\xEAm k\xEAnh b\u1EB1ng \u0111\u1ECBa ch\u1EC9 RSS \xB7 hi\u1EC7n \u1EDF tab K\xEAnh C\u1EE7a Tom b\xEAn Podcast", stL: (C2.myPods || []).length + " k\xEAnh", stC: "#7BD88F", hasAct: true, actL: "S\u1EEDa", act: () => self.setState({ dlg: "mylist", mlKind: "pod", mlEdit: null, mlName: "", mlUrl: "" }) },
           stt("Quy\u1EC1n \u0111\u1ECDc b\xE0i \u0111ang ph\xE1t", "\u0110\u1EC3 hi\u1EC7n t\xEAn b\xE0i, th\u1EDDi gian", APP ? !!PM.notif : S.perm, "\u0110\xE3 c\u1EA5p", "Ch\u01B0a c\u1EA5p", "C\u1EA5p Quy\u1EC1n", () => {
             if (APP) tcn("perm", "notif");
             else self.setState({ perm: true });
@@ -1733,7 +1774,7 @@ window.__AppComp = function() {
           tg("privacy", "Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0", 'B\u0103ng g\u1ECDi ch\u1EC9 ghi "Cu\u1ED9c g\u1ECDi \u0111\u1EBFn", tin nh\u1EAFn ch\u1EC9 ghi "Tin nh\u1EAFn m\u1EDBi" \u2014 kh\xF4ng hi\u1EC7n t\xEAn'),
           tg("awayHide", "Ra kh\u1ECFi xe l\xE0 gi\u1EA5u h\u1EBFt", "Kh\xF4ng n\u1ED1i Bluetooth xe, kh\xF4ng c\u1EAFm DeX \u2192 kh\xF4ng hi\u1EC7n cu\u1ED9c g\u1ECDi, tin nh\u1EAFn"),
           tg("autoSms", "T\u1EEB ch\u1ED1i th\xEC t\u1EF1 nh\u1EAFn l\u1EA1i", '"M\xECnh \u0111ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha"'),
-          stt("Tr\u1EA3 l\u1EDDi nhanh", "C\xE1c c\xE2u c\xF3 s\u1EB5n khi b\u1EA5m \u21A9 Tr\u1EA3 L\u1EDDi tr\xEAn b\u0103ng tin nh\u1EAFn", false, "", (C.quickReplies || []).length + " c\xE2u", "S\u1EEDa", () => self.setState({ dlg: "qr", qrEdit: (C.quickReplies || []).concat(["", "", "", ""]).slice(0, 4) })),
+          stt("Tr\u1EA3 l\u1EDDi nhanh", "C\xE1c c\xE2u c\xF3 s\u1EB5n khi b\u1EA5m \u21A9 Tr\u1EA3 L\u1EDDi tr\xEAn b\u0103ng tin nh\u1EAFn", false, "", (C2.quickReplies || []).length + " c\xE2u", "S\u1EEDa", () => self.setState({ dlg: "qr", qrEdit: (C2.quickReplies || []).concat(["", "", "", ""]).slice(0, 4) })),
           ch("msgKeep", "T\u1EF1 xo\xE1 tin nh\u1EAFn \u0111\xE3 l\u01B0u (WhatsApp, Messenger\u2026)", "Tin b\u1EAFt t\u1EEB th\xF4ng b\xE1o", [[7, "7 ng\xE0y"], [30, "30 ng\xE0y"], [0, "Kh\xF4ng xo\xE1"]])
         ] },
         xe: { label: "Xe & OBD-II", icon: "M5 17h14M6 17V9l2-4h8l2 4v8M7 17v2M17 17v2M8 12h.01M16 12h.01", desc: "C\u1EE5c OBD-II, h\u1ED3 s\u01A1 xe, nh\u1EAFc b\u1EA3o d\u01B0\u1EE1ng", rows: [
@@ -1751,7 +1792,7 @@ window.__AppComp = function() {
           tg("dexFull", "Ph\xF3ng to theo m\xE0n h\xECnh DeX", "Tr\u1EEB thanh t\xE1c v\u1EE5; 1 app th\xEC ph\xF3ng to h\u1EBFt"),
           tg("bubbleOn", "N\xFAt n\u1ED5i Tom\u2019s Car", "M\u1EDD 50% tr\xEAn app kh\xE1c \u2014 b\u1EA5m l\xE0 v\u1EC1 Tom\u2019s Car, k\xE9o \u0111\u1EC3 d\u1EDDi, b\u1EA5m gi\u1EEF \u0111\u1EC3 \u1EA9n"),
           tg("hideTask", "\u1EA8n thanh t\xE1c v\u1EE5 DeX", "Khi d\xF9ng Workspace (n\u1EBFu m\xE1y cho ph\xE9p)"),
-          stt("DeX Labs: Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc", "C\u1EA7n cho app kh\xF4ng ch\u1ECBu ph\xF3ng to", C.forceRes, "\u0110\xE3 b\u1EADt", "Ch\u01B0a b\u1EADt", "H\u01B0\u1EDBng D\u1EABn", () => {
+          stt("DeX Labs: Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc", "C\u1EA7n cho app kh\xF4ng ch\u1ECBu ph\xF3ng to", C2.forceRes, "\u0110\xE3 b\u1EADt", "Ch\u01B0a b\u1EADt", "H\u01B0\u1EDBng D\u1EABn", () => {
             self.setS("forceRes", true);
             self.toast('Tr\xEAn DeX: m\u1EDF C\xE0i \u0111\u1EB7t \u2192 Samsung DeX \u2192 DeX Labs \u2192 b\u1EADt "Bu\u1ED9c app thay \u0111\u1ED5i k\xEDch th\u01B0\u1EDBc"');
           }),
@@ -1759,30 +1800,30 @@ window.__AppComp = function() {
         ] },
         khoa: { label: "Kh\xF3a D\u1ECBch V\u1EE5", icon: "M8 15a4 4 0 1 1 3.5-6H21v3h-2v3h-3v-3h-4.5A4 4 0 0 1 8 15z", desc: "HERE, VicTraffic, Servo Saver \u2014 m\u1ED7i kh\xF3a c\xF3 tr\u1EA1ng th\xE1i", rows: [
           Object.assign(
-            stt("Kh\xF3a HERE \u2014 t\xECm \u0111\u01B0\u1EDDng c\xF3 k\u1EB9t xe", C.hereKey ? "Kh\xF3a " + C.hereKey.slice(0, 4) + "\u2026" + C.hereKey.slice(-3) + " \xB7 h\xF4m nay " + (window.NAV ? window.NAV.hereToday() : 0) + "/300 l\u01B0\u1EE3t \xB7 l\u1ED7i hay h\u1EBFt l\u01B0\u1EE3t th\xEC t\u1EF1 d\xF9ng m\xE1y ch\u1EE7 mi\u1EC5n ph\xED" : "Ch\xE9p kh\xF3a API c\u1EE7a HERE r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a \xB7 ch\u01B0a c\xF3 th\xEC d\xF9ng m\xE1y ch\u1EE7 mi\u1EC5n ph\xED", !!C.hereKey, "\u0110ang d\xF9ng HERE", "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
+            stt("Kh\xF3a HERE \u2014 t\xECm \u0111\u01B0\u1EDDng c\xF3 k\u1EB9t xe", C2.hereKey ? "Kh\xF3a " + C2.hereKey.slice(0, 4) + "\u2026" + C2.hereKey.slice(-3) + " \xB7 h\xF4m nay " + (window.NAV ? window.NAV.hereToday() : 0) + "/300 l\u01B0\u1EE3t \xB7 l\u1ED7i hay h\u1EBFt l\u01B0\u1EE3t th\xEC t\u1EF1 d\xF9ng m\xE1y ch\u1EE7 mi\u1EC5n ph\xED" : "Ch\xE9p kh\xF3a API c\u1EE7a HERE r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a \xB7 ch\u01B0a c\xF3 th\xEC d\xF9ng m\xE1y ch\u1EE7 mi\u1EC5n ph\xED", !!C2.hereKey, "\u0110ang d\xF9ng HERE", "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
               self.__clipFor = "here";
               tcn("clip", "");
             }),
-            C.hereKey ? { hasAct: true, actL: "Xo\xE1 Kh\xF3a", act: () => {
+            C2.hereKey ? { hasAct: true, actL: "Xo\xE1 Kh\xF3a", act: () => {
               self.setS("hereKey", "");
               self.toast("\u0110\xE3 xo\xE1 kh\xF3a HERE");
             } } : {}
           ),
           info("L\u01B0\u1EE3t HERE Traffic th\xE1ng n\xE0y", "Mi\u1EC5n ph\xED 5.000 l\u01B0\u1EE3t/th\xE1ng \u2014 app ch\u1EC9 h\u1ECFi khi \u0111ang ch\u1EA1y, 4 ph\xFAt/l\u1EA7n, t\u1EDBi 4.800 th\xEC t\u1EF1 ng\u01B0ng", (window.NAV && window.NAV.trafMonth ? window.NAV.trafMonth() : 0) + " / 5.000"),
           Object.assign(
-            stt("Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)", C.vicKey ? "Kh\xF3a " + C.vicKey.slice(0, 4) + "\u2026" + C.vicKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : "") : "\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF opendata.transport.vic.gov.au (m\u1EE5c API tokens), ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a", !!C.vicKey && !(window.NAV && window.NAV.vicErr && window.NAV.vicErr()), "\u0110ang d\xF9ng", C.vicKey ? "Kh\xF3a l\u1ED7i" : "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
+            stt("Kh\xF3a VicTraffic (S\u1EDF Giao Th\xF4ng Victoria)", C2.vicKey ? "Kh\xF3a " + C2.vicKey.slice(0, 4) + "\u2026" + C2.vicKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.vicStatus ? window.NAV.vicStatus() : "") : "\u0110\u0103ng k\xFD mi\u1EC5n ph\xED \u1EDF opendata.transport.vic.gov.au (m\u1EE5c API tokens), ch\xE9p kh\xF3a r\u1ED3i b\u1EA5m D\xE1n Kh\xF3a", !!C2.vicKey && !(window.NAV && window.NAV.vicErr && window.NAV.vicErr()), "\u0110ang d\xF9ng", C2.vicKey ? "Kh\xF3a l\u1ED7i" : "Ch\u01B0a c\xF3 kh\xF3a", "D\xE1n Kh\xF3a", () => {
               self.__clipFor = "vic";
               tcn("clip", "");
             }),
-            C.vicKey ? { hasAct: true, actL: "Xo\xE1 Kh\xF3a", act: () => {
+            C2.vicKey ? { hasAct: true, actL: "Xo\xE1 Kh\xF3a", act: () => {
               self.setS("vicKey", "");
               self.toast("\u0110\xE3 xo\xE1 kh\xF3a VicTraffic");
             } } : {}
           ),
-          Object.assign(stt("Kh\xF3a Servo Saver (gi\xE1 x\u0103ng Victoria)", C.fuelKey ? "Kh\xF3a " + C.fuelKey.slice(0, 4) + "\u2026" + C.fuelKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.fuelStatus ? window.NAV.fuelStatus() : "") : "\u0110\u0103ng k\xFD \u1EDF Service Victoria \u2192 D\xE1n Kh\xF3a", !!C.fuelKey, "\u0110ang d\xF9ng", "Ch\u01B0a c\xF3", "D\xE1n Kh\xF3a", () => {
+          Object.assign(stt("Kh\xF3a Servo Saver (gi\xE1 x\u0103ng Victoria)", C2.fuelKey ? "Kh\xF3a " + C2.fuelKey.slice(0, 4) + "\u2026" + C2.fuelKey.slice(-3) + " \xB7 " + (window.NAV && window.NAV.fuelStatus ? window.NAV.fuelStatus() : "") : "\u0110\u0103ng k\xFD \u1EDF Service Victoria \u2192 D\xE1n Kh\xF3a", !!C2.fuelKey, "\u0110ang d\xF9ng", "Ch\u01B0a c\xF3", "D\xE1n Kh\xF3a", () => {
             self.__clipFor = "fuel";
             tcn("clip", "");
-          }), C.fuelKey ? { hasAct: true, actL: "Xo\xE1", act: () => self.setS("fuelKey", "") } : {})
+          }), C2.fuelKey ? { hasAct: true, actL: "Xo\xE1", act: () => self.setS("fuelKey", "") } : {})
         ] },
         quyen: { label: "Quy\u1EC1n & K\u1EBFt N\u1ED1i", icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", desc: "\u2713 l\xE0 \u0111\xE3 c\u1EA5p, \u26A0 l\xE0 c\xF2n thi\u1EBFu \u2014 b\u1EA5m C\u1EA5p Quy\u1EC1n \u0111\u1EC3 m\u1EDF ch\u1ED7 c\u1EA5p", rows: [
           stt("V\u1ECB tr\xED (GPS)", "T\u1ED1c \u0111\u1ED9, t\xEAn \u0111\u01B0\u1EDDng, Road Trip", PM.loc !== false, "\u0110\xE3 c\u1EA5p", "Ch\u01B0a c\u1EA5p", "C\u1EA5p Quy\u1EC1n", () => tcn("perm", "loc")),
@@ -1804,7 +1845,7 @@ window.__AppComp = function() {
           // 0.9.25 (#276): Tự kiểm tra — does the phone repaint the app dark? (real screen colour of a white square), dark mode, WebView
           // 0.9.25 (#276) / 0.9.26 (#301): Tự kiểm tra — squares + the real light boxes on screen, measured on the actual screen
           (() => {
-            const pr = window.__probe, dg = window.__diag || {}, dm = C.dkMode || "auto", on = !!window.__dkF;
+            const pr = window.__probe, dg = window.__diag || {}, dm = C2.dkMode || "auto", on = !!window.__dkF;
             const res = dm === "grey" ? "\u2713 M\u1ED9t ki\u1EC3u xanh x\xE1m \u2014 kh\xF4ng c\xF2n \xF4 tr\u1EAFng \u0111\u1EC3 m\xE1y l\xE0m \u0111en" : dm === "light" ? "\u25CF Tom ch\u1ECDn: kh\xF4ng \u0111\u1ED5i m\xE0u" : on ? "\u26A0 M\xE1y \xE9p m\xE0u t\u1ED1i \xB7 \u0111\xE3 \u0111\u1ED5i qua n\u1EC1n x\xE1m" : !pr ? APP ? "\u0110ang ki\u1EC3m\u2026" : "Ch\u1EC9 c\xF3 tr\xEAn m\xE1y th\u1EADt" : !pr.ok ? "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c m\xE0n h\xECnh (" + (pr.why || "?") + ")" : "\u2713 M\xE0u \u0111\xFAng, kh\xF4ng b\u1ECB \xE9p t\u1ED1i";
             return {
               isStatus: true,
@@ -1847,13 +1888,13 @@ window.__AppComp = function() {
       Object.keys(GRP).forEach((g) => {
         GALL[g] = { label: GRP[g].label, rows: GRP[g].rows };
       });
-      if (!C.setAdv) Object.keys(GRP).forEach((g) => {
+      if (false) Object.keys(GRP).forEach((g) => {
         GRP[g].rows = GRP[g].rows.filter((r) => r.k ? BASIC.indexOf(r.k) >= 0 : BASIC_G.indexOf(g) >= 0);
         if (!GRP[g].rows.length) delete GRP[g];
       });
-      const advRow = ch("setAdv", "Hi\u1EC7n", C.setAdv ? "\u0110ang hi\u1EC7n m\u1ECDi m\u1EE5c" : "Ch\u1EC9 nh\u1EEFng m\u1EE5c hay d\xF9ng \xB7 ch\u1ECDn N\xE2ng Cao \u0111\u1EC3 th\u1EA5y h\u1EBFt", [[false, "C\u01A1 B\u1EA3n"], [true, "N\xE2ng Cao"]]);
+      const advRow = ch("setAdv", "Hi\u1EC7n", C2.setAdv ? "\u0110ang hi\u1EC7n m\u1ECDi m\u1EE5c" : "Ch\u1EC9 nh\u1EEFng m\u1EE5c hay d\xF9ng \xB7 ch\u1ECDn N\xE2ng Cao \u0111\u1EC3 th\u1EA5y h\u1EBFt", [[false, "C\u01A1 B\u1EA3n"], [true, "N\xE2ng Cao"]]);
       advRow.opts.forEach((o, i) => {
-        const on = !!C.setAdv === (i === 1);
+        const on = !!C2.setAdv === (i === 1);
         o.on = on ? "true" : "false";
         o.bg = on ? ON.bg : OFF.bg;
         o.fg = on ? ON.fg : OFF.fg;
@@ -1867,7 +1908,7 @@ window.__AppComp = function() {
       });
       const sfold = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
       const sq = sfold((S.setQ || "").trim());
-      const G = sq ? { label: 'T\xECm: "' + S.setQ.trim() + '"', desc: "", rows: [] } : Object.assign({}, GRP[S.grp] || GRP.chung, { rows: [advRow].concat((GRP[S.grp] || GRP.chung).rows) });
+      const G = sq ? { label: 'T\xECm: "' + S.setQ.trim() + '"', desc: "", rows: [] } : Object.assign({}, GRP[S.grp] || GRP.chung, { rows: (GRP[S.grp] || GRP.chung).rows.slice() });
       if (sq) {
         Object.keys(GALL).forEach((k) => {
           const g = GALL[k], gm = sfold(g.label).indexOf(sq) >= 0;
@@ -1975,8 +2016,8 @@ window.__AppComp = function() {
       const endMin = timeAt(TOTAL), nowMin = timeAt(pos);
       const left = Math.max(0, Math.round(endMin - nowMin));
       const driveMin = Math.round(pos / 100 * 60);
-      const sinceRest = driveMin % (C.rest * 60);
-      const restLeft = C.rest * 60 - sinceRest;
+      const sinceRest = driveMin % (C2.rest * 60);
+      const restLeft = C2.rest * 60 - sinceRest;
       const X = (km) => flip ? 770 - km / TOTAL * 740 : 30 + km / TOTAL * 740;
       const Y = (x) => 190 + 16 * Math.sin((x - 30) / 58) + 6 * Math.sin((x - 30) / 23);
       const pathTo = (xa, xb) => {
@@ -2021,7 +2062,7 @@ window.__AppComp = function() {
           ahillD += "L" + x1 + " 175 Z ";
         }
       });
-      const view = C.rtView;
+      const view = C2.rtView;
       const cum = [0];
       for (let i = 1; i < MAPLINE.length; i++) cum.push(cum[i - 1] + Math.hypot(MAPLINE[i][0] - MAPLINE[i - 1][0], MAPLINE[i][1] - MAPLINE[i - 1][1]));
       const LEN = cum[cum.length - 1];
@@ -2050,13 +2091,13 @@ window.__AppComp = function() {
       const step = z >= 2 ? 10 : 100;
       let tickD = "";
       const ticks = [];
-      if (C.kmPost && view === "road") for (let k = step; k < TOTAL; k += step) {
+      if (C2.kmPost && view === "road") for (let k = step; k < TOTAL; k += step) {
         const x = X(k), y = Y(x);
         tickD += "M" + x.toFixed(1) + " " + (y + 11).toFixed(1) + " l0 5 ";
         if (step === 100 || k % 50 === 0 || z >= 3) ticks.push({ x: x.toFixed(1), y: (y + 17).toFixed(1), label: k + "" });
       }
       const segs = [];
-      if (C.kmSeg && view === "road") {
+      if (C2.kmSeg && view === "road") {
         let prev = 0;
         active.forEach((x) => {
           const mid = (prev + x.km) / 2, sx = X(mid);
@@ -2096,7 +2137,7 @@ window.__AppComp = function() {
           short: label,
           op: x.km <= pos || S.skip[leg + x.id] ? 0.5 : 1,
           cls: i === nextIdx ? "nxt" : "",
-          km: C.kmUnder && !many ? kmLeft(x) : many ? g.length + " ch\u1ED7" : "",
+          km: C2.kmUnder && !many ? kmLeft(x) : many ? g.length + " ch\u1ED7" : "",
           kmC: x.km <= pos ? "#7BD88F" : i === nextIdx ? "#FBB040" : "#E8F1F5",
           lead: 8 + lv * 30,
           photo: photos && !isEnd && !many,
@@ -2114,7 +2155,7 @@ window.__AppComp = function() {
       const day = etaH >= 6 && etaH < 19;
       const mapDots = list.map((x) => {
         const p = ptAt((isGo ? x.km : TOTAL - x.km) / TOTAL);
-        return { x: mx(p[0]).toFixed(1), y: my(p[1]).toFixed(1), name: (x.id === "end" ? x.name : x.name.split(" (")[0]) + (C.kmUnder ? " \xB7 " + kmLeft(x) : ""), c: x.km <= pos ? "#7BD88F" : SIGN[x.k] === "#6B3E26" ? "#C8875A" : "#5FD4F0" };
+        return { x: mx(p[0]).toFixed(1), y: my(p[1]).toFixed(1), name: (x.id === "end" ? x.name : x.name.split(" (")[0]) + (C2.kmUnder ? " \xB7 " + kmLeft(x) : ""), c: x.km <= pos ? "#7BD88F" : SIGN[x.k] === "#6B3E26" ? "#C8875A" : "#5FD4F0" };
       }).concat([{ x: mx(isGo ? 603 : 177).toFixed(1), y: my(isGo ? 270 : 30).toFixed(1), name: isGo ? "Melbourne" : "Adelaide", c: "#7BD88F" }]);
       const rt = {
         title: isGo ? FROM + " \u2192 " + TO : TO + " \u2192 " + FROM,
@@ -2206,11 +2247,11 @@ window.__AppComp = function() {
         },
         foot: view === "map" ? APP ? "B\u1EA3n \u0111\u1ED3 OpenStreetMap \xB7 k\xE9o \u0111\u1EC3 d\u1EDDi, hai ng\xF3n \u0111\u1EC3 ph\xF3ng to" : "H\xECnh m\u1EABu \u2014 b\u1EA3n th\u1EADt l\xE0 b\u1EA3n \u0111\u1ED3 OpenStreetMap" : z > 1 ? "K\xE9o \u0111\u1EC3 d\u1EDDi \xB7 xe ch\u1EA1y th\xEC 10 gi\xE2y sau t\u1EF1 v\u1EC1 Theo Xe" : "B\u1EA5m bi\u1EC3n ch\u1EB7ng xem chi ti\u1EBFt \xB7 ch\u1EA1m 2 l\u1EA7n \u0111\u1EC3 ph\xF3ng t\u1EDBi \xB7 cu\u1ED9n chu\u1ED9t / + \u2212 \u0111\u1EC3 ph\xF3ng to",
         count: list.length,
-        stats: [["\u0110\xC3 \u0110I", pos + " km", "#7BD88F"], ["C\xD2N L\u1EA0I", TOTAL - pos + " km", "#E8F1F5"], ["\u0110\xC3 L\xC1I", Math.floor(driveMin / 60) + " gi\u1EDD " + p2(driveMin % 60) + " ph", "#E8F1F5"], ["NH\u1EAEC NGH\u1EC8 CH\xC2N", restLeft <= 20 ? "Ngh\u1EC9 ch\xE2n sau " + restLeft + " ph\xFAt n\u1EEFa" : "Ngh\u1EC9 sau " + String(C.rest).replace(".", ",") + " gi\u1EDD l\xE1i li\xEAn t\u1EE5c", restLeft <= 20 ? "#FFD08A" : "#E8F1F5"]].map(([l, v, c]) => ({ l, v, c })),
+        stats: [["\u0110\xC3 \u0110I", pos + " km", "#7BD88F"], ["C\xD2N L\u1EA0I", TOTAL - pos + " km", "#E8F1F5"], ["\u0110\xC3 L\xC1I", Math.floor(driveMin / 60) + " gi\u1EDD " + p2(driveMin % 60) + " ph", "#E8F1F5"], ["NH\u1EAEC NGH\u1EC8 CH\xC2N", restLeft <= 20 ? "Ngh\u1EC9 ch\xE2n sau " + restLeft + " ph\xFAt n\u1EEFa" : "Ngh\u1EC9 sau " + String(C2.rest).replace(".", ",") + " gi\u1EDD l\xE1i li\xEAn t\u1EE5c", restLeft <= 20 ? "#FFD08A" : "#E8F1F5"]].map(([l, v, c]) => ({ l, v, c })),
         stops
       };
       const OD = LV.odo || { a: S.demoA != null ? S.demoA : 128.4, b: pos, leg: 0, legMin: 0 };
-      const gk = window.__curGauge || C.gaugeManual || "classic";
+      const gk = window.__curGauge || C2.gaugeManual || "classic";
       const ost = gk === "rally" ? { f: "'Overpass Mono', monospace", c: "#FFD84A", bg: "#141005", sh: "none" } : gk === "neon" ? { f: "Overpass, sans-serif", c: "#5FF0FF", bg: "#031821", sh: "0 0 8px rgba(95,240,255,0.8)" } : gk === "bar" ? { f: "Overpass, sans-serif", c: "#FFFFFF", bg: "#0A2236", sh: "none" } : { f: "Overpass, sans-serif", c: "#F3EBD2", bg: "#0B1620", sh: "none" };
       const roll = (v, n) => {
         const t = (Math.max(0, v) * 10).toFixed(0).padStart(n + 1, "0").slice(-(n + 1));
@@ -2239,7 +2280,7 @@ window.__AppComp = function() {
       const sumDir = (dr) => legsAll.filter((l) => l.dir === dr).reduce((a, l) => ({ km: a.km + l.km, mins: a.mins + l.mins }), { km: 0, mins: 0 });
       const gGo = sumDir("go"), gBack = sumDir("back");
       const od = {
-        on: C.odoOn !== false,
+        on: C2.odoOn !== false,
         f: ost.f,
         c: ost.c,
         bg: ost.bg,
@@ -2389,9 +2430,9 @@ window.__AppComp = function() {
       const mapW = Math.round(W * (1 - carFrac));
       const SN = [[0.06, "D\u1EA3i m\u1ECFng"], [1 / 3, "1/3"], [0.5, "1/2"], [2 / 3, "2/3"]];
       const sp = {
-        dir: C.mapSide === "left" ? "row" : "row-reverse",
+        dir: C2.mapSide === "left" ? "row" : "row-reverse",
         mapW,
-        mapName: C.mapApp === "waze" ? "Waze" : C.mapApp === "gmaps" ? "Google Maps" : "HERE",
+        mapName: C2.mapApp === "waze" ? "Waze" : C2.mapApp === "gmaps" ? "Google Maps" : "HERE",
         barBg: S.dragging ? "rgba(251,176,64,0.25)" : "#0A1E2C",
         pctL: "Tom's Car " + Math.round(carFrac * 100) + "%",
         narrow: carFrac < 0.15,
@@ -2400,7 +2441,7 @@ window.__AppComp = function() {
           const on = Math.abs(carFrac - v) < 0.01;
           return { label, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
             self.setState({ lastSplit: S.split, split: v });
-            if (APP) tcn("split", JSON.stringify({ frac: v, side: C.mapSide, map: C.mapApp }));
+            if (APP) tcn("split", JSON.stringify({ frac: v, side: C2.mapSide, map: C2.mapApp }));
           } };
         })
       };
@@ -2546,9 +2587,9 @@ window.__AppComp = function() {
         del: () => self.save({ wsList: S.wsList.filter((_, k) => k !== i) })
       }));
       const callSec = CALL && CALL.state === "talk" ? Math.floor((S.now - (CALL.since || S.now)) / 1e3) : 0;
-      const inCar = !APP || !C.awayHide || !!LV.bt || !!LV.dex;
+      const inCar = !APP || !C2.awayHide || !!LV.bt || !!LV.dex;
       const pvCall = !!(S.pv && S.pv.k === "callSty");
-      const ringNow = !!CALL && CALL.state === "ring" && inCar || pvCall, csty = C.callSty || "big";
+      const ringNow = !!CALL && CALL.state === "ring" && inCar || pvCall, csty = C2.callSty || "big";
       const cnm = priv ? "Cu\u1ED9c g\u1ECDi \u0111\u1EBFn" : pvCall ? "Nguy\u1EC5n V\u0103n A (m\u1EABu)" : APP ? CALL && (CALL.name || CALL.number) || "S\u1ED1 l\u1EA1" : "Anh Minh (m\u1EABu)";
       const cb = {
         ringA: ringNow && csty === "big",
@@ -2584,9 +2625,9 @@ window.__AppComp = function() {
           else self.setState({ call: "talk", callAt: Date.now() });
         },
         decline: () => {
-          if (APP) tcn("call", "decline:" + (C.autoSms ? 1 : 0));
+          if (APP) tcn("call", "decline:" + (C2.autoSms ? 1 : 0));
           else self.setState({ call: null });
-          self.toast(C.autoSms ? '\u0110\xE3 t\u1EEB ch\u1ED1i v\xE0 t\u1EF1 nh\u1EAFn l\u1EA1i: "M\xECnh \u0111ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha"' : "\u0110\xE3 t\u1EEB ch\u1ED1i cu\u1ED9c g\u1ECDi");
+          self.toast(C2.autoSms ? '\u0110\xE3 t\u1EEB ch\u1ED1i v\xE0 t\u1EF1 nh\u1EAFn l\u1EA1i: "M\xECnh \u0111ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha"' : "\u0110\xE3 t\u1EEB ch\u1ED1i cu\u1ED9c g\u1ECDi");
         },
         hang: () => {
           if (APP) tcn("call", "end");
@@ -2615,9 +2656,9 @@ window.__AppComp = function() {
         }
       };
       const NMG = S.nmsg, nmLive = !!NMG && inCar && (S.now - (S.nmsgAt || 0) < (S.nmRep ? 25e3 : 5e3) || S.nmRep);
-      const QR = C.quickReplies && C.quickReplies.length ? C.quickReplies : ["\u0110ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha", "M\xECnh s\u1EAFp t\u1EDBi r\u1ED3i", "OK, c\u1EA3m \u01A1n"];
+      const QR = C2.quickReplies && C2.quickReplies.length ? C2.quickReplies : ["\u0110ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha", "M\xECnh s\u1EAFp t\u1EDBi r\u1ED3i", "OK, c\u1EA3m \u01A1n"];
       const nm = {
-        sk: /^c[1-4]$/.test(C.callSty || "") ? C.callSty : "x",
+        sk: /^c[1-4]$/.test(C2.callSty || "") ? C2.callSty : "x",
         on: nmLive && !(NMG && S.nmClosed === NMG.at),
         title: NMG ? priv ? "Tin nh\u1EAFn m\u1EDBi" : "Tin nh\u1EAFn m\u1EDBi t\u1EEB " + NMG.who : "",
         touch: () => self.setState({ nmsgAt: Date.now() }),
@@ -2660,7 +2701,7 @@ window.__AppComp = function() {
         rows: ctRows,
         modeL: priv ? "Ch\u1EBF \u0110\u1ED9 Ri\xEAng T\u01B0: \u0111ang b\u1EADt" : drive ? "Xe \u0111ang ch\u1EA1y: \u1EA9n n\u1ED9i dung tin nh\u1EAFn" : "\u0110\u1EADu xe: hi\u1EC7n \u0111\u1EA7y \u0111\u1EE7",
         modeC: priv || drive ? "#FFD08A" : "#7BD88F",
-        note: isCalls ? "Cu\u1ED9c g\u1ECDi + SMS: \u0111\u1ECDc \u0111\u01B0\u1EE3c to\xE0n b\u1ED9 l\u1ECBch s\u1EED (c\u1EA7n c\u1EA5p quy\u1EC1n). \xD4 ch\u1EEF c\xE1i l\xE0 h\xECnh m\u1EABu, kh\xF4ng ph\u1EA3i logo app." : "WhatsApp, Messenger\u2026: ch\u1EC9 b\u1EAFt \u0111\u01B0\u1EE3c tin m\u1EDBi qua th\xF4ng b\xE1o t\u1EEB l\xFAc c\xE0i Tom\u2019s Car, app t\u1EF1 l\u01B0u l\u1EA1i \xB7 t\u1EF1 xo\xE1 sau " + (C.msgKeep ? C.msgKeep + " ng\xE0y" : "\u2014 (kh\xF4ng xo\xE1)") + '. Kh\xF4ng t\u1EF1 \u0111\u1ECDc to \u2014 mu\u1ED1n nghe th\xEC n\xF3i "Hey Tom, \u0111\u1ECDc tin nh\u1EAFn".'
+        note: isCalls ? "Cu\u1ED9c g\u1ECDi + SMS: \u0111\u1ECDc \u0111\u01B0\u1EE3c to\xE0n b\u1ED9 l\u1ECBch s\u1EED (c\u1EA7n c\u1EA5p quy\u1EC1n). \xD4 ch\u1EEF c\xE1i l\xE0 h\xECnh m\u1EABu, kh\xF4ng ph\u1EA3i logo app." : "WhatsApp, Messenger\u2026: ch\u1EC9 b\u1EAFt \u0111\u01B0\u1EE3c tin m\u1EDBi qua th\xF4ng b\xE1o t\u1EEB l\xFAc c\xE0i Tom\u2019s Car, app t\u1EF1 l\u01B0u l\u1EA1i \xB7 t\u1EF1 xo\xE1 sau " + (C2.msgKeep ? C2.msgKeep + " ng\xE0y" : "\u2014 (kh\xF4ng xo\xE1)") + '. Kh\xF4ng t\u1EF1 \u0111\u1ECDc to \u2014 mu\u1ED1n nghe th\xEC n\xF3i "Hey Tom, \u0111\u1ECDc tin nh\u1EAFn".'
       };
       const rp = { name: S.rpName, app: S.rpApp, tpls: ["M\xECnh \u0111ang l\xE1i xe, l\xE1t g\u1ECDi l\u1EA1i nha", "S\u1EAFp t\u1EDBi r\u1ED3i", "Ok", "T\u1ED1i g\u1ECDi l\u1EA1i nh\xE9"].map((t) => ({ text: t, send: () => {
         self.setState({ dlg: null });
@@ -2688,7 +2729,7 @@ window.__AppComp = function() {
           else if (tabOk !== "radio") {
             const LB = window.__jbLib;
             const jbRow = (kind, name, sub, letter, tile) => ({ t: name, s: sub, letter, tile, rad: "6px", jb: { kind, name } });
-            if (LB && (C.musicApp || "jukebox") === "jukebox") {
+            if (LB && (C2.musicApp || "jukebox") === "jukebox") {
               if (tabOk === "lists") rowsRaw = (LB.playlists || []).map((x) => jbRow("playlist", x.name, x.n + " b\xE0i", "\u2261", "#1B3A52"));
               if (tabOk === "albums") rowsRaw = [jbRow("shuffle", "Tr\u1ED9n t\u1EA5t c\u1EA3 b\xE0i", "Th\u01B0 vi\u1EC7n Tom\u2019s Jukebox", "\u292E", "#3A2A10")].concat((LB.albums || []).slice(0, 60).map((x) => jbRow("album", x.name, x.artist + " \xB7 " + x.n + " b\xE0i", (x.name || "?").charAt(0), "#2A2440")), (LB.artists || []).slice(0, 40).map((x) => jbRow("artist", x.name, "Ngh\u1EC7 s\u0129 \xB7 " + x.n + " b\xE0i", (x.name || "?").charAt(0), "#24402A")));
               if (!rowsRaw.length) rowsRaw = [{ t: "Tom\u2019s Jukebox ch\u01B0a c\xF3 " + (tabOk === "lists" ? "danh s\xE1ch ph\xE1t" : "b\xE0i"), s: "Th\xEAm b\xE0i b\xEAn Tom\u2019s Jukebox", letter: "\u266A", tile: "#3A2A10", rad: "6px" }];
@@ -2708,7 +2749,7 @@ window.__AppComp = function() {
               rowsRaw.push({ t: g.toUpperCase(), s: "", letter: "", tile: "transparent", rad: "0", hdr: true });
               lastG = g;
             }
-            rowsRaw.push(x.url && (C.musicApp || "builtin") !== "jukebox" ? { id: "jb:" + x.name, t: x.name, s: x.genre || "", url: x.url, letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", isRadio: true } : { t: x.name, s: (x.genre || "") + " \xB7 qua Tom\u2019s Jukebox", letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", jb: { kind: "station", name: x.name } });
+            rowsRaw.push(x.url && (C2.musicApp || "builtin") !== "jukebox" ? { id: "jb:" + x.name, t: x.name, s: x.genre || "", url: x.url, letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", isRadio: true } : { t: x.name, s: (x.genre || "") + " \xB7 qua Tom\u2019s Jukebox", letter: (x.name || "?").charAt(0), tile: "#2B2B2B", rad: "50%", jb: { kind: "station", name: x.name } });
           });
         } else if (S.src === "radio") rowsRaw = tabOk === "fav" ? toRows([].concat(RL.near || [], RL.au || [], RL.vn || []).filter((r) => S.favs[r.id])) : toRows(RL[tabOk]);
         if (S.src === "podcast") rowsRaw = [{ t: "Podcast ph\xE1t trong Tom\u2019s Car", s: "B\u1EA5m \u0111\u1EC3 ch\u1ECDn Ngu\u1ED3n nh\u1EA1c l\xE0 Tom\u2019s Car (c\xF3 s\u1EB5n)", letter: "\u2197", tile: "#7A4BB5", rad: "50%", retry: true }];
@@ -2719,7 +2760,7 @@ window.__AppComp = function() {
         if (tabOk === "lists") rowsRaw = [["\u0110i Adelaide", "24 b\xE0i"], ["Nh\u1EA1c X\u01B0a", "58 b\xE0i"], ["L\xE1i \u0110\xEAm", "31 b\xE0i"], ["Y\xEAu Th\xEDch", "120 b\xE0i"]].map(([t, sub]) => ({ t, s: sub, letter: "\u2261", tile: "#1B3A52", rad: "6px" }));
         if (tabOk === "albums") rowsRaw = ["A", "B", "C", "D", "E"].map((x) => ({ t: "Album m\u1EABu " + x, s: "Ngh\u1EC7 s\u0129 m\u1EABu", letter: x, tile: "#2A2440", rad: "6px" }));
       }
-      const BI = (C.musicApp || "builtin") === "builtin";
+      const BI = (C2.musicApp || "builtin") === "builtin";
       const ML = S.musL || {};
       const musReq = (o) => {
         const k = JSON.stringify(o);
@@ -2770,8 +2811,8 @@ window.__AppComp = function() {
           podcast: [["follow", "Theo D\xF5i"], ["topics", "Ch\u1EE7 \u0110\u1EC1"], ["psearch", "T\xECm"], ["dl", "\u0110\xE3 T\u1EA3i"], ["plog", "Nh\u1EADt K\xFD"]]
         };
         biTopics = {
-          radio: [["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat((C.myRadio || []).length ? [["mine", "\u0110\xE0i C\u1EE7a Tom"]] : []),
-          podcast: ((C.myPods || []).length ? [["minep", "K\xEAnh C\u1EE7a Tom"]] : []).concat(pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]))
+          radio: [["au", "\xDAc"], ["vn", "Vi\u1EC7t Nam"]].concat((C2.myRadio || []).length ? [["mine", "\u0110\xE0i C\u1EE7a Tom"]] : []),
+          podcast: ((C2.myPods || []).length ? [["minep", "K\xEAnh C\u1EE7a Tom"]] : []).concat(pg.filter((g) => g.k !== "follow").map((g) => [g.k, g.t]))
         };
       }
       let biTab = BI ? biTabs[S.src].some((t) => t[0] === S.mpTab) ? S.mpTab : biTabs[S.src][0][0] : "";
@@ -2780,7 +2821,7 @@ window.__AppComp = function() {
         const TL = biTopics[S.src] || [], tKey = S.src === "radio" ? "radTopic" : "podTopic", tTab = S.src === "radio" ? "rtopics" : "topics";
         const direct = TL.some((t) => t[0] === S.mpTab) ? S.mpTab : null;
         if (direct || biTab === tTab) {
-          const pick = direct || (TL.some((t) => t[0] === C[tKey]) ? C[tKey] : null);
+          const pick = direct || (TL.some((t) => t[0] === C2[tKey]) ? C2[tKey] : null);
           topicTab = tTab;
           if (pick) {
             biTab = pick;
@@ -2874,7 +2915,7 @@ window.__AppComp = function() {
           const curSt2 = MD && MD.builtin && MD.kind === "radio" ? MD.station : "";
           let lastG = "";
           rowsRaw = [];
-          flt((C.myRadio || []).map((x) => Object.assign({ t: x.name, s: x.genre || "" }, x))).forEach((x) => {
+          flt((C2.myRadio || []).map((x) => Object.assign({ t: x.name, s: x.genre || "" }, x))).forEach((x) => {
             const g = x.grp || "";
             if (g && g !== lastG && !fq) {
               rowsRaw.push({ t: g.toUpperCase(), s: "", letter: "", tile: "transparent", rad: "0", hdr: true });
@@ -2886,7 +2927,7 @@ window.__AppComp = function() {
           biFoot = "\u0110\xE0i c\u1EE7a Tom \xB7 s\u1EEDa, xo\xE1, th\xEAm \u0111\xE0i \u1EDF C\xE0i \u0110\u1EB7t \u203A Nh\u1EA1c";
         } else if (S.src === "podcast" && !P && biTab === "minep") {
           const pc = (x) => ({ t: x.name, s: x.author || "", letter: (x.name || "P").charAt(0), tile: "#7A4BB5", rad: "8px", run: () => self.setState({ musPod: { feed: x.feed || "", id: x.id || "", t: x.name, s: x.author || "", img: x.img || "" }, mpQ: "", panelAt: Date.now() }) });
-          rowsRaw = flt((C.myPods || []).map(pc));
+          rowsRaw = flt((C2.myPods || []).map(pc));
           if (!rowsRaw.length) rowsRaw = [{ t: "Ch\u01B0a c\xF3 k\xEAnh", s: "", letter: "\u2013", tile: "#2B2B2B", rad: "50%" }];
           biFoot = "K\xEAnh podcast c\u1EE7a Tom \xB7 s\u1EEDa, xo\xE1 \u1EDF C\xE0i \u0110\u1EB7t \u203A Nh\u1EA1c";
         } else if (S.src === "radio" && biTab === "recs") {
@@ -2966,10 +3007,10 @@ window.__AppComp = function() {
       const maxRows = drive ? 6 : 99;
       const curT = APP ? S.src === "radio" ? LV.radio && LV.radio.name : MD && MD.title : S.nowT || DEF_NOW[S.src][0];
       const mpOpen = S.mpOpen && !(drive && S.now - S.panelAt > 8e3);
-      const mpA = C.mpAlpha != null ? C.mpAlpha : 88;
+      const mpA = C2.mpAlpha != null ? C2.mpAlpha : 88;
       {
         const lux = LV.lux, now0 = Date.now(), sw = self.__sun || (self.__sun = { on: false, hiAt: 0, loAt: 0 });
-        if (C.sunAuto !== false && lux != null) {
+        if (C2.sunAuto !== false && lux != null) {
           if (lux > 15e3) {
             sw.loAt = 0;
             if (!sw.hiAt) sw.hiAt = now0;
@@ -2979,8 +3020,8 @@ window.__AppComp = function() {
             if (!sw.loAt) sw.loAt = now0;
             if (sw.on && now0 - sw.loAt > 3e4) sw.on = false;
           }
-        } else if (C.sunAuto === false) sw.on = false;
-        const sunNow2 = !!C.sunOn || sw.on;
+        } else if (C2.sunAuto === false) sw.on = false;
+        const sunNow2 = !!C2.sunOn || sw.on;
         if (typeof document !== "undefined" && document.documentElement.classList.contains("sun") !== sunNow2) {
           document.documentElement.classList.toggle("sun", sunNow2);
           if (APP) tcn("bright", sunNow2 && !LV.dex ? "1" : "0");
@@ -3087,18 +3128,18 @@ window.__AppComp = function() {
       };
       const boostKey = () => !MD ? "m" : MD.kind === "radio" ? "r:" + (MD.station || MD.title || "") : MD.kind === "podcast" ? "p:" + (MD.artist || MD.title || "") : "m";
       const boostEff = () => {
-        const per = C.boostPer || {}, k = boostKey();
-        return per[k] != null ? per[k] : C.boostMus || 100;
+        const per = C2.boostPer || {}, k = boostKey();
+        return per[k] != null ? per[k] : C2.boostMus || 100;
       };
       if (APP) {
-        const bm = boostEff(), bn = C.boostNav || 100, ba = C.boostAs || 100, sig = bm + "/" + bn + "/" + ba;
+        const bm = boostEff(), bn = C2.boostNav || 100, ba = C2.boostAs || 100, sig = bm + "/" + bn + "/" + ba;
         if (sig !== self.__boostSig) {
           self.__boostSig = sig;
           tcn("mus", JSON.stringify({ cmd: "boost", music: bm, nav: bn, asst: ba }));
         }
       }
       if (APP) {
-        const want = C.waveBeat !== false && !drive && !!(MD && MD.playing) && (C.mpWave || "silk") !== "off" && C.vizOn !== false;
+        const want = C2.waveBeat !== false && !drive && !!(MD && MD.playing) && (C2.mpWave || "silk") !== "off" && C2.vizOn !== false;
         if (want !== self.__beatOn) {
           self.__beatOn = want;
           tcn("mus", JSON.stringify({ cmd: "beat", on: want }));
@@ -3114,11 +3155,12 @@ window.__AppComp = function() {
         alpha: (mpA / 100).toFixed(2),
         alphaV: mpA,
         setAlpha: (e) => self.setS("mpAlpha", +e.target.value),
-        backOn: !!biBack || biActs.length > 0,
+        /* 0.9.32 (#370): no back button row — tap the lit tab again to go back; the search box says where you are */
+        backOn: biActs.length > 0,
         backL: biBack ? biBack.label : "",
         back: biBack ? biBack.run : () => {
         },
-        backShow: !!biBack,
+        backShow: false,
         acts: biBack || biActs.length ? biActs : [],
         searchOn: BI ? biSearch : true,
         footOn: !drive,
@@ -3133,6 +3175,10 @@ window.__AppComp = function() {
         tabs: BI ? biTabs[S.src].map(([k, label]) => {
           const on = biTab === k || topicTab === k;
           return { label, on: on ? "true" : "false", bg: on ? ON.bg : OFF.bg, fg: on ? ON.fg : OFF.fg, pick: () => {
+            if (on && biBack) {
+              biBack.run();
+              return;
+            }
             if (k === "recs" || k === "dl") musDrop({ cmd: "recs" });
             self.setState({ mpTab: k, musDrill: null, musPod: null, mpQ: "", musQAt: k === "queue" ? Date.now() : S.musQAt, panelAt: Date.now() });
           } };
@@ -3143,7 +3189,7 @@ window.__AppComp = function() {
             else self.setState({ mpTab: k, panelAt: Date.now() });
           } };
         }),
-        searchPh: drive ? 'Kho\xE1 g\xF5 khi xe ch\u1EA1y \u2014 n\xF3i "Hey Tom, ph\xE1t\u2026"' : S.src === "radio" ? "T\xECm \u0111\xE0i" : S.src === "podcast" ? "T\xECm podcast" : "T\xECm b\xE0i, ngh\u1EC7 s\u0129",
+        searchPh: drive ? 'Kho\xE1 g\xF5 khi xe ch\u1EA1y \u2014 n\xF3i "Hey Tom, ph\xE1t\u2026"' : biBack ? "\u{1F50E} T\xECm trong " + String(biBack.label).replace(/^←\s*Chủ Đề\s*·\s*/, "") : S.src === "radio" ? "T\xECm \u0111\xE0i" : S.src === "podcast" ? "T\xECm podcast" : "T\xECm b\xE0i, ngh\u1EC7 s\u0129",
         q: S.mpQ || "",
         setQ: (e) => self.setState({ mpQ: e.target.value, panelAt: Date.now() }),
         searchBg: drive ? "#0A1822" : "#0D2C40",
@@ -3151,7 +3197,7 @@ window.__AppComp = function() {
         regionL: APP ? "V\xF9ng hi\u1EC7n t\u1EA1i: " + (S.radioLists && S.radioLists.region || LV.place && LV.place.suburb || "\u2026") + " (theo GPS) \xB7 T\u1EF1 \u0111\u1ED5i \u0111\xE0i theo v\xF9ng: M\u1EDF" : "V\xF9ng hi\u1EC7n t\u1EA1i: " + regName + " (theo GPS \xB7 m\u1EABu) \xB7 T\u1EF1 \u0111\u1ED5i \u0111\xE0i theo v\xF9ng: M\u1EDF",
         rows: rowsRaw.slice(0, BI && S.mpTab === "lyr" ? 99 : maxRows).map((r) => {
           const cur = r.cur != null ? r.lyr ? r.cur : r.cur && playing : playing && r.t === curT;
-          return Object.assign({ isRadio: false, id: "" }, r, { tileShow: r.lyr ? "none" : "flex", fg: r.lyr ? cur ? "#FBB040" : "#CFE6EE" : "#E8F1F5", align: r.lyr ? "center" : "left", ws: r.lyr ? "normal" : "nowrap", a2On: !!r.a2, isRadio: BI ? false : !!r.isRadio, bg: r.hdr || r.lyr ? "transparent" : cur ? "rgba(251,176,64,0.14)" : "rgba(13,44,64,0.55)", st: cur && !r.lyr ? "\u0110ANG PH\xC1T" : "", stC: "#FFD08A", play: r.run ? () => {
+          return Object.assign({ isRadio: false, id: "" }, r, { tileShow: r.lyr ? "none" : "flex", fg: r.lyr ? cur ? "#FBB040" : "#CFE6EE" : "#E8F1F5", align: r.lyr ? "center" : "left", ws: r.lyr ? "normal" : "nowrap", a2On: !!r.a2, isRadio: BI ? false : !!r.isRadio, curA: cur && !r.lyr ? "1" : "0", flatA: r.hdr || r.lyr ? "1" : "0", bg: r.hdr || r.lyr ? "transparent" : cur ? "rgba(251,176,64,0.14)" : "rgba(13,44,64,0.55)", st: cur && !r.lyr ? "\u0110ANG PH\xC1T" : "", stC: "#FFD08A", play: r.run ? () => {
             r.run();
             self.setState({ panelAt: Date.now() });
           } : r.hdr ? () => {
@@ -3362,7 +3408,7 @@ window.__AppComp = function() {
           self.setState({ va: false });
         } },
         { t: "T\u1EEB ch\u1ED1i", re: /^(từ chối|decline|không nghe)/, run: () => {
-          tcn("call", "decline:" + (C.autoSms ? 1 : 0));
+          tcn("call", "decline:" + (C2.autoSms ? 1 : 0));
           self.setState({ va: false });
         } },
         { t: "G\u1ECDi \u2026", re: /^(gọi|call) (.+)$/, run: (m) => {
@@ -3554,7 +3600,7 @@ window.__AppComp = function() {
         WP.cloudy = MOONP(30, 14, 8).concat([{ d: CLOUD, fill: "#E8F1F5", stroke: "none", sw: 0, cls: "cl" }]);
       }
       const WXH0 = LV.wx && LV.wx.hourly || [];
-      const wst = C.wxStyle || "glass";
+      const wst = C2.wxStyle || "glass";
       const minfo = window.TCMoon ? TCMoon.info(d.getTime(), [lunNow[0], lunNow[1]]) : null;
       const moonTxt = minfo ? (minfo.special.length ? minfo.special.join(" \xB7 ") : minfo.name) + " \xB7 " + lunNow[0] + " \xC2L" : moonL;
       const moonShow = nightSky && (wk === "night" || wk === "cloudy" || wk === "clear");
@@ -3587,7 +3633,7 @@ window.__AppComp = function() {
       const ST = { glass: { w: 230, pad: 18, ic: 40 }, sky: { w: 236, pad: 16, ic: 46 }, compact: { w: 118, pad: 12, ic: 32 }, hourly: { w: hrsW.length ? 344 : 230, pad: 14, ic: 36 }, dash: { w: 186, pad: 14, ic: 34 }, alert: { w: wxAlert ? 300 : 118, pad: 12, ic: wxAlert ? 38 : 32 } }[wst] || { w: 230, pad: 18, ic: 40 };
       const cloudyN = moonShow && wk === "cloudy";
       const wxc = {
-        tfb: !!(C.hazardOn !== false && window.NAV && window.NAV.hz && window.NAV.hz.tfb),
+        tfb: !!(C2.hazardOn !== false && window.NAV && window.NAV.hz && window.NAV.hz.tfb),
         st: wst,
         w: ST.w,
         minW: Math.min(ST.w, wst === "compact" || wst === "alert" && !wxAlert ? 110 : 150),
@@ -3645,7 +3691,7 @@ window.__AppComp = function() {
       window.__wxState = {
         kind: WX && WX.wcode >= 51 && WX.wcode <= 57 ? "drizzle" : wk,
         tod,
-        calm: drive && !!C.calm,
+        calm: drive && !!C2.calm,
         drive,
         wind: !!(WX && ((WX.wind || 0) >= 30 || (WX.gust || 0) >= 45)),
         // 0.9.25 (#299): the real numbers for the 3D idle scenes
@@ -3659,18 +3705,18 @@ window.__AppComp = function() {
         lon: LV.lon != null ? LV.lon : 144.73
       };
       const THEMEMAP = { outback: "au", coast: "au", melb: "au", neonau: "neon", dandenong: "au", yarra: "au", snow: "au", sgold: "retro", synth: "neon", cyber: "neon", minimal: "minimal", rally: "led" };
-      const ck = C.clkAuto ? THEMEMAP[LV.theme] || "neon" : C.clkStyle;
+      const ck = C2.clkAuto ? THEMEMAP[LV.theme] || "neon" : C2.clkStyle;
       const cs = CLK[ck] || CLK.neon;
       const H = d.getHours(), M = d.getMinutes();
-      const h12 = C.clock === "12";
+      const h12 = C2.clock === "12";
       const hh = h12 ? String(H % 12 || 12) : p2(H), mm = p2(M);
       const digs = (hh.length === 1 ? " " + hh : hh) + mm;
       const flipAnim = !drive;
       const mkCards = (big) => digs.split("").map((ch2, i) => ({ d: ch2.trim(), gap: i === 2 ? big ? 26 : 6 : 0, cls: flipAnim ? Number(ch2) % 2 ? "fa" : "fb" : "" }));
-      const lun = C.clkLunar ? solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear()) : null;
+      const lun = C2.clkLunar ? solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear()) : null;
       const lunTxt = lun ? "\xC2L " + lun[0] + "/" + lun[1] + (lun[0] === 15 ? " \xB7 R\u1EB1m" : lun[0] === 1 ? lun[1] === 1 ? " \xB7 T\u1EBFt" : " \xB7 M\xF9ng 1" : "") : "";
       const nearSA = APP ? !!(LV.trip && LV.trip.km >= 360) : isGo ? pos >= 360 : pos <= 367;
-      const line2 = [C.clkDual && nearSA ? "SA " + tzTime(d, "Australia/Adelaide") + " \xB7 VIC " + tzTime(d, "Australia/Melbourne") : "", C.clkVN ? "VN " + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 ");
+      const line2 = [C2.clkDual && nearSA ? "SA " + tzTime(d, "Australia/Adelaide") + " \xB7 VIC " + tzTime(d, "Australia/Melbourne") : "", C2.clkVN ? "VN " + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 ");
       const night = H >= 20 || H < 6;
       const AP = LV.appt || null;
       const apMin = AP ? Math.round((AP.start - S.now) / 6e4) : 0;
@@ -3688,13 +3734,13 @@ window.__AppComp = function() {
         c: night ? "#F2D3A6" : cs.c || "#CFF6FF",
         glow: night ? "none" : cs.glow || "none",
         ls: cs.ls || "0px",
-        colonOp: C.clkBlink && !drive && d.getSeconds() % 2 ? 0.25 : 1,
+        colonOp: C2.clkBlink && !drive && d.getSeconds() % 2 ? 0.25 : 1,
         hx: (20 + 9 * Math.sin((H % 12 + M / 60) / 12 * 2 * Math.PI)).toFixed(1),
         hy: (20 - 9 * Math.cos((H % 12 + M / 60) / 12 * 2 * Math.PI)).toFixed(1),
         mx: (20 + 14 * Math.sin(M / 60 * 2 * Math.PI)).toFixed(1),
         my: (20 - 14 * Math.cos(M / 60 * 2 * Math.PI)).toFixed(1),
-        line1On: C.clkDate || !!lunTxt,
-        line1: [C.clkDate ? THU[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) : "", lunTxt].filter(Boolean).join(" \xB7 "),
+        line1On: C2.clkDate || !!lunTxt,
+        line1: [C2.clkDate ? THU[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) : "", lunTxt].filter(Boolean).join(" \xB7 "),
         line2On: !!line2,
         line2,
         line2C: "#FFD08A",
@@ -3702,7 +3748,7 @@ window.__AppComp = function() {
         aria: "\u0110\u1ED3ng h\u1ED3 " + hh + ":" + mm + " \u2014 ch\u1EA1m \u0111\u1EC3 xem l\u1ECBch",
         tap: () => self.setState({ calOpen: true, calY: null, calM: null, calSel: null, calYear: false, last: Date.now() }),
         closeBig: () => self.setState({ clkBig: false, parkedAt: S.now }),
-        big: !nar && (S.clkBig || APP && !drive && C.autoBig !== false && LV.parkedMin >= 10 && S.scr === "home" && !(S.parkedAt && S.now - S.parkedAt < 6e5)),
+        big: !nar && (S.clkBig || APP && !drive && C2.autoBig !== false && LV.parkedMin >= 10 && S.scr === "home" && !(S.parkedAt && S.now - S.parkedAt < 6e5)),
         bigCards: mkCards(true),
         bigDate: THU[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + (lunTxt ? "  \xB7  " + lunTxt : ""),
         bigSub: (WX ? wxT + " " + (WXVI[wk] || "") : "") + (line2 ? "   \xB7   " + line2 : ""),
@@ -3713,7 +3759,7 @@ window.__AppComp = function() {
           else self.toast(AP ? AP.title + " (l\u1ECBch h\u1EB9n kh\xF4ng c\xF3 \u0111\u1ECBa ch\u1EC9)" : "");
         }
       };
-      const ckst = C.clkPill || "analog", CKN = { analog: "Kim", big: "S\u1ED1 l\u1EDBn", dash: "T\xE1p l\xF4", bloc: "L\u1ECBch t\u1EDD", dual: "Hai m\xFAi gi\u1EDD" };
+      const ckst = C2.clkPill || "analog", CKN = { analog: "Kim", big: "S\u1ED1 l\u1EDBn", dash: "T\xE1p l\xF4", bloc: "L\u1ECBch t\u1EDD", dual: "Hai m\xFAi gi\u1EDD" };
       const vnT = tzTime(d, "Asia/Ho_Chi_Minh"), vnH = +String(vnT).split(":")[0];
       const lunN = solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
       const ckp = {
@@ -3730,7 +3776,7 @@ window.__AppComp = function() {
         ledG: night ? "rgba(111,211,255,0.85)" : "rgba(255,170,50,0.85)",
         ledG2: night ? "rgba(111,211,255,0.4)" : "rgba(255,140,20,0.4)",
         mo: d.getMonth() + 1,
-        moL: C.lang === "en" ? ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()] : "TH\xC1NG " + (d.getMonth() + 1),
+        moL: C2.lang === "en" ? ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()] : "TH\xC1NG " + (d.getMonth() + 1),
         dd: d.getDate(),
         wd: ["Ch\xFAa Nh\u1EADt", "Th\u1EE9 Hai", "Th\u1EE9 Ba", "Th\u1EE9 T\u01B0", "Th\u1EE9 N\u0103m", "Th\u1EE9 S\xE1u", "Th\u1EE9 B\u1EA3y"][d.getDay()],
         al: "\xC2L " + lunN[0] + "/" + lunN[1],
@@ -3747,7 +3793,7 @@ window.__AppComp = function() {
         up: holdUp
       };
       const RDK = ["blue", "txt", "speed", "sign"];
-      const rdst = RDK.indexOf(C.roadPill) >= 0 ? C.roadPill : "blue", RDN = { blue: "N\u1EC1n xanh", wblue: "Tr\u1EAFng vi\u1EC1n xanh", stuck: "D\xEDnh li\u1EC1n thanh gi\u1EDD", type: "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng", glass: "K\xEDnh xanh trong", txt: "Ch\u1EC9 c\xF3 ch\u1EEF", speed: "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9", dark: "T\u1ED1i vi\u1EC1n xanh", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc" };
+      const rdst = RDK.indexOf(C2.roadPill) >= 0 ? C2.roadPill : "blue", RDN = { blue: "N\u1EC1n xanh", wblue: "Tr\u1EAFng vi\u1EC1n xanh", stuck: "D\xEDnh li\u1EC1n thanh gi\u1EDD", type: "M\xE0u theo lo\u1EA1i \u0111\u01B0\u1EDDng", glass: "K\xEDnh xanh trong", txt: "Ch\u1EC9 c\xF3 ch\u1EEF", speed: "K\xE8m b\u1EA3ng t\u1ED1c \u0111\u1ED9", dark: "T\u1ED1i vi\u1EC1n xanh", sign: "Bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc" };
       const rdRef = PL && (PL.ref || PL.road_ref) || (() => {
         const m = String(street).match(/\b([MABC]\d{1,3})\b/);
         return m ? m[1] : "";
@@ -3775,11 +3821,11 @@ window.__AppComp = function() {
           return 0;
         }
       })();
-      const rdSub = [PL && PL.suburb ? PL.suburb : "", rdRef, (C.lang === "en" ? "Heading " : "H\u01B0\u1EDBng ") + ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"][Math.round((hdg0 % 360 + 360) % 360 / 45) % 8]].filter(Boolean).join(" \xB7 ");
-      const rdFxK = ["lane", "wind", "trees", "type", "off"].indexOf(C.rdFx) >= 0 ? C.rdFx : "lane";
-      const rdHeat = C.rdHeat === false || !rdLim ? 0 : (() => {
+      const rdSub = [PL && PL.suburb ? PL.suburb : "", rdRef, (C2.lang === "en" ? "Heading " : "H\u01B0\u1EDBng ") + ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"][Math.round((hdg0 % 360 + 360) % 360 / 45) % 8]].filter(Boolean).join(" \xB7 ");
+      const rdFxK = ["lane", "wind", "trees", "type", "off"].indexOf(C2.rdFx) >= 0 ? C2.rdFx : "lane";
+      const rdHeat = C2.rdHeat === false || !rdLim ? 0 : (() => {
         const v = LV.gpsSpeed != null ? LV.gpsSpeed : LV.speed || 0;
-        return v > rdLim + (C.spTol != null ? +C.spTol : 2) ? 2 : v >= rdLim - 3 ? 1 : 0;
+        return v > rdLim + (C2.spTol != null ? +C2.spTol : 2) ? 2 : v >= rdLim - 3 ? 1 : 0;
       })();
       const rdp = {
         st: rdst,
@@ -3790,7 +3836,7 @@ window.__AppComp = function() {
         compass: false,
         info: false,
         cls: "rds-" + rdst + (rdst === "type" ? " rdt-" + rdType : "") + (samNight ? " rdn" : "") + (rdHeat && rdst !== "sign" && rdst !== "txt" ? " rdh" + rdHeat : ""),
-        lbl: C.lang === "en" ? "Driving on" : "\u0110ang ch\u1EA1y tr\xEAn",
+        lbl: C2.lang === "en" ? "Driving on" : "\u0110ang ch\u1EA1y tr\xEAn",
         lblOn: rdst !== "stuck",
         icon: rdType === "tour" && rdst === "type" ? "M4 7h4l2-2h4l2 2h4v12H4z M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4" : "M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2",
         typeRef: rdst === "type" && rdType === "fwy" && !!rdRef,
@@ -3813,7 +3859,7 @@ window.__AppComp = function() {
         subOn: rdst !== "stuck" && rdst !== "sign" && !!rdSub,
         sub: rdSub,
         // #297: Biển đường Úc — a small "suburb · heading" line under the sign
-        signSub: [PL && PL.suburb ? PL.suburb : "", (C.lang === "en" ? "Heading " : "H\u01B0\u1EDBng ") + ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"][Math.round((hdg0 % 360 + 360) % 360 / 45) % 8]].filter(Boolean).join(" \xB7 "),
+        signSub: [PL && PL.suburb ? PL.suburb : "", (C2.lang === "en" ? "Heading " : "H\u01B0\u1EDBng ") + ["B\u1EAFc", "\u0110\xF4ng B\u1EAFc", "\u0110\xF4ng", "\u0110\xF4ng Nam", "Nam", "T\xE2y Nam", "T\xE2y", "T\xE2y B\u1EAFc"][Math.round((hdg0 % 360 + 360) % 360 / 45) % 8]].filter(Boolean).join(" \xB7 "),
         fxOn: rdFxK !== "off" && rdst !== "sign" && rdst !== "txt",
         fxK: rdFxK,
         heat: rdHeat,
@@ -3829,10 +3875,10 @@ window.__AppComp = function() {
         batA: "Pin " + (batL == null ? "--" : batL + "%") + (LV.bat && LV.bat.charging ? ", \u0111ang s\u1EA1c" : ""),
         btOn: APP ? !!(LV.devs && LV.devs.length) || !!LV.bt : true,
         btC: (APP ? LV.devs && LV.devs.length : true) ? "#85B7EB" : "#5E7480",
-        cN: C.lang === "en" ? "N" : "B",
-        cS: C.lang === "en" ? "S" : "N",
-        cE: C.lang === "en" ? "E" : "\u0110",
-        cW: C.lang === "en" ? "W" : "T",
+        cN: C2.lang === "en" ? "N" : "B",
+        cS: C2.lang === "en" ? "S" : "N",
+        cE: C2.lang === "en" ? "E" : "\u0110",
+        cW: C2.lang === "en" ? "W" : "T",
         rot: (-hdg).toFixed(0),
         hdL: "H\u01B0\u1EDBng " + HD[Math.round((hdg % 360 + 360) % 360 / 22.5) % 16],
         infoL: [LV.today ? "H\xF4m nay " + String(LV.today.km).replace(".", ",") + " km" : APP ? "H\xF4m nay 0 km" : "H\xF4m nay 12,4 km", LV.today && LV.today.avg ? "TB " + LV.today.avg + " km/g" : "", "L\xE1i " + Math.floor(drvM / 60) + ":" + p2(drvM % 60)].filter(Boolean).join(" \xB7 "),
@@ -3844,7 +3890,7 @@ window.__AppComp = function() {
         }),
         up: holdUp
       };
-      const samNav = !!(window.NAV && window.NAV.st && window.NAV.st.active), samDK = C.topDrive || "pill";
+      const samNav = !!(window.NAV && window.NAV.st && window.NAV.st.active), samDK = C2.topDrive || "pill";
       const samSmall = drive && (samDK === "pill" || samDK === "time" || samDK === "two" || samDK === "nav" && samNav);
       const samMode = layA ? drive ? "adr" : "full" : samSmall ? samDK === "nav" ? "pill" : samDK : "full";
       const samBg = (() => {
@@ -3854,13 +3900,13 @@ window.__AppComp = function() {
         return samN === "edge" ? "#0F2F57" : "#123A6B";
       })();
       const samDark = samBg !== "#2F7FE0";
-      const wmSt = ["wo", "emb", "logo"].indexOf(C.wmStyle) >= 0 ? C.wmStyle : "wo", wmPos = C.wmPos || "tl", wmDr = C.wmDrive || "small";
-      const wmShow = C.wmOn !== false && !(samSmall && wmDr === "hide") && samMode !== "time";
+      const wmSt = ["wo", "emb", "logo"].indexOf(C2.wmStyle) >= 0 ? C2.wmStyle : "wo", wmPos = C2.wmPos || "tl", wmDr = C2.wmDrive || "small";
+      const wmShow = C2.wmOn !== false && !(samSmall && wmDr === "hide") && samMode !== "time";
       const lunS = solar2lunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
-      const dateS = (C.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", " + d.getDate() + " th\xE1ng " + (d.getMonth() + 1)) + (C.topLunar !== false ? " \xB7 " + (C.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
+      const dateS = (C2.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + ", " + d.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", " + d.getDate() + " th\xE1ng " + (d.getMonth() + 1)) + (C2.topLunar !== false ? " \xB7 " + (C2.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
       const samPlace = PL && (PL.suburb || PL.city) || (APP ? "" : "Deanside");
-      const dateA = (C.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " " : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", ") + d.getDate() + "/" + (d.getMonth() + 1) + (!drive && C.topLunar !== false ? " \xB7 " + (C.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
-      const stkA = layA && C.roadPill === "stuck";
+      const dateA = (C2.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()] + " " : ["CN", "T.2", "T.3", "T.4", "T.5", "T.6", "T.7"][d.getDay()] + ", ") + d.getDate() + "/" + (d.getMonth() + 1) + (!drive && C2.topLunar !== false ? " \xB7 " + (C2.lang === "en" ? "Lunar " : "\xC2L ") + lunS[0] + "/" + lunS[1] : "");
+      const stkA = layA && C2.roadPill === "stuck";
       const sam = {
         oldTop: false,
         cls: "sam-" + samMode + (samDark ? " sam-dark" : "") + (samN === "edge" && samDark ? " sam-edge" : "") + (wmShow && wmSt === "tag" ? " sam-tagged" : ""),
@@ -3873,12 +3919,12 @@ window.__AppComp = function() {
         bg: samBg,
         fg: samDark ? "#EDE6D6" : "#FFFFFF",
         ring: samN === "edge" && samDark ? "inset 0 0 0 2px #3D8EF0, 0 4px 12px rgba(0,0,0,0.28)" : "0 4px 12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.18)",
-        fxOn: C.topFx !== false,
+        fxOn: C2.topFx !== false,
         parts: WP[wk] || WP.cloudy,
         icS: samMode === "full" ? 30 : 24,
         temp: wxT,
         tFs: samMode === "full" ? 22 : 18,
-        placeOn: !layA && samMode === "full" && C.topPlace !== false && !!samPlace,
+        placeOn: !layA && samMode === "full" && C2.topPlace !== false && !!samPlace,
         place: samPlace,
         wmSt,
         wmLogo: wmSt === "logo",
@@ -3891,13 +3937,13 @@ window.__AppComp = function() {
         date: layA ? dateA : dateS,
         hFs: samMode === "full" ? 26 : samMode === "adr" ? 25 : samMode === "time" ? 28 : 22,
         subOn: samMode === "two",
-        sub: wxT + (C.topLunar !== false ? " \xB7 \xC2L " + lunS[0] + "/" + lunS[1] : ""),
+        sub: wxT + (C2.topLunar !== false ? " \xB7 \xC2L " + lunS[0] + "/" + lunS[1] : ""),
         aria: wxT + " " + (WXVI[wk] || "") + (samPlace ? ", " + samPlace : "") + ", " + clk.h + ":" + clk.m,
         wxTap: tapNoHold("sam", () => wxc.open()),
         clkTap: tapNoHold("sam", () => clk.tap()),
         // 0.9.24 (#265): hold the bar → next look (at night: next night colour)
         down: holdDown("sam", () => {
-          const o = ["auto", "day", "night"], n = o[(o.indexOf(C.dayNight || "auto") + 1) % 3];
+          const o = ["auto", "day", "night"], n = o[(o.indexOf(C2.dayNight || "auto") + 1) % 3];
           self.setS("dayNight", n);
           self.toast(n === "auto" ? "Ng\xE0y / \u0110\xEAm: T\u1EF1 \u0111\u1ED9ng" : n === "day" ? "Lu\xF4n Ban Ng\xE0y" : "Lu\xF4n Ban \u0110\xEAm");
         }),
@@ -3917,17 +3963,17 @@ window.__AppComp = function() {
       const GMAP = { lp_au: "classic", neon: "neon", synth: "neon", cyber: "neon", neonau: "neon", rally: "rally", plane: "rings", sgold: "retro", glass: "classic", outback: "bar", coast: "bar", melb: "bar", dandenong: "bar", yarra: "bar", snow: "bar", lp_farm: "bar", lp_coast: "bar", lp_outback: "bar", lp_melb: "bar", lp_dande: "bar", lp_yarra: "bar", lp_snow: "bar", lp_autumn: "bar", lp_wheat: "bar" };
       const CP_AUTO = { outback: "offroad", lp_outback: "offroad", rally: "sport", synth: "neon", cyber: "neon", neon: "neon", neonau: "neon", sgold: "retro70", hud: "none", plane: "none" };
       const chip = (on) => ({ bg: on ? "#FBB040" : "#0D2C40", fg: on ? "#2A1A00" : "#E8F1F5" });
-      const thTheme = C.lpTheme || "lp_au";
-      const TH_DEF = ["lp_au", "neon", "lp_coast", "lp_saigon"], thExtra = Array.isArray(C.thExtra) ? C.thExtra : [];
-      const regionTheme = C.autoScene && thTheme.indexOf("lp_") === 0 && window.__regionScene ? window.__regionScene : null;
+      const thTheme = C2.lpTheme || "lp_au";
+      const TH_DEF = ["lp_au", "neon", "lp_coast", "lp_saigon"], thExtra = Array.isArray(C2.thExtra) ? C2.thExtra : [];
+      const regionTheme = C2.autoScene && thTheme.indexOf("lp_") === 0 && window.__regionScene ? window.__regionScene : null;
       const curTheme = regionTheme || thTheme;
-      const curCockpit = C.cockpitAuto && CP_AUTO[curTheme] ? CP_AUTO[curTheme] : C.cockpit2 || "lowpoly";
-      const curGauge = C.gaugeAuto ? GMAP[curTheme] || "minimal" : C.gaugeManual || "classic";
+      const curCockpit = C2.cockpitAuto && CP_AUTO[curTheme] ? CP_AUTO[curTheme] : C2.cockpit2 || "lowpoly";
+      const curGauge = C2.gaugeAuto ? GMAP[curTheme] || "minimal" : C2.gaugeManual || "classic";
       window.__curGauge = curGauge;
-      const engineOn = curTheme.indexOf("lp_") === 0 || BUILT.indexOf(curTheme) < 0 || C.drawStyle === "poly" || curCockpit !== "neon";
+      const engineOn = curTheme.indexOf("lp_") === 0 || BUILT.indexOf(curTheme) < 0 || C2.drawStyle === "poly" || curCockpit !== "neon";
       const sunNow = tod;
       const LIMV = LV.limit || null;
-      const sceneCfg = { on: engineOn && !nar, noGauge: true, slim: true, theme: curTheme, style: curTheme.indexOf("lp_") === 0 ? "poly" : C.drawStyle === "poly" ? "poly" : "flat", cockpit: curCockpit, gauge: curGauge, tod: sunNow, wx: wk === "night" ? "clear" : wk === "cloudy" ? "cloud" : wk, drive, moveMode: C.sceneMove || "still", dim: drive && C.calm ? 0.25 : 0, unit: C.unit === "kmg" ? "km/g" : "km/h" };
+      const sceneCfg = { on: engineOn && !nar, noGauge: true, slim: true, theme: curTheme, style: curTheme.indexOf("lp_") === 0 ? "poly" : C2.drawStyle === "poly" ? "poly" : "flat", cockpit: curCockpit, gauge: curGauge, tod: sunNow, wx: wk === "night" ? "clear" : wk === "cloudy" ? "cloud" : wk, drive, moveMode: C2.sceneMove || "still", dim: drive && C2.calm ? 0.25 : 0, unit: C2.unit === "kmg" ? "km/g" : "km/h" };
       const sk = JSON.stringify(sceneCfg);
       const lpOn = engineOn && !nar;
       const spF = Math.min(1, (APP ? LV.speed || 0 : drive ? S.speed : 0) / 160);
@@ -3940,14 +3986,14 @@ window.__AppComp = function() {
         }
       })();
       dk = {
-        on: !nar && (C.spPanel || "a") === "off",
+        on: !nar && (C2.spPanel || "a") === "off",
         // 0.9.18 (#178): the centre gauge only when the right speed panel is off
         arc: (348 * spF).toFixed(1) + " 465",
         arcC: overC || "#5FD4F0",
         arc2: (292 * spF).toFixed(1) + " 390",
         arcC2: overC || "#FBB040",
         numC: overC || "#FFFFFF",
-        unit: C.unit === "mph" ? "MPH" : "KM/G",
+        unit: C2.unit === "mph" ? "MPH" : "KM/G",
         note: nxtStop ? nxtStop.dist + " \xB7 " + nxtStop.name.split(" (")[0].slice(0, 14) : sb.limNote || "",
         gx: 846,
         sx: 950
@@ -3965,10 +4011,10 @@ window.__AppComp = function() {
       }
       if (!window.__thumbs) window.__thumbs = {};
       const thumbOf = (k) => {
-        const key = k + "|" + (k.indexOf("lp_") === 0 ? "poly" : C.drawStyle);
+        const key = k + "|" + (k.indexOf("lp_") === 0 ? "poly" : C2.drawStyle);
         if (!window.__thumbs[key] && window.TCScene && S.scr === "theme") {
           try {
-            window.__thumbs[key] = window.TCScene.thumb(k, k.indexOf("lp_") === 0 ? "poly" : C.drawStyle === "poly" ? "poly" : "flat", "none", 256, 144);
+            window.__thumbs[key] = window.TCScene.thumb(k, k.indexOf("lp_") === 0 ? "poly" : C2.drawStyle === "poly" ? "poly" : "flat", "none", 256, 144);
           } catch (e) {
             window.__thumbs[key] = "";
           }
@@ -3976,8 +4022,8 @@ window.__AppComp = function() {
         return window.__thumbs[key] || "";
       };
       const th = {
-        homeBg: [[true, "\u{1F5FA} B\u1EA3n \u0110\u1ED3"], [false, "\u{1F3D4} C\u1EA3nh Low-Poly"]].map(([k, l]) => Object.assign({ label: l, on: C.homeMap !== false === k ? "true" : "false", pick: () => self.setS("homeMap", k) }, chip(C.homeMap !== false === k))),
-        styles: [["flat", "G\u1ED1c"], ["poly", "Low-Poly"]].map(([k, l]) => Object.assign({ label: l, on: (C.drawStyle || "poly") === k ? "true" : "false", pick: () => self.setS("drawStyle", k) }, chip((C.drawStyle || "poly") === k))),
+        homeBg: [[true, "\u{1F5FA} B\u1EA3n \u0110\u1ED3"], [false, "\u{1F3D4} C\u1EA3nh Low-Poly"]].map(([k, l]) => Object.assign({ label: l, on: C2.homeMap !== false === k ? "true" : "false", pick: () => self.setS("homeMap", k) }, chip(C2.homeMap !== false === k))),
+        styles: [["flat", "G\u1ED1c"], ["poly", "Low-Poly"]].map(([k, l]) => Object.assign({ label: l, on: (C2.drawStyle || "poly") === k ? "true" : "false", pick: () => self.setS("drawStyle", k) }, chip((C2.drawStyle || "poly") === k))),
         // #52: a few themes by default; the rest are added from "Thêm Giao Diện" (only what is shown gets drawn)
         groups: (S.thMore ? TGROUPS.map(([label, items2]) => [label, items2.filter(([k]) => TH_DEF.indexOf(k) < 0)]) : [["\u0110ANG D\xD9NG", TGROUPS.reduce((a, g) => a.concat(g[1]), []).filter(([k], i, arr) => (TH_DEF.indexOf(k) >= 0 || thExtra.indexOf(k) >= 0 || k === thTheme) && arr.findIndex((x) => x[0] === k) === i).sort((a, b) => (TH_DEF.indexOf(a[0]) < 0 ? 99 : TH_DEF.indexOf(a[0])) - (TH_DEF.indexOf(b[0]) < 0 ? 99 : TH_DEF.indexOf(b[0])))]]).map(([label, items2]) => ({ label, items: items2.map(([k, l]) => {
           const added = thExtra.indexOf(k) >= 0, isDef = TH_DEF.indexOf(k) >= 0;
@@ -3996,7 +4042,7 @@ window.__AppComp = function() {
                 const nx = added ? thExtra.filter((x) => x !== k) : thExtra.concat([k]);
                 self.setS("thExtra", nx);
                 if (!added) self.toast("\u0110\xE3 th\xEAm " + l + " v\xE0o Giao Di\u1EC7n");
-              } else self.save({ set: Object.assign({}, C, { lpTheme: k, homeMap: false }) });
+              } else self.save({ set: Object.assign({}, C2, { lpTheme: k, homeMap: false }) });
             },
             drop: (e) => {
               if (e && e.stopPropagation) e.stopPropagation();
@@ -4009,10 +4055,10 @@ window.__AppComp = function() {
         more: !!S.thMore,
         moreL: S.thMore ? "\u2713 Xong" : "+ Th\xEAm Giao Di\u1EC7n (" + (TGROUPS.reduce((a, g) => a + g[1].length, 0) - TH_DEF.length) + " ki\u1EC3u)",
         toggleMore: () => self.setState({ thMore: !S.thMore }),
-        cockpits: COCKPITS.map(([k, l]) => Object.assign({ label: l, on: (C.cockpit2 || "lowpoly") === k ? "true" : "false", pick: () => self.setS("cockpit2", k) }, chip((C.cockpit2 || "lowpoly") === k))),
+        cockpits: COCKPITS.map(([k, l]) => Object.assign({ label: l, on: (C2.cockpit2 || "lowpoly") === k ? "true" : "false", pick: () => self.setS("cockpit2", k) }, chip((C2.cockpit2 || "lowpoly") === k))),
         gauges: GAUGES.map(([k, l]) => {
-          const on = k === "auto" ? !!C.gaugeAuto : !C.gaugeAuto && C.gaugeManual === k;
-          return Object.assign({ label: l, on: on ? "true" : "false", pick: () => k === "auto" ? self.setS("gaugeAuto", true) : self.save({ set: Object.assign({}, C, { gaugeAuto: false, gaugeManual: k }) }) }, chip(on));
+          const on = k === "auto" ? !!C2.gaugeAuto : !C2.gaugeAuto && C2.gaugeManual === k;
+          return Object.assign({ label: l, on: on ? "true" : "false", pick: () => k === "auto" ? self.setS("gaugeAuto", true) : self.save({ set: Object.assign({}, C2, { gaugeAuto: false, gaugeManual: k }) }) }, chip(on));
         }),
         toggles: [
           ["autoScene", "T\u1EF1 \u0111\u1ED5i c\u1EA3nh theo v\xF9ng", "\u0110i qua th\xE0nh ph\u1ED1, ngo\u1EA1i \xF4, \u0111\u1ED3ng qu\xEA, r\u1EEBng, bi\u1EC3n\u2026 c\u1EA3nh t\u1EF1 \u0111\u1ED5i (c\u1EA3nh Low-Poly)"],
@@ -4020,7 +4066,7 @@ window.__AppComp = function() {
           ["sceneSlow", "C\u1EA3nh ch\u1EA1y r\u1EA5t ch\u1EADm khi xe ch\u1EA1y", "T\u1EAFt = c\u1EA3nh \u0111\u1EE9ng y\xEAn khi xe ch\u1EA1y (\u0111\u1EE1 nh\u1EE9c m\u1EAFt)"],
           ["calm", "D\u1ECBu M\u1EAFt khi xe ch\u1EA1y", "N\u1EC1n t\u1ED1i v\xE0 m\u1EDD h\u01A1n"]
         ].map(([k, l, sub]) => {
-          const on = k === "sceneSlow" ? C.sceneMove === "slow" : !!C[k];
+          const on = k === "sceneSlow" ? C2.sceneMove === "slow" : !!C2[k];
           return Object.assign({ label: l, sub, on: on ? "true" : "false", state: on ? "M\u1EDF" : "T\u1EAFt", swBg: on ? "#FBB040" : "#2B4252", knobX: on ? 32 : 4, tick: on ? "\u2713" : "", pick: () => k === "sceneSlow" ? self.setS("sceneMove", on ? "still" : "slow") : self.setS(k, !on) }, chip(on));
         }),
         note: regionTheme ? "\u0110ang t\u1EF1 \u0111\u1ED5i c\u1EA3nh theo v\xF9ng: " + (window.TCScene ? window.TCScene.names(regionTheme) : regionTheme) + ' \xB7 kho\xE1 c\u1EA3nh: t\u1EAFt "T\u1EF1 \u0111\u1ED5i c\u1EA3nh theo v\xF9ng"' : "Ch\u1ECDn l\xE0 \u0111\u1ED5i ngay. Ki\u1EC3u v\u1EBD G\u1ED1c / Low-Poly \xE1p d\u1EE5ng cho m\u1ECDi giao di\u1EC7n; nh\xF3m Low-Poly lu\xF4n v\u1EBD Low-Poly."
@@ -4032,7 +4078,7 @@ window.__AppComp = function() {
       const nxS = list[nextIdx];
       const upL = APP && LT && nxS ? "CH\u1EB6NG GH\xC9 K\u1EBE" : "S\u1EAEP T\u1EDAI";
       const upMain = APP && LT && nxS ? nxS.name + " \xB7 " + (nxS.km - pos) + " km" : APP ? street : "Qu\u1EB9o tr\xE1i \xB7 300 m";
-      const cp = { next: nxS ? nxS.name : "\u2014", nextSub: nxS ? "c\xF2n " + (nxS.km - pos) + " km \xB7 d\u1EF1 ki\u1EBFn " + fmt(timeAt(nxS.km), inSA(nxS.km)) + (inSA(nxS.km) ? " gi\u1EDD SA" : "") : "", left: TOTAL - pos + " km", eta: fmt(endMin, isGo), rest: restLeft <= 20 ? "Ngh\u1EC9 ch\xE2n sau " + restLeft + " ph\xFAt n\u1EEFa" : "Ngh\u1EC9 sau " + String(C.rest).replace(".", ",") + " gi\u1EDD l\xE1i li\xEAn t\u1EE5c", full: () => tcn("split", "off") };
+      const cp = { next: nxS ? nxS.name : "\u2014", nextSub: nxS ? "c\xF2n " + (nxS.km - pos) + " km \xB7 d\u1EF1 ki\u1EBFn " + fmt(timeAt(nxS.km), inSA(nxS.km)) + (inSA(nxS.km) ? " gi\u1EDD SA" : "") : "", left: TOTAL - pos + " km", eta: fmt(endMin, isGo), rest: restLeft <= 20 ? "Ngh\u1EC9 ch\xE2n sau " + restLeft + " ph\xFAt n\u1EEFa" : "Ngh\u1EC9 sau " + String(C2.rest).replace(".", ",") + " gi\u1EDD l\xE1i li\xEAn t\u1EE5c", full: () => tcn("split", "off") };
       const saveWs = () => {
         if (!S.wsSel.length) {
           self.toast("Ch\u1ECDn \xEDt nh\u1EA5t 1 app");
@@ -4124,7 +4170,7 @@ window.__AppComp = function() {
       };
       const JL = window.__jbLook || {};
       const jbBar = "#FBB040";
-      const barA = (C.barAlpha != null ? C.barAlpha : 90) / 100;
+      const barA = (C2.barAlpha != null ? C2.barAlpha : 90) / 100;
       const artC = MD && /^#[0-9a-f]{6}$/i.test(MD.col || "") ? MD.col : "";
       const artC2 = artC ? (() => {
         const n = parseInt(artC.slice(1), 16);
@@ -4140,8 +4186,8 @@ window.__AppComp = function() {
         w2: silk(8, 2.1),
         wc1: artC || "#5FD4F0",
         wc2: artC ? artC2 : "#FBB040",
-        waveOp: C.vizOn === false ? 0 : (C.waveOp != null ? C.waveOp : 90) / 100 * (drive ? 0.6 : 1),
-        waveH: C.waveH != null ? C.waveH : 34,
+        waveOp: C2.vizOn === false ? 0 : (C2.waveOp != null ? C2.waveOp : 90) / 100 * (drive ? 0.6 : 1),
+        waveH: C2.waveH != null ? C2.waveH : 34,
         discCls: playing && !drive ? "disc-on" : "",
         bar: jbBar,
         btnC: "",
@@ -4162,12 +4208,12 @@ window.__AppComp = function() {
         },
         recOn: !!(MD && MD.rec) || !!(MD && MD.pkg === "com.tomstechsolutions.jukebox" && ((window.__jbLib || {}).now || {}).recording)
       };
-      const idleMs = (C.idleMin == null ? 3 : C.idleMin) * 6e4;
+      const idleMs = (C2.idleMin == null ? 3 : C2.idleMin) * 6e4;
       const NV0 = window.NAV, navOn0 = !!(NV0 && NV0.st && (NV0.st.active || NV0.st.route));
       if (navOn0 || (LV.speed || 0) >= 5) self.__busyAt = S.now;
-      const idleAuto = C.idleOn && C.idleMin !== 0 && APP && !drive && !navOn0 && !(LV.speed >= 5) && S.scr === "home" && !S.mpOpen && !S.va && S.now - Math.max(S.last || S.now, self.__busyAt || 0) >= idleMs;
+      const idleAuto = C2.idleOn && C2.idleMin !== 0 && APP && !drive && !navOn0 && !(LV.speed >= 5) && S.scr === "home" && !S.mpOpen && !S.va && S.now - Math.max(S.last || S.now, self.__busyAt || 0) >= idleMs;
       const idlOn = !nar && (S.clkBig || S.idleOn || idleAuto);
-      const ist = C.idleClock === "theme" ? { neon: "neon", synth: "neon", cyber: "neon", rally: "led", plane: "led", sgold: "retro", outback: "sign", coast: "sign", melb: "sign", lp_au: "min" }[C.lpTheme] || "min" : C.idleClock || "min";
+      const ist = C2.idleClock === "theme" ? { neon: "neon", synth: "neon", cyber: "neon", rally: "led", plane: "led", sgold: "retro", outback: "sign", coast: "sign", melb: "sign", lp_au: "min" }[C2.lpTheme] || "min" : C2.idleClock || "min";
       const IS = {
         min: { fw: 200, font: "'Overpass',sans-serif", c: "#FFFFFF", ls: "0", glow: "0 2px 12px rgba(0,0,0,0.3)", plate: "transparent", border: "0", pad: "0" },
         neon: { fw: 400, font: "'Chakra Petch',sans-serif", c: "#9FF3FF", ls: "4px", glow: "0 0 18px rgba(63,224,255,0.8)", plate: "transparent", border: "0", pad: "0" },
@@ -4210,7 +4256,7 @@ window.__AppComp = function() {
         if (k === "cloudy" && nt) return IC.cloudyN;
         return IC[k] || IC.cloudy;
       };
-      const ilay = C.idleLayout || "htc";
+      const ilay = C2.idleLayout || "htc";
       const sunT = window.__sun || null;
       const hm = (t) => {
         if (!t) return "--:--";
@@ -4248,7 +4294,7 @@ window.__AppComp = function() {
         const s1 = pol(a1, 93), s2 = pol(a2, 93);
         return "M" + s1[0] + " " + s1[1] + " A93 93 0 " + (a2 - a1 > Math.PI ? 1 : 0) + " 1 " + s2[0] + " " + s2[1];
       })();
-      const hStr = (C.clock === "12" ? d.getHours() % 12 || 12 : p2(d.getHours())) + "", mStr = p2(d.getMinutes());
+      const hStr = (C2.clock === "12" ? d.getHours() % 12 || 12 : p2(d.getHours())) + "", mStr = p2(d.getMinutes());
       const flipM = self._lastM !== mStr;
       if (flipM) {
         self._lastM = mStr;
@@ -4258,7 +4304,7 @@ window.__AppComp = function() {
       const idl = {
         on: idlOn,
         close: () => self.setState({ clkBig: false, idleOn: false, last: Date.now(), parkedAt: S.now }),
-        bgOp: C.idleWxBg === false ? 0 : 1,
+        bgOp: C2.idleWxBg === false ? 0 : 1,
         dark: tod === "night" ? 0.2 : 0.02,
         x: [0, 4, 8, 4, -4, -8][shift],
         y: [0, 3, 6, 3, -3, -6][shift],
@@ -4281,10 +4327,10 @@ window.__AppComp = function() {
         rise: hm(sunT && sunT.rise),
         set: hm(sunT && sunT.set),
         date: THU[d.getDay()] + ", " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear(),
-        sub: [C.clkLunar !== false ? lunTxt : "", sunT ? "L\u1EB7n " + hm(sunT.set) : "", C.idleVN ? "VN " + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 "),
-        appt: C.idleAppt !== false && AP && apMin > -15 && apMin < 600 ? "H\u1EB9n " + p2(new Date(AP.start).getHours()) + ":" + p2(new Date(AP.start).getMinutes()) + " \xB7 " + (AP.title || "") : "",
+        sub: [C2.clkLunar !== false ? lunTxt : "", sunT ? "L\u1EB7n " + hm(sunT.set) : "", C2.idleVN ? "VN " + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 "),
+        appt: C2.idleAppt !== false && AP && apMin > -15 && apMin < 600 ? "H\u1EB9n " + p2(new Date(AP.start).getHours()) + ":" + p2(new Date(AP.start).getMinutes()) + " \xB7 " + (AP.title || "") : "",
         place: PL && (PL.suburb || PL.street) ? PL.suburb || PL.street : "",
-        hourly: C.idleHourly !== false && hrs.length > 1,
+        hourly: C2.idleHourly !== false && hrs.length > 1,
         curve: curve || "M0 0",
         curveA: curve ? curve + " L" + hx(hrs.length - 1).toFixed(1) + " 160 L40 160 Z" : "M0 0",
         hours: hrs.map((h, i) => ({ t: h.t, icon: icOf(h.code, h.hr), p: h.p != null ? Math.round(h.p) + "%" : "", x: (20 + hx(i)).toFixed(0), ty: (14 + hyv(h.temp == null ? tmin : h.temp) - 26).toFixed(0), v: h.temp == null ? "--" : Math.round(h.temp) + "\xB0" })),
@@ -4301,7 +4347,7 @@ window.__AppComp = function() {
       };
       window.__idleOn = idlOn;
       if (idlOn && window.TCIdle) {
-        const EN = C.lang === "en";
+        const EN = C2.lang === "en";
         const DOWF = EN ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] : ["Ch\xFAa Nh\u1EADt", "Th\u1EE9 Hai", "Th\u1EE9 Ba", "Th\u1EE9 T\u01B0", "Th\u1EE9 N\u0103m", "Th\u1EE9 S\xE1u", "Th\u1EE9 B\u1EA3y"];
         const DOWS = EN ? ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
         const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -4312,7 +4358,7 @@ window.__AppComp = function() {
           const x = new Date(t);
           return (x.getHours() % 12 + x.getMinutes() / 60) * 30;
         };
-        const ist2 = ilay === "3d" ? C.idle3d === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
+        const ist2 = ilay === "3d" ? C2.idle3d === "retro" ? "r3d" : "m3d" : { glass: "mini", htc: "htc", analog: "analog" }[ilay] || ilay;
         const dDays = days.map((x, i) => ({ n: i === 0 ? EN ? "Today" : "H\xF4m nay" : DOWS[(/* @__PURE__ */ new Date(x.d + "T12:00")).getDay()].replace(/^(.)(.*)$/, (m, a, b) => EN ? a + b.toLowerCase() : m), code: x.code === "cloud" ? "cloudy" : x.code || "cloudy", hi: Math.round(x.hi), lo: Math.round(x.lo), l: ((x.lo - dlo) / rng * 100).toFixed(0), w: Math.max(6, (x.hi - x.lo) / rng * 100).toFixed(0) }));
         const descE = WX ? (EN ? WXEN : WXVI)[wk] || "" : EN ? "Getting the weather\u2026" : "\u0110ang l\u1EA5y th\u1EDDi ti\u1EBFt\u2026";
         const plName = PL && (PL.suburb || PL.street) || "";
@@ -4327,8 +4373,8 @@ window.__AppComp = function() {
           date: EN ? DOWF[d.getDay()] + " " + d.getDate() + " " + MON[d.getMonth()] : DOWF[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1),
           dowShort: DOWS[d.getDay()],
           dm: d.getDate() + "/" + (d.getMonth() + 1),
-          place: C.idlePlace !== false ? plName : "",
-          photoOn: C.idlePhoto === true,
+          place: C2.idlePlace !== false ? plName : "",
+          photoOn: C2.idlePhoto === true,
           photoPlace: plName,
           st: PL && PL.state ? PL.state : "VIC",
           code: icKey(nowCode, d.getHours()),
@@ -4337,15 +4383,15 @@ window.__AppComp = function() {
           descShort: descE.split(" ")[0],
           hilo: WX ? "\u2191" + Math.round(WX.hi) + "\xB0 \u2193" + Math.round(WX.lo) + "\xB0" : "",
           rainP: WX && WX.rain ? (EN ? "rain " : "m\u01B0a ") + Math.round(WX.rain) + "%" : "",
-          sub: [C.clkLunar !== false ? lunD : "", C.idleVN ? (EN ? "Vietnam " : "VN ") + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 "),
+          sub: [C2.clkLunar !== false ? lunD : "", C2.idleVN ? (EN ? "Vietnam " : "VN ") + tzTime(d, "Asia/Ho_Chi_Minh") : ""].filter(Boolean).join(" \xB7 "),
           sunL: sunT ? (EN ? "Sunrise " : "M\u1ECDc ") + hm(sunT.rise) + (EN ? " \xB7 Sunset " : " \xB7 L\u1EB7n ") + hm(sunT.set) : "",
           riseA: sunT ? angOf(sunT.rise) : null,
           setA: sunT ? angOf(sunT.set) : null,
-          appt: C.idleAppt !== false && AP && apMin > -15 && apMin < 600 ? p2(new Date(AP.start).getHours()) + ":" + p2(new Date(AP.start).getMinutes()) + " \xB7 " + (AP.title || "") : "",
+          appt: C2.idleAppt !== false && AP && apMin > -15 && apMin < 600 ? p2(new Date(AP.start).getHours()) + ":" + p2(new Date(AP.start).getMinutes()) + " \xB7 " + (AP.title || "") : "",
           days: dDays,
           batt: LV.batt != null ? (EN ? "Battery " : "Pin ") + LV.batt + "%" : ""
         };
-        Object.assign(idata, { shift, bgOp: C.idleWxBg === false ? 0 : 1, dark: tod === "night" ? 0.2 : 0.02, edge: false });
+        Object.assign(idata, { shift, bgOp: C2.idleWxBg === false ? 0 : 1, dark: tod === "night" ? 0.2 : 0.02, edge: false });
         const MONF = EN ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] : ["Th\xE1ng 1", "Th\xE1ng 2", "Th\xE1ng 3", "Th\xE1ng 4", "Th\xE1ng 5", "Th\xE1ng 6", "Th\xE1ng 7", "Th\xE1ng 8", "Th\xE1ng 9", "Th\xE1ng 10", "Th\xE1ng 11", "Th\xE1ng 12"];
         const hol = (holidaysOf(d.getFullYear())[ymd(d)] || []).map((h) => h.name)[0] || "";
         const tetI = tetInfo(d), lunArr = lun || null;
@@ -4362,10 +4408,10 @@ window.__AppComp = function() {
           lunarShort: lunArr ? (EN ? "Lunar " : "\xC2L ") + lunArr[0] + "/" + lunArr[1] : "",
           riseMin: sunT ? new Date(sunT.rise).getHours() * 60 + new Date(sunT.rise).getMinutes() : null,
           setMin: sunT ? new Date(sunT.set).getHours() * 60 + new Date(sunT.set).getMinutes() : null,
-          cath: C.cathOn !== false && window.TCCath ? window.TCCath.day(d, EN ? "en" : "vi") : null,
+          cath: C2.cathOn !== false && window.TCCath ? window.TCCath.day(d, EN ? "en" : "vi") : null,
           tet: tetI
         });
-        if (C.tetAuto !== false && tetI && Math.abs(tetI.days) <= 14) idata.style = "tet";
+        if (C2.tetAuto !== false && tetI && Math.abs(tetI.days) <= 14) idata.style = "tet";
         window.__skyNoMoon = idata.style === "m3d" || idata.style === "r3d" || /^w3/.test(idata.style);
         window.__lunarNow = lunArr;
         window.__skyLite = fxLite;
@@ -4375,8 +4421,8 @@ window.__AppComp = function() {
           const mi = TCMoon.info(d.getTime(), lunArr ? [lunArr[0], lunArr[1]] : null), mp2 = moonPhase(d.getTime());
           Object.assign(idata, { moonImg: TCMoon.url(300, mp2, { halo: true }), moonSm: TCMoon.url(120, mp2), moonName: (mi.special.length ? mi.special.join(" \xB7 ") + " \xB7 " : "") + (EN ? mi.nameEn : mi.name) + " \xB7 " + mi.lit + "%", var: (idata.var || "") + (TCMoon.ready() ? "m" : "") });
         }
-        Object.assign(idata, { fsec: C.flipSec !== false, fsnd: !!C.flipSnd, font: C.clkFont || "bold" });
-        window.__tcGlassTint = C.glassTint !== false;
+        Object.assign(idata, { fsec: C2.flipSec !== false, fsnd: !!C2.flipSnd, font: C2.clkFont || "bold" });
+        window.__tcGlassTint = C2.glassTint !== false;
         window.__idleClose = () => self.setState({ clkBig: false, idleOn: false, last: Date.now(), parkedAt: S.now });
         try {
           window.TCIdle.paint(idata);
@@ -4384,7 +4430,7 @@ window.__AppComp = function() {
           console.log("idle " + e);
         }
         try {
-          const ws2 = window.__wxState || {}, fxm = C.idleFx || "all";
+          const ws2 = window.__wxState || {}, fxm = C2.idleFx || "all";
           if (window.TCWxFx) window.TCWxFx({ on: fxm === "all" && idata.style !== "m3d" && idata.style !== "r3d" && idata.style !== "sky" && !/^w3/.test(idata.style), style: idata.style, kind: ws2.wind && (ws2.kind === "clear" || ws2.kind === "cloudy") ? "wind" : ws2.kind, tod: ws2.tod, lite: fxLite });
         } catch (e) {
         }
@@ -4395,51 +4441,51 @@ window.__AppComp = function() {
       const NV = window.NAV || null;
       if (S.scr === "trip" || S.scr === "contacts") S.scr = "home";
       const shell = !nar && (S.scr === "home" || S.scr === "rt");
-      if (window.tcLangSync) window.tcLangSync(C.lang === "en" ? "en" : "vi");
+      if (window.tcLangSync) window.tcLangSync(C2.lang === "en" ? "en" : "vi");
       if (NV) {
         NV.cfg.engine = "gl";
         NV.cfg.icons = "blue";
-        NV.cfg.autoDl = C.mapAutoDl !== false;
+        NV.cfg.autoDl = C2.mapAutoDl !== false;
         ["camVoice", "rooOn", "rooVoice", "restOn", "borderOn", "wxRoute", "wxVoice", "lowOn", "tunOn", "curveOn", "glareOn", "dirtOn"].forEach((k) => {
-          NV.cfg[k] = C[k] !== false;
+          NV.cfg[k] = C2[k] !== false;
         });
-        NV.cfg.vanH = C.vanSet ? (C.vanH || 230) / 100 : 0;
-        NV.cfg.camOn = C.navCams !== false;
-        NV.cfg.tilt = C.mapTilt !== false;
-        NV.cfg.hereKey = C.hereKey || "";
-        NV.cfg.rec = !!C.driveRec;
-        NV.cfg.rotate = C.navHeading !== false;
-        NV.cfg.cams = C.navCams !== false;
-        NV.cfg.histOff = C.tripLog === false;
-        NV.cfg.parkMode = C.parkMode || "auto";
-        NV.cfg.icons = C.mapIcons || "blue";
-        NV.cfg.trafficOn = C.trafficOn !== false;
-        NV.cfg.hazardOn = C.hazardOn !== false;
-        NV.cfg.vicKey = C.vicKey || "";
-        NV.cfg.mute = C.navVoice === false;
-        NV.cfg.clip = C.vnVoice === "doan" || C.vnVoice === "son";
-        NV.cfg.voiceLang = C.voiceLang || "auto";
-        NV.cfg.lanes = C.laneOn !== false;
-        NV.cfg.rail = C.railOn !== false;
-        NV.cfg.fuel = C.fuelOn !== false;
-        NV.cfg.fuelKey = C.fuelKey || "";
-        NV.cfg.fuelType = C.fuelType || "U91";
-        NV.cfg.destWx = C.destWx !== false;
-        NV.cfg.bld3d = C.map3dBld !== false;
-        NV.cfg.textScale = { m: 1, l: 1.25, xl: 1.5 }[C.mapText || "l"] || 1.25;
-        NV.cfg.terrain = C.map3dTerrain !== false;
-        NV.cfg.sky = C.map3dSky !== false;
-        NV.cfg.autoPitch = C.autoPitch !== false;
-        NV.cfg.glow = C.routeGlow !== false;
-        NV.cfg.perf = C.perfGuard !== false;
-        NV.cfg.restH = +C.rest || 2;
+        NV.cfg.vanH = C2.vanSet ? (C2.vanH || 230) / 100 : 0;
+        NV.cfg.camOn = C2.navCams !== false;
+        NV.cfg.tilt = C2.mapTilt !== false;
+        NV.cfg.hereKey = C2.hereKey || "";
+        NV.cfg.rec = !!C2.driveRec;
+        NV.cfg.rotate = C2.navHeading !== false;
+        NV.cfg.cams = C2.navCams !== false;
+        NV.cfg.histOff = C2.tripLog === false;
+        NV.cfg.parkMode = C2.parkMode || "auto";
+        NV.cfg.icons = C2.mapIcons || "blue";
+        NV.cfg.trafficOn = C2.trafficOn !== false;
+        NV.cfg.hazardOn = C2.hazardOn !== false;
+        NV.cfg.vicKey = C2.vicKey || "";
+        NV.cfg.mute = C2.navVoice === false;
+        NV.cfg.clip = C2.vnVoice === "doan" || C2.vnVoice === "son";
+        NV.cfg.voiceLang = C2.voiceLang || "auto";
+        NV.cfg.lanes = C2.laneOn !== false;
+        NV.cfg.rail = C2.railOn !== false;
+        NV.cfg.fuel = C2.fuelOn !== false;
+        NV.cfg.fuelKey = C2.fuelKey || "";
+        NV.cfg.fuelType = C2.fuelType || "U91";
+        NV.cfg.destWx = C2.destWx !== false;
+        NV.cfg.bld3d = C2.map3dBld !== false;
+        NV.cfg.textScale = { m: 1, l: 1.25, xl: 1.5 }[C2.mapText || "l"] || 1.25;
+        NV.cfg.terrain = C2.map3dTerrain !== false;
+        NV.cfg.sky = C2.map3dSky !== false;
+        NV.cfg.autoPitch = C2.autoPitch !== false;
+        NV.cfg.glow = C2.routeGlow !== false;
+        NV.cfg.perf = C2.perfGuard !== false;
+        NV.cfg.restH = +C2.rest || 2;
       }
       const navV = NV && NV.st.route ? NV.navView() : null;
       const navAct = !!(navV && navV.active);
       const arrived = !!(NV && NV.st.arrivedAt && !navAct && Date.now() - NV.st.arrivedAt < 45e3);
       const hereLL = LV.lat != null ? [LV.lat, LV.lon] : APP ? null : [-37.7466, 144.7326];
       const fastNow = (LV.speed || 0) > 10;
-      const mapShow = shell && (S.scr !== "home" || C.homeMap !== false || !!navV || fastNow && C.autoMap !== false);
+      const mapShow = shell && (S.scr !== "home" || C2.homeMap !== false || !!navV || fastNow && C2.autoMap !== false);
       const sun0 = window.__sun, nowT0 = Date.now();
       const night0 = samNight;
       const toWp = (p) => ({ name: p.name, lat: p.lat, lon: p.lon, logo: p.logo || (NV ? NV.logoOf(p.name) : ""), st: p.st || "" });
@@ -4524,8 +4570,8 @@ window.__AppComp = function() {
       if (homeP) chips.push({ k: "home", t: "Nh\xE0", l: "\u{1F3E0} Nh\xE0", go: () => planWp([toWp(Object.assign({}, homeP, { name: "Nh\xE0" }))], false) });
       if (work) chips.push({ k: "work", t: "Ch\u1ED7 l\xE0m", l: "\u{1F4BC} Ch\u1ED7 l\xE0m", go: () => planWp([toWp(work)], false) });
       if (habit) chips.push({ k: "star", t: habit.name, l: "\u2B50 " + habit.name, go: () => planWp([toWp(habit)], false) });
-      if (H0.park && C.parkMode !== "off") chips.push({ k: "park", t: "Xe \u0111\u1EADu", l: "\u{1F17F} Xe \u0111\u1EADu", go: () => NV && NV.flyTo([H0.park.lat, H0.park.lon], 17) });
-      const qcKeys = (Array.isArray(C.qcList) && C.qcList.length ? C.qcList : QC_DEF).filter((k) => QC[k]);
+      if (H0.park && C2.parkMode !== "off") chips.push({ k: "park", t: "Xe \u0111\u1EADu", l: "\u{1F17F} Xe \u0111\u1EADu", go: () => NV && NV.flyTo([H0.park.lat, H0.park.lon], 17) });
+      const qcKeys = (Array.isArray(C2.qcList) && C2.qcList.length ? C2.qcList : QC_DEF).filter((k) => QC[k]);
       const qcGo = (k) => () => {
         if (S.qc === k) {
           self.setState({ qc: null });
@@ -4585,9 +4631,9 @@ window.__AppComp = function() {
       });
       const pnlMin = !!(S.pnlMin || {})[S.scr];
       const goTop = layA && shell && S.scr === "home" && !navAct && !arrived && mapShow;
-      const ctlTop = layA ? goTop ? 152 : 112 : navAct && (C.navBanner === "big" || (C.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
+      const ctlTop = layA ? goTop ? 152 : 112 : navAct && (C2.navBanner === "big" || (C2.navBanner || "auto") === "auto" && NV.st.toNext != null && NV.st.toNext < 200) ? 214 : navAct ? 160 : S.scr === "home" ? 200 : 138;
       {
-        const spOn = (C.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
+        const spOn = (C2.spPanel || "a") !== "off", cbS0 = spOn ? 48 : 54, cbG0 = spOn ? 6 : 8, zoomOn0 = !!C2.zoomBtns && (!navAct || !spOn), fitOn0 = !!navV || S.scr === "rt" || !!(NV && NV.st.preview);
         const nB = (zoomOn0 ? 2 : 0) + 2 + (fitOn0 ? 1 : 0) + (layA ? 3 : 1), colB = ctlTop + nB * cbS0 + (nB - 1) * cbG0 + (layA ? 16 : 10), h = self.__sppH || 0, bt = self.__barTop || (window.__stageH || 720) - 88;
         if (h > 0) {
           const room = bt - colB, k = Math.max(0.4, Math.min(1, (room - 24) / h)), gap = Math.max(12, room - h * k - 14);
@@ -4600,7 +4646,7 @@ window.__AppComp = function() {
       if (waitGps && !self.__gpsWait) self.__gpsWait = Date.now();
       else if (!waitGps) self.__gpsWait = 0;
       const nearTurn = !!(navAct && NV.st.toNext != null && NV.st.toNext < 200);
-      const bnSize = C.navBanner === "big" ? "big" : C.navBanner === "hide" ? nearTurn ? "mini" : "tiny" : nearTurn ? "big" : "mini";
+      const bnSize = C2.navBanner === "big" ? "big" : C2.navBanner === "hide" ? nearTurn ? "mini" : "tiny" : nearTurn ? "big" : "mini";
       const etaOpen = !!S.etaOpen;
       const dropOpen = !!S.goOpen && S.scr === "home" && !navAct && !(S.nField === "go" && (S.nRes && S.nRes.length || (S.nq || "").trim()));
       const goAdd = !!S.goAdd && wpList.length > 0;
@@ -4619,7 +4665,7 @@ window.__AppComp = function() {
           self.setState({ goMenu: false });
           self.toast("\u2691 \u0110\xE3 \u0111\xE1nh d\u1EA5u ch\u1ED7 n\xE0y");
         },
-        parkBtnOn: C.parkMode !== "off",
+        parkBtnOn: C2.parkMode !== "off",
         parkNow: () => {
           self.setState({ goMenu: false });
           const ll = window.__liveLL && window.__liveLL();
@@ -4630,7 +4676,7 @@ window.__AppComp = function() {
         openPark: () => {
           self.setState({ goMenu: false });
           if (H0.park && NV) NV.flyTo([H0.park.lat, H0.park.lon], 17);
-          else self.toast(C.parkMode === "manual" ? "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe \u2014 b\u1EA5m \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y" : "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe n\xE0o \u2014 \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi");
+          else self.toast(C2.parkMode === "manual" ? "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe \u2014 b\u1EA5m \u{1F17F} \u0110\u1EADu Xe \u1EDE \u0110\xE2y" : "Ch\u01B0a ghi ch\u1ED7 \u0111\u1EADu xe n\xE0o \u2014 \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi");
         },
         openHomeSet: () => self.setState({ goMenu: false, dlg: "pe", peKind: "home", peQ: "", peRes: [] }),
         shClear: () => {
@@ -4723,9 +4769,9 @@ window.__AppComp = function() {
         waitGps: shell && navAct && mapShow && waitGps,
         gpsTop: navAct ? 96 : ctlTop - 44,
         gpsR: navAct ? 470 : 20,
-        cbS: (C.spPanel || "a") !== "off" ? 48 : 54,
-        cbG: (C.spPanel || "a") !== "off" ? 6 : 8,
-        zoomOn: !!C.zoomBtns && (!navAct || (C.spPanel || "a") === "off"),
+        cbS: (C2.spPanel || "a") !== "off" ? 48 : 54,
+        cbG: (C2.spPanel || "a") !== "off" ? 6 : 8,
+        zoomOn: !!C2.zoomBtns && (!navAct || (C2.spPanel || "a") === "off"),
         gpsL: S.now - (self.__gpsWait || S.now) > 3e4 ? "GPS y\u1EBFu \u2014 ra ch\u1ED7 tho\xE1ng tr\u1EDDi" : "\u0110ang ch\u1EDD GPS\u2026",
         stopAsk: () => self.setState({ stopAsk: true }),
         stopOn: !!S.stopAsk && navAct,
@@ -4734,7 +4780,7 @@ window.__AppComp = function() {
           self.setState({ stopAsk: false, wp: [] });
           NV && NV.stop();
         },
-        bnTap: () => self.setS("navBanner", C.navBanner === "big" ? "hide" : C.navBanner === "hide" ? "auto" : "big"),
+        bnTap: () => self.setS("navBanner", C2.navBanner === "big" ? "hide" : C2.navBanner === "hide" ? "auto" : "big"),
         shortText: navV ? shortRd(navV.text) : "",
         thenShort: navV && navV.then ? shortRd(navV.then).replace(/^(Rẽ|Chếch|Giữ|Đi|Ra|Vô)[^ ]* [^ ]* (vô |theo )?/, "") : "",
         bar: navV && NV.st.toNext != null ? Math.max(4, Math.min(100, 100 - NV.st.toNext / 2)) : 0,
@@ -4778,20 +4824,20 @@ window.__AppComp = function() {
         eta: navV ? navV.eta : "",
         left: navV ? navV.left : "",
         km: navV ? navV.km : "",
-        voiceIc: C.navVoice === false ? "\u{1F507}" : "\u{1F50A}",
-        voiceA: C.navVoice === false ? "B\u1EADt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng" : "T\u1EAFt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng",
-        vlT: (C.voiceLang && C.voiceLang !== "auto" ? C.voiceLang : C.lang === "en" ? "en" : "vi") === "en" ? "EN" : "VI",
+        voiceIc: C2.navVoice === false ? "\u{1F507}" : "\u{1F50A}",
+        voiceA: C2.navVoice === false ? "B\u1EADt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng" : "T\u1EAFt \u0111\u1ECDc ch\u1EC9 \u0111\u01B0\u1EDDng",
+        vlT: (C2.voiceLang && C2.voiceLang !== "auto" ? C2.voiceLang : C2.lang === "en" ? "en" : "vi") === "en" ? "EN" : "VI",
         vlTap: () => {
-          const cur = C.voiceLang && C.voiceLang !== "auto" ? C.voiceLang : C.lang === "en" ? "en" : "vi";
+          const cur = C2.voiceLang && C2.voiceLang !== "auto" ? C2.voiceLang : C2.lang === "en" ? "en" : "vi";
           const nx = cur === "en" ? "vi" : "en";
           self.setS("voiceLang", nx);
           self.toast(nx === "en" ? "Gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng: English" : "Gi\u1ECDng ch\u1EC9 \u0111\u01B0\u1EDDng: Ti\u1EBFng Vi\u1EC7t");
           setTimeout(() => tcn("voice", "test"), 400);
         },
-        voice: () => self.setS("navVoice", C.navVoice === false),
+        voice: () => self.setS("navVoice", C2.navVoice === false),
         share: () => {
           if (!navV) return;
-          tcn("share", C.lang === "en" ? "Tom is on the way to " + navV.dest + ", arriving about " + navV.eta + " (" + navV.left + " to go)." : "Tom \u0111ang tr\xEAn \u0111\u01B0\u1EDDng t\u1EDBi " + navV.dest + ", d\u1EF1 ki\u1EBFn t\u1EDBi l\xFAc " + navV.eta + " (c\xF2n " + navV.left + ").");
+          tcn("share", C2.lang === "en" ? "Tom is on the way to " + navV.dest + ", arriving about " + navV.eta + " (" + navV.left + " to go)." : "Tom \u0111ang tr\xEAn \u0111\u01B0\u1EDDng t\u1EDBi " + navV.dest + ", d\u1EF1 ki\u1EBFn t\u1EDBi l\xFAc " + navV.eta + " (c\xF2n " + navV.left + ").");
         },
         stop: () => {
           self.setState({ wp: [] });
@@ -4814,21 +4860,21 @@ window.__AppComp = function() {
         fit: () => NV && NV.fitAll(),
         fitOn: !!navV || S.scr === "rt" || !!(NV && NV.st.preview),
         rotOn: navAct,
-        rotL: C.navHeading !== false ? "\u{1F9ED}" : "N",
-        rotA: C.navHeading !== false ? "B\u1EA3n \u0111\u1ED3 theo h\u01B0\u1EDBng xe \u2014 b\u1EA5m \u0111\u1EC3 v\u1EC1 H\u01B0\u1EDBng B\u1EAFc" : "B\u1EA3n \u0111\u1ED3 H\u01B0\u1EDBng B\u1EAFc \u2014 b\u1EA5m \u0111\u1EC3 theo h\u01B0\u1EDBng xe",
+        rotL: C2.navHeading !== false ? "\u{1F9ED}" : "N",
+        rotA: C2.navHeading !== false ? "B\u1EA3n \u0111\u1ED3 theo h\u01B0\u1EDBng xe \u2014 b\u1EA5m \u0111\u1EC3 v\u1EC1 H\u01B0\u1EDBng B\u1EAFc" : "B\u1EA3n \u0111\u1ED3 H\u01B0\u1EDBng B\u1EAFc \u2014 b\u1EA5m \u0111\u1EC3 theo h\u01B0\u1EDBng xe",
         lyOpen: !!S.lyOpen,
         lyTap: () => self.setState({ lyOpen: !S.lyOpen }),
-        lyName: { auto: "T\u1EF1 \u0110\u1ED9ng", dark: "T\u1ED1i", light: "S\xE1ng", topo: "\u0110\u1ECBa H\xECnh", sat: "V\u1EC7 Tinh" }[C.mapStyle || "auto"],
+        lyName: { auto: "T\u1EF1 \u0110\u1ED9ng", dark: "T\u1ED1i", light: "S\xE1ng", topo: "\u0110\u1ECBa H\xECnh", sat: "V\u1EC7 Tinh" }[C2.mapStyle || "auto"],
         lyOpts: [["auto", "\u{1F317}", "T\u1EF1 \u0110\u1ED9ng"], ["dark", "\u{1F319}", "T\u1ED1i"], ["light", "\u2600\uFE0F", "S\xE1ng"], ["topo", "\u26F0\uFE0F", "\u0110\u1ECBa H\xECnh"], ["sat", "\u{1F6F0}\uFE0F", "V\u1EC7 Tinh"]].map(([k, ic, label]) => {
-          const on = (C.mapStyle || "auto") === k;
+          const on = (C2.mapStyle || "auto") === k;
           return { ic, label, on, fg: on ? "#0A1A24" : "#E8F1F5", bg: on ? "#FBB040" : "rgba(255,255,255,0.06)", pick: () => {
             self.setS("mapStyle", k);
             self.setState({ lyOpen: false });
           } };
         }),
-        rot: () => self.setS("navHeading", C.navHeading === false),
+        rot: () => self.setS("navHeading", C2.navHeading === false),
         compass: () => {
-          if (NV && NV.compass() === "toggle") self.setS("navHeading", !(C.navHeading !== false));
+          if (NV && NV.compass() === "toggle") self.setS("navHeading", !(C2.navHeading !== false));
         },
         followOff: shell && mapShow && NV && !NV.following() && (navAct || drive),
         refollowL: "B\u1EA3n \u0111\u1ED3 s\u1EBD t\u1EF1 theo xe sau 10 gi\xE2y"
@@ -5027,7 +5073,7 @@ window.__AppComp = function() {
         sendSelOn: !!(tSel && tSel.length),
         sendSelL: "G\u1EEDi " + (tSel ? tSel.length : 0) + " chuy\u1EBFn",
         sendSel: () => sendTrips(tSel || []),
-        empty: !NV || !TM.length ? C.driveRec === false ? '\u0110ang t\u1EAFt "Ghi chuy\u1EBFn \u0111i" trong C\xE0i \u0110\u1EB7t.' : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 l\u01B0u chuy\u1EBFn." : "Kh\xF4ng c\xF3 chuy\u1EBFn n\xE0o kh\u1EDBp.",
+        empty: !NV || !TM.length ? C2.driveRec === false ? '\u0110ang t\u1EAFt "Ghi chuy\u1EBFn \u0111i" trong C\xE0i \u0110\u1EB7t.' : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 l\u01B0u chuy\u1EBFn." : "Kh\xF4ng c\xF3 chuy\u1EBFn n\xE0o kh\u1EDBp.",
         count: TM.length + " chuy\u1EBFn \xB7 gi\u1EEF 14 ng\xE0y (\u2691/\u26A0 30 ng\xE0y, \u2B50 gi\u1EEF lu\xF4n)"
       };
       const logRows = hjTab === "log" ? (H0.trips || []).slice(0, 60).map((t) => {
@@ -5084,7 +5130,7 @@ window.__AppComp = function() {
         habitOn: !!habit && !navV,
         habitL: habit ? "Gi\u1EDD n\xE0y Tom hay \u0111i " + habit.name : "",
         habitGo: () => habit && planWp([toWp(habit)], true),
-        parkOn: !!H0.park && !drive && C.parkMode !== "off",
+        parkOn: !!H0.park && !drive && C2.parkMode !== "off",
         parkX: () => {
           if (NV) NV.clearPark();
           self.toast("\u0110\xE3 b\u1ECF ch\u1ED7 \u0111\u1EADu xe");
@@ -5116,10 +5162,10 @@ window.__AppComp = function() {
         logOn: hjTab === "log",
         logRows,
         logAny: logRows.length > 0,
-        empty: hjLg ? C.tripLog === false ? "Nh\u1EADt k\xFD \u0111ang t\u1EAFt." : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi." : hjTab === "saved" ? "Ch\u01B0a l\u01B0u ch\u1ED7 n\xE0o \u2014 b\u1EA5m \u2B50 \u1EDF Hay \u0110i / G\u1EA7n \u0110\xE2y \u0111\u1EC3 l\u01B0u." : hjTab === "freq" ? "Ch\u1EA1y v\xE0i b\u1EEFa l\xE0 app bi\u1EBFt Tom hay \u0111i \u0111\xE2u." : "Ch\u01B0a c\xF3 ch\u1ED7 n\xE0o trong 8 ng\xE0y qua.",
+        empty: hjLg ? C2.tripLog === false ? "Nh\u1EADt k\xFD \u0111ang t\u1EAFt." : "Ch\u01B0a c\xF3 chuy\u1EBFn n\xE0o \u2014 ch\u1EA1y xe r\u1ED3i \u0111\u1EADu h\u01A1n 3 ph\xFAt l\xE0 app t\u1EF1 ghi." : hjTab === "saved" ? "Ch\u01B0a l\u01B0u ch\u1ED7 n\xE0o \u2014 b\u1EA5m \u2B50 \u1EDF Hay \u0110i / G\u1EA7n \u0110\xE2y \u0111\u1EC3 l\u01B0u." : hjTab === "freq" ? "Ch\u1EA1y v\xE0i b\u1EEFa l\xE0 app bi\u1EBFt Tom hay \u0111i \u0111\xE2u." : "Ch\u01B0a c\xF3 ch\u1ED7 n\xE0o trong 8 ng\xE0y qua.",
         emptyOn: hjTab === "trips" ? false : hjLg ? !logRows.length : !hjRows.length,
-        logToggle: () => self.setS("tripLog", C.tripLog === false),
-        logOnL: C.tripLog === false ? "B\u1EADt ghi nh\u1EADt k\xFD" : "T\u1EAFt ghi nh\u1EADt k\xFD",
+        logToggle: () => self.setS("tripLog", C2.tripLog === false),
+        logOnL: C2.tripLog === false ? "B\u1EADt ghi nh\u1EADt k\xFD" : "T\u1EAFt ghi nh\u1EADt k\xFD",
         clear: () => {
           if (S.hjClear) {
             NV && NV.clearHist();
@@ -5168,7 +5214,7 @@ window.__AppComp = function() {
           return null;
         }
       })();
-      const rtFuelOn = C.rtFuel !== false;
+      const rtFuelOn = C2.rtFuel !== false;
       const fuelPts = TRIP ? TRIP.pts : window.__rtRealPts || window.__routePts || null, fuelKey = TRIP ? TRIP.id : "mel-adl-" + (window.__rtRealKey || "x") + "-" + (fuelPts ? fuelPts.length : 0);
       if (APP && rtFuelOn && S.scr === "rt" && fuelPts && window.tcFuelAlong && self.__fuelK !== fuelKey) {
         self.__fuelK = fuelKey;
@@ -5259,7 +5305,7 @@ window.__AppComp = function() {
       if (rgS) {
         if (rgS.loading) rgLines.push({ t: "\u23F3 \u0110ang t\xECm kangaroo, camera, ch\u1ED7 ngh\u1EC9 d\u1ECDc \u0111\u01B0\u1EDDng\u2026", c: "#8FC3D3" });
         if (rgS.failed) rgLines.push({ t: "\u26A0 Ch\u01B0a t\u1EA3i \u0111\u01B0\u1EE3c kangaroo, camera, ch\u1ED7 ngh\u1EC9 (m\u1EA5t m\u1EA1ng?) \u2014 app t\u1EF1 th\u1EED l\u1EA1i sau 5 ph\xFAt", c: "#FFB060" });
-        if (C.rooOn !== false && rgS.zones.length) {
+        if (C2.rooOn !== false && rgS.zones.length) {
           rgLines.push({ t: "\u{1F998} Kh\xFAc c\xF3 kangaroo (" + rgS.zones.length + "): " + rgS.zones.slice(0, 5).map((z2) => "km " + z2.fromKm + (z2.toKm > z2.fromKm ? "\u2013" + z2.toKm : "")).join(", ") + (rgS.zones.length > 5 ? "\u2026" : ""), c: "#FFD08A" });
           const dz = rgS.zones.find((z2) => {
             try {
@@ -5272,10 +5318,10 @@ window.__AppComp = function() {
             }
           });
           if (dz) rgLines.push({ t: "\u26A0 Ch\u1EA1ng v\u1EA1ng / t\u1ED1i s\u1EBD t\u1EDBi kh\xFAc kangaroo km " + dz.fromKm + " \u2014 ch\u1EA1y ch\u1EADm, b\u1EADt \u0111\xE8n pha khi v\u1EAFng xe", c: "#FFB060" });
-        } else if (C.rooOn !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F998} Ch\u01B0a th\u1EA5y bi\u1EC3n kangaroo tr\xEAn b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng (d\u1EEF li\u1EC7u c\xF3 th\u1EC3 thi\u1EBFu)", c: "#8FC3D3" });
-        if (C.navCams !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 / \u0111\xE8n \u0111\u1ECF s\xE1t \u0111\u01B0\u1EDDng: " + rgS.cams, c: "#A9E3F2" });
-        if (C.restOn !== false && rgS.rests.length) rgLines.push({ t: "\u2615 Ngh\u1EC9 m\u1EC7t m\u1ED7i ~2 ti\u1EBFng: " + rgS.rests.map((r) => (r.name || "tr\u1EA1m ngh\u1EC9") + " (km " + r.km + ")").join(" \xB7 "), c: "#7BD88F" });
-        if (C.glareOn !== false && NV.glareStretches && fuelPts) {
+        } else if (C2.rooOn !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F998} Ch\u01B0a th\u1EA5y bi\u1EC3n kangaroo tr\xEAn b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng (d\u1EEF li\u1EC7u c\xF3 th\u1EC3 thi\u1EBFu)", c: "#8FC3D3" });
+        if (C2.navCams !== false && !rgS.loading && !rgS.failed) rgLines.push({ t: "\u{1F4F7} Camera t\u1ED1c \u0111\u1ED9 / \u0111\xE8n \u0111\u1ECF s\xE1t \u0111\u01B0\u1EDDng: " + rgS.cams, c: "#A9E3F2" });
+        if (C2.restOn !== false && rgS.rests.length) rgLines.push({ t: "\u2615 Ngh\u1EC9 m\u1EC7t m\u1ED7i ~2 ti\u1EBFng: " + rgS.rests.map((r) => (r.name || "tr\u1EA1m ngh\u1EC9") + " (km " + r.km + ")").join(" \xB7 "), c: "#7BD88F" });
+        if (C2.glareOn !== false && NV.glareStretches && fuelPts) {
           const gk2 = fuelKey + ":" + baseMin + ":" + (/* @__PURE__ */ new Date()).toDateString();
           if (!self.__glC || self.__glC.k !== gk2) {
             const d0 = /* @__PURE__ */ new Date();
@@ -5285,7 +5331,7 @@ window.__AppComp = function() {
           const gl = self.__glC.v;
           if (gl.length) rgLines.push({ t: "\u{1F60E} N\u1EAFng ch\xF3i (m\u1EB7t tr\u1EDDi th\u1EA5p tr\u01B0\u1EDBc m\u1EB7t): " + gl.slice(0, 5).map((g) => "km " + g.fromKm + "\u2013" + g.toKm + " (~" + new Date(g.t).toTimeString().slice(0, 5) + ")").join(", ") + (gl.length > 5 ? "\u2026" : "") + " \xB7 nh\u1EDB mang k\xEDnh r\xE2m", c: "#FFD08A" });
         }
-        if (C.wxRoute !== false) rgS.wx.slice(0, 4).forEach((f) => rgLines.push({ t: f.tip + " \xB7 km " + f.km, c: f.kind === "wind" ? "#CFE6EE" : f.kind === "rain" ? "#8EC5FF" : "#FF9A7A" }));
+        if (C2.wxRoute !== false) rgS.wx.slice(0, 4).forEach((f) => rgLines.push({ t: f.tip + " \xB7 km " + f.km, c: f.kind === "wind" ? "#CFE6EE" : f.kind === "rain" ? "#8EC5FF" : "#FF9A7A" }));
       }
       const rtp = {
         rg: { on: rgLines.length > 0, lines: rgLines },
@@ -5483,8 +5529,8 @@ window.__AppComp = function() {
         NV.sync({
           show: mapShow,
           night: night0,
-          style: C.mapStyle || "auto",
-          bright: C.bright === "sun" ? Math.max(C.mapBright || 100, 110) : C.bright === "calm" ? Math.min(C.mapBright || 100, 85) : C.mapBright || 100,
+          style: C2.mapStyle || "auto",
+          bright: C2.bright === "sun" ? Math.max(C2.mapBright || 100, 110) : C2.bright === "calm" ? Math.min(C2.mapBright || 100, 85) : C2.mapBright || 100,
           /* 0.9.27 (#312): full brightness by day; softer only at night while driving — 0.9.29 (#331): this note used to be a // comment and hid van/brg/spd/drive */
           van: hereLL,
           brg: LV.bearing || 0,
@@ -5504,7 +5550,7 @@ window.__AppComp = function() {
             }
             return self.townL;
           })() } : null,
-          satFast: C.satFast !== false,
+          satFast: C2.satFast !== false,
           places: S.scr === "home" && S.qc ? qcPins : S.scr === "rt" ? fuelPins : null,
           park: S.scr === "home" && !navV && H0.park ? H0.park : null
         });
@@ -5621,7 +5667,7 @@ window.__AppComp = function() {
           self.setState({ dlg: null, rnIdx: null, rnTxt: null });
         }
       };
-      const mlK = S.mlKind === "pod" ? "myPods" : "myRadio", mlL = C[mlK] || [], mlE = S.mlEdit;
+      const mlK = S.mlKind === "pod" ? "myPods" : "myRadio", mlL = C2[mlK] || [], mlE = S.mlEdit;
       const mlReset = { mlEdit: null, mlName: "", mlUrl: "" };
       const mlClr = () => setTimeout(() => {
         try {
@@ -5930,18 +5976,18 @@ window.__AppComp = function() {
       const fk = LV.dex || !APP ? "d" : "p", mSW = window.__stageW || 1280, mSH = window.__stageH || 720;
       const clampXY = (x, y, w, h) => ({ x: Math.max(8, Math.min(mSW - w - 8, x)), y: Math.max(8, Math.min(mSH - h - 8, y)) });
       if (!navAct && S.mpNavBar) setTimeout(() => self.setState({ mpNavBar: false }), 0);
-      const discOn = shell && (!!C.mpDisc || navAct && !S.mpNavBar);
+      const discOn = shell && (!!C2.mpDisc || navAct && !S.mpNavBar);
       const dragB = self.__drag && self.__drag.kind === "bar" ? self.__drag : null, dragD = self.__drag && self.__drag.kind === "disc" ? self.__drag : null;
-      const mpLk0 = C.mpLook;
+      const mpLk0 = C2.mpLook;
       const barW = mpPos ? mpPos.W : mpLk0 === "pillc" ? drive ? 440 : 480 : mpLk0 === "card" ? drive ? 600 : 640 : drive ? 600 : 660, barH = mpPos ? 72 : mpLk0 === "pillc" ? 60 : mpLk0 === "card" ? 112 : 80;
-      const barXY0 = shell && C.mpXY && C.mpXY[fk] ? clampXY(C.mpXY[fk].x, C.mpXY[fk].y, barW, barH) : shell && !discOn && (window.__layApplied || C.layPreset || "mauA") === "mauA" ? clampXY(Math.round((mSW - barW) / 2), mSH - 16 - barH, barW, barH) : null;
+      const barXY0 = shell && C2.mpXY && C2.mpXY[fk] ? clampXY(C2.mpXY[fk].x, C2.mpXY[fk].y, barW, barH) : shell && !discOn && (window.__layApplied || C2.layPreset || "mauA") === "mauA" ? clampXY(Math.round((mSW - barW) / 2), mSH - 16 - barH, barW, barH) : null;
       const barXY = dragB ? { x: dragB.x, y: dragB.y } : barXY0;
       if (typeof mp === "object" && mp) mp.pos = barXY && !discOn ? "left: " + Math.round(Math.max(8, Math.min(mSW - mp.w - 8, barXY.x + barW / 2 - mp.w / 2))) + "px; bottom: " + Math.round(Math.max(8, Math.min(mSH - mp.h - 8, mSH - barXY.y + 8))) + "px" : "right: 20px; bottom: 88px";
-      const discXY0 = C.discXY && C.discXY[fk] ? clampXY(C.discXY[fk].x, C.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
+      const discXY0 = C2.discXY && C2.discXY[fk] ? clampXY(C2.discXY[fk].x, C2.discXY[fk].y, 88, 88) : { x: mSW - 20 - 88, y: mSH - 16 - 88 };
       const discXY = dragD ? { x: dragD.x, y: dragD.y } : discXY0;
       self.__barCustom = !!barXY0 || discOn;
-      self.__sppBt = discOn && !(C.discXY && C.discXY[fk]) ? discXY0.y : 0;
-      const skin = !C.mpSkin || C.mpSkin === "auto" ? "cover" : C.mpSkin, wave = C.vizOn === false ? "off" : C.mpWave || "silk";
+      self.__sppBt = discOn && !(C2.discXY && C2.discXY[fk]) ? discXY0.y : 0;
+      const skin = !C2.mpSkin || C2.mpSkin === "auto" ? "cover" : C2.mpSkin, wave = C2.vizOn === false ? "off" : C2.mpWave || "silk";
       const art = APP ? MD && MD.art || "" : window.__demoArt || "";
       if (!window.__artCol) window.__artCol = {};
       const artCol = (u) => {
@@ -6015,7 +6061,7 @@ window.__AppComp = function() {
         for (let x = 20; x <= 600; x += 20) d2 += " L" + x + " " + (base - amp * Math.sin(ph2 + x / 200 * 6.2832)).toFixed(1);
         return d2;
       };
-      const preList = (Array.isArray(C.radioPre) ? C.radioPre : []).slice(0, 6);
+      const preList = (Array.isArray(C2.radioPre) ? C2.radioPre : []).slice(0, 6);
       while (preList.length < 6) preList.push(null);
       const curSt = MD && MD.station || "";
       const preOn = APP ? !!(BI && MD && MD.builtin && MD.kind === "radio") : S.src === "radio";
@@ -6042,7 +6088,7 @@ window.__AppComp = function() {
         s1: sea(13, 0.6, 22),
         s2: sea(10, 2.4, 25),
         s1c: crest(13, 0.6, 22),
-        waveH2: C.waveH != null ? C.waveH : 34,
+        waveH2: C2.waveH != null ? C2.waveH : 34,
         eq: Array.from({ length: 40 }, (_, q2) => {
           const h = 6 + Math.round(16 * Math.abs(Math.sin(q2 * 1.7) * Math.cos(q2 * 0.37)));
           return { x: q2 * 10 + 0.5, y: 40 - h, h, c: q2 % 2 ? wc2 : wc1, d: (q2 * 0.13 % 1.6).toFixed(2) };
@@ -6107,15 +6153,15 @@ window.__AppComp = function() {
         dT: Math.round(discXY.y),
         discA: (playing ? "\u0110ang ph\xE1t: " : "T\u1EA1m d\u1EEBng: ") + (MD && MD.title || "nh\u1EA1c") + " \u2014 ch\u1EA1m ph\xE1t/d\u1EEBng, ch\u1EA1m 2 l\u1EA7n m\u1EDF thanh nh\u1EA1c, vu\u1ED1t \u0111\u1ED5i b\xE0i, b\u1EA5m gi\u1EEF \u0111\u1EC3 d\u1EDDi",
         discCls2: playing ? "disc-on" : "",
-        slowC: drive || C.perfGuard && window.__perfLow ? "slow" : "",
+        slowC: drive || C2.perfGuard && window.__perfLow ? "slow" : "",
         haloC: playing ? "" : "off",
         discPaused: !playing,
         halo: covC ? shade(covC, 1, 0.85) : "rgba(251,176,64,0.75)",
         halo2: covC ? shade(covC, 1, 0.25) : "rgba(251,176,64,0.2)",
         ringDash: (durMs > 0 ? 289 * Math.min(1, posMs / durMs) : 0).toFixed(1)
       });
-      const mpLook = ["sam", "old", "pillc", "card", "vinyl"].indexOf(C.mpLook) >= 0 ? C.mpLook : "sam";
-      const skX = ["oneui3d", "lglass", "carbon", "sunset"].indexOf(C.mpSkin) >= 0 ? C.mpSkin : "";
+      const mpLook = ["sam", "old", "pillc", "card", "vinyl"].indexOf(C2.mpLook) >= 0 ? C2.mpLook : "sam";
+      const skX = ["oneui3d", "lglass", "carbon", "sunset"].indexOf(C2.mpSkin) >= 0 ? C2.mpSkin : "";
       if (mpLook !== "old") {
         const nk = !samNight ? "" : samN === "blue" ? "" : samN === "edge" ? " sk-sam-n sk-sam-e" : " sk-sam-n";
         if (mpLook === "pillc") Object.assign(jb, { subOn: false, seekOn: false, leftOn: false, bS: 38, bP: 46 });
@@ -6194,7 +6240,7 @@ window.__AppComp = function() {
           if (!t) return;
           const kind = t.hasAttribute("data-tcdisc") ? "disc" : "bar";
           const r = t.getBoundingClientRect(), k = sc();
-          G2 = { kind, el: t, x0: e.clientX, y0: e.clientY, bx: r.left / k, by: r.top / k, w: r.width / k, h: r.height / k, moved: false, drag: false, onBtn: !!(e.target.closest && e.target.closest("button") && kind === "bar"), ctl: !!(e.target.closest && e.target.closest(".jbbtn,.jbpre,.jbsrc,[role=group] button")), id: e.pointerId, mouse: e.pointerType === "mouse" };
+          G2 = { kind, el: t, x0: e.clientX, y0: e.clientY, bx: r.left / k, by: r.top / k, w: r.width / k, h: r.height / k, moved: false, drag: false, onBtn: !!(e.target.closest && e.target.closest("button") && kind === "bar"), cov: !!(e.target.closest && e.target.closest(".jbcov") && kind === "bar"), ctl: !!(e.target.closest && e.target.closest(".jbbtn,.jbpre,.jbsrc,[role=group] button")), id: e.pointerId, mouse: e.pointerType === "mouse" };
           const cap = () => {
             try {
               t.setPointerCapture(e.pointerId);
@@ -6225,6 +6271,14 @@ window.__AppComp = function() {
           if (e.target.closest && e.target.closest("[data-ownhold]")) return;
           self.__gT = setTimeout(() => {
             if (!G2 || G2.moved) return;
+            if (G2.kind === "bar" && !G2.onBtn && !G2.ctl) {
+              G2.held = true;
+              try {
+                if (navigator.vibrate) navigator.vibrate(20);
+              } catch (er) {
+              }
+              return;
+            }
             G2.drag = true;
             clearTimeout(self.__hbT);
             self.__hb = null;
@@ -6251,6 +6305,10 @@ window.__AppComp = function() {
               el.style.bottom = "auto";
             }
             e.preventDefault();
+            return;
+          }
+          if (G2.held && !G2.drag && Math.hypot(dx2, dy) > 12) {
+            G2.start();
             return;
           }
           if (!G2.moved && Math.hypot(dx2, dy) > 12) {
@@ -6302,13 +6360,40 @@ window.__AppComp = function() {
             return;
           }
           const now = Date.now();
+          if (g.kind === "bar" && g.cov) {
+            eatClick();
+            if (now - (self.__covTapAt || 0) < 350) {
+              clearTimeout(self.__covT);
+              self.__covTapAt = 0;
+              self.setS("mpDisc", true);
+              self.setState({ mpNavBar: false });
+              return;
+            }
+            self.__covTapAt = now;
+            clearTimeout(self.__covT);
+            self.__covT = setTimeout(() => {
+              self.__covTapAt = 0;
+              const R2 = self.__rv, P = R2 && R2.jb && R2.jb.covTap;
+              if (P) P();
+              else if (R2 && R2.togglePanel) R2.togglePanel();
+            }, 330);
+            return;
+          }
           if (g.kind === "bar") {
             if (g.onBtn) return;
+            if (g.held) {
+              eatClick();
+              const L = MP_LOOKS, i = Math.max(0, L.findIndex((x) => x[0] === (self.state.set.mpLook || "sam"))), n = L[(i + 1) % L.length];
+              self.setS("mpLook", n[0]);
+              self.toast("Giao di\u1EC7n thanh: " + n[1]);
+              return;
+            }
             if (now - (self.__barTapAt || 0) < 350) {
               self.__barTapAt = 0;
               eatClick();
-              self.setS("mpDisc", true);
-              self.setState({ mpNavBar: false });
+              const W2 = MP_WAVES, i = W2.findIndex((x) => x[0] === (self.state.set.mpWave || "silk")), n = W2[(i + 1) % W2.length];
+              self.setS("mpWave", n[0]);
+              self.toast("S\xF3ng nh\u1EA1c: " + n[1]);
             } else self.__barTapAt = now;
             return;
           }
@@ -6337,25 +6422,25 @@ window.__AppComp = function() {
         }, true));
       }
       const mapLight = (() => {
-        const ms = C.mapStyle || "auto";
+        const ms = C2.mapStyle || "auto";
         return ms === "light" || ms === "topo" || ms === "auto" && !night0;
       })();
       if (typeof window !== "undefined") window.__mapLight = mapLight;
-      const bxK = ["white", "grey", "blue", "daynight", "map"].indexOf(C.boxBg) >= 0 ? C.boxBg : "daynight";
-      if (typeof window !== "undefined" && self.__usc !== (C.uiScale || 0)) {
-        self.__usc = C.uiScale || 0;
+      const bxK = ["white", "grey", "blue", "daynight", "map"].indexOf(C2.boxBg) >= 0 ? C2.boxBg : "daynight";
+      if (typeof window !== "undefined" && self.__usc !== (C2.uiScale || 0)) {
+        self.__usc = C2.uiScale || 0;
         setTimeout(() => window.tcFit && window.tcFit(), 0);
       }
       if (S.scr === "theme") setTimeout(() => self.setState({ scr: "home" }), 0);
-      const dkMode = C.dkMode || "auto", dkF = dkMode === "grey" ? true : dkMode === "light" ? false : typeof window !== "undefined" && !!window.__darkForced;
+      const dkMode = C2.dkMode || "auto", dkF = dkMode === "grey" ? true : dkMode === "light" ? false : typeof window !== "undefined" && !!window.__darkForced;
       if (typeof window !== "undefined") {
         window.__dkF = dkF;
         if (window.tcProbeSoon && dkMode === "auto" && !dkF && !samNight && (S.scr === "settings" || S.exitOpen || S.rtMore || S.dlg || S.goOpen)) window.tcProbeSoon(S.scr);
       }
       const bxLight = !dkF && (bxK === "white" || bxK === "blue" || bxK === "daynight" && !samNight || bxK === "map" && mapLight);
-      const sbR = C.setBg === "auto26" ? samNight ? "dark" : "sam" : C.setBg === "black" ? "navy" : C.setBg || "sam", sbK0 = dkF && (sbR === "sam" || sbR === "light" || sbR === "follow") ? "dark" : sbR, sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxLight ? "light" : "dark" : sbSam ? "light" : sbK0;
+      const sbR = C2.setBg === "auto26" ? samNight ? "dark" : "sam" : C2.setBg === "black" ? "navy" : C2.setBg || "sam", sbK0 = dkF && (sbR === "sam" || sbR === "light" || sbR === "follow") ? "dark" : sbR, sbSam = sbK0 === "sam", sbK = sbK0 === "follow" ? bxLight ? "light" : "dark" : sbSam ? "light" : sbK0;
       if (typeof document !== "undefined") {
-        const bo = Number(C.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100);
+        const bo = Number(C2.boxOp), v2 = String((isFinite(bo) ? Math.max(80, Math.min(100, bo)) : 94) / 100);
         if (document.body.style.getPropertyValue("--bxop") !== v2) {
           document.body.style.setProperty("--bxop", v2);
           document.body.style.setProperty("--bxW", "rgba(255,255,255," + v2 + ")");
@@ -6369,18 +6454,18 @@ window.__AppComp = function() {
         if (document.body.style.getPropertyValue("--gow") !== goW + "px") document.body.style.setProperty("--gow", goW + "px");
         const sk2 = topCkW + 12 + topRdW - 44 - 36 + "px";
         if (document.body.style.getPropertyValue("--stkW") !== sk2) document.body.style.setProperty("--stkW", sk2);
-        const spk = String(Math.max(0.7, Math.min(1.3, (C.spSizeP != null ? +C.spSizeP : { S: 75, M: 100, L: 125 }[C.spSize] || 100) / 100)));
+        const spk = String(Math.max(0.7, Math.min(1.3, (C2.spSizeP != null ? +C2.spSizeP : { S: 75, M: 100, L: 125 }[C2.spSize] || 100) / 100)));
         if (document.body.style.getPropertyValue("--spk") !== spk) document.body.style.setProperty("--spk", spk);
       }
       if (typeof document !== "undefined") {
-        const so = Number(C.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100);
+        const so = Number(C2.setOp), v = String((isFinite(so) && so ? Math.max(60, Math.min(98, so)) : 88) / 100);
         if (document.body.style.getPropertyValue("--sbop") !== v) document.body.style.setProperty("--sbop", v);
       }
       {
         const fxK = fxKey;
         const lite2 = fxLite;
-        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C.tabShrink !== false || C.tabsMini ? " tabs-mini" : "") + (C.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" && !dkF ? " bx-blue" : "") + (dkF ? " dk-forced" : "") + (samNight ? " sam-night" : "") + (layA ? " lay-a" : "") + (goTop ? " go-top" : "") + (rdst === "stuck" ? " rd-stuck" : "") + " sps-" + (C.spAuto ? "neon" : STY[C.spStyle] ? C.spStyle : "neon") + " spk-" + (C.spPanel || "sam") + " ico-" + (C.icoSet || "sam") + (() => {
-          const TL = ["flat", "oneui3d", "glass3d", "puffy", "metal", "frame", "glow"], a = TL.indexOf(C.topLook) >= 0 ? C.topLook : "flat", one = (k) => C.topLookSep && TL.indexOf(C[k]) >= 0 ? C[k] : a;
+        const cls = (fxK === "off" || lite2 ? "" : "fx-" + fxK + (FX_GLASS.indexOf(fxK) >= 0 ? " fx-glass" : "")) + (lite2 ? " fx-lite" : "") + (moving ? " fx-moving" : "") + (moving && C2.tabShrink !== false || C2.tabsMini ? " tabs-mini" : "") + (C2.tabsV ? " tabs-v" : "") + " ics-" + icSet + (bxLight ? " bx-light" : " bx-grey") + (bxK === "blue" && !dkF ? " bx-blue" : "") + (dkF ? " dk-forced" : "") + (samNight ? " sam-night" : "") + (layA ? " lay-a" : "") + (goTop ? " go-top" : "") + (rdst === "stuck" ? " rd-stuck" : "") + " sps-" + (C2.spAuto ? "neon" : STY[C2.spStyle] ? C2.spStyle : "neon") + " spk-" + (C2.spPanel || "sam") + " ico-" + (C2.icoSet || "sam") + (() => {
+          const TL = ["flat", "oneui3d", "glass3d", "puffy", "metal", "frame", "glow"], a = TL.indexOf(C2.topLook) >= 0 ? C2.topLook : "flat", one = (k) => C2.topLookSep && TL.indexOf(C2[k]) >= 0 ? C2[k] : a;
           return " tl-ck-" + one("topLookCk") + " tl-rd-" + one("topLookRd") + " tl-go-" + one("topLookGo");
         })() + (sbSam ? " sb-sam" : "") + (sbK === "dark" ? " sb-dark" : sbK === "light" ? " sb-light" : sbK === "navy" ? " sb-navy" : "") + " tod-" + (typeof tod !== "undefined" ? tod : "day") + (fxLite || moving ? "" : " wxg-" + (window.__wxState ? window.__wxState.kind === "drizzle" || window.__wxState.kind === "storm" ? "rain" : window.__wxState.kind : "clear")) + (APP && LV.obd && (LV.obd.coolant != null || LV.obd.volt != null) ? " obd-on" : "");
         if (typeof document !== "undefined" && self.__fxCls !== cls) {
@@ -6391,8 +6476,8 @@ window.__AppComp = function() {
         }
       }
       if (APP || S.scr === "home") {
-        if ((C.layPreset || "samsung") === "auto" && window.tcLayPreset && S.scr === "home") {
-          const mk = window.NAV && window.NAV.st && window.NAV.st.active ? C.layNav || "nav" : drive ? C.layDrive || "wide" : C.layPark || "music";
+        if ((C2.layPreset || "samsung") === "auto" && window.tcLayPreset && S.scr === "home") {
+          const mk = window.NAV && window.NAV.st && window.NAV.st.active ? C2.layNav || "nav" : drive ? C2.layDrive || "wide" : C2.layPark || "music";
           if (self.__layAuto !== mk) {
             self.__layAuto = mk;
             setTimeout(() => window.tcLayPreset(mk, true), 50);
@@ -6445,11 +6530,11 @@ window.__AppComp = function() {
         mb,
         pe,
         wsShow: shell && S.scr === "home" && !S.qc && !wsHid,
-        wsGuide: !C.wsGuideOff,
+        wsGuide: !C2.wsGuideOff,
         wsLater: () => self.setS("wsGuideOff", true),
         wsHide: () => self.setState({ wsOpen: false }),
         upCardOn: drive && !navAct,
-        upR: (C.spPanel || "a") !== "off" && !nar && (S.scr === "home" || S.scr === "rt") ? 178 : 20,
+        upR: (C2.spPanel || "a") !== "off" && !nar && (S.scr === "home" || S.scr === "rt") ? 178 : 20,
         rtDlgOn: shell,
         kbLk,
         clock,
@@ -6565,7 +6650,7 @@ window.__AppComp = function() {
         addMsg: S.addMsg,
         // 0.9.19 (#199): assistant loudness popup (🗣 next to the arrival time)
         av: (() => {
-          const now = Date.now(), p = Math.max(5, Math.min(100, C.asVol == null ? 100 : +C.asVol));
+          const now = Date.now(), p = Math.max(5, Math.min(100, C2.asVol == null ? 100 : +C2.asVol));
           const on = !!self.__avDrag || S.avOpen && now - (S.avTouch || 0) < 4e3;
           if (on) {
             clearTimeout(self.__avT);
@@ -6578,7 +6663,7 @@ window.__AppComp = function() {
             self.setState({ avOpen: true, avTouch: Date.now() });
             clearTimeout(self.__avSay);
             self.__avSay = setTimeout(() => {
-              if (APP) tcn("say", C.lang === "en" ? "Assistant volume" : "\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD");
+              if (APP) tcn("say", C2.lang === "en" ? "Assistant volume" : "\xC2m l\u01B0\u1EE3ng tr\u1EE3 l\xFD");
             }, 450);
           };
           return {
@@ -6630,8 +6715,8 @@ window.__AppComp = function() {
             self.setState({ volSet: v, volSetAt: Date.now(), volDemo: APP ? S.volDemo : v, volOpen: true, volTouch: Date.now() });
           };
           const setBoost = (v) => {
-            const per = Object.assign({}, C.boostPer || {});
-            if (v === (C.boostMus || 100)) delete per[bK];
+            const per = Object.assign({}, C2.boostPer || {});
+            if (v === (C2.boostMus || 100)) delete per[bK];
             else per[bK] = v;
             self.setS("boostPer", per);
           };
@@ -6715,15 +6800,15 @@ window.__AppComp = function() {
           tcn("voice", "start");
         },
         micOff: APP && PM.mic === false,
-        micCls: APP && PM.mic === false ? "" : S.va ? "mic-listen" : S.now - (S.replyAt || 0) < 3e3 ? "mic-reply" : C.hotOn === false ? "" : drive ? "mic-idle mic-calm" : "mic-idle",
+        micCls: APP && PM.mic === false ? "" : S.va ? "mic-listen" : S.now - (S.replyAt || 0) < 3e3 ? "mic-reply" : C2.hotOn === false ? "" : drive ? "mic-idle mic-calm" : "mic-idle",
         // 0.9.13 (#122): ear button — turn listening for "Hey Tom" off/on right from Màn Hình Chính (the mic button still works)
-        earOn: C.hotOn === false ? "false" : "true",
-        earC: C.hotOn === false ? "#8A9AA6" : "#5FD4F0",
-        earSlash: C.hotOn === false ? 1 : 0,
-        earL: C.hotOn === false ? "T\u1EAET" : "HEY TOM",
-        earA: C.hotOn === false ? "B\u1EADt nghe Hey Tom" : "T\u1EAFt nghe Hey Tom",
+        earOn: C2.hotOn === false ? "false" : "true",
+        earC: C2.hotOn === false ? "#8A9AA6" : "#5FD4F0",
+        earSlash: C2.hotOn === false ? 1 : 0,
+        earL: C2.hotOn === false ? "T\u1EAET" : "HEY TOM",
+        earA: C2.hotOn === false ? "B\u1EADt nghe Hey Tom" : "T\u1EAFt nghe Hey Tom",
         earTap: () => {
-          const on = C.hotOn === false;
+          const on = C2.hotOn === false;
           self.setS("hotOn", on);
           self.toast(on ? '\u0110\xE3 b\u1EADt nghe "Hey Tom"' : '\u0110\xE3 t\u1EAFt nghe "Hey Tom" \u2014 b\u1EA5m n\xFAt mic \u0111\u1EC3 g\u1ECDi tr\u1EE3 l\xFD');
         },
@@ -6735,7 +6820,7 @@ window.__AppComp = function() {
         micTap: tapNoHold("mic", () => self.__rv.startListen()),
         micDown: holdDown("mic", () => self.__rv.earTap()),
         micUp: holdUp,
-        earDot: C.hotOn === false ? "#6B7A84" : "#3CD07A",
+        earDot: C2.hotOn === false ? "#6B7A84" : "#3CD07A",
         obdOn: !APP || !!(OB && (OB.coolant != null || OB.volt != null)),
         micBg: APP && PM.mic === false ? "#5E6B73" : "#FBB040",
         micW: APP && PM.mic === false ? "#5E6B73" : S.va ? "#FBB040" : "#5FD4F0",
@@ -6762,7 +6847,7 @@ window.__AppComp = function() {
             no: () => window.NAV && window.NAV.hzDismiss()
           };
         })(),
-        pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === "navBanner"), navL: { auto: "G\u1ECCN, T\u1EF0 TO KHI G\u1EA6N CH\u1ED6 QU\u1EB8O", big: "LU\xD4N L\u1EDAN", hide: "\u1EA8N, CH\u1EC8 \u0110\u1ECCC GI\u1ECCNG" }[C.navBanner || "auto"], navBig: (C.navBanner || "auto") !== "hide", navMini: (C.navBanner || "auto") === "auto", navHide: C.navBanner === "hide" },
+        pvx: { peek: !!S.peek, nav: !!(S.pv && S.pv.k === "navBanner"), navL: { auto: "G\u1ECCN, T\u1EF0 TO KHI G\u1EA6N CH\u1ED6 QU\u1EB8O", big: "LU\xD4N L\u1EDAN", hide: "\u1EA8N, CH\u1EC8 \u0110\u1ECCC GI\u1ECCNG" }[C2.navBanner || "auto"], navBig: (C2.navBanner || "auto") !== "hide", navMini: (C2.navBanner || "auto") === "auto", navHide: C2.navBanner === "hide" },
         rn,
         ml,
         layA,
@@ -6771,6 +6856,11 @@ window.__AppComp = function() {
         hdrGap: layA ? 12 : 10,
         mpPvOn: !nar && S.scr === "settings" && S.grp === "nhac" && !(S.setQ && S.setQ.trim()),
         /* 0.9.30 (#340) */
+        pvOn: !nar && S.scr === "settings" && PVG[S.grp] != null && !(S.setQ && S.setQ.trim()),
+        pvMode: PVG[S.grp] || "home",
+        pvW: 520,
+        pvH: Math.round(520 * (typeof window !== "undefined" ? window.innerHeight / Math.max(1, window.innerWidth) : 0.5625)),
+        pvHint: { idle: "\u0110\u1ED5i ki\u1EC3u \u0111\u1ED3ng h\u1ED3, ch\u1EEF, 3D, n\u1EC1n l\xE0 th\u1EA5y li\u1EC1n", speed: "B\u1EA3ng t\u1ED1c \u0111\u1ED9 khi \u0111ang ch\u1EA1y 58 km/g, b\u1EA3ng 60", home: S.grp === "map" ? "\u0110\u1ED5i ki\u1EC3u b\u1EA3n \u0111\u1ED3, \u0111\u1ED9 s\xE1ng, 3D l\xE0 th\u1EA5y li\u1EC1n" : 'B\u1ED1 c\u1EE5c, icon, n\u1EC1n c\xE1c \xF4, thanh "\u0110ang ch\u1EA1y tr\xEAn", hi\u1EC7u \u1EE9ng m\u1EDF app \u2014 \u0111\u1ED5i l\xE0 th\u1EA5y li\u1EC1n' }[PVG[S.grp] || "home"],
         isHome: shell,
         isSettings: !nar && S.scr === "settings",
         isTheme: !nar && S.scr === "theme",
@@ -6786,7 +6876,7 @@ window.__AppComp = function() {
         mpB: mpLay.B,
         mpW: barW,
         mpH: barH,
-        mpCls: mpPos && ["theme", "glass"].indexOf(C.mpSkin || "cover") >= 0 ? "gl" : "",
+        mpCls: mpPos && ["theme", "glass"].indexOf(C2.mpSkin || "cover") >= 0 ? "gl" : "",
         mpBarOn: !discOn,
         srcMenuOn: !!S.srcMenu,
         srcMenuX: 760,
@@ -6823,7 +6913,7 @@ window.__AppComp = function() {
         gpsPressed: S.noGps ? "true" : "false",
         gpsBg: S.noGps ? "#FF9A9E" : "#0D2C40",
         gpsFg: S.noGps ? "#2A0A0A" : "#CFE6EE",
-        tint: drive && C.rainFx && !nv.mapOn ? "rgba(10,40,70,0.35)" : "transparent",
+        tint: drive && C2.rainFx && !nv.mapOn ? "rgba(10,40,70,0.35)" : "transparent",
         rainOn,
         drops: DROPS,
         glass: GLASS,
@@ -6879,8 +6969,8 @@ window.__AppComp = function() {
         prevLabel: S.src === "podcast" ? "L\xF9i 15 gi\xE2y" : S.src === "radio" ? "\u0110\xE0i tr\u01B0\u1EDBc" : "B\xE0i tr\u01B0\u1EDBc",
         nextLabel: S.src === "podcast" ? "T\u1EDBi 30 gi\xE2y" : S.src === "radio" ? "\u0110\xE0i k\u1EBF" : "B\xE0i k\u1EBF",
         playIcon: playing && !inCall ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5l11 7-11 7z",
-        songTitle: APP ? BI ? MD && MD.title || "Tom\u2019s Car \xB7 Nh\u1EA1c" : S.src === "radio" ? LV.radio && LV.radio.name || DEF_NOW.radio[2] : MD && MD.title || DEF_NOW.music[2] : S.playing ? S.nowT || DEF_NOW[S.src][0] : DEF_NOW[S.src][2],
-        songSub: inCall && playing ? "T\u1EA1m d\u1EEBng v\xEC c\xF3 cu\u1ED9c g\u1ECDi" : APP && BI ? MD ? MD.buffering ? "\u0110ang t\u1EA3i\u2026" : MD.rec ? "\u23FA \u0110ang th\xE2u \xB7 " + fmtT(MD.recSec * 1e3) : MD.err || [MD.artist, MD.kind === "radio" ? "Radio \xB7 tr\u1EF1c ti\u1EBFp" : MD.kind === "podcast" ? "Podcast" : ""].filter(Boolean).join(" \xB7 ") : "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t nh\u1EA1c trong m\xE1y" : APP ? S.src === "radio" ? playing ? "Radio \xB7 tr\u1EF1c ti\u1EBFp" : LV.radio && LV.radio.err || "" : MD ? [MD.artist, MD.app].filter(Boolean).join(" \xB7 ") : "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t " + ({ "com.spotify.music": "Spotify", "com.google.android.apps.youtube.music": "YouTube Music" }[C.musicApp] || "Tom's Car") : S.playing ? S.nowS || DEF_NOW[S.src][1] : S.perm ? "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t" : "",
+        songTitle: APP ? BI ? MD && MD.title || "" : S.src === "radio" ? LV.radio && LV.radio.name || DEF_NOW.radio[2] : MD && MD.title || DEF_NOW.music[2] : S.playing ? S.nowT || DEF_NOW[S.src][0] : DEF_NOW[S.src][2],
+        songSub: inCall && playing ? "T\u1EA1m d\u1EEBng v\xEC c\xF3 cu\u1ED9c g\u1ECDi" : APP && BI ? MD ? MD.buffering ? "\u0110ang t\u1EA3i\u2026" : MD.rec ? "\u23FA \u0110ang th\xE2u \xB7 " + fmtT(MD.recSec * 1e3) : MD.err || [MD.artist, MD.kind === "radio" ? "Radio \xB7 tr\u1EF1c ti\u1EBFp" : MD.kind === "podcast" ? "Podcast" : ""].filter(Boolean).join(" \xB7 ") : "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t nh\u1EA1c trong m\xE1y" : APP ? S.src === "radio" ? playing ? "Radio \xB7 tr\u1EF1c ti\u1EBFp" : LV.radio && LV.radio.err || "" : MD ? [MD.artist, MD.app].filter(Boolean).join(" \xB7 ") : "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t " + ({ "com.spotify.music": "Spotify", "com.google.android.apps.youtube.music": "YouTube Music" }[C2.musicApp] || "Tom's Car") : S.playing ? S.nowS || DEF_NOW[S.src][1] : S.perm ? "B\u1EA5m \u25B6 \u0111\u1EC3 ph\xE1t" : "",
         showWave,
         waveBars,
         prog: APP ? MD && MD.pos != null && MD.dur ? Math.round(MD.pos / MD.dur * 100) : 0 : 38,
@@ -6895,7 +6985,7 @@ window.__AppComp = function() {
         goRt: go("rt"),
         goSplit: () => {
           go("split")();
-          if (APP) tcn("split", JSON.stringify({ frac: S.split, side: C.mapSide, map: C.mapApp }));
+          if (APP) tcn("split", JSON.stringify({ frac: S.split, side: C2.mapSide, map: C2.mapApp }));
         },
         goSearch: go("search"),
         goContacts: () => {
@@ -6964,7 +7054,7 @@ window.__AppComp = function() {
           if (!S.dragging) return;
           const r = e.currentTarget.getBoundingClientRect();
           let f = (e.clientX - r.left) / r.width;
-          if (C.mapSide === "left") f = 1 - f;
+          if (C2.mapSide === "left") f = 1 - f;
           self.setState({ split: Math.min(0.75, Math.max(0.05, f)) });
         },
         dragEnd: () => {
@@ -6972,7 +7062,7 @@ window.__AppComp = function() {
           self.setState({ dragging: false, lastSplit: S.split, split: snapTo(S.split) });
         },
         dragSwap: () => self.setState({ split: Math.abs(S.lastSplit - S.split) < 0.01 ? S.split === 0.5 ? 1 / 3 : 0.5 : S.lastSplit, lastSplit: S.split }),
-        swapSide: () => self.setS("mapSide", C.mapSide === "left" ? "right" : "left"),
+        swapSide: () => self.setS("mapSide", C2.mapSide === "left" ? "right" : "left"),
         cats,
         catTitle,
         results,
@@ -6986,9 +7076,9 @@ window.__AppComp = function() {
         toastOn,
         toastText: S.toast,
         ct,
-        aboutNote: C.autoBoot ? "T\u1EF1 v\xE0o H\xE0nh Tr\xECnh sau 4 gi\xE2y \u2014 kh\xF4ng c\u1EA7n b\u1EA5m" : "T\u1EF1 chuy\u1EC3n \u0111ang t\u1EAFt (C\xE0i \u0110\u1EB7t \u2192 Chung) \u2014 b\u1EA5m V\xE0o Ngay",
+        aboutNote: C2.autoBoot ? "T\u1EF1 v\xE0o H\xE0nh Tr\xECnh sau 4 gi\xE2y \u2014 kh\xF4ng c\u1EA7n b\u1EA5m" : "T\u1EF1 chuy\u1EC3n \u0111ang t\u1EAFt (C\xE0i \u0110\u1EB7t \u2192 Chung) \u2014 b\u1EA5m V\xE0o Ngay",
         bootSplash: S.boot === "splash",
-        bootDur: Math.max(0.6, (C.splashSec == null ? 3 : +C.splashSec) - 0.4),
+        bootDur: Math.max(0.6, (C2.splashSec == null ? 3 : +C2.splashSec) - 0.4),
         bootAbout: S.boot === "about",
         skipBoot: () => {
           clearTimeout(self.b2);
@@ -8575,7 +8665,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
       </sc-if>
       <!-- b\u1EA3ng ch\u1ECDn b\xE0i / \u0111\xE0i (tr\u01B0\u1EE3t l\xEAn t\u1EEB thanh nh\u1EA1c) \u2014 0.9.15 (#141): nh\u1ECF g\u1ECDn, ch\u1EC9nh \u0111\u1ED9 m\u1EDD, b\u1EA5m ra ngo\xE0i l\xE0 \u0111\xF3ng -->
       <sc-if value="{{mp.open}}" hint-placeholder-val="{{ false }}">
-        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; {{mp.pos}}; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); ">
+        <section id="tcmp" aria-label="Ch\u1ECDn b\xE0i v\xE0 \u0111\xE0i" class="pnl fadein" onPointerDown="{{mp.touch}}" style="position: absolute; {{mp.pos}}; width: {{mp.w}}px; height: {{mp.h}}px; z-index: 8; display: flex; flex-direction: column; background: rgba(6,25,42,{{mp.alpha}}); --mpa: {{mp.alpha}}">
           <sc-if value="{{mp.now.on}}" hint-placeholder-val="{{ false }}">
             <div class="mpnow" aria-label="\u0110ang ph\xE1t" style="margin: 8px 10px 2px; padding: 8px; border-radius: 16px; display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.08)">
               <span style="width: 92px; height: 92px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: #2A4560; display: flex; align-items: center; justify-content: center; font-size: 34px">
@@ -8598,11 +8688,11 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           </sc-if>
           <div style="padding: 8px 10px 6px; display: flex; align-items: center; gap: 5px">
             <sc-for list="{{mp.srcs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" class="pill" style="height: 28px; padding: 0 10px; font-size: 12px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
-            <label title="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8FC3D3">\u25D0<input type="range" min="30" max="100" value="{{mp.alphaV}}" onInput="{{mp.setAlpha}}" aria-label="\u0110\u1ED9 m\u1EDD b\u1EA3ng" style="width: 70px"></label>
+            <span aria-hidden="true" style="margin-left: auto"></span><!-- 0.9.32 (#372): \u0110\u1ED9 m\u1EDD b\u1EA3ng moved to C\xE0i \u0110\u1EB7t \u203A Nh\u1EA1c -->
             <button onClick="{{mp.close}}" aria-label="\u0110\xF3ng" class="btn" style="width: 30px; height: 30px; padding: 0">\u2715</button>
           </div>
-          <div style="padding: 0 10px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
-            <sc-for list="{{mp.tabs}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" class="pill" style="height: 26px; padding: 0 9px; font-size: 11px; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button></sc-for>
+          <div class="mptabs" style="padding: 0 10px 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px">
+            <sc-for list="{{mp.tabs}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" class="pill mptab" style="height: 26px; padding: 0 9px; font-size: 11px; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button></sc-for>
           </div>
           <sc-if value="{{mp.backOn}}" hint-placeholder-val="{{ false }}">
             <div style="padding: 0 10px 6px; display: flex; align-items: center; gap: 6px">
@@ -8618,7 +8708,7 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           </sc-if>
           <div class="scrl" style="flex: 1; min-height: 0; padding: 0 6px 6px 10px; display: flex; flex-direction: column; gap: 4px">
             <sc-for list="{{mp.rows}}" as="r" hint-placeholder-count="6">
-              <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: {{mp.rowPad}}; border-radius: 8px; background: {{r.bg}}">
+              <div class="mprow" data-cur="{{r.curA}}" data-flat="{{r.flatA}}" style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: {{mp.rowPad}}; border-radius: 8px; background: {{r.bg}}">
                 <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: {{r.rad}}; background: {{r.tile}}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: {{r.tileShow}}; align-items: center; justify-content: center; flex-shrink: 0">{{r.letter}}</span>
                 <button onClick="{{r.play}}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit; color: {{r.fg}}; text-align: {{r.align}}">
                   <span style="display: block; font-size: {{mp.fs}}px; font-weight: 700; white-space: {{r.ws}}; overflow: hidden; text-overflow: ellipsis">{{r.t}}</span>
@@ -8673,6 +8763,8 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
           </sc-for>
         </aside>
         <main class="scrl" style="flex: 1; min-width: 0; padding: 22px 30px; box-sizing: border-box">
+          <!-- 0.9.32 (#360 #362 #364 #365): a live copy of the app (pv.js puts it over this slot); it stays at the top while the list scrolls -->
+          <sc-if value="{{pvOn}}" hint-placeholder-val="{{ false }}"><div class="pvwrap" style="position: sticky; top: -22px; z-index: 5; margin: -22px -30px 12px; padding: 10px 30px 10px; background: #03111C; display: flex; align-items: flex-start; gap: 14px"><div id="tcpvslot" data-mode="{{pvMode}}" style="width: {{pvW}}px; height: {{pvH}}px; flex-shrink: 0; border-radius: 14px; background: #0b1620"></div><span style="font-size: 12px; font-weight: 800; letter-spacing: 0.5px; color: #FFD08A; line-height: 1.5">XEM TR\u01AF\u1EDAC<br><span style="font-weight: 600; letter-spacing: 0; color: #CFE6EE">{{pvHint}}</span></span></div></sc-if>
           <sc-if value="{{mpPvOn}}" hint-placeholder-val="{{ false }}"><div id="tcmpv"><span class="mpvl">XEM TR\u01AF\u1EDAC THANH NH\u1EA0C \xB7 \u0110\u1ED4I KI\u1EC2U L\xC0 TH\u1EA4Y LI\u1EC0N</span><div class="mpvb" style="width: {{mpW}}px; height: {{mpH}}px">
             <!-- 0.9.30 (#340): the same music bar as on the main screen (the real one is not on the page while C\xE0i \u0110\u1EB7t is open) -->
       <div id="tcbar" data-tcbar="1" class="pnl dimbox jbpill {{mpCls}} {{jb.skin}} {{jb.calm}} {{jb.dragC}}" style="position: relative; pointer-events: none; width: {{mpW}}px; height: {{mpH}}px; padding: 0 12px 0 7px; box-sizing: border-box; border-radius: 40px; overflow: hidden; display: flex; align-items: center; gap: 10px; opacity: {{opMusic}}; box-shadow: inset 0 0 0 1.5px {{jb.ring}}; background: {{jb.bg}}; --jbbtn: {{jb.btnC}}; --jbedge: {{jb.edgeC}}; --jbbg: {{jb.jbBg}}; touch-action: none; z-index: 7">
@@ -8733,6 +8825,10 @@ body[class*="tl-rd-"]:not(.tl-rd-flat):not(#x):not(#y) #tcdevpill .rdsam{z-index
                 </sc-if>
                 <sc-if value="{{r.isSlider}}" hint-placeholder-val="{{ false }}">
                   <sc-if value="{{r.bp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 150px; height: 40px; border-radius: 20px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: linear-gradient(180deg, rgba(40,62,80,{{r.bpA}}), rgba(9,26,38,{{r.bpA}})), repeating-linear-gradient(45deg,#8FA9B6 0 8px,#C9D6DC 8px 16px); box-shadow: inset 0 0 0 1.5px #FBB040"><svg viewBox="0 0 150 40" preserveAspectRatio="none" style="position: absolute; left: 0; right: 0; bottom: 0; width: 150px; height: {{r.bpH}}px; opacity: {{r.bpO}}"><path d="M0 40 L0 22 C20 10 40 30 60 18 S100 8 120 20 S145 26 150 18 L150 40 Z" fill="#5FD4F0" opacity="0.75"></path><path d="M0 40 L0 28 C25 20 45 36 75 26 S120 18 150 28 L150 40 Z" fill="#FBB040" opacity="0.6"></path></svg><span class="pvlbl" style="position: absolute; left: 12px; top: 6px; font-size: 11px; font-weight: 700; color: #FFFFFF">Xem tr\u01B0\u1EDBc</span></span></sc-if>
+                  <!-- 0.9.32 (#363 #372): samples on a map-like background that change while sliding -->
+                  <sc-if value="{{r.bpBot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 190px; height: 48px; border-radius: 10px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: repeating-linear-gradient(90deg, transparent 0 34px, #FFFFFF 34px 38px), repeating-linear-gradient(0deg, transparent 0 26px, #F4E3A1 26px 30px), #DDE3E0"><span style="position: absolute; left: 8px; bottom: 6px; display: flex; gap: 5px; align-items: center; opacity: {{r.bpV}}"><i style="width: 34px; height: 34px; border-radius: 17px; background: #1F3446; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 16px">\u{1F399}</i><i style="height: 30px; padding: 0 8px; border-radius: 9px; background: rgba(13,44,64,0.92); color: #FFFFFF; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center">86\xB0</i><i style="height: 30px; padding: 0 8px; border-radius: 9px; background: rgba(13,44,64,0.92); color: #FFFFFF; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center">13,8V</i><i style="height: 30px; padding: 0 8px; border-radius: 9px; background: rgba(13,44,64,0.92); color: #FFD08A; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center; white-space: nowrap">S\u1EAFp T\u1EDBi</i></span></span></sc-if>
+                  <sc-if value="{{r.bpMus}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 190px; height: 48px; border-radius: 10px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: repeating-linear-gradient(90deg, transparent 0 34px, #FFFFFF 34px 38px), repeating-linear-gradient(0deg, transparent 0 26px, #F4E3A1 26px 30px), #DDE3E0"><span style="position: absolute; left: 8px; right: 8px; top: 7px; height: 34px; border-radius: 17px; background: linear-gradient(180deg,#2E5A88,#1B3A5C); opacity: {{r.bpV}}; display: flex; align-items: center; gap: 8px; padding: 0 6px; box-sizing: border-box"><i style="width: 24px; height: 24px; border-radius: 12px; background: #111; box-shadow: 0 0 0 2px #FBB040"></i><i style="flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.75)"></i><i style="font-style: normal; color: #FFFFFF; font-size: 13px">\u23EE \u23EF \u23ED</i></span></span></sc-if>
+                  <sc-if value="{{r.bpPan}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: relative; width: 190px; height: 96px; border-radius: 10px; overflow: hidden; flex-shrink: 0; margin-right: 6px; background: repeating-linear-gradient(90deg, transparent 0 34px, #FFFFFF 34px 38px), repeating-linear-gradient(0deg, transparent 0 26px, #F4E3A1 26px 30px), #DDE3E0"><span style="position: absolute; left: 10px; right: 10px; top: 8px; bottom: 8px; border-radius: 12px; background: rgba(38,51,63,{{r.bpV}}); padding: 6px 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; gap: 4px"><i style="font-style: normal; font-size: 10px; font-weight: 800; color: #FFFFFF; padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,0.14)">Nh\u1EA1c</i><i style="font-style: normal; font-size: 10px; font-weight: 800; color: #FFFFFF; padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,0.14)">Radio</i><i style="font-style: normal; font-size: 10px; font-weight: 800; color: #FFFFFF; padding: 2px 6px; border-radius: 8px; background: #3D8FE0">Podcast</i></span><i style="height: 18px; border-radius: 6px; background: rgba(255,255,255,0.08)"></i><i style="height: 18px; border-radius: 6px; background: rgba(255,255,255,0.08)"></i></span></span></sc-if>
                   <label style="display: flex; align-items: center; gap: 10px"><input type="range" min="{{r.min}}" max="{{r.max}}" step="1" value="{{r.val}}" onInput="{{r.slide}}" aria-label="{{r.label}}" style="width: 260px"><span class="tnum" style="min-width: 54px; text-align: right; font-size: 14px; font-weight: 700; color: #FFD08A">{{r.valL}}</span></label>
                 </sc-if>
                 <sc-if value="{{r.isStatus}}" hint-placeholder-val="{{ false }}">
