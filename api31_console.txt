@@ -1,0 +1,7 @@
+12-09 21:04:19.661   555   604 I ActivityManager: Start proc 5969:com.google.android.webview:webview_service/u0a108 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-09 21:04:19.683   555   604 I ActivityManager: Start proc 5984:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-09 21:04:27.942  5938  5938 I chromium: [INFO:CONSOLE(5)] "Uncaught SyntaxError: Unexpected token '{'", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.mjs (5)
+12-09 21:04:30.507  5938  6002 W chromium: [WARNING:spdy_session.cc(3260)] Received RST for invalid stream5
+12-09 21:04:32.576  5938  6002 W chromium: [WARNING:spdy_session.cc(3260)] Received RST for invalid stream7
+12-09 21:04:49.041  5984  6038 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
+12-09 21:04:49.047  5984  6038 E chromium: [ERROR:tile_manager.cc(811)] WARNING: tile memory limits exceeded, some content may not draw
