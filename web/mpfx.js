@@ -101,6 +101,7 @@
         g.beginPath(); g.moveTo(cx + Math.cos(a) * (cR + 3 * dpr), cy + Math.sin(a) * (cR + 3 * dpr)); g.lineTo(cx + Math.cos(a) * (cR + 3 * dpr + len), cy + Math.sin(a) * (cR + 3 * dpr + len));
         g.strokeStyle = col(i % 2 ? c1 : c2, 0.85); g.lineWidth = 2.4 * dpr; g.lineCap = 'round'; g.stroke(); }
       const gr = g.createLinearGradient(0, h, 0, h * 0.55); gr.addColorStop(0, col(c1, 0.25)); gr.addColorStop(1, col(c1, 0)); g.fillStyle = gr; g.fillRect(0, h * 0.55, w, h * 0.45);
+    } else if (k && k.charAt(0) === 'x' && window.__mpfx2) { try { window.__mpfx2(g, k, w, h, dpr, play, calm, t0, levels(play, calm), c1, c2, cx, cy, cR); } catch (e) {}   /* 0.9.33 (#389 #390): lasers and 3D waves */
     } else if (k && k.charAt(0) === 'j') { jbWave(g, +k.slice(1), w, h, dpr, play, calm);
     } else if (k === 'rain') {
       const N = calm ? 26 : 46; if (!drops) { drops = []; for (let i = 0; i < N; i++) drops.push({ x: Math.random() * w, y: Math.random() * h, v: 0.5 + Math.random() * 0.8, l: 4 + Math.random() * 7 }); }

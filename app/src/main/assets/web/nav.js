@@ -354,6 +354,7 @@
         meta.to.name = y || "Ch\u1ED7 \u0111\u1EADu xe";
         fin();
       }).catch(fin);
+      void save;
     });
   };
   setTimeout(() => {
@@ -944,7 +945,7 @@
       if (map.setTextScale) map.setTextScale(NAV.cfg.textScale || 1.25);
       if (map.setHouseNumbers) {
         const S0 = NAV.st;
-        map.setHouseNumbers(!!(S0.active && S0.remain != null && S0.remain < 300) || map.getZoom && map.getZoom() >= 18);
+        map.setHouseNumbers(o.hno !== false && (!!(S0.active && S0.remain != null && S0.remain < 300) || map.getZoom && map.getZoom() >= 18));
       }
       const sz = box.clientWidth + "x" + box.clientHeight;
       if (box.clientWidth && (sz !== box.__sz || !NAV.__shown)) {
@@ -2109,7 +2110,7 @@
       r._hab = true;
       return r;
     }).catch(() => null));
-    if (rs.length < 3 && R0.dist > 1500) {
+    if (rs.length < 3 && R0.dist > 800) {
       const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6e3, R0.dist * 0.14));
       [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null)));
     }
@@ -2128,7 +2129,7 @@
           out.splice(1, 0, r);
           return;
         }
-        if (r.dur > R0.dur * 1.45 || out.some((x) => simR(r, x) > 0.8)) return;
+        if (r.dur > R0.dur * 1.6 || out.some((x) => simR(r, x) > 0.75)) return;
         if (out.length < 4) out.push(r);
       });
       return out;
@@ -2213,7 +2214,7 @@
     return NAV.route(wps, opt.avoid || NAV.cfg.avoid).then((rs) => {
       const lab2 = (rs2) => rs2.forEach((r, i) => {
         const via = mainRoad(r);
-        r.label = (i === 0 ? "Nhanh nh\u1EA5t" : r.hab ? "\u2B50 \u0110\u01B0\u1EDDng quen" : r.tolls.length < rs2[0].tolls.length ? "Kh\xF4ng thu ph\xED" : r.dist < rs2[0].dist ? "Ng\u1EAFn h\u01A1n" : "\u0110\u01B0\u1EDDng kh\xE1c") + (i === 0 && r.hab ? " \xB7 \u2B50 quen" : "") + (via ? " \xB7 " + via : "");
+        r.label = (i === 0 ? "Nhanh nh\u1EA5t" : "\u0110\u01B0\u1EDDng " + (i + 1) + (r.hab ? " \xB7 \u2B50 quen" : r.tolls.length < rs2[0].tolls.length ? " \xB7 kh\xF4ng thu ph\xED" : r.dist < rs2[0].dist - 300 ? " \xB7 ng\u1EAFn h\u01A1n" : "")) + (i === 0 && r.hab ? " \xB7 \u2B50 quen" : "") + (via ? " \xB7 qua " + via : "");
       });
       S.planning = false;
       S.alts = rs;
@@ -2228,7 +2229,9 @@
       lab2(rs);
       redraw();
       const seq = S.planSeq = (S.planSeq || 0) + 1;
+      S.moreBusy = true;
       moreRoutes(wps, rs).then((all) => {
+        S.moreBusy = false;
         if (S.planSeq !== seq || S.active || S.alts !== rs) return;
         if (all.length === rs.length && !all.some((r) => r.hab)) return;
         const pick = S.route;
@@ -2237,6 +2240,11 @@
         lab2(all);
         redraw();
       }).catch(() => {
+      }).then(() => {
+        if (S.moreBusy) {
+          S.moreBusy = false;
+          redraw();
+        }
       }).then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).then(() => NAV.rgDirtCheck && NAV.rgDirtCheck(seq)).catch(() => {
       });
       return rs;
@@ -2674,18 +2682,26 @@
       const backT = (r) => {
         if (r.steps.slice(1, 4).some((x) => x.ut && x.at < 400)) return true;
         const t = r.steps.slice(1, 5).filter((x) => x.at < 450 && !x.rb && /^(sharp )?(left|right)$/.test(x.mod || ""));
-        return t.length >= 2 && (t[0].mod || "").replace("sharp ", "") === (t[1].mod || "").replace("sharp ", "");
+        if (t.length >= 2 && (t[0].mod || "").replace("sharp ", "") === (t[1].mod || "").replace("sharp ", "")) return true;
+        try {
+          if (brg != null && r.pts && r.pts.length > 1) {
+            const q = posAlong(r, 120), b0 = bearingOf(r.pts[0], q), dd = Math.abs((b0 - brg + 540) % 360 - 180);
+            if (dd > 120) return true;
+          }
+        } catch (e) {
+        }
+        return false;
       };
       const moving = (S.lastSpd || 0) >= 15 && brg != null;
       let pickR = rs[0];
       if (moving && backT(rs[0])) {
-        const ok = rs.find((r) => !backT(r) && r.dur < rs[0].dur * 1.5);
+        const ok = rs.find((r) => !backT(r) && r.dur < rs[0].dur * 1.8);
         if (ok) pickR = ok;
-        else if (!S.utRetry) {
-          S.utRetry = 1;
+        else if ((S.utRetry || 0) < 2) {
+          S.utRetry = (S.utRetry || 0) + 1;
           S.rerouting = false;
-          NAV.logEvt && NAV.logEvt("reroute", "goes back \u2014 retry further ahead");
-          reroute(destPt(p, brg, (S.lastSpd || 0) >= 50 ? 600 : 250), brg, true);
+          NAV.logEvt && NAV.logEvt("reroute", "goes back \u2014 retry further ahead " + S.utRetry);
+          reroute(destPt(p, brg, ((S.lastSpd || 0) >= 50 ? 600 : 250) * S.utRetry * (S.utRetry === 2 ? 2 : 1)), brg, true);
           return;
         }
       }
@@ -2758,7 +2774,8 @@
       destLogo: S.dest ? S.dest.logo || logoOf(S.dest.name) : "",
       tolls: R.tolls,
       noEx: R.noEx,
-      alts: S.alts.map((a, i) => ({ label: a.label || "\u0110\u01B0\u1EDDng " + (i + 1), km: fmtDist(a.dist), min: fmtDur(a.dur), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })),
+      alts: S.alts.map((a, i) => ({ label: a.label || "\u0110\u01B0\u1EDDng " + (i + 1), km: fmtDist(a.dist), min: fmtDur(a.dur) + (i > 0 && S.alts[0] && !S.active ? " (+" + Math.max(0, Math.round((a.dur - S.alts[0].dur) / 60)) + " ph\xFAt)" : ""), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })),
+      oneWay: !S.active && !S.planning && S.alts.length === 1 && !S.moreBusy,
       planning: !!S.planning,
       err: S.err,
       lane: laneSign(st),

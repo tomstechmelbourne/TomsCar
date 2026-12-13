@@ -959,12 +959,12 @@
           g.fillStyle = "rgba(160,120,60,0.22)";
           g.fillRect(0, 0, W, H);
         }
-        if (cockpit2 && cockpit2 !== "none") cockpit2 && function() {
+        if (cockpit2 && cockpit2 !== "none") cockpit2 && (function() {
           const keepCp = S.cockpit;
           S.cockpit = cockpit2;
           cockpitFn(0);
           S.cockpit = keepCp;
-        }();
+        })();
         g = save;
       } catch (e) {
       }
@@ -972,6 +972,7 @@
       H = kH;
       DPR = kD;
       Object.assign(S, keep);
+      void kc;
       return c.toDataURL("image/jpeg", 0.7);
     }
   };

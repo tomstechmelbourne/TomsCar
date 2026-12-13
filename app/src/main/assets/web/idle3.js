@@ -1,33 +1,7 @@
 (function() {
   const S = window.__TCIdleS, esc = window.__TCIdleEsc, ic = window.__TCIdleIc;
   if (!S) return;
-  const CSS = `
-#tcidle .m3w{position:absolute;left:70px;top:70px;animation:m3drift 16s ease-in-out infinite}
-@keyframes m3drift{50%{transform:translate(10px,6px)}}
-#tcidle .m3t{font-family:Overpass,sans-serif;font-weight:300;font-size:210px;line-height:.9;letter-spacing:4px;color:#f4f8fb;text-shadow:0 1px 0 #c9d4de,0 2px 0 #b6c3cf,0 3px 0 #a2b0be,0 4px 0 #8c9aa8,0 5px 0 #7a8896,0 6px 0 #6f7d8b,0 16px 22px rgba(0,0,0,.55),0 0 40px rgba(120,170,255,.22)}
-#tcidle .m3d{font-size:30px;margin-top:22px;color:#e6eef4;text-shadow:0 2px 4px rgba(0,0,0,.55)}
-#tcidle .m3c{display:flex;gap:16px;margin-top:30px}
-#tcidle .m3g{display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(110,140,170,.34),rgba(16,26,42,.55));border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 8px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#tcidle .m3g b{font-size:44px;font-weight:300}
-#tcidle .m3g small{display:block;font-size:17px;color:#c3d1dc;line-height:1.35}
-#tcidle .m3m{position:absolute;right:90px;top:70px;text-align:center}
-#tcidle .m3m img{width:250px;height:250px;filter:drop-shadow(0 0 30px rgba(220,230,255,.25))}
-#tcidle .m3m div{font-size:20px;color:#e6eef4;text-shadow:0 2px 4px rgba(0,0,0,.6);margin-top:4px}
-#tcidle .r3w{position:absolute;left:70px;top:46px;display:flex;align-items:center;gap:48px}
-#tcidle .r3k{position:relative;width:400px;height:400px;filter:drop-shadow(0 14px 20px rgba(0,0,0,.55))}
-#tcidle .r3k .hd{position:absolute;left:50%;top:50%;transform-origin:50% 100%;border-radius:6px}
-#tcidle .r3k .sec{animation:r3s 60s linear infinite}
-@keyframes r3s{to{transform:rotate(360deg)}}
-#tcidle .r3day{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:76px;font-weight:600;color:#eef2f5;text-shadow:0 -2px 0 rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.25)}
-#tcidle .r3date{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:32px;color:#dde3e8;text-shadow:0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.2);margin-top:6px}
-#tcidle .r3sub{font-size:20px;color:#c8d0d6;margin-top:10px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-#tcidle .r3s{position:absolute;left:70px;right:70px;bottom:74px}
-#tcidle .r3row{display:flex;gap:22px;justify-content:flex-end;position:relative;z-index:2;-webkit-box-reflect:below 10px linear-gradient(transparent 55%,rgba(255,255,255,.3))}
-#tcidle .r3tile{display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:linear-gradient(180deg,rgba(104,140,176,.96),rgba(58,92,126,.96) 50%,rgba(40,70,102,.97) 51%,rgba(62,96,130,.96));border:1px solid rgba(20,40,62,.7);box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.38)}
-#tcidle .r3tile b{font-size:36px;font-weight:500}
-#tcidle .r3tile small{display:block;font-size:16px;color:#b9c4cc}
-#tcidle .r3shelf{position:absolute;left:0;right:0;bottom:-18px;height:30px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(200,212,224,.12));transform:perspective(420px) rotateX(58deg);border:1px solid rgba(255,255,255,.5);border-radius:4px;box-shadow:0 8px 14px rgba(0,0,0,.45)}
-`;
+  const CSS = "\n#tcidle .m3w{position:absolute;left:70px;top:70px;animation:m3drift 16s ease-in-out infinite}\n@keyframes m3drift{50%{transform:translate(10px,6px)}}\n#tcidle .m3t{font-family:Overpass,sans-serif;font-weight:300;font-size:210px;line-height:.9;letter-spacing:4px;color:#f4f8fb;text-shadow:0 1px 0 #c9d4de,0 2px 0 #b6c3cf,0 3px 0 #a2b0be,0 4px 0 #8c9aa8,0 5px 0 #7a8896,0 6px 0 #6f7d8b,0 16px 22px rgba(0,0,0,.55),0 0 40px rgba(120,170,255,.22)}\n#tcidle .m3d{font-size:30px;margin-top:22px;color:#e6eef4;text-shadow:0 2px 4px rgba(0,0,0,.55)}\n#tcidle .m3c{display:flex;gap:16px;margin-top:30px}\n#tcidle .m3g{display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(110,140,170,.34),rgba(16,26,42,.55));border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 8px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}\n#tcidle .m3g b{font-size:44px;font-weight:300}\n#tcidle .m3g small{display:block;font-size:17px;color:#c3d1dc;line-height:1.35}\n#tcidle .m3m{position:absolute;right:90px;top:70px;text-align:center}\n#tcidle .m3m img{width:250px;height:250px;filter:drop-shadow(0 0 30px rgba(220,230,255,.25))}\n#tcidle .m3m div{font-size:20px;color:#e6eef4;text-shadow:0 2px 4px rgba(0,0,0,.6);margin-top:4px}\n#tcidle .r3w{position:absolute;left:70px;top:46px;display:flex;align-items:center;gap:48px}\n#tcidle .r3k{position:relative;width:400px;height:400px;filter:drop-shadow(0 14px 20px rgba(0,0,0,.55))}\n#tcidle .r3k .hd{position:absolute;left:50%;top:50%;transform-origin:50% 100%;border-radius:6px}\n#tcidle .r3k .sec{animation:r3s 60s linear infinite}\n@keyframes r3s{to{transform:rotate(360deg)}}\n#tcidle .r3day{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:76px;font-weight:600;color:#eef2f5;text-shadow:0 -2px 0 rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.25)}\n#tcidle .r3date{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:32px;color:#dde3e8;text-shadow:0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.2);margin-top:6px}\n#tcidle .r3sub{font-size:20px;color:#c8d0d6;margin-top:10px;text-shadow:0 1px 2px rgba(0,0,0,.6)}\n#tcidle .r3s{position:absolute;left:70px;right:70px;bottom:74px}\n#tcidle .r3row{display:flex;gap:22px;justify-content:flex-end;position:relative;z-index:2;-webkit-box-reflect:below 10px linear-gradient(transparent 55%,rgba(255,255,255,.3))}\n#tcidle .r3tile{display:flex;align-items:center;gap:14px;padding:14px 22px;border-radius:16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:linear-gradient(180deg,rgba(104,140,176,.96),rgba(58,92,126,.96) 50%,rgba(40,70,102,.97) 51%,rgba(62,96,130,.96));border:1px solid rgba(20,40,62,.7);box-shadow:0 5px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.38)}\n#tcidle .r3tile b{font-size:36px;font-weight:500}\n#tcidle .r3tile small{display:block;font-size:16px;color:#b9c4cc}\n#tcidle .r3shelf{position:absolute;left:0;right:0;bottom:-18px;height:30px;background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(200,212,224,.12));transform:perspective(420px) rotateX(58deg);border:1px solid rgba(255,255,255,.5);border-radius:4px;box-shadow:0 8px 14px rgba(0,0,0,.45)}\n";
   const st = document.createElement("style");
   st.textContent = CSS;
   document.head.appendChild(st);

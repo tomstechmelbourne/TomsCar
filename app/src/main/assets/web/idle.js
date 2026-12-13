@@ -1,34 +1,5 @@
 (function() {
-  const CSS = `
-#tcidle{font-family:Overpass,sans-serif;color:#fff;overflow:hidden}
-#tcidle .ph{position:absolute;inset:0;background-size:cover;background-position:center}
-#tcidle .phd{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}
-#tcidle .sh{text-shadow:0 2px 14px rgba(0,0,0,.45)}
-#tcidle .glass{background:rgba(10,30,50,.34);border:1px solid rgba(255,255,255,.18);border-radius:24px}
-#tcidle .pl{font-weight:800;letter-spacing:.5px;line-height:1}
-#tcidle .flip{display:flex;gap:6px;padding:14px;border-radius:22px;background:rgba(8,14,20,.6);box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#tcidle .dg{position:relative;width:118px;height:200px;border-radius:14px;background:linear-gradient(#26323d 0 50%,#1b252e 50%);display:flex;align-items:center;justify-content:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:170px;line-height:1;color:#f4f7f9;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-#tcidle .dg:after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#0a0f14;z-index:3}
-#tcidle .dg>span{display:block;width:100%;text-align:center}
-#tcidle .dg .fp{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#26323d;transform-origin:50% 100%;z-index:2;animation:tcflip .6s ease-in forwards}
-#tcidle .dg .fp>span{position:absolute;left:0;right:0;top:0;height:200%;display:flex;align-items:center;justify-content:center}
-@keyframes tcflip{0%{transform:perspective(600px) rotateX(0)}99%{transform:perspective(600px) rotateX(-90deg);filter:brightness(.6)}100%{transform:perspective(600px) rotateX(-90deg);opacity:0}}
-#tcidle .mini .dg{width:64px;height:108px;font-size:92px;border-radius:9px}
-#tcidle .mini .flip{padding:8px;gap:4px;border-radius:14px}
-#tcidle .board{display:flex;flex-direction:column;gap:16px;padding:30px 34px;background:#0b0d10;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-#tcidle .row{display:flex;gap:6px}
-#tcidle .t{width:54px;height:78px;border-radius:6px;padding-top:6px;box-sizing:border-box;line-height:1;background:linear-gradient(#22262b 0 50%,#1a1d21 50%);color:#ffd84a;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:58px;display:flex;align-items:center;justify-content:center;position:relative}
-#tcidle .t:after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#000}
-#tcidle .t.w{color:#e9edf0}#tcidle .t.e{background:#14171a}
-#tcidle .t.go{animation:tcsf .5s steps(3) 1}
-@keyframes tcsf{0%{filter:brightness(1.9)}100%{filter:none}}
-#tcidle .blink{animation:tcbl 1s steps(1) infinite}
-@keyframes tcbl{50%{opacity:.25}}
-#tcidle .spin{transform-origin:center;animation:tcspin 60s linear infinite}
-@keyframes tcspin{to{transform:rotate(360deg)}}
-#tcidle .sweep{animation:tcsw 60s linear infinite}
-@keyframes tcsw{to{stroke-dashoffset:0}}
-`;
+  const CSS = "\n#tcidle{font-family:Overpass,sans-serif;color:#fff;overflow:hidden}\n#tcidle .ph{position:absolute;inset:0;background-size:cover;background-position:center}\n#tcidle .phd{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 40%,rgba(0,0,0,.55))}\n#tcidle .sh{text-shadow:0 2px 14px rgba(0,0,0,.45)}\n#tcidle .glass{background:rgba(10,30,50,.34);border:1px solid rgba(255,255,255,.18);border-radius:24px}\n#tcidle .pl{font-weight:800;letter-spacing:.5px;line-height:1}\n#tcidle .flip{display:flex;gap:6px;padding:14px;border-radius:22px;background:rgba(8,14,20,.6);box-shadow:0 20px 50px rgba(0,0,0,.4)}\n#tcidle .dg{position:relative;width:118px;height:200px;border-radius:14px;background:linear-gradient(#26323d 0 50%,#1b252e 50%);display:flex;align-items:center;justify-content:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:170px;line-height:1;color:#f4f7f9;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}\n#tcidle .dg:after{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:#0a0f14;z-index:3}\n#tcidle .dg>span{display:block;width:100%;text-align:center}\n#tcidle .dg .fp{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden;background:#26323d;transform-origin:50% 100%;z-index:2;animation:tcflip .6s ease-in forwards}\n#tcidle .dg .fp>span{position:absolute;left:0;right:0;top:0;height:200%;display:flex;align-items:center;justify-content:center}\n@keyframes tcflip{0%{transform:perspective(600px) rotateX(0)}99%{transform:perspective(600px) rotateX(-90deg);filter:brightness(.6)}100%{transform:perspective(600px) rotateX(-90deg);opacity:0}}\n#tcidle .mini .dg{width:64px;height:108px;font-size:92px;border-radius:9px}\n#tcidle .mini .flip{padding:8px;gap:4px;border-radius:14px}\n#tcidle .board{display:flex;flex-direction:column;gap:16px;padding:30px 34px;background:#0b0d10;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}\n#tcidle .row{display:flex;gap:6px}\n#tcidle .t{width:54px;height:78px;border-radius:6px;padding-top:6px;box-sizing:border-box;line-height:1;background:linear-gradient(#22262b 0 50%,#1a1d21 50%);color:#ffd84a;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:58px;display:flex;align-items:center;justify-content:center;position:relative}\n#tcidle .t:after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:#000}\n#tcidle .t.w{color:#e9edf0}#tcidle .t.e{background:#14171a}\n#tcidle .t.go{animation:tcsf .5s steps(3) 1}\n@keyframes tcsf{0%{filter:brightness(1.9)}100%{filter:none}}\n#tcidle .blink{animation:tcbl 1s steps(1) infinite}\n@keyframes tcbl{50%{opacity:.25}}\n#tcidle .spin{transform-origin:center;animation:tcspin 60s linear infinite}\n@keyframes tcspin{to{transform:rotate(360deg)}}\n#tcidle .sweep{animation:tcsw 60s linear infinite}\n@keyframes tcsw{to{stroke-dashoffset:0}}\n";
   const P2 = (n) => String(n).padStart(2, "0");
   const IC = {
     rain: '<svg viewBox="0 0 64 64" width="S" height="S"><path class="icl" d="M18 40a11 11 0 0 1 1-22 15 15 0 0 1 28 4 9 9 0 0 1-1 18z" fill="#eef3f8"/><path class="ird" d="M24 46l-3 8M33 46l-3 8M42 46l-3 8" stroke="#7cc4ff" stroke-width="3.5" stroke-linecap="round"/></svg>',
@@ -202,7 +173,7 @@
       edge.style.boxShadow = d.edge ? "inset 0 0 0 2px rgba(95,212,240,.55), inset 0 0 18px rgba(95,212,240,.25)" : "none";
       const photo = d.photoOn && !OWN_BG[st] ? photoFor(d.photoPlace, d.st) : "";
       const pw = layer.querySelector(".phw");
-      const phHtml = photo ? `<div class="ph" style="background-image:url('` + photo.replace(/'/g, "%27") + `')"></div><div class="phd"></div>` : "";
+      const phHtml = photo ? '<div class="ph" style="background-image:url(\'' + photo.replace(/'/g, "%27") + '\')"></div><div class="phd"></div>' : "";
       if (pw.getAttribute("data-u") !== photo) {
         pw.innerHTML = phHtml;
         pw.setAttribute("data-u", photo);

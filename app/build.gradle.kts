@@ -17,8 +17,8 @@ android {
         applicationId = "com.tomstechsolutions.car"
         minSdk = 29
         targetSdk = tcSdk
-        versionCode = 9320
-        versionName = "0.9.32-beta"
+        versionCode = 9330
+        versionName = "0.9.33-beta"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 

@@ -144,6 +144,32 @@
       return {};
     }
   })();
+  const limRoad = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("tc-limfix2") || "[]");
+    } catch (e) {
+      return [];
+    }
+  })();
+  const limKey = (t) => t.maxspeed ? "m" + t.maxspeed : "~" + String(t.highway || "").replace("_link", "");
+  const limSave2 = () => {
+    try {
+      localStorage.setItem("tc-limfix2", JSON.stringify(limRoad.slice(-60)));
+    } catch (e) {
+    }
+  };
+  let limBestW = null;
+  const limRoadHit = (w, lat, lon) => {
+    const t = w.tags || {}, nm = t.name || t.ref || "";
+    if (!nm) return null;
+    const k = limKey(t);
+    for (let i = limRoad.length - 1; i >= 0; i--) {
+      const e = limRoad[i];
+      if (e.name !== nm || e.k !== k) continue;
+      if ((e.pts || []).some((p) => kmDist({ lat: p[0], lon: p[1] }, { lat, lon }) < 2)) return e;
+    }
+    return null;
+  };
   const RADk = Math.PI / 180;
   const kmDist = (a, b) => {
     const x = (b.lon - a.lon) * 111.32 * Math.cos(a.lat * RADk), y = (b.lat - a.lat) * 110.57;
@@ -254,6 +280,22 @@
       }
     } catch (e) {
     }
+    limBestW = best ? best.w : null;
+    if (best && !limFix[best.w.id]) {
+      const e = limRoadHit(best.w, lat, lon);
+      if (e) {
+        limFix[best.w.id] = e.v;
+        e.ways = (e.ways || []).concat([best.w.id]).slice(-200);
+        const lp = e.pts[e.pts.length - 1];
+        if (!lp || kmDist({ lat: lp[0], lon: lp[1] }, { lat, lon }) > 0.5) e.pts.push([+lat.toFixed(5), +lon.toFixed(5)]);
+        e.pts = e.pts.slice(-40);
+        try {
+          localStorage.setItem("tc-limfix", JSON.stringify(limFix));
+        } catch (er) {
+        }
+        limSave2();
+      }
+    }
     if (best && limFix[best.w.id]) return { v: limFix[best.w.id], est: false, school: false, mine: true, label: lab, way: best.w.id, ahead: null };
     if (nl && nl.v) {
       if (osm && osm.school) return Object.assign(osm, { label: lab, way: best.w.id, ahead: null });
@@ -269,6 +311,22 @@
   };
   window.tcLimitFix = (v) => {
     if (!limWay || limWay === "route") return false;
+    try {
+      const w = limBestW && limBestW.id === limWay ? limBestW : null, t = w && w.tags || {}, nm = t.name || t.ref || "", P2 = live && live.lat != null ? live : null;
+      for (let i = limRoad.length - 1; i >= 0; i--) if ((limRoad[i].ways || []).indexOf(limWay) >= 0) {
+        (limRoad[i].ways || []).forEach((id) => {
+          delete limFix[id];
+        });
+        limRoad.splice(i, 1);
+      }
+      if (v && nm) {
+        const g = w.geometry || [], m = g[Math.floor(g.length / 2)] || {};
+        const la = P2 && P2.lat != null ? P2.lat : m.lat, lo = P2 && P2.lon != null ? P2.lon : m.lon;
+        if (la != null) limRoad.push({ name: nm, k: limKey(t), v, ways: [limWay], pts: [[+la.toFixed(5), +lo.toFixed(5)]], at: Date.now(), sub: live.place && live.place.suburb || "" });
+      }
+      limSave2();
+    } catch (e) {
+    }
     if (v) limFix[limWay] = v;
     else delete limFix[limWay];
     try {
@@ -285,6 +343,21 @@
     return true;
   };
   window.tcLimitMine = () => !!(limWay && limFix[limWay]);
+  window.tcLimitList = () => limRoad.slice().reverse().map((e) => ({ name: e.name, v: e.v, sub: e.sub || "", at: e.at }));
+  window.tcLimitDel = (i) => {
+    const j = limRoad.length - 1 - i, e = limRoad[j];
+    if (!e) return;
+    (e.ways || []).forEach((id) => {
+      delete limFix[id];
+    });
+    limRoad.splice(j, 1);
+    limSave2();
+    try {
+      localStorage.setItem("tc-limfix", JSON.stringify(limFix));
+    } catch (er) {
+    }
+    if (limLast && limLast.mine) limLast = null;
+  };
   const fetchLimit = (lat, lon, brg, spd) => {
     const L = matchLimit(lat, lon, brg, spd);
     if (!L) return;

@@ -275,6 +275,11 @@
       gr.addColorStop(1, col(c1, 0));
       g.fillStyle = gr;
       g.fillRect(0, h * 0.55, w, h * 0.45);
+    } else if (k && k.charAt(0) === "x" && window.__mpfx2) {
+      try {
+        window.__mpfx2(g, k, w, h, dpr, play, calm, t0, levels(play, calm), c1, c2, cx, cy, cR);
+      } catch (e) {
+      }
     } else if (k && k.charAt(0) === "j") {
       jbWave(g, +k.slice(1), w, h, dpr, play, calm);
     } else if (k === "rain") {

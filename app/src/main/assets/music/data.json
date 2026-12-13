@@ -1175,7 +1175,7 @@
 "n": "Radio Swiss Jazz",
 "q": "Radio Swiss Jazz",
 "c": "WW",
-"g": "MUSIC",
+"g": "CALM",
 "ge": "jazz",
 "u": "https://stream.srg-ssr.ch/srgssr/rsj/aac/192",
 "co": "AAC",
@@ -1359,6 +1359,166 @@
 "ge": "talk",
 "u": "https://ewtn-ice.streamguys1.com/english-aac",
 "co": "AAC",
+"br": 0
+},
+{
+"n": "Chân Lý Á Châu (Radio Veritas Asia)",
+"q": "Radio Veritas Asia Vietnamese",
+"c": "WW",
+"g": "CATH",
+"ge": "viet",
+"u": "https://livestream.rvasia.org:8443/Vietnamese.mp3",
+"co": "MP3",
+"br": 0
+},
+{
+"n": "Radio Lòng Chúa Thương Xót @Hoa Kỳ",
+"q": "Divine Mercy Vietnamese Radio",
+"c": "WW",
+"g": "CATH",
+"ge": "viet",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Radio Art – Piano & Guitar",
+"q": "Radio Art - Piano & Guitar",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Radio Art – Piano",
+"q": "Radio Art - Piano",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Radio Art – Solo Classical Instruments",
+"q": "Radio Art - Solo Classical Instruments",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Calm Radio – Solo Piano & Guitar",
+"q": "Calm Radio - Solo Piano & Guitar",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Calm Radio – Classical Guitar",
+"q": "Calm Radio - Classical Guitar",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Relaxing Guitar",
+"q": "Relaxing Guitar",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Guitar Meditation",
+"q": "Guitar Meditation",
+"c": "WW",
+"g": "CALM",
+"ge": "relax",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Chopin (Piano)",
+"q": "Chopin",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Liszt (Piano)",
+"q": "Liszt",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Nocturnes",
+"q": "Nocturnes",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Classical Piano Trios",
+"q": "Classical Piano Trios",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Sonatas",
+"q": "Sonatas",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "3MBS 103.5 (Melbourne, Thính Phòng)",
+"q": "3MBS",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
+"br": 0
+},
+{
+"n": "Radio Swiss Classic",
+"q": "Radio Swiss Classic",
+"c": "WW",
+"g": "CALM",
+"ge": "classical",
+"u": "",
+"co": "",
 "br": 0
 }
 ],
@@ -1721,6 +1881,66 @@
 "1296350485",
 "213334232",
 "160904630"
+]
+},
+{
+"k": "calm",
+"vi": "Nhạc Nhẹ & Hòa Tấu",
+"en": "Calm & Instrumental",
+"ids": [],
+"terms": [
+[
+"Piano Music Ronald Johns",
+"piano"
+],
+[
+"Relaxing Piano Playlist",
+"piano"
+],
+[
+"Quietude",
+"quietude"
+],
+[
+"Restnote",
+"restnote"
+],
+[
+"Keyzen",
+"keyzen"
+],
+[
+"Calm Pills",
+"calm"
+],
+[
+"YourClassical Daily Download",
+"classical"
+],
+[
+"Classical Podcasts",
+"classical"
+],
+[
+"Classical New York",
+"classical"
+],
+[
+"Classical Guitar LPs",
+"guitar"
+],
+[
+"Classical Guitar Composers",
+"guitar"
+],
+[
+"tonebase",
+"tonebase"
+],
+[
+"Hidden Guzheng Echoes",
+"guzheng"
+]
 ]
 }
 ],

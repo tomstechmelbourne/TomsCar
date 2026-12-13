@@ -345,7 +345,7 @@
       if (layerKey !== key) { layerKey = key; map.setStyle(key, glStyle(key)); }
       const cv = map.gl.getCanvas(); const flt = o.bright && o.bright !== 100 ? 'brightness(' + (o.bright / 100) + ')' : ''; if (cv.style.filter !== flt) cv.style.filter = flt;
       if (map.setTextScale) map.setTextScale(NAV.cfg.textScale || 1.25);
-      if (map.setHouseNumbers) { const S0 = NAV.st; map.setHouseNumbers(!!(S0.active && S0.remain != null && S0.remain < 300) || (map.getZoom && map.getZoom() >= 18)); }
+      if (map.setHouseNumbers) { const S0 = NAV.st; map.setHouseNumbers(o.hno !== false && (!!(S0.active && S0.remain != null && S0.remain < 300) || (map.getZoom && map.getZoom() >= 18)));   /* 0.9.33 (#378): Tom can turn it off */ }
       const sz = box.clientWidth + 'x' + box.clientHeight;
       if (box.clientWidth && (sz !== box.__sz || !NAV.__shown)) { box.__sz = sz; NAV.__shown = true; map.invalidateSize(); startLoop(); }
     } else {
@@ -879,12 +879,12 @@
     const R0 = rs[0], a = [+wps[0].lat, +wps[0].lon], b = [+wps[1].lat, +wps[1].lon], jobs = [];
     const hab = habFind(a, b);
     if (hab) jobs.push(osrmVia([a].concat(sampleBy(hab.pts, 5).slice(1, 4), [b])).then((r) => { r._hab = true; return r; }).catch(() => null));
-    if (rs.length < 3 && R0.dist > 1500) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
+    if (rs.length < 3 && R0.dist > 800) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
       [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null))); }
     if (!jobs.length) return Promise.resolve(rs);
     return Promise.race([Promise.all(jobs), delay(9000).then(() => [])]).then((xs) => { const out = rs.slice();
       (xs || []).filter(Boolean).forEach((r) => { if (r._hab) { const same = out.find((x) => simR(r, x) > 0.85 && simR(x, r) > 0.85); if (same) { same.hab = true; return; } if (r.dur > R0.dur * 1.8) return; r.hab = true; out.splice(1, 0, r); return; }
-        if (r.dur > R0.dur * 1.45 || out.some((x) => simR(r, x) > 0.8)) return; if (out.length < 4) out.push(r); });
+        if (r.dur > R0.dur * 1.6 || out.some((x) => simR(r, x) > 0.75)) return; if (out.length < 4) out.push(r); });   /* 0.9.33 (#381): looser — up to +60% time, ≥25% different */
       return out; }); };
   // ---- the way Tom usually drives (kept only on this phone) ----
   let HT = null;
@@ -915,12 +915,12 @@
     opt = opt || {}; const S = NAV.st;
     S.planning = true; S.err = ''; redraw();
     return NAV.route(wps, opt.avoid || NAV.cfg.avoid).then((rs) => {
-      const lab = (rs) => rs.forEach((r, i) => { const via = mainRoad(r); r.label = (i === 0 ? 'Nhanh nhất' : r.hab ? '⭐ Đường quen' : r.tolls.length < rs[0].tolls.length ? 'Không thu phí' : r.dist < rs[0].dist ? 'Ngắn hơn' : 'Đường khác') + (i === 0 && r.hab ? ' · ⭐ quen' : '') + (via ? ' · ' + via : ''); });
+      const lab = (rs) => rs.forEach((r, i) => { const via = mainRoad(r); r.label = (i === 0 ? 'Nhanh nhất' : 'Đường ' + (i + 1) + (r.hab ? ' · ⭐ quen' : r.tolls.length < rs[0].tolls.length ? ' · không thu phí' : r.dist < rs[0].dist - 300 ? ' · ngắn hơn' : '')) + (i === 0 && r.hab ? ' · ⭐ quen' : '') + (via ? ' · qua ' + via : ''); });   /* 0.9.33 (#381) */
       S.planning = false; S.alts = rs; S.altPick = 0; S.route = rs[0]; S.wps = wps; S.dest = wps[wps.length - 1]; S.active = false; S.name = opt.name || ''; S.preview = null; S.prevFixed = false; lab(rs);
       redraw();
       // 0.9.19 (#195): a moment later add more choices (detours, the familiar way) — the fastest stays picked
       const seq = (S.planSeq = (S.planSeq || 0) + 1);
-      moreRoutes(wps, rs).then((all) => { if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {})
+      S.moreBusy = true; moreRoutes(wps, rs).then((all) => { S.moreBusy = false; if (S.planSeq !== seq || S.active || S.alts !== rs) return; if (all.length === rs.length && !all.some((r) => r.hab)) return; const pick = S.route; S.alts = all; S.altPick = Math.max(0, all.indexOf(pick)); lab(all); redraw(); }).catch(() => {}).then(() => { if (S.moreBusy) { S.moreBusy = false; redraw(); } })
         .then(() => NAV.rgLowCheck && NAV.rgLowCheck(seq)).then(() => NAV.rgDirtCheck && NAV.rgDirtCheck(seq)).catch(() => {});   /* 0.9.31 (#354) */   /* 0.9.30 (#343): no way lower than the van */
       return rs;
     }).catch((e) => { S.planning = false; S.err = 'Không tìm được đường — kiểm tra mạng rồi thử lại'; redraw(); throw e; });
@@ -1105,10 +1105,14 @@
       // 0.9.22: a new route that sends the moving car back (U-turn, or two same-side turns round the block — "quẹo trái rồi quẹo trái"
       // near Merton St) is not taken: another choice going the car's way, or one more try a little further ahead
       const backT = (r) => { if (r.steps.slice(1, 4).some((x) => x.ut && x.at < 400)) return true; const t = r.steps.slice(1, 5).filter((x) => x.at < 450 && !x.rb && /^(sharp )?(left|right)$/.test(x.mod || ''));
-        return t.length >= 2 && (t[0].mod || '').replace('sharp ', '') === (t[1].mod || '').replace('sharp ', ''); };
+        if (t.length >= 2 && (t[0].mod || '').replace('sharp ', '') === (t[1].mod || '').replace('sharp ', '')) return true;
+        /* 0.9.33 (#380): a route that starts out against the way the car is heading also counts as going back */
+        try { if (brg != null && r.pts && r.pts.length > 1) { const q = posAlong(r, 120), b0 = bearingOf(r.pts[0], q), dd = Math.abs(((b0 - brg + 540) % 360) - 180); if (dd > 120) return true; } } catch (e) {}
+        return false; };
       const moving = (S.lastSpd || 0) >= 15 && brg != null; let pickR = rs[0];
-      if (moving && backT(rs[0])) { const ok = rs.find((r) => !backT(r) && r.dur < rs[0].dur * 1.5);
-        if (ok) pickR = ok; else if (!S.utRetry) { S.utRetry = 1; S.rerouting = false; NAV.logEvt && NAV.logEvt('reroute', 'goes back — retry further ahead'); reroute(destPt(p, brg, (S.lastSpd || 0) >= 50 ? 600 : 250), brg, true); return; } }
+      /* 0.9.33 (#380): when off the route, keep going the way the car is heading — take any forward route (up to ~1.8× the time), or try further ahead twice; a U-turn only when nothing else exists */
+      if (moving && backT(rs[0])) { const ok = rs.find((r) => !backT(r) && r.dur < rs[0].dur * 1.8);
+        if (ok) pickR = ok; else if ((S.utRetry || 0) < 2) { S.utRetry = (S.utRetry || 0) + 1; S.rerouting = false; NAV.logEvt && NAV.logEvt('reroute', 'goes back — retry further ahead ' + S.utRetry); reroute(destPt(p, brg, ((S.lastSpd || 0) >= 50 ? 600 : 250) * S.utRetry * (S.utRetry === 2 ? 2 : 1)), brg, true); return; } }
       S.utRetry = 0; rs = [pickR].concat(rs.filter((r) => r !== pickR));
       S.route = rs[0]; S.alts = [rs[0]]; S.wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest); S.idx = 0; S.along = null; S.said = {}; S.off = 0; S.offRoute = false; S.snap = null; S.rerouting = false; S.rerouteOk = true; S.rerouteAt = Date.now(); NAV.logEvt && NAV.logEvt('route', rs[0].src + ' ' + Math.round(rs[0].dist) + 'm'); logSteps(rs[0]); redraw(); })
       .catch(() => { S.rerouting = false; S.rerouteOk = false; S.rerouteAt = Date.now(); if (Date.now() - (S.netToast || 0) > 30000) { S.netToast = Date.now(); toast(EN() ? 'Slow network — trying again…' : 'Mạng chậm — đang thử lại…'); } redraw(); });
@@ -1124,7 +1128,7 @@
     if (S.active && (S.rerouting || S.offRoute)) return { active: true, ico: 'straight', dist: '…', text: EN() ? 'Finding a new route…' : 'Đang tìm đường mới…', then: '', thenDist: '', thenIco: '', eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: '', tolls: R.tolls, noEx: R.noEx, alts: [], planning: false, err: '', rerouting: true };
     return { active: S.active, ico: st ? st.ico : 'straight', dist: fmtDist(S.active ? S.toNext : (R.steps[1] ? R.steps[1].at : R.dist)), text: st ? st.text : '', then: st2 ? st2.text : '', thenDist: st2 ? fmtDist(st2.at - st.at) : '', thenIco: st2 ? st2.ico : '',
       eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: S.dest ? S.dest.logo || logoOf(S.dest.name) : '', tolls: R.tolls, noEx: R.noEx,
-      alts: S.alts.map((a, i) => ({ label: a.label || ('Đường ' + (i + 1)), km: fmtDist(a.dist), min: fmtDur(a.dur), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })), planning: !!S.planning, err: S.err,
+      alts: S.alts.map((a, i) => ({ label: (a.label || ('Đường ' + (i + 1))), km: fmtDist(a.dist), min: fmtDur(a.dur) + (i > 0 && S.alts[0] && !S.active ? ' (+' + Math.max(0, Math.round((a.dur - S.alts[0].dur) / 60)) + ' phút)' : ''), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })), oneWay: !S.active && !S.planning && S.alts.length === 1 && !S.moreBusy, planning: !!S.planning, err: S.err,
       lane: laneSign(st), destWx: S.active && NAV.cfg.destWx !== false ? (S.destWx || '') : '' };
   };
   // 0.9.17 (#169): Australian freeway-style sign before a turn: lane arrows (the lanes to use lit), exit number,

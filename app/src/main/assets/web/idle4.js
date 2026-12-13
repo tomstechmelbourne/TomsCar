@@ -6,16 +6,7 @@
   KINDS.forEach((k) => {
     BG[k] = "#16324A";
   });
-  const CSS = `
-#tcidle .w3cv{position:absolute;left:0;top:0;width:1280px;height:720px}
-#tcidle .w3t{position:absolute;font-family:Overpass,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-#tcidle .w3t .tm{font-weight:300;line-height:.9;letter-spacing:2px}
-#tcidle .w3t .dt{font-size:26px;margin-top:10px}
-#tcidle .w3t .wx{font-size:22px;margin-top:8px;opacity:.95}
-#tcidle .w3dash{left:0;right:0;bottom:70px;text-align:center}
-#tcidle .w3dash .tm{font-size:120px;color:#E9F3FF;text-shadow:0 0 18px rgba(110,190,255,.55),0 2px 0 #5d7a95}
-#tcidle .w3card{left:120px;top:110px;width:1040px;height:470px;border-radius:44px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(0,0,0,.18),0 24px 50px rgba(0,0,0,.30)}
-`;
+  const CSS = "\n#tcidle .w3cv{position:absolute;left:0;top:0;width:1280px;height:720px}\n#tcidle .w3t{position:absolute;font-family:Overpass,sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.45)}\n#tcidle .w3t .tm{font-weight:300;line-height:.9;letter-spacing:2px}\n#tcidle .w3t .dt{font-size:26px;margin-top:10px}\n#tcidle .w3t .wx{font-size:22px;margin-top:8px;opacity:.95}\n#tcidle .w3dash{left:0;right:0;bottom:70px;text-align:center}\n#tcidle .w3dash .tm{font-size:120px;color:#E9F3FF;text-shadow:0 0 18px rgba(110,190,255,.55),0 2px 0 #5d7a95}\n#tcidle .w3card{left:120px;top:110px;width:1040px;height:470px;border-radius:44px;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,.08));box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(0,0,0,.18),0 24px 50px rgba(0,0,0,.30)}\n";
   const st = document.createElement("style");
   st.textContent = CSS;
   document.head.appendChild(st);

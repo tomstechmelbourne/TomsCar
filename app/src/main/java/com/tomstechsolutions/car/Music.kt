@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.32 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.33 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -97,6 +97,9 @@ object Music {
     fun wdAt(): Long = wdTime
     fun driving(): Boolean = drive
     fun ownCmdRecent(): Boolean = System.currentTimeMillis() - lastOwn < 3000
+    /** 0.9.33 (#375): stop / play from outside the app — auto (ignore a flood while driving), follow, drive (ignore while driving), never (always ignore stop) */
+    @Volatile var cmdExt = "auto"
+    fun ownPkg(): String = if (::app.isInitialized) app.packageName else ""
     fun wasBuffering(): Boolean = buffering
     fun setBuffering(b: Boolean) { buffering = b }
     /** Who else is playing right now (what took the sound for a moment) — the phone tells us only its kind of sound. */
@@ -129,6 +132,7 @@ object Music {
             .put("shuffle", c.shuffleModeEnabled).put("repeat", c.repeatMode).put("idx", c.currentMediaItemIndex).put("count", c.mediaItemCount)
             .put("rec", rec.on).put("recSec", rec.seconds()).put("err", lastErr)
             .put("station", curStation?.optString("n") ?: "").put("podUrl", curPodUrl).put("col", colorFor(c.currentMediaItem?.mediaId ?: ""))
+            .put("q", if (kind == "radio") qual(curStation).removePrefix(" · ") else "").put("mid", if (kind == "track") (Regex("(\\d+)$").find(c.currentMediaItem?.mediaId ?: "")?.groupValues?.get(1) ?: "") else "").put("fav", (Regex("(\\d+)$").find(c.currentMediaItem?.mediaId ?: "")?.groupValues?.get(1) ?: "-") in (prefs.getStringSet("favs", emptySet()) ?: emptySet<String>())).put("rfav", (curStation?.optString("n") ?: "") in (prefs.getStringSet("rfavs", emptySet()) ?: emptySet<String>()))
             .put("art", Art.coverBytes((c.currentMediaItem?.mediaId ?: "") + "|" + (md.title ?: ""), md.artworkData))
     }
 
@@ -190,6 +194,7 @@ object Music {
             "queue" -> ctrl?.let { c -> val a = JSONArray(); for (i in 0 until minOf(c.mediaItemCount, 300)) { val m = c.getMediaItemAt(i).mediaMetadata; a.put(JSONObject().put("t", m.title?.toString() ?: "").put("s", m.artist?.toString() ?: "").put("i", i).put("on", i == c.currentMediaItemIndex)) }; reply(req, JSONObject().put("items", a)) }
             "lib" -> bg.execute { reply(req, JSONObject().put("items", libList(o.optString("view", "songs"), o.optString("key"), o.optString("q")))) }
             "playLib" -> bg.execute { val items = libTracks(o.optString("view", "songs"), o.optString("key"), o.optString("q")); main.post { playTracks(items, o.optLong("id", -1), o.optBoolean("shuffle")) } }
+            "favCur" -> { val id = Regex("(\\d+)$").find(ctrl?.currentMediaItem?.mediaId ?: "")?.groupValues?.get(1); if (id != null) { val s = prefs.getStringSet("favs", emptySet())!!.toMutableSet(); if (!s.remove(id)) s.add(id); prefs.edit().putStringSet("favs", s).apply() } }   // 0.9.33 (#390): ♡ on the bar
             "fav" -> { val id = o.optString("id"); val s = prefs.getStringSet("favs", emptySet())!!.toMutableSet(); if (!s.remove(id)) s.add(id); prefs.edit().putStringSet("favs", s).apply() }
             "radioList" -> bg.execute { reply(req, JSONObject().put("items", radioList(o.optString("tab", "near"), o.optString("state"), o.optString("q")))) }
             "radioPlay" -> playStation(o.optString("name"), o.optString("url"))
@@ -295,8 +300,8 @@ object Music {
     private fun data(): JSONObject = dataJ ?: try { JSONObject(app.assets.open("music/data.json").bufferedReader().use { it.readText() }).also { dataJ = it } } catch (_: Exception) { JSONObject() }
     private fun stations(): JSONArray = data().optJSONArray("stations") ?: JSONArray()
     private val GENRE = mapOf("news" to "Tin Tức", "talk" to "Nói Chuyện", "pop" to "Nhạc Trẻ", "hits" to "Nhạc Hits", "classic" to "Nhạc Xưa", "sport" to "Thể Thao",
-        "community" to "Cộng Đồng", "jazz" to "Jazz", "country" to "Đồng Quê", "kids" to "Thiếu Nhi", "viet" to "Tiếng Việt")
-    private val GROUP = mapOf("NAT" to "Toàn Úc", "AUVN" to "Tiếng Việt tại Úc", "OS" to "Người Việt hải ngoại", "VOV" to "VOV", "HN" to "Hà Nội", "PROV" to "Các tỉnh")
+        "community" to "Cộng Đồng", "jazz" to "Jazz", "country" to "Đồng Quê", "kids" to "Thiếu Nhi", "viet" to "Tiếng Việt", "relax" to "Thư Giãn", "classical" to "Thính Phòng", "hymn" to "Thánh Ca")
+    private val GROUP = mapOf("NAT" to "Toàn Úc", "AUVN" to "Tiếng Việt tại Úc", "OS" to "Người Việt hải ngoại", "VOV" to "VOV", "HN" to "Hà Nội", "PROV" to "Các tỉnh", "CATH" to "Công Giáo", "HYMN" to "Thánh Ca", "CALM" to "Nhạc Nhẹ & Hòa Tấu", "MUSIC" to "Kênh Nhạc", "HIFI" to "Hi-Fi")
     private fun radioList(tab: String, state: String, q: String): JSONArray {
         val a = JSONArray(); val st = stations(); val fav = prefs.getStringSet("rfavs", emptySet())!!; val fq = fold(q)
         for (i in 0 until st.length()) {
@@ -306,14 +311,19 @@ object Music {
                 "fav" -> s.optString("n") in fav
                 "au" -> c == "AU"
                 "vn" -> c == "VN" || c == "OS" || g == "AUVN"
+                "cath" -> g == "CATH" || g == "HYMN"   // 0.9.33 (#386): Công Giáo & Thánh Ca
+                "calm" -> g == "CALM" || g == "MUSIC"  // 0.9.33 (#386): Nhạc Nhẹ & Hòa Tấu
+                "hifi" -> g == "HIFI"
                 else -> fq.isNotBlank() && fold(s.optString("n")).contains(fq)
             }
             if (!ok) continue
-            a.put(JSONObject().put("n", s.optString("n")).put("t", s.optString("n")).put("s", (GENRE[s.optString("ge")] ?: s.optString("ge")) + " · " + (GROUP[g] ?: g)).put("fav", s.optString("n") in fav).put("g", g))
+            a.put(JSONObject().put("n", s.optString("n")).put("t", s.optString("n")).put("s", (GENRE[s.optString("ge")] ?: s.optString("ge")) + " · " + (GROUP[g] ?: g) + qual(s)).put("fav", s.optString("n") in fav).put("g", g))
         }
         if (tab == "near") { val l = (0 until a.length()).map { a.getJSONObject(it) }.sortedBy { if (it.optString("g") == state) 0 else 1 }; return JSONArray().apply { l.forEach { put(it) } } }
         return a
     }
+    /** 0.9.33 (#390): " · FLAC" / " · AAC 192 kbps" when the list knows it */
+    private fun qual(s: JSONObject?): String { if (s == null) return ""; val co = s.optString("co"); val br = s.optInt("br"); return when { co == "FLAC" -> " · FLAC"; br > 0 && co.isNotBlank() -> " · $co $br kbps"; br > 0 -> " · $br kbps"; else -> "" } }
     private fun findStation(name: String): JSONObject? { val st = stations(); for (i in 0 until st.length()) if (st.getJSONObject(i).optString("n") == name) return st.getJSONObject(i); return null }
     private val rbHosts = listOf("de1.api.radio-browser.info", "nl1.api.radio-browser.info", "at1.api.radio-browser.info", "de2.api.radio-browser.info")
     private fun resolve(s: JSONObject): Boolean {

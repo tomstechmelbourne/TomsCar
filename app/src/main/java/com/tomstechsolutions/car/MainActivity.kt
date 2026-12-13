@@ -243,6 +243,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         askPermissions()
         val bm = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         obd = Obd(bm?.adapter, { prefs.getString("obd", null) }, { prefs.getBoolean("obdOn", false) })
+        Music.cmdExt = prefs.getString("cmdExt", "auto") ?: "auto"   // 0.9.33 (#375)
         phone = Phone(this)
         radio = Radio(this)
         vol = Vol(this) { main.post { if (ready) push() } }.also { it.start() }
@@ -470,7 +471,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.32")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.33")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -1081,6 +1082,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                         else -> {}
                     }
                     "obdOn" -> { prefs.edit().putBoolean("obdOn", arg == "1").apply(); if (hasBtPermission()) obd?.start(); obd?.poke() }   // 0.9.31 (#347)
+                    "cmdExt" -> { prefs.edit().putString("cmdExt", arg).apply(); Music.cmdExt = arg }   // 0.9.33 (#375): what to do with stop / play sent by the car's head unit
                     "say" -> voice.say(arg, "nav")
                     "sayA" -> voice.say(arg, "asst")   // 0.9.28 (#329): Hey Tom answers have their own Tăng âm
                     "geocode" -> Thread { val r = try { geocodeText(arg) } catch (_: Throwable) { JSONObject() }; main.post { js("tcGeo", r.toString()) } }.start()   // own thread, never waits behind other jobs (#98)
