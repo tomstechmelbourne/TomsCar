@@ -131,6 +131,37 @@
     }
   };
   img.src = LAND;
+  const TW = 2048, TH = 1024;
+  let texDay = null, texNight = null, texCloud = null;
+  const loadTex = (src, cb) => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = TW;
+        c.height = TH;
+        const g = c.getContext("2d");
+        g.drawImage(im, 0, 0, TW, TH);
+        cb(g.getImageData(0, 0, TW, TH).data);
+      } catch (e) {
+      }
+    };
+    im.src = src;
+  };
+  loadTex("earth-day.jpg", (d) => {
+    texDay = d;
+  });
+  loadTex("earth-night.jpg", (d) => {
+    const n = new Uint8Array(TW * TH);
+    for (let i = 0; i < TW * TH; i++) n[i] = Math.max(d[i * 4], d[i * 4 + 1]);
+    texNight = n;
+  });
+  loadTex("earth-clouds.jpg", (d) => {
+    const n = new Uint8Array(TW * TH);
+    for (let i = 0; i < TW * TH; i++) n[i] = d[i * 4];
+    texCloud = n;
+  });
+  let cloudShift = 0;
   const RAD = Math.PI / 180;
   const sunLL = (ms) => {
     const d = new Date(ms), N = Math.floor((ms - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5);
@@ -206,6 +237,40 @@
         continue;
       }
       const dsun = cL * cO * sx + cL * sO * sy + sL * sz;
+      if (texDay && style !== "flat") {
+        const tu = Math.min(TW - 1, Math.floor(lon / 360 * TW)), tv = Math.min(TH - 1, Math.max(0, Math.floor((90 - la) / 180 * TH))), tk = tv * TW + tu, to = tk * 4;
+        const dayK = dsun <= -0.12 ? 0 : dsun >= 0.1 ? 1 : (dsun + 0.12) / 0.22, sh2 = 0.62 + 0.38 * z, lit = dayK * sh2 * (0.55 + 0.45 * Math.max(0, dsun));
+        let rr2 = texDay[to] * (0.05 + lit * 1.05), gg2 = texDay[to + 1] * (0.05 + lit * 1.05), bb2 = texDay[to + 2] * (0.08 + lit * 1);
+        if (texCloud) {
+          const cu = Math.min(TW - 1, Math.floor(((lon + cloudShift) % 360 + 360) % 360 / 360 * TW)), ca = texCloud[tv * TW + cu] / 255 * 0.85, cl = 255 * (0.06 + lit * 0.98);
+          rr2 = rr2 * (1 - ca) + cl * ca;
+          gg2 = gg2 * (1 - ca) + cl * ca;
+          bb2 = bb2 * (1 - ca) + cl * ca * 1.02;
+        }
+        if (!land && dayK > 0.3) {
+          const spec = Math.pow(Math.max(0, dsun * z), 22) * 90 * dayK;
+          rr2 += spec;
+          gg2 += spec;
+          bb2 += spec;
+        }
+        if (texNight) {
+          const L2 = texNight[tk] / 255 * (1 - dayK) * (lightsAll ? 1.5 : 1.15);
+          if (L2 > 0.02) {
+            rr2 += 255 * L2;
+            gg2 += 200 * L2;
+            bb2 += 120 * L2;
+          }
+        }
+        const rim = Math.pow(1 - z, 3) * 70 * (0.3 + dayK);
+        rr2 += rim * 0.4;
+        gg2 += rim * 0.6;
+        bb2 += rim;
+        D2[o] = rr2 > 255 ? 255 : rr2;
+        D2[o + 1] = gg2 > 255 ? 255 : gg2;
+        D2[o + 2] = bb2 > 255 ? 255 : bb2;
+        D2[o + 3] = 255;
+        continue;
+      }
       const day = dsun <= -0.1 ? 0 : dsun >= 0.12 ? 1 : (dsun + 0.1) / 0.22;
       let r, g, b;
       if (land) {
@@ -473,13 +538,21 @@
       inf = window.TCMoon ? window.TCMoon.info(Date.now()) : null;
     } catch (e) {
     }
-    return '<canvas class="i5cv" data-k="moon" width="1280" height="720"></canvas>' + side(d, 790, 110) + '<div class="i5" style="left:790px;top:540px;font-size:32px;opacity:.85;line-height:1.4">' + (inf ? esc(inf.name || "") + " \xB7 " + (inf.lit != null ? Math.round(inf.lit) + "% " + (EN(d) ? "lit" : "s\xE1ng") : "") : "") + (d.lunarFull ? "<br>" + esc(EN(d) ? "Lunar " + d.lunarFull : "\xC2m l\u1ECBch " + d.lunarFull) : "") + "</div>";
+    return '<canvas class="i5cv" data-k="moon" width="1280" height="720"></canvas>' + side(d, 790, 80, 112).replace("font-size:42px;font-weight:800;margin-top:16px", "font-size:34px;font-weight:800;margin-top:12px").replace("font-size:40px;font-weight:800;margin-top:22px", "font-size:32px;font-weight:800;margin-top:14px").replace("font-size:30px;opacity:.75;margin-top:12px", "font-size:26px;opacity:.75;margin-top:8px") + '<div class="i5" style="left:790px;top:420px;font-size:26px;opacity:.85;line-height:1.4;max-width:440px">' + (inf ? esc(inf.name || "") + " \xB7 " + (inf.lit != null ? Math.round(inf.lit) + "% " + (EN(d) ? "lit" : "s\xE1ng") : "") : "") + (d.lunarFull ? "<br>" + esc(EN(d) ? "Lunar " + d.lunarFull : "\xC2m l\u1ECBch " + d.lunarFull) : "") + "</div>";
   };
   const KINDS = ["sotay", "t1", "t2", "t3", "d1", "d2", "d3", "g3m1", "g3m2", "g3m3", "e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "moon3"];
   KINDS.forEach((k) => {
     BG[k] = ["sotay", "t1", "t2", "t3", "d1", "d2", "d3", "g3m2"].indexOf(k) >= 0 ? k === "sotay" ? "#FBFAF4" : "#0B1A2A" : "#03060D";
   });
   window.TCIdle.styles.push.apply(window.TCIdle.styles, KINDS);
+  let lastN = null;
+  KINDS.forEach((k) => {
+    const f0 = S[k];
+    if (typeof f0 === "function") S[k] = function(d, f) {
+      if (d) lastN = !!d.night;
+      return f0.apply(this, arguments);
+    };
+  });
   window.__tcIdle5 = KINDS;
   const env = () => {
     const w = window.__wxState || {}, ll = window.__skyLL || [-37.74, 144.73];
@@ -488,7 +561,8 @@
       if (window.TCMoon) sun = window.TCMoon.sunPos(Date.now(), ll[0], ll[1]);
     } catch (e) {
     }
-    return { night: sun.alt < -6, dusk: sun.alt >= -6 && sun.alt < 6, sun, k: w.kind || "cloudy" };
+    const nt = lastN != null ? lastN : sun.alt < -6;
+    return { night: nt, dusk: lastN == null && sun.alt >= -6 && sun.alt < 6, sun, k: w.kind || "cloudy" };
   };
   const beat = () => {
     const B = window.__beat;
@@ -959,6 +1033,7 @@
   let last = 0, t = 0;
   function loop(now) {
     requestAnimationFrame(loop);
+    cloudShift = now / 1e3 * 0.15;
     const cs = document.querySelectorAll("#tcidle canvas.i5cv");
     if (!cs.length) {
       last = now;

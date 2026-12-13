@@ -1,5 +1,5 @@
 (function() {
-  const ROAD_SHAPES = ["blue", "txt", "speed", "sign"];
+  const ROAD_SHAPES = ["blue", "txt", "tbold", "tgold", "temb", "tline", "tsilv", "sign"];
   window.tcLock26 = function(C) {
     C = C || {};
     const th = "sam3d", L = {};
@@ -19,7 +19,7 @@
     L.edge = false;
     L.rainFx = false;
     if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = "blue";
-    if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card", "dash", "lcd"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
+    if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card", "dash", "lcd", "e5", "e7"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
     if (["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C.spPanel) < 0) L.spPanel = "sam";
     if (["oneui3d", "glass3d", "gauge3d", "chrome", "clear", "oneuil", "etch"].indexOf(C.spStyle) < 0) L.spStyle = "oneui3d";
     L.mapEngine = "gl";

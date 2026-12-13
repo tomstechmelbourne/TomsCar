@@ -29,10 +29,10 @@
   css += TB + "{overflow:hidden!important;justify-content:center!important;align-items:center!important;text-align:center!important}";
   css += TB + " .tbl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:inherit}";
   css += TB + '[aria-pressed="true"]{background:linear-gradient(180deg,#FFB64A,#E8901C)!important;color:#2A1A00!important}';
-  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3{width:86px!important;height:86px!important;border-radius:43px!important;flex-direction:column!important;gap:3px!important;padding:6px 4px!important;font-size:12px!important;font-weight:800!important;line-height:1.05!important;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,.55)}";
-  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbl{max-width:74px}";
-  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbic{width:26px;height:26px;flex-shrink:0}";
-  css += Q + '.tbs-old.tabs-v:not(.tabs-mini) section[aria-label="Workspace"]{left:118px!important}';
+  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3{width:70px!important;height:70px!important;border-radius:35px!important;flex-direction:column!important;gap:2px!important;padding:4px 3px!important;font-size:10.5px!important;font-weight:800!important;line-height:1.05!important;color:#FFFFFF;text-shadow:0 1px 2px rgba(0,0,0,.55)}";
+  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbl{max-width:62px;letter-spacing:-.2px}";
+  css += Q + ".tbs-old.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbic{width:20px;height:20px;flex-shrink:0}";
+  css += Q + '.tbs-old.tabs-v:not(.tabs-mini) section[aria-label="Workspace"]{left:102px!important}';
   css += Q + ".tbs-b:not(.tabs-mini) .tabrow .tab3{background:transparent!important;box-shadow:none!important;flex-direction:column!important;gap:5px!important;width:104px!important;height:auto!important;padding:0!important;border-radius:0!important;color:#FFFFFF!important}";
   css += Q + ".tbs-b:not(.tabs-mini) .tabrow .tab3 .tbic{width:30px;height:30px;padding:18px;border-radius:50%;background:linear-gradient(180deg,#4A8CE8,#2F6FD0);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 12px rgba(0,0,0,.3);color:#FFFFFF;flex-shrink:0}";
   css += Q + '.tbs-b:not(.tabs-mini) .tabrow .tab3[aria-pressed="true"]{background:transparent!important;color:#FFFFFF!important}';
@@ -40,6 +40,10 @@
   css += Q + ".tbs-b:not(.tabs-mini) .tabrow .tab3 .tbl{font-size:13px;font-weight:900;background:rgba(13,30,48,.8);padding:3px 10px;border-radius:10px;max-width:100px}";
   css += Q + ".tbs-b:not(.tabs-mini) .tabrow .tab3::before{display:none!important}";
   css += Q + '.tbs-b.tabs-v:not(.tabs-mini) section[aria-label="Workspace"]{left:136px!important}';
+  css += Q + ".tbs-b.tabs-v:not(.tabs-mini) .tabrow{gap:4px!important}";
+  css += Q + ".tbs-b.tabs-v:not(.tabs-mini) .tabrow .tab3{gap:3px!important}";
+  css += Q + ".tbs-b.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbic{width:26px;height:26px;padding:14px}";
+  css += Q + ".tbs-b.tabs-v:not(.tabs-mini) .tabrow .tab3 .tbl{font-size:12px;padding:2px 8px}";
   css += Q + ".tbs-c:not(.tabs-mini) .tabrow .tab3{flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;width:178px!important;height:52px!important;padding:0 16px!important;border-radius:26px!important;font-size:16px!important;font-weight:900!important;color:#FFFFFF}";
   css += Q + ".tbs-c:not(.tabs-mini) .tabrow .tab3 .tbl{text-align:left}";
   css += Q + ".tbs-c:not(.tabs-mini) .tabrow .tab3 .tbic{width:22px;height:22px;flex-shrink:0}";
@@ -127,21 +131,19 @@
   var sc = function() {
     return window.__stageScale || 1;
   };
+  var chipCss = document.createElement("style");
+  chipCss.id = "tc33chip";
+  document.head.appendChild(chipCss);
   setInterval(function() {
-    var ch = document.querySelector(".nvtopthen"), col = document.querySelector('#ui [data-fly="r"]');
-    if (!ch) return;
-    if (!col || !col.offsetParent) {
-      ch.style.right = "";
-      return;
+    var ch = document.querySelector(".nvtopthen"), col = document.querySelector('#ui [data-fly="r"]'), rule = "";
+    if (ch && col && col.offsetParent) {
+      var a = ch.getBoundingClientRect(), b = col.getBoundingClientRect(), k = sc();
+      if (b.top < a.bottom + 4 && b.bottom > a.top - 4) {
+        var cw = Math.round(b.width / k);
+        rule = "#ui .nvtopthen{right:" + (20 + cw + 12) + "px!important;max-width:calc(100% - " + (cw + 260) + "px)!important}";
+      }
     }
-    var a = ch.getBoundingClientRect(), b = col.getBoundingClientRect(), k = sc();
-    var need = b.top < a.bottom + 4 && b.bottom > a.top - 4;
-    var cw = Math.round(b.width / k);
-    var want = need ? 20 + cw + 12 + "px" : "";
-    if (ch.style.right !== want) {
-      ch.style.setProperty("right", want);
-      ch.style.setProperty("max-width", need ? "calc(100% - " + (cw + 260) + "px)" : "");
-    }
+    if (chipCss.textContent !== rule) chipCss.textContent = rule;
   }, 400);
   var ar = document.createElement("div");
   ar.id = "tc33ar";

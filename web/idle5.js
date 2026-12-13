@@ -4,7 +4,7 @@
         g3m1 globe with real day / night, g3m2 floating glass tiles, g3m3 dashboard through the windshield
    #388 e1 Earthrise over the Moon · e2 city lights at night · e3 trip globe · e4 desk globe · e5 hologram · e6 Melbourne – Sài Gòn
    #389 moon3 the real Moon 3D (NASA picture via TCMoon) · e7 neon dot globe Melbourne ↔ Sài Gòn · e8 globe dancing with the music
-   The land comes from Natural Earth (public domain, 1:50m) drawn into a small black / white map; day and night follow the real sun.
+   The Earth is NASA's Blue Marble / Black Marble with a cloud layer (public domain); a small Natural Earth map is the fallback. Day and night follow the real sun.
    Slow and light: globes redraw ~8 times a second at most, less on a weak phone (body.fx-lite). */
 (function () {
   const S = window.__TCIdleS, esc = window.__TCIdleEsc || ((x) => String(x == null ? '' : x));
@@ -91,6 +91,14 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
       for (let i = 0; i < MW * MH; i++) if (mask[i]) lights[i] = Math.min(1, lights[i] + 0.035);
     } catch (e) {} };
   img.src = LAND;
+  /* #399: the real Earth — NASA Blue Marble (day), Black Marble (city lights) and a cloud layer, all public domain (NASA Visible Earth).
+     Loaded once into plain arrays; the hand-made map above stays as the fallback until they are ready. */
+  const TW = 2048, TH = 1024; let texDay = null, texNight = null, texCloud = null;
+  const loadTex = (src, cb) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d'); g.drawImage(im, 0, 0, TW, TH); cb(g.getImageData(0, 0, TW, TH).data); } catch (e) {} }; im.src = src; };
+  loadTex('earth-day.jpg', (d) => { texDay = d; });
+  loadTex('earth-night.jpg', (d) => { const n = new Uint8Array(TW * TH); for (let i = 0; i < TW * TH; i++) n[i] = Math.max(d[i * 4], d[i * 4 + 1]); texNight = n; });
+  loadTex('earth-clouds.jpg', (d) => { const n = new Uint8Array(TW * TH); for (let i = 0; i < TW * TH; i++) n[i] = d[i * 4]; texCloud = n; });
+  let cloudShift = 0;
   const RAD = Math.PI / 180;
   const sunLL = (ms) => { const d = new Date(ms), N = Math.floor((ms - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5); const dec = -23.44 * Math.cos(2 * Math.PI * (N + 10) / 365);
     const h = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600; let lon = -15 * (h - 12); if (lon < -180) lon += 360; return [lon, dec]; };
@@ -118,6 +126,14 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
       if (holo) { const grid = (Math.abs(la % 15) < 0.55 || Math.abs((lon - 180) % 15) < 0.55 * (1 / Math.max(0.2, cL))) ? 1 : 0;
         const a = land ? 0.85 : grid ? 0.35 : 0.07; D[o] = 90 + land * 60; D[o + 1] = 230; D[o + 2] = 255; D[o + 3] = Math.round(255 * a * (0.45 + 0.55 * (1 - z * 0.6))); continue; }
       const dsun = cL * cO * sx + cL * sO * sy + sL * sz;
+      if (texDay && style !== 'flat') { const tu = Math.min(TW - 1, Math.floor(lon / 360 * TW)), tv = Math.min(TH - 1, Math.max(0, Math.floor((90 - la) / 180 * TH))), tk = tv * TW + tu, to = tk * 4;
+        const dayK = dsun <= -0.12 ? 0 : dsun >= 0.10 ? 1 : (dsun + 0.12) / 0.22, sh2 = 0.62 + 0.38 * z, lit = dayK * sh2 * (0.55 + 0.45 * Math.max(0, dsun));
+        let rr = texDay[to] * (0.05 + lit * 1.05), gg = texDay[to + 1] * (0.05 + lit * 1.05), bb = texDay[to + 2] * (0.08 + lit * 1.0);
+        if (texCloud) { const cu = Math.min(TW - 1, Math.floor((((lon + cloudShift) % 360 + 360) % 360) / 360 * TW)), ca = texCloud[tv * TW + cu] / 255 * 0.85, cl = 255 * (0.06 + lit * 0.98); rr = rr * (1 - ca) + cl * ca; gg = gg * (1 - ca) + cl * ca; bb = bb * (1 - ca) + cl * ca * 1.02; }
+        if (!land && dayK > 0.3) { const spec = Math.pow(Math.max(0, dsun * z), 22) * 90 * dayK; rr += spec; gg += spec; bb += spec; }
+        if (texNight) { const L = texNight[tk] / 255 * (1 - dayK) * (lightsAll ? 1.5 : 1.15); if (L > 0.02) { rr += 255 * L; gg += 200 * L; bb += 120 * L; } }
+        const rim = Math.pow(1 - z, 3) * 70 * (0.3 + dayK); rr += rim * 0.4; gg += rim * 0.6; bb += rim;
+        D[o] = rr > 255 ? 255 : rr; D[o + 1] = gg > 255 ? 255 : gg; D[o + 2] = bb > 255 ? 255 : bb; D[o + 3] = 255; continue; }
       const day = dsun <= -0.1 ? 0 : dsun >= 0.12 ? 1 : (dsun + 0.1) / 0.22;
       let r, g, b;
       if (land) { const al = Math.abs(la); const lond = lon - 180;
@@ -293,16 +309,18 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
   S.e7 = (d) => '<canvas class="i5cv" data-k="e7" width="1280" height="720"></canvas>' + side(d, 790, 130).replace(/color:#E6F0FA/, 'color:#F2D9FF;text-shadow:0 0 18px rgba(200,120,255,.6)') + '<div class="i5" style="left:790px;top:580px;font-size:28px;opacity:.75">Melbourne ↔ Sài Gòn</div>';
   S.e8 = (d) => '<canvas class="i5cv" data-k="e8" width="1280" height="720"></canvas>' + side(d, 800, 130) + '<div class="i5" style="left:800px;top:580px;font-size:30px;opacity:.8;white-space:nowrap;overflow:hidden;max-width:440px;text-overflow:ellipsis">♪ ' + esc(song() || (EN(d) ? 'Play some music' : 'Mở nhạc để địa cầu nhảy theo')) + '</div>';
   S.moon3 = (d) => { let inf = null; try { inf = window.TCMoon ? window.TCMoon.info(Date.now()) : null; } catch (e) {}
-    return '<canvas class="i5cv" data-k="moon" width="1280" height="720"></canvas>' + side(d, 790, 110) + '<div class="i5" style="left:790px;top:540px;font-size:32px;opacity:.85;line-height:1.4">' + (inf ? esc(inf.name || '') + ' · ' + (inf.lit != null ? Math.round(inf.lit) + '% ' + (EN(d) ? 'lit' : 'sáng') : '') : '') + (d.lunarFull ? '<br>' + esc(EN(d) ? 'Lunar ' + d.lunarFull : 'Âm lịch ' + d.lunarFull) : '') + '</div>'; };
+    return '<canvas class="i5cv" data-k="moon" width="1280" height="720"></canvas>' + side(d, 790, 80, 112).replace('font-size:42px;font-weight:800;margin-top:16px', 'font-size:34px;font-weight:800;margin-top:12px').replace('font-size:40px;font-weight:800;margin-top:22px', 'font-size:32px;font-weight:800;margin-top:14px').replace('font-size:30px;opacity:.75;margin-top:12px', 'font-size:26px;opacity:.75;margin-top:8px') + '<div class="i5" style="left:790px;top:420px;font-size:26px;opacity:.85;line-height:1.4;max-width:440px">' + (inf ? esc(inf.name || '') + ' · ' + (inf.lit != null ? Math.round(inf.lit) + '% ' + (EN(d) ? 'lit' : 'sáng') : '') : '') + (d.lunarFull ? '<br>' + esc(EN(d) ? 'Lunar ' + d.lunarFull : 'Âm lịch ' + d.lunarFull) : '') + '</div>'; };
 
   const KINDS = ['sotay', 't1', 't2', 't3', 'd1', 'd2', 'd3', 'g3m1', 'g3m2', 'g3m3', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'moon3'];
   KINDS.forEach((k) => { BG[k] = ['sotay', 't1', 't2', 't3', 'd1', 'd2', 'd3', 'g3m2'].indexOf(k) >= 0 ? (k === 'sotay' ? '#FBFAF4' : '#0B1A2A') : '#03060D'; });
   window.TCIdle.styles.push.apply(window.TCIdle.styles, KINDS);
+  /* 0.9.34: the drawn background follows the same day / night as the text ("Luôn Ban Ngày" / "Luôn Ban Đêm" included), so light text never lands on a light background */
+  let lastN = null; KINDS.forEach((k) => { const f0 = S[k]; if (typeof f0 === 'function') S[k] = function (d, f) { if (d) lastN = !!d.night; return f0.apply(this, arguments); }; });
   window.__tcIdle5 = KINDS;
 
   // ------------------------------------------------------------------ the canvas scenes
   const env = () => { const w = window.__wxState || {}, ll = window.__skyLL || [-37.74, 144.73]; let sun = { alt: 30, az: 0 }; try { if (window.TCMoon) sun = window.TCMoon.sunPos(Date.now(), ll[0], ll[1]); } catch (e) {}
-    return { night: sun.alt < -6, dusk: sun.alt >= -6 && sun.alt < 6, sun, k: w.kind || 'cloudy' }; };
+    const nt = lastN != null ? lastN : sun.alt < -6; return { night: nt, dusk: lastN == null && sun.alt >= -6 && sun.alt < 6, sun, k: w.kind || 'cloudy' }; };
   const beat = () => { const B = window.__beat; return B && Date.now() - B.at < 800 ? B.lv.map((v) => v / 99) : null; };
   const routePts = () => { try { const N = window.NAV, R = N && N.st && N.st.route; if (R && R.pts && R.pts.length > 1) { const st = Math.max(1, Math.floor(R.pts.length / 160)); return { pts: R.pts.filter((p, i) => i % st === 0).map((p) => [p[1], p[0]]), name: (N.st.dest && N.st.dest.name) || '' }; } } catch (e) {}
     return { pts: [[144.71, -37.74], [143.85, -37.56], [142.20, -37.05], [141.20, -36.70], [140.35, -36.30], [139.30, -35.60], [138.64, -34.87]], name: 'Woodville Gardens (Adelaide)', demo: true }; };
@@ -372,7 +390,7 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
   };
   let last = 0, t = 0;
   function loop(now) {
-    requestAnimationFrame(loop);
+    requestAnimationFrame(loop); cloudShift = (now / 1000) * 0.15;
     const cs = document.querySelectorAll('#tcidle canvas.i5cv'); if (!cs.length) { last = now; return; }
     const step = lite() ? 200 : 110; if (now - last < step) return; t += Math.min(0.3, (now - last) / 1000); last = now;
     cs.forEach((c) => { const k = c.getAttribute('data-k'); if (k === 'stars' && c.__done) return; const g = c.getContext('2d'); try { (D[k] || D.stars)(g, t); if (k === 'stars') c.__done = 1; } catch (e) {} });

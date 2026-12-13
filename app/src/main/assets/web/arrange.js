@@ -706,17 +706,20 @@
     const tb = [...tr.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
     if (!tb.length) return;
     const top = Math.min(...tb.map((r) => r.top)), bot = Math.max(...tb.map((r) => r.bottom)), left = Math.min(...tb.map((r) => r.left));
-    const ncr = nc.getBoundingClientRect(), hh = ncr.height || 46, H0 = par.height;
-    const others2 = [...document.querySelectorAll('#tcspp, #tcasb, .samwx, #tcdevpill, .gobox, #tcbar, .tcdisc, [data-fly="r"], .navcard, [role="status"], header > .glr')].filter((e) => e.offsetParent && !nc.contains(e)).map((e) => e.getBoundingClientRect());
+    const b0 = nc.firstElementChild, r0 = b0 ? b0.getBoundingClientRect() : nc.getBoundingClientRect(), ncr = { width: r0.width || 46, height: r0.height || 46 }, hh = ncr.height || 46, H0 = par.height;
+    const sT = tr.querySelector(".tab-search"), sr = sT && sT.getBoundingClientRect().width > 0 ? sT.getBoundingClientRect() : null;
+    const others2 = [...document.querySelectorAll('.etarnd, #tcspp, #tcasb, .samwx, #tcdevpill, .gobox, #tcbar, .tcdisc, [data-fly="r"], .navcard, [role="status"], header > .glr')].filter((e) => e.offsetParent && !nc.contains(e)).map((e) => e.getBoundingClientRect());
     const hit2 = (y2, x2) => others2.some((r) => r.width && x2 < r.right + 6 && x2 + ncr.width > r.left - 6 && y2 < r.bottom + 6 && y2 + hh > r.top - 6) || tb.some((r) => x2 < r.right && x2 + ncr.width > r.left && y2 < r.bottom && y2 + hh > r.top);
     const right = Math.max(...tb.map((r) => r.right)), W0 = par.width, cand = [];
+    if (sr && bot < H0 * 0.6 + par.top) cand.push([sr.left + (sr.width - ncr.width) / 2 * (sr.width < 120 ? 1 : 0), Math.max(sr.bottom, bot) + 10 * sc2]);
+    if (sr) cand.push([sr.right + 12 * sc2, sr.top + (sr.height - hh) / 2]);
     if (bot < H0 * 0.6 + par.top) {
       cand.push([left, bot + 10 * sc2], [right - ncr.width, bot + 10 * sc2]);
     } else {
       cand.push([left, top - 10 * sc2 - hh], [right - ncr.width, top - 10 * sc2 - hh]);
     }
     for (let k = 1; k < 8; k++) cand.push([par.left + 20 * sc2, par.top + (86 + k * 54) * sc2]);
-    const okC = cand.find(([cx, cy]) => cx >= par.left && cx + ncr.width <= par.left + W0 && cy >= par.top && cy + hh <= par.top + H0 && !hit2(cy, cx)) || cand[0];
+    const okC = cand.find(([cx, cy]) => cx >= par.left && cx + ncr.width <= par.left + W0 && cy >= par.top && cy + hh <= par.top + H0 && !hit2(cy, cx)) || (sr ? [sr.right + 12 * sc2, sr.top + (sr.height - hh) / 2] : cand[0]);
     const x = okC[0], y = okC[1];
     const ty = Math.round((y - par.top) / sc2), tx = Math.round((x - par.left) / sc2);
     const bs = document.body.style;
