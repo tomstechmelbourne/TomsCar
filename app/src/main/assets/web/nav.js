@@ -892,7 +892,26 @@
     if (b && b.isValid()) {
       follow = false;
       userAt = Date.now();
-      map.fitBounds(b, { paddingTopLeft: [NAV.padL || 40, 150], paddingBottomRight: [NAV.padR || 80, NAV.padB || 130], maxZoom: 16 });
+      const P = [NAV.padL || 40, 150, NAV.padR || 80, NAV.padB || 130];
+      if (!GLM && box) {
+        const W = box.clientWidth || 0, H2 = box.clientHeight || 0;
+        if (W && W - P[0] - P[2] < 180) {
+          const k = Math.max(0, W - 180) / Math.max(1, P[0] + P[2]);
+          P[0] *= k;
+          P[2] *= k;
+        }
+        if (H2 && H2 - P[1] - P[3] < 140) {
+          const k = Math.max(0, H2 - 140) / Math.max(1, P[1] + P[3]);
+          P[1] *= k;
+          P[3] *= k;
+        }
+        const ex = wrap && W ? Math.max(0, (wrap.clientWidth - W) / 2) : 0, ey = wrap && H2 ? Math.max(0, (wrap.clientHeight - H2) / 2) : 0;
+        P[0] += ex;
+        P[2] += ex;
+        P[1] += ey;
+        P[3] += ey;
+      }
+      map.fitBounds(b, { paddingTopLeft: [P[0], P[1]], paddingBottomRight: [P[2], P[3]], maxZoom: 16 });
     }
   };
   NAV.flyTo = (ll, z) => {
