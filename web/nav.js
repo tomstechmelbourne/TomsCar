@@ -1128,10 +1128,15 @@
   NAV.limitNow = () => { const S = NAV.st, R = S.route; if (!S.active || !R || !R.lim || !R.lim.length) return null; const along = R.dist - (S.remain || R.dist); let v = null, ahead = null; for (let i = 0; i < R.lim.length; i++) { if (R.lim[i].at <= along + 5) v = R.lim[i].v; else { if (R.lim[i].at - along < 300) ahead = R.lim[i].v; break; } } return v ? { v, ahead: ahead && ahead !== v ? ahead : null, src: R.limSrc || 'osm' } : null; };
   NAV.navView = () => {
     const S = NAV.st, R = S.route; if (!R) return null;
-    const st = R.steps[S.next || 1] || R.steps[R.steps.length - 1], st2 = R.steps[(S.next || 1) + 1];
+    const st0 = R.steps[S.next || 1] || R.steps[R.steps.length - 1];
+    /* 0.9.35 (#405): the next turns that say exactly the same (two roundabouts in a row, straight on the same road) become one line,
+       "Qua 2 bùng binh, đi thẳng vô …", and the line under it shows the turn after them */
+    let nSame = 1; while (st0 && st0.text && R.steps[(S.next || 1) + nSame] && R.steps[(S.next || 1) + nSame].text === st0.text && R.steps[(S.next || 1) + nSame].at - R.steps[(S.next || 1) + nSame - 1].at < 800 && nSame < 4) nSame++;
+    const st = nSame > 1 ? Object.assign({}, st0, { text: /bùng binh/i.test(st0.text) ? st0.text.replace(/^(Tới|Vô|Gặp)?\s*bùng binh,?\s*/i, 'Qua ' + nSame + ' bùng binh, ') : /roundabout/i.test(st0.text) ? st0.text.replace(/^(At|Enter|Take)?\s*(the )?roundabout,?\s*/i, 'Through ' + nSame + ' roundabouts, ') : st0.text }) : st0;
+    const st2 = R.steps[(S.next || 1) + nSame];
     const remain = S.active ? S.remain : R.dist, dur = S.active ? S.remainDur : R.dur;
     if (S.active && (S.rerouting || S.offRoute)) return { active: true, ico: 'straight', dist: '…', text: EN() ? 'Finding a new route…' : 'Đang tìm đường mới…', then: '', thenDist: '', thenIco: '', eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: '', tolls: R.tolls, noEx: R.noEx, alts: [], planning: false, err: '', rerouting: true };
-    return { active: S.active, ico: st ? st.ico : 'straight', dist: fmtDist(S.active ? S.toNext : (R.steps[1] ? R.steps[1].at : R.dist)), text: st ? st.text : '', then: st2 ? st2.text : '', thenDist: st2 ? fmtDist(st2.at - st.at) : '', thenIco: st2 ? st2.ico : '',
+    return { active: S.active, ico: st ? st.ico : 'straight', dist: fmtDist(S.active ? S.toNext : (R.steps[1] ? R.steps[1].at : R.dist)), text: st ? st.text : '', then: st2 ? st2.text : '', thenDist: st2 ? fmtDist(st2.at - R.steps[(S.next || 1) + nSame - 1].at) : '', thenIco: st2 ? st2.ico : '',
       eta: hhmm(Date.now() + dur * 1000), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : '', destLogo: S.dest ? S.dest.logo || logoOf(S.dest.name) : '', tolls: R.tolls, noEx: R.noEx,
       alts: S.alts.map((a, i) => ({ label: (a.label || ('Đường ' + (i + 1))), km: fmtDist(a.dist), min: fmtDur(a.dur) + (i > 0 && S.alts[0] && !S.active ? ' (+' + Math.max(0, Math.round((a.dur - S.alts[0].dur) / 60)) + ' phút)' : ''), toll: a.tolls.length > 0, on: i === S.altPick, pick: () => NAV.pickAlt(i) })), oneWay: !S.active && !S.planning && S.alts.length === 1 && !S.moreBusy, planning: !!S.planning, err: S.err,
       lane: laneSign(st), destWx: S.active && NAV.cfg.destWx !== false ? (S.destWx || '') : '' };

@@ -9,7 +9,13 @@
       // 0.9.23: clock + weather are one bar (keeps the old key so saved places stay)
     ['spp', '#tcspp', 'Bảng tốc độ'], ['asb', '#tcasb', 'Nút trợ lý'],
     // 0.9.22 (#245): the 4 tabs move one by one
-    ['t0', '.tabrow > .tab-home', 'Hành Trình'], ['t1', '.tabrow > .tab-ws', 'Workspace'], ['t2', '.tabrow > .tab-rt', 'Road Trip'], ['t3', '.tabrow > .tab-search', 'Tìm Chỗ']
+    ['t0', '.tabrow > .tab-home', 'Hành Trình'], ['t1', '.tabrow > .tab-ws', 'Workspace'], ['t2', '.tabrow > .tab-rt', 'Road Trip'], ['t3', '.tabrow > .tab-search', 'Tìm Chỗ'],
+    // 0.9.35 (#408): every other button and bar on the screen moves too, the power button included (the music bar already moves by holding it)
+    ['bOff', '[aria-label="Thoát chương trình"]', 'Nút tắt'], ['bHide', '[aria-label^="Ẩn app xuống"]', 'Nút ẩn app'], ['bSet', '[aria-label^="Cài Đặt — bấm giữ"]', 'Nút cài đặt'],
+    ['bLoc', '[aria-label="Về vị trí xe"]', 'Nút về vị trí xe'], ['bAll', '[aria-label="Xem cả chuyến"]', 'Nút xem cả chuyến'], ['bLay', '[aria-label^="Kiểu bản đồ"]', 'Nút kiểu bản đồ'],
+    ['bZi', '[aria-label="Phóng to"]', 'Nút phóng to'], ['bZo', '[aria-label="Thu nhỏ"]', 'Nút thu nhỏ'],
+    ['chp', '#tcchiprow', 'Hàng tìm nhanh'], ['qnb', '#tcnavchips', 'Nút tìm nhanh (lúc chỉ đường)'], ['nvt', '.nvtop', 'Bảng quẹo'],
+    ['eta', '.etarnd', 'Nút giọng / loa'], ['etr', '.etarow', 'Giờ tới nơi'], ['tl1', '.tlengT', 'Ô nhiệt máy'], ['tl2', '.tlbatV', 'Ô bình điện']
   ];
   const SNAP = 8, M = 12;
   const ui = () => window.__ui;

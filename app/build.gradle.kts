@@ -17,8 +17,8 @@ android {
         applicationId = "com.tomstechsolutions.car"
         minSdk = 29
         targetSdk = tcSdk
-        versionCode = 9340
-        versionName = "0.9.34-beta"
+        versionCode = 9350
+        versionName = "0.9.35-beta"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
@@ -73,4 +73,7 @@ dependencies {
     // and bzip2/tar to unpack the downloaded voice
     implementation(files("libs/sherpa-onnx.aar"))
     implementation("org.apache.commons:commons-compress:1.27.1")
+    // 0.9.35 (#430): Z Fold half-folded (Flex Mode) — where the fold is
+    implementation("androidx.window:window:1.3.0")
+    implementation("androidx.window:window-java:1.3.0")
 }

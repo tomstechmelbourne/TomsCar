@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.34 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.35 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -95,13 +95,41 @@ object Music {
     fun wdArm(why: String?) { wdReason = why; wdTime = System.currentTimeMillis() }
     fun wdWhy(): String? = wdReason
     fun wdAt(): Long = wdTime
-    fun driving(): Boolean = drive
+    /** 0.9.35 (#402): the emulator check pretends the van is driving for a few seconds */
+    @Volatile var testDriveUntil = 0L
+    fun driving(): Boolean = drive || System.currentTimeMillis() < testDriveUntil
+    /** 0.9.35 (#402): what happened just before a stop / play came from outside (navigation voice, new song title on the radio, Bluetooth…), for Nhật Ký */
+    private val ctxEv = ArrayList<Pair<Long, String>>()
+    fun noteCtx(t: String) { synchronized(ctxEv) { ctxEv.add(System.currentTimeMillis() to t); while (ctxEv.size > 20) ctxEv.removeAt(0) } }
+    fun recentCtx(ms: Long = 6000): String { val now = System.currentTimeMillis(); return synchronized(ctxEv) { ctxEv.filter { now - it.first < ms }.map { it.second + " " + ((now - it.first) / 1000) + " giây trước" }.distinct().joinToString(", ") } }
     fun ownCmdRecent(): Boolean = System.currentTimeMillis() - lastOwn < 3000
     /** 0.9.33 (#375): stop / play from outside the app — auto (ignore a flood while driving), follow, drive (ignore while driving), never (always ignore stop) */
     @Volatile var cmdExt = "auto"
     fun ownPkg(): String = if (::app.isInitialized) app.packageName else ""
     fun wasBuffering(): Boolean = buffering
-    fun setBuffering(b: Boolean) { buffering = b }
+    fun setBuffering(b: Boolean) { buffering = b
+        // 0.9.35 (#420): a radio station that cannot load for 15 s (no signal on that stretch) is swapped for another of the same kind for a while
+        if (b && kind == "radio") { val at = System.currentTimeMillis(); bufAt = at; main.postDelayed({ if (buffering && bufAt == at && kind == "radio" && ctrl?.playWhenReady == true) backupSwitch() }, 15_000) } }
+    @Volatile private var bufAt = 0L
+    @Volatile private var backupFrom: JSONObject? = null
+    private fun backupSwitch() {
+        val cur = curStation ?: return; if (backupFrom == null) backupFrom = cur
+        val st = stations(); val g = cur.optString("g"); val tried = cur.optString("n")
+        val alt = (0 until st.length()).map { st.getJSONObject(it) }.filter { it.optString("g") == g && it.optString("n") != tried && it.optString("n") != backupFrom?.optString("n") }.shuffled().firstOrNull() ?: return
+        log("📻 Đài " + tried + " tải không được hơn 15 giây → tạm chuyển qua " + alt.optString("n") + ", có sóng lại sẽ về đài cũ")
+        playStation(alt.optString("n"), alt.optString("u"))
+        main.postDelayed({ backupCheck() }, 90_000)
+    }
+    private fun backupCheck() {
+        val home = backupFrom ?: return
+        if (kind != "radio" || curStation?.optString("n") == home.optString("n")) { backupFrom = null; return }
+        bg.execute {
+            val ok = try { val c = java.net.URL(home.optString("u")).openConnection() as java.net.HttpURLConnection; c.connectTimeout = 6000; c.readTimeout = 6000; c.setRequestProperty("User-Agent", UA); val code = c.responseCode; val n = if (code in 200..299) c.inputStream.use { it.read(ByteArray(2048)) } else -1; c.disconnect(); n > 0 } catch (_: Exception) { false }
+            main.post { if (backupFrom !== home) return@post
+                if (ok && kind == "radio" && ctrl?.playWhenReady == true) { backupFrom = null; log("📻 Đài " + home.optString("n") + " có sóng lại → về lại đài cũ"); playStation(home.optString("n"), home.optString("u")) }
+                else main.postDelayed({ backupCheck() }, 90_000) }
+        }
+    }
     /** Who else is playing right now (what took the sound for a moment) — the phone tells us only its kind of sound. */
     fun focusHolder(): String = if (!::app.isInitialized) "không rõ" else try {
         val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
@@ -178,6 +206,13 @@ object Music {
             "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else if (c.isPlaying) c.pause() else c.play() }
             "play" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else c.play() }
             "pause" -> { wdArm(null); ctrl?.pause() }
+            /* 0.9.35 (#402): emulator check — a stop and then a play from "outside", the way the Sony head unit sends them, while driving */
+            "testExtKeys" -> { testDriveUntil = System.currentTimeMillis() + 20_000
+                val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                val key = { c: Int -> am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, c)); am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, c)) }
+                val h = android.os.Handler(android.os.Looper.getMainLooper())
+                h.post { key(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE) }
+                h.postDelayed({ key(android.view.KeyEvent.KEYCODE_MEDIA_PLAY) }, 1200) }
             "drive" -> drive = o.optBoolean("on")   // 0.9.31 (#347): the page says when the car is moving
             "boost" -> { if (o.has("music")) Boost.setMusic(o.optInt("music", 100)); if (o.has("nav")) Boost.setVoices(o.optInt("nav", 100), o.optInt("asst", Boost.asst)) }   // 0.9.28 (#329)
             "boostReset" -> Boost.reset()
@@ -197,7 +232,7 @@ object Music {
             "favCur" -> { val id = Regex("(\\d+)$").find(ctrl?.currentMediaItem?.mediaId ?: "")?.groupValues?.get(1); if (id != null) { val s = prefs.getStringSet("favs", emptySet())!!.toMutableSet(); if (!s.remove(id)) s.add(id); prefs.edit().putStringSet("favs", s).apply() } }   // 0.9.33 (#390): ♡ on the bar
             "fav" -> { val id = o.optString("id"); val s = prefs.getStringSet("favs", emptySet())!!.toMutableSet(); if (!s.remove(id)) s.add(id); prefs.edit().putStringSet("favs", s).apply() }
             "radioList" -> bg.execute { reply(req, JSONObject().put("items", radioList(o.optString("tab", "near"), o.optString("state"), o.optString("q")))) }
-            "radioPlay" -> playStation(o.optString("name"), o.optString("url"))
+            "radioPlay" -> { backupFrom = null; playStation(o.optString("name"), o.optString("url")) }
             "radioFav" -> { val n = o.optString("name"); val s = prefs.getStringSet("rfavs", emptySet())!!.toMutableSet(); if (!s.remove(n)) s.add(n); prefs.edit().putStringSet("rfavs", s).apply() }
             "radioState" -> switchState(o.optString("state"))
             "rec" -> if (rec.on) rec.stop() else curStation?.let { rec.start(it.optString("n"), it.optString("u"), it.optString("co")) } ?: msg("Chỉ thâu được khi đang nghe radio")

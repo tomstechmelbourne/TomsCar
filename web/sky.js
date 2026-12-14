@@ -164,7 +164,7 @@
     lastSig = sig; last = ts;
     const dt = frozen ? 0 : Math.min(80, gap) * (ws.calm ? 0.5 : 1);
     if (window.__idleOn) { const ic = document.getElementById('idlesky'); if (ic && ic.style.display !== 'none') draw(ic, ws, dt, ts); return; }   // idle: only its own sky (#102)
-    draw(document.getElementById('wxmini'), ws, dt, ts);
+    if (!document.body.classList.contains('tcwx3d')) draw(document.getElementById('wxmini'), ws, dt, ts);   /* 0.9.35 (#411): the 3D weather bar (v35.js) draws it */
     draw(document.getElementById('phsky'), ws, dt, ts);
     draw(document.getElementById('bootsky'), ws, dt, ts);
   }

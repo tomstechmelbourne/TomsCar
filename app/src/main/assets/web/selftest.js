@@ -169,6 +169,41 @@
   });
   setInterval(() => run("open"), 6e5);
 })();
+window.tcOverlapCheck = function() {
+  const SEL = [".samwx", "#tcdevpill", ".gobox", ".tabrow > .tab3", '[data-fly="r"][data-zone] > *', "#tcspp", "#tcbar", ".nvtop", "#tcchiprow > *", "#tcnavchips > *", ".dimbox:not(.tcdisc) > *", ".etarnd > *", ".navchip"];
+  const vis = (e) => {
+    if (!e.offsetParent && getComputedStyle(e).position !== "fixed") return false;
+    const c = getComputedStyle(e);
+    if (c.visibility === "hidden" || +c.opacity < 0.2 || c.display === "none") return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 4 && r.height > 4;
+  };
+  const boxes = [];
+  SEL.forEach((q) => document.querySelectorAll(q).forEach((e) => {
+    if (vis(e) && boxes.indexOf(e) < 0 && !boxes.some((b) => b.contains(e) || e.contains(b))) boxes.push(e);
+  }));
+  const name = (e) => (e.getAttribute("aria-label") || e.className || e.id || e.tagName).toString().slice(0, 40);
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i].getBoundingClientRect(), b = boxes[j].getBoundingClientRect();
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 3 && h > 3 && w * h > 0.08 * Math.min(a.width * a.height, b.width * b.height)) out.push("ch\u1ED3ng: " + name(boxes[i]) + " \xD7 " + name(boxes[j]));
+  }
+  boxes.forEach((bx) => {
+    const B = bx.getBoundingClientRect();
+    bx.querySelectorAll("span,b,small,strong,div,p,label").forEach((t) => {
+      if (!t.childNodes.length || ![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+      if (!vis(t)) return;
+      const c = getComputedStyle(t);
+      if (c.textOverflow === "ellipsis" && c.overflow === "hidden") return;
+      for (let q = t; q && q !== bx; q = q.parentElement) if (getComputedStyle(q).position === "absolute") return;
+      const r = t.getBoundingClientRect();
+      if (r.left < B.left - 3 || r.right > B.right + 3 || r.top < B.top - 3 || r.bottom > B.bottom + 3) out.push('tr\xE0n: "' + t.textContent.trim().slice(0, 24) + '" ra ngo\xE0i ' + name(bx));
+      if (t.scrollWidth > t.clientWidth + 2 && c.overflow !== "visible" && c.textOverflow !== "ellipsis") out.push('b\u1ECB c\u1EAFt: "' + t.textContent.trim().slice(0, 24) + '"');
+    });
+  });
+  return out.slice(0, 12);
+};
 window.tcTour = function(arg) {
   const u = window.__ui;
   if (!u) return;
@@ -202,6 +237,10 @@ window.tcTour = function(arg) {
       await sleep(2e3);
       N.locate(null, true);
       await sleep(4500);
+      {
+        const ov = window.tcOverlapCheck();
+        chk("no-text-overlap-home", ov.length === 0, ov.length ? ov.join(" | ") : "ok");
+      }
       let c = N.mapCenter(), z = N.debug().zoom;
       chk("locate", dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + " m, zoom " + z.toFixed(1));
       mark("b-locate");
@@ -236,6 +275,10 @@ window.tcTour = function(arg) {
       chk("driving-view-follows-car", N.st.active && N.following() && dm(c, car) < 400, "active " + N.st.active + ", " + Math.round(dm(c, car)) + " m");
       mark("b-nav");
       await sleep(3e3);
+      {
+        const ov = window.tcOverlapCheck();
+        chk("no-text-overlap-driving", ov.length === 0, ov.length ? ov.join(" | ") : "ok");
+      }
       try {
         N.cancel();
       } catch (e) {
@@ -250,6 +293,21 @@ window.tcTour = function(arg) {
       chk("music-plays", pl, pl ? "SBS playing" : "not playing after 15 s");
       mark("b-music");
       await sleep(3e3);
+      let ok8 = pl, n8 = 0;
+      if (pl) {
+        tcnB("mus", JSON.stringify({ cmd: "testExtKeys" }));
+        for (let t = 0; t < 28; t++) {
+          await sleep(250);
+          const L = u.state.live || {};
+          if (!(L.media && L.media.playing)) {
+            ok8 = false;
+            n8++;
+          }
+        }
+      }
+      chk("headunit-stop-play-ignored", ok8, ok8 ? "kept playing 7 s" : pl ? "stopped " + n8 + " times" : "music not playing");
+      mark("b-ext");
+      await sleep(2e3);
       tcnB("mus", JSON.stringify({ cmd: "pause" }));
       mark("end");
     })();
@@ -268,7 +326,7 @@ window.tcTour = function(arg) {
     ["mus-now", { exitOpen: false, mpOpen: true, src: "radio", mpTab: "near" }],
     ["mus-vnh", { mpTab: "vnh" }],
     ["mus-log", { mpTab: "plog" }],
-    ["map-bright", { mpOpen: false, scr: "home" }, ["mapStyle", "bright"]],
+    ["map-topo", { mpOpen: false, scr: "home" }, ["mapStyle", "topo"]],
     ["map-xl", {}, ["mapText", "xl"]],
     ["rd-sign", {}, ["roadPill", "sign"]],
     ["mp-card", {}, ["mpLook", "card"]],

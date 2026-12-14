@@ -2775,7 +2775,11 @@
   NAV.navView = () => {
     const S = NAV.st, R = S.route;
     if (!R) return null;
-    const st = R.steps[S.next || 1] || R.steps[R.steps.length - 1], st2 = R.steps[(S.next || 1) + 1];
+    const st0 = R.steps[S.next || 1] || R.steps[R.steps.length - 1];
+    let nSame = 1;
+    while (st0 && st0.text && R.steps[(S.next || 1) + nSame] && R.steps[(S.next || 1) + nSame].text === st0.text && R.steps[(S.next || 1) + nSame].at - R.steps[(S.next || 1) + nSame - 1].at < 800 && nSame < 4) nSame++;
+    const st = nSame > 1 ? Object.assign({}, st0, { text: /bùng binh/i.test(st0.text) ? st0.text.replace(/^(Tới|Vô|Gặp)?\s*bùng binh,?\s*/i, "Qua " + nSame + " b\xF9ng binh, ") : /roundabout/i.test(st0.text) ? st0.text.replace(/^(At|Enter|Take)?\s*(the )?roundabout,?\s*/i, "Through " + nSame + " roundabouts, ") : st0.text }) : st0;
+    const st2 = R.steps[(S.next || 1) + nSame];
     const remain = S.active ? S.remain : R.dist, dur = S.active ? S.remainDur : R.dur;
     if (S.active && (S.rerouting || S.offRoute)) return { active: true, ico: "straight", dist: "\u2026", text: EN() ? "Finding a new route\u2026" : "\u0110ang t\xECm \u0111\u01B0\u1EDDng m\u1EDBi\u2026", then: "", thenDist: "", thenIco: "", eta: hhmm(Date.now() + dur * 1e3), left: fmtDur(dur), km: fmtDist(remain), dest: S.dest ? S.dest.name : "", destLogo: "", tolls: R.tolls, noEx: R.noEx, alts: [], planning: false, err: "", rerouting: true };
     return {
@@ -2784,7 +2788,7 @@
       dist: fmtDist(S.active ? S.toNext : R.steps[1] ? R.steps[1].at : R.dist),
       text: st ? st.text : "",
       then: st2 ? st2.text : "",
-      thenDist: st2 ? fmtDist(st2.at - st.at) : "",
+      thenDist: st2 ? fmtDist(st2.at - R.steps[(S.next || 1) + nSame - 1].at) : "",
       thenIco: st2 ? st2.ico : "",
       eta: hhmm(Date.now() + dur * 1e3),
       left: fmtDur(dur),

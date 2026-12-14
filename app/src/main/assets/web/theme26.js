@@ -1,5 +1,5 @@
 (function() {
-  const ROAD_SHAPES = ["blue", "txt", "tbold", "tgold", "temb", "tline", "tsilv", "sign"];
+  const ROAD_SHAPES = ["blue", "txt", "tbold", "sign"];
   window.tcLock26 = function(C) {
     C = C || {};
     const th = "sam3d", L = {};
@@ -18,10 +18,19 @@
     L.homeMap = true;
     L.edge = false;
     L.rainFx = false;
-    if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = "blue";
+    if (["tgold", "temb", "tline", "tsilv"].indexOf(C.roadPill) >= 0) L.roadPill = "txt";
+    else if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = "blue";
+    L.dayNight = "day";
+    L.bright = "calm";
+    if (C.topFx === true || C.topFx == null) L.topFx = "3d";
+    else if (C.topFx === false) L.topFx = "off";
+    if (C.mapStyle === "bright") L.mapStyle = "auto";
+    L.spRing = false;
+    if (C.tabStyle !== "c") L.tabStyle = "b";
+    if (C.barCol === "hh") L.barCol = "blue";
     if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card", "dash", "lcd", "e5", "e7"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
     if (["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C.spPanel) < 0) L.spPanel = "sam";
-    if (["oneui3d", "glass3d", "gauge3d", "chrome", "clear", "oneuil", "etch"].indexOf(C.spStyle) < 0) L.spStyle = "oneui3d";
+    L.spStyle = { sam: "oneui3d", gl: "glass3d", chr: "chrome", o3d: "oneuil", ring: "gauge3d", off: "clear" }[L.spPanel || C.spPanel] || "oneui3d";
     L.mapEngine = "gl";
     L.mapIcons = "blue";
     if (C.viVoice != null && ["doan", "son", "triet", ""].indexOf(C.viVoice) < 0) L.viVoice = "";
@@ -30,7 +39,7 @@
     L.wmStyle = "wo";
     L.wmPos = "tl";
     L.wmDrive = "small";
-    const br = C.bright || "auto";
+    const br = "calm";
     if (br === "sun") {
       L.sunOn = true;
       L.sunAuto = true;

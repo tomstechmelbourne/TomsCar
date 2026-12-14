@@ -114,6 +114,14 @@
       last = e.data;
       apply(last);
     });
+    if (window.__TCPV === "nav") setInterval(function() {
+      var N = window.NAV;
+      if (!N || !N.demoStart || !window.__ui) return;
+      try {
+        if (!(N.demoOn && N.demoOn())) N.demoStart();
+      } catch (e) {
+      }
+    }, 4e3);
     var hello = setInterval(function() {
       if (window.__ui) {
         try {

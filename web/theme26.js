@@ -4,7 +4,7 @@
    scenes, Giao diện màn hình chính, the 6 top-row looks, box / Cài Đặt backgrounds, night colours, music skins, road
    bar colours) are gone: tcLock26 turns any old value into the theme's own, so everything follows one theme. */
 (function () {
-  const ROAD_SHAPES = ['blue', 'txt', 'tbold', 'tgold', 'temb', 'tline', 'tsilv', 'sign'];   /* 0.9.33 (#377): five text-only looks; 'Kèm bảng tốc độ' gone */   // 0.9.27 (#311): no "Dính liền thanh giờ"
+  const ROAD_SHAPES = ['blue', 'txt', 'tbold', 'sign'];   /* 0.9.33 (#377): five text-only looks; 'Kèm bảng tốc độ' gone */   // 0.9.27 (#311): no "Dính liền thanh giờ"
   // the values the removed settings are held at — applied before every paint
   window.tcLock26 = function (C) {
     C = C || {}; const th = 'sam3d', L = {};   // 0.9.27 (#306): one look only — Samsung 3D, blue-grey boxes
@@ -12,19 +12,28 @@
     L.fx3d = 'modern'; L.topLook = th === 'sam3d' ? 'oneui3d' : 'flat'; L.topLookSep = false;
     L.boxBg = 'daynight'; L.setBg = 'auto26'; L.topNight = 'navy'; L.topDrive = 'pill';
     L.mpSkin = 'auto'; L.spAuto = false; L.rdFx = 'lane'; L.homeMap = true; L.edge = false; L.rainFx = false;
-    if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = 'blue';
+    if (['tgold', 'temb', 'tline', 'tsilv'].indexOf(C.roadPill) >= 0) L.roadPill = 'txt';   /* 0.9.35 (#403): 4 text looks removed → Chỉ có chữ */
+    else if (ROAD_SHAPES.indexOf(C.roadPill) < 0) L.roadPill = 'blue';
+    /* 0.9.35: #407 always day (no night look), #412 Độ sáng gone → always Dịu Mắt, #415 Bright map gone, #414 no ring round the speed,
+       #413 one "Kiểu tốc độ" (the number follows the panel), #409 old tab look gone, #410 Hoàng Hôn Mờ gone */
+    L.dayNight = 'day'; L.bright = 'calm';
+    if (C.topFx === true || C.topFx == null) L.topFx = '3d'; else if (C.topFx === false) L.topFx = 'off';   /* #411 */
+    if (C.mapStyle === 'bright') L.mapStyle = 'auto';
+    L.spRing = false;
+    if (C.tabStyle !== 'c') L.tabStyle = 'b';
+    if (C.barCol === 'hh') L.barCol = 'blue';
     // 0.9.27 (#310): the clock faces Tom removed fall back to 3D
     if (['analog', 'minimal', 'xiaomi', 'jerseym', 'jerseyw', 'w3win', 'w3globe', 'w3city', 'w3num', 'w3isle', 'w3house', 'w3card', 'dash', 'lcd', 'e5', 'e7'].indexOf(C.idleLayout) >= 0) L.idleLayout = '3d';   /* 0.9.34 (#400): hologram and neon globes removed */   /* 0.9.30 (#333): Táp-lô xe and LCD xe cổ removed too */
     /* 0.9.30 (#334–#338): the choices Tom removed fall back to the ones he kept */
     if (['sam', 'gl', 'chr', 'o3d', 'ring', 'off'].indexOf(C.spPanel) < 0) L.spPanel = 'sam';
-    if (['oneui3d', 'glass3d', 'gauge3d', 'chrome', 'clear', 'oneuil', 'etch'].indexOf(C.spStyle) < 0) L.spStyle = 'oneui3d';
+    L.spStyle = ({ sam: 'oneui3d', gl: 'glass3d', chr: 'chrome', o3d: 'oneuil', ring: 'gauge3d', off: 'clear' })[L.spPanel || C.spPanel] || 'oneui3d';
     L.mapEngine = 'gl'; L.mapIcons = 'blue';
     if (C.viVoice != null && ['doan', 'son', 'triet', ''].indexOf(C.viVoice) < 0) L.viVoice = '';
     if (C.idle3d !== 'retro') L.idle3d = 'modern';
     if (C.mapStyle === 'light' || C.mapStyle === 'dark') L.mapStyle = 'auto';
     L.wmStyle = 'wo'; L.wmPos = 'tl'; L.wmDrive = 'small';
     // #304-1: Độ sáng — Tự động / Nắng / Dịu Mắt (was 4 switches)
-    const br = C.bright || 'auto';
+    const br = 'calm';
     if (br === 'sun') { L.sunOn = true; L.sunAuto = true; L.calm = false; L.autoDim = false; }
     else if (br === 'calm') { L.sunOn = false; L.sunAuto = false; L.calm = true; L.autoDim = true; }
     else { L.sunOn = false; L.sunAuto = true; L.calm = true; L.autoDim = true; }

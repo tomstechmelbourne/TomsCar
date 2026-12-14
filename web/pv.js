@@ -36,6 +36,9 @@
       return true;
     };
     window.addEventListener('message', function (e) { if (e.origin !== location.origin || !e.data || !e.data.tcpv) return; last = e.data; apply(last); });
+    /* 0.9.35 (#416): Dẫn Đường & Cảnh Báo — the preview drives the test route (the one of "Chạy thử tại nhà"), so the turn panel,
+       lanes, the "rồi …" line and the panel look show as they will on the road; it starts again when it reaches the end */
+    if (window.__TCPV === 'nav') setInterval(function () { var N = window.NAV; if (!N || !N.demoStart || !window.__ui) return; try { if (!(N.demoOn && N.demoOn())) N.demoStart(); } catch (e) {} }, 4000);
     var hello = setInterval(function () { if (window.__ui) { try { parent.postMessage({ tcpvReady: 1 }, location.origin); } catch (e) {} clearInterval(hello); } }, 150);
     return;
   }

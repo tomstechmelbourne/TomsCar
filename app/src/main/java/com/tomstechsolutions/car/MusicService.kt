@@ -52,28 +52,53 @@ class MusicService : MediaSessionService() {
                     else -> "lý do $reason" })
             }
             override fun onPlaybackSuppressionReasonChanged(r: Int) {
+                if (r != Player.PLAYBACK_SUPPRESSION_REASON_NONE) Music.noteCtx("app khác giành loa (" + Music.focusHolder() + ")")
                 if (r == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) Music.log("⏸ Tạm dừng · app khác giành loa trong giây lát (" + Music.focusHolder() + ")")
                 else if (r == Player.PLAYBACK_SUPPRESSION_REASON_NONE) Music.log("▶ Phát tiếp · đã lấy lại loa")
                 else Music.log("⏸ Tạm dừng · hệ thống (mã $r)")
             }
             override fun onPlaybackStateChanged(st: Int) {
-                if (st == Player.STATE_BUFFERING && p.playWhenReady) Music.log("⏳ Đang chờ tải · sóng yếu / mạng chậm")
+                if (st == Player.STATE_BUFFERING && p.playWhenReady) { Music.log("⏳ Đang chờ tải · sóng yếu / mạng chậm"); Music.noteCtx("đang chờ tải") }
                 else if (st == Player.STATE_READY && Music.wasBuffering()) Music.log("▶ Tải xong, phát tiếp")
                 Music.setBuffering(st == Player.STATE_BUFFERING)
             }
-            override fun onPlayerError(e: androidx.media3.common.PlaybackException) { Music.log("⚠ Lỗi phát · " + e.errorCodeName); Music.wdArm("lỗi phát " + e.errorCodeName) }
+            override fun onPlayerError(e: androidx.media3.common.PlaybackException) { Music.log("⚠ Lỗi phát · " + e.errorCodeName); Music.wdArm("lỗi phát " + e.errorCodeName)
+                // 0.9.35 (#402): the phone took the decoder back for a moment — open the same station / song again right away
+                if (e.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_DECODING_RESOURCES_RECLAIMED && p.mediaItemCount > 0) {
+                    val now = System.currentTimeMillis(); reTries.removeAll { now - it > 120_000 }
+                    if (reTries.size < 3) { reTries.add(now); wdH.postDelayed({ try { Music.log("🔁 Mở lại ngay · điện thoại vừa lấy lại bộ giải mã"); p.prepare(); p.play(); Music.wdArm(null) } catch (_: Exception) {} }, 600) }
+                } }
+            // 0.9.35 (#402): remember what happened just before an outside stop / play (Nhật Ký shows it)
+            override fun onMediaMetadataChanged(m: androidx.media3.common.MediaMetadata) { Music.noteCtx("đổi tên bài") }
+            override fun onIsLoadingChanged(l: Boolean) { }
         })
         wdLoop(p)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         // 0.9.33 (#375): every stop / play that comes through the session is checked here — who sent it goes in Nhật Ký,
         // and a head unit that keeps sending stop / play (Sony over Bluetooth, 1–3 s apart) is ignored for 2 minutes while driving
+        // 0.9.35 (#402): the 0.9.33 check let through every command that came without a sender (that is how the Sony's Bluetooth
+        // buttons arrive), so nothing was stopped and nothing was written down. Now every way in — session commands and media
+        // buttons — goes through one decision (decide), and a command with no sender counts as coming from outside.
         val guard = object : androidx.media3.common.ForwardingPlayer(p) {
-            override fun pause() { if (allowExt(false)) super.pause() }
-            override fun play() { if (allowExt(true)) super.play() }
-            override fun setPlayWhenReady(playWhenReady: Boolean) { if (allowExt(playWhenReady)) super.setPlayWhenReady(playWhenReady) }
+            override fun pause() { if (decide(false, null, "")) super.pause() }
+            override fun play() { if (decide(true, null, "")) super.play() }
+            override fun setPlayWhenReady(playWhenReady: Boolean) { if (decide(playWhenReady, null, "")) super.setPlayWhenReady(playWhenReady) }
+            override fun stop() { if (decide(false, null, "")) super.stop() }
         }
+        player0 = p
         session = MediaSession.Builder(this, guard).setSessionActivity(open).setCallback(object : MediaSession.Callback {
+            override fun onMediaButtonEvent(s: MediaSession, c: MediaSession.ControllerInfo, intent: Intent): Boolean {
+                val ke = (if (android.os.Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, android.view.KeyEvent::class.java) else @Suppress("DEPRECATION") intent.getParcelableExtra<android.view.KeyEvent>(Intent.EXTRA_KEY_EVENT)) ?: return false
+                val code = ke.keyCode
+                val name = when (code) { android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> "Dừng"; android.view.KeyEvent.KEYCODE_MEDIA_PLAY -> "Phát"; android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_HEADSETHOOK -> "Dừng/Phát"; android.view.KeyEvent.KEYCODE_MEDIA_STOP -> "Tắt"; else -> return false }
+                if (ke.action != android.view.KeyEvent.ACTION_DOWN) return true
+                if (ke.repeatCount > 0) return true
+                val pw = p.playWhenReady
+                val wantPlay = when (code) { android.view.KeyEvent.KEYCODE_MEDIA_PLAY -> true; android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_STOP -> false; else -> heldPause != null || !pw }
+                if (decide(wantPlay, c, "phím $name")) { if (wantPlay) { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() } else p.pause() }
+                return true
+            }
             // items come from Tom's Car with the address in mediaId; rebuild the playable address here
             override fun onAddMediaItems(s: MediaSession, c: MediaSession.ControllerInfo, items: MutableList<androidx.media3.common.MediaItem>) =
                 com.google.common.util.concurrent.Futures.immediateFuture(items.map { it.buildUpon().setUri(it.localConfiguration?.uri ?: android.net.Uri.parse(it.mediaId)).build() }.toMutableList())
@@ -81,31 +106,53 @@ class MusicService : MediaSessionService() {
     }
 
     private val extCmds = ArrayList<Long>()
+    private val reTries = ArrayList<Long>()
     private var extQuietUntil = 0L
     private var lastFrom = ""
-    /** true = carry out the command. Commands from Tom's Car itself always go through. */
-    private fun allowExt(play: Boolean): Boolean {
+    private var player0: ExoPlayer? = null
+    private var heldPause: Runnable? = null
+
+    /** Who sent the command we are handling now ("" = Tom's Car itself). */
+    private fun sender(ci: MediaSession.ControllerInfo?): String {
+        val c = ci ?: try { session?.controllerForCurrentRequest } catch (_: Exception) { null }
+        val pkg = c?.packageName ?: ""
+        if (c != null && pkg == Music.ownPkg()) return ""
+        if (c == null && Music.ownCmdRecent()) return ""
+        return when { c == null -> "đầu xe / Bluetooth (không kèm tên)"; pkg.contains("bluetooth", true) -> "đầu xe qua Bluetooth"; pkg == "android.media.session.MediaController" || pkg.isEmpty() -> "hệ thống / Bluetooth"
+            pkg.startsWith("com.android.systemui") || pkg.startsWith("com.samsung") || pkg.startsWith("com.sec.") -> "hệ thống Samsung"; pkg.startsWith("com.google.android.projection") -> "Android Auto"; else -> "app khác" } + (if (pkg.isNotEmpty()) " · $pkg" else "")
+    }
+
+    /** 0.9.35 (#402): true = carry out the stop / play now. Commands from Tom's Car itself always go through. */
+    private fun decide(play: Boolean, ci: MediaSession.ControllerInfo?, how: String): Boolean {
         return try {
-            val c = session?.controllerForCurrentRequest ?: return true
-            val pkg = c.packageName
-            if (pkg == Music.ownPkg()) return true
-            val now = System.currentTimeMillis()
-            val who = when { pkg.contains("bluetooth", true) -> "đầu xe qua Bluetooth"; pkg == "android.media.session.MediaController" || pkg.isEmpty() -> "hệ thống / Bluetooth"; pkg.startsWith("com.android.systemui") || pkg.startsWith("com.samsung") || pkg.startsWith("com.sec.") -> "hệ thống Samsung"; pkg.startsWith("com.google.android.projection") -> "Android Auto"; else -> "app khác" } + " · $pkg"
+            val who0 = sender(ci)
+            if (who0.isEmpty()) { cancelHeld(); return true }
+            val who = who0 + (if (how.isNotEmpty()) " · $how" else "")
             lastFrom = who
+            val now = System.currentTimeMillis()
             extCmds.removeAll { now - it > 15_000 }; extCmds.add(now)
+            val ctx = Music.recentCtx().let { if (it.isEmpty()) "" else " · trước đó: $it" }
             val mode = Music.cmdExt
             val drive = Music.driving()
-            if (!play) {
-                if (mode == "never" || (mode == "drive" && drive)) { Music.log("🛡 Bỏ qua lệnh dừng · $who (Cài Đặt: " + (if (mode == "never") "Bỏ qua luôn" else "Bỏ qua khi xe chạy") + ")"); return false }
-                if (mode == "auto" && drive) {
-                    if (extCmds.size >= 3 && now >= extQuietUntil) { extQuietUntil = now + 120_000; Music.log("🛡 Đầu xe gửi dừng/phát liên tục (" + extCmds.size + " lệnh / 15 giây) → bỏ qua lệnh dừng từ ngoài 2 phút · $who") }
-                    if (now < extQuietUntil) { Music.log("🛡 Bỏ qua lệnh dừng · $who"); return false }
-                }
+            if (play) {
+                if (heldPause != null) { cancelHeld(); Music.log("🛡 Đầu xe gửi Dừng rồi Phát lại trong vòng 4 giây → bỏ qua cả hai, nhạc không ngắt · $who$ctx"); return false }
+                Music.log("▶ Lệnh phát từ $who$ctx"); return true
             }
-            Music.log((if (play) "▶ Lệnh phát" else "⏸ Lệnh dừng") + " từ $who")
-            true
+            if (mode == "never" || (mode == "drive" && drive)) { Music.log("🛡 Bỏ qua lệnh dừng · $who (Cài Đặt: " + (if (mode == "never") "Bỏ qua luôn" else "Bỏ qua khi xe chạy") + ")$ctx"); return false }
+            if (mode == "auto" && drive) {
+                if (extCmds.size >= 3 && now >= extQuietUntil) { extQuietUntil = now + 120_000; Music.log("🛡 Đầu xe gửi dừng/phát liên tục (" + extCmds.size + " lệnh / 15 giây) → bỏ qua lệnh dừng từ ngoài 2 phút · $who") }
+                if (now < extQuietUntil) { Music.log("🛡 Bỏ qua lệnh dừng · $who$ctx"); return false }
+                if (heldPause == null) {
+                    Music.log("⏳ Lệnh dừng từ $who — xe đang chạy nên chờ 4 giây coi đầu xe có gửi Phát lại không$ctx")
+                    val r = Runnable { heldPause = null; try { val pl = player0; if (pl != null && pl.playWhenReady) { Music.log("⏸ Dừng thật · sau 4 giây đầu xe không gửi Phát lại · $who"); pl.pause() } } catch (_: Exception) {} }
+                    heldPause = r; wdH.postDelayed(r, 4000)
+                }
+                return false
+            }
+            Music.log("⏸ Lệnh dừng từ $who$ctx"); cancelHeld(); true
         } catch (_: Exception) { true }
     }
+    private fun cancelHeld() { heldPause?.let { wdH.removeCallbacks(it) }; heldPause = null }
 
     // 0.9.31 (#347): while driving, music that stopped for more than 5 s without Tom pausing it starts again (at most 3 times in 2 minutes)
     private val wdH = android.os.Handler(android.os.Looper.getMainLooper())

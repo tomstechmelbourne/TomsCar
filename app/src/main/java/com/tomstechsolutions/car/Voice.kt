@@ -365,7 +365,7 @@ class Voice(private val a: Activity, private val emit: (JSONObject) -> Unit) {
     private var kind = "nav"   // 0.9.28 (#329): nav = chỉ đường / cảnh báo, asst = Hey Tom trả lời — each has its own Tăng âm
     private fun sess() = Boost.voiceSess(kind)
     private fun withSess(b: Bundle): Bundle { val s = sess(); if (s != 0) b.putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, s); return b }
-    fun say(text0: String, k: String = "nav") { kind = k; parts.clear(); val ps = text0.split('¶').map { it.trim() }.filter { it.isNotEmpty() }; if (ps.isEmpty()) return; ps.drop(1).forEach { parts.add(it) }; sayOne(ps[0]) }
+    fun say(text0: String, k: String = "nav") { kind = k; Music.noteCtx(if (k == "nav") "giọng chỉ đường nói" else "trợ lý nói"); parts.clear(); val ps = text0.split('¶').map { it.trim() }.filter { it.isNotEmpty() }; if (ps.isEmpty()) return; ps.drop(1).forEach { parts.add(it) }; sayOne(ps[0]) }
     private fun sayOne(text0: String) {
         // 0.9.17 (#173/#171): English sentences (no Vietnamese marks, voice set to English) use the English voice —
         // Piper when chosen and downloaded, otherwise the phone's en-AU voice; Vietnamese stays as before

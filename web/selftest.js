@@ -81,6 +81,28 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { setTimeout(run, 1500); setTimeout(() => { try { !window.__TCPV && window.TCNative && window.TCNative.call('diag', ''); } catch (e) {} }, 1200); } });
   setInterval(() => run('open'), 600000);
 })();
+/* 0.9.35 (#417): no words on top of other words, and no words running out of their box. Returns a list of problems (empty = fine).
+   Boxes = the bars and buttons on the main screen; two boxes that cover each other, or words that spill out of their box, are reported. */
+window.tcOverlapCheck = function () {
+  const SEL = ['.samwx', '#tcdevpill', '.gobox', '.tabrow > .tab3', '[data-fly="r"][data-zone] > *', '#tcspp', '#tcbar', '.nvtop', '#tcchiprow > *', '#tcnavchips > *', '.dimbox:not(.tcdisc) > *', '.etarnd > *', '.navchip'];
+  const vis = (e) => { if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') return false; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity < 0.2 || c.display === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
+  const boxes = []; SEL.forEach((q) => document.querySelectorAll(q).forEach((e) => { if (vis(e) && boxes.indexOf(e) < 0 && !boxes.some((b) => b.contains(e) || e.contains(b))) boxes.push(e); }));
+  const name = (e) => (e.getAttribute('aria-label') || e.className || e.id || e.tagName).toString().slice(0, 40);
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i].getBoundingClientRect(), b = boxes[j].getBoundingClientRect();
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 3 && h > 3 && w * h > 0.08 * Math.min(a.width * a.height, b.width * b.height)) out.push('chồng: ' + name(boxes[i]) + ' × ' + name(boxes[j]));
+  }
+  boxes.forEach((bx) => { const B = bx.getBoundingClientRect(); bx.querySelectorAll('span,b,small,strong,div,p,label').forEach((t) => {
+    if (!t.childNodes.length || ![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return; if (!vis(t)) return;
+    const c = getComputedStyle(t); if (c.textOverflow === 'ellipsis' && c.overflow === 'hidden') return;
+    for (let q = t; q && q !== bx; q = q.parentElement) if (getComputedStyle(q).position === 'absolute') return;   /* badges hung on purpose outside a box (the speed limit on the speed panel) */
+    const r = t.getBoundingClientRect(); if (r.left < B.left - 3 || r.right > B.right + 3 || r.top < B.top - 3 || r.bottom > B.bottom + 3) out.push('tràn: "' + t.textContent.trim().slice(0, 24) + '" ra ngoài ' + name(bx));
+    if (t.scrollWidth > t.clientWidth + 2 && c.overflow !== 'visible' && c.textOverflow !== 'ellipsis') out.push('bị cắt: "' + t.textContent.trim().slice(0, 24) + '"');
+  }); });
+  return out.slice(0, 12);
+};
 /* emulator check (tools/darktest.sh): walk the main screens, one every 7 s, and log each step */
 window.tcTour = function (arg) {
   const u = window.__ui; if (!u) return;
@@ -97,6 +119,7 @@ window.tcTour = function (arg) {
       let car = null; for (let t = 0; t < 40 && !car; t++) { await sleep(500); car = N && N.debug ? N.debug().cur : null; }
       chk('car-arrow', !!car && !!N.carPos(), car ? car.map((x) => x.toFixed(4)).join(',') : 'no position'); mark('b-car'); await sleep(4000);
       N.flyTo([-37.65, 144.95], 12); await sleep(2000); N.locate(null, true); await sleep(4500);
+      { const ov = window.tcOverlapCheck(); chk('no-text-overlap-home', ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); }
       let c = N.mapCenter(), z = N.debug().zoom; chk('locate', dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + ' m, zoom ' + z.toFixed(1)); mark('b-locate'); await sleep(3000);
       try { await N.plan([{ name: 'Vị trí của Tom', lat: car[0], lon: car[1] }, { name: 'Caroline Springs Square', lat: -37.7286, lon: 144.7405 }], { name: 'Caroline Springs Square' }); } catch (e) {}
       await sleep(6000); chk('route-preview', !!(N.st.route && !N.st.active), N.st.route ? Math.round(N.st.route.dist) + ' m' : (N.st.err || 'no route')); mark('b-preview'); await sleep(3000);
@@ -105,17 +128,21 @@ window.tcTour = function (arg) {
       N.locate(null, true); await sleep(3000); const z2 = N.debug().zoom; chk('second-tap-shows-route', !N.following() && z2 < z, 'zoom ' + z2.toFixed(1)); mark('b-prev-fit'); await sleep(2000);
       try { N.start(); } catch (e) {} await sleep(8000); c = N.mapCenter();
       chk('driving-view-follows-car', N.st.active && N.following() && dm(c, car) < 400, 'active ' + N.st.active + ', ' + Math.round(dm(c, car)) + ' m'); mark('b-nav'); await sleep(3000);
+      { const ov = window.tcOverlapCheck(); chk('no-text-overlap-driving', ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); }
       try { N.cancel(); } catch (e) {}
       tcnB('mus', JSON.stringify({ cmd: 'radioPlay', name: 'SBS Tiếng Việt (SBS Radio 1)', url: 'https://sbs-ice.streamguys1.com/sbs1-sbs-web' }));
       let pl = false; for (let t = 0; t < 30 && !pl; t++) { await sleep(500); const L = u.state.live || {}; pl = !!(L.media && L.media.playing); }
       chk('music-plays', pl, pl ? 'SBS playing' : 'not playing after 15 s'); mark('b-music'); await sleep(3000);
+      /* 0.9.35 (#402): the head unit sends Dừng then Phát (the way Tom's Sony does) while driving — the music must not stop at all */
+      let ok8 = pl, n8 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'testExtKeys' })); for (let t = 0; t < 28; t++) { await sleep(250); const L = u.state.live || {}; if (!(L.media && L.media.playing)) { ok8 = false; n8++; } } }
+      chk('headunit-stop-play-ignored', ok8, ok8 ? 'kept playing 7 s' : (pl ? 'stopped ' + n8 + ' times' : 'music not playing'));  mark('b-ext'); await sleep(2000);
       tcnB('mus', JSON.stringify({ cmd: 'pause' })); mark('end');
     })();
     return;
   }
   const S = [['home', {}], ['go', { goOpen: true }], ['ws', { goOpen: false, wsOpen: true }], ['rt', { wsOpen: false, scr: 'rt', rtFuelList: true }], ['rt-more', { rtMore: true }], ['search', { rtMore: false, scr: 'search' }],
     ['settings', { scr: 'settings', grp: 'gd' }, ['setAdv', true]], ['set-gt', { grp: 'gt' }], ['exit', { scr: 'home', exitOpen: true }], ['mus-now', { exitOpen: false, mpOpen: true, src: 'radio', mpTab: 'near' }], ['mus-vnh', { mpTab: 'vnh' }],
-    ['mus-log', { mpTab: 'plog' }], ['map-bright', { mpOpen: false, scr: 'home' }, ['mapStyle', 'bright']], ['map-xl', {}, ['mapText', 'xl']],
+    ['mus-log', { mpTab: 'plog' }], ['map-topo', { mpOpen: false, scr: 'home' }, ['mapStyle', 'topo']], ['map-xl', {}, ['mapText', 'xl']],
     ['rd-sign', {}, ['roadPill', 'sign']], ['mp-card', {}, ['mpLook', 'card']],
     ['idle-3d', { idleOn: true, idleAt: Date.now() }, ['idle3d', 'retro']], ['end', { idleOn: false, scr: 'home' }, ['mapStyle', 'auto']]];
   const RESET = [['roadPill', 'blue'], ['mpLook', 'sam'], ['idleLayout', '3d'], ['idle3d', 'modern'], ['mapText', 'l'], ['mapStyle', 'auto'], ['setAdv', false]];

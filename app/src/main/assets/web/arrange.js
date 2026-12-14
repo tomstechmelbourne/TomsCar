@@ -11,7 +11,23 @@
     ["t0", ".tabrow > .tab-home", "H\xE0nh Tr\xECnh"],
     ["t1", ".tabrow > .tab-ws", "Workspace"],
     ["t2", ".tabrow > .tab-rt", "Road Trip"],
-    ["t3", ".tabrow > .tab-search", "T\xECm Ch\u1ED7"]
+    ["t3", ".tabrow > .tab-search", "T\xECm Ch\u1ED7"],
+    // 0.9.35 (#408): every other button and bar on the screen moves too, the power button included (the music bar already moves by holding it)
+    ["bOff", '[aria-label="Tho\xE1t ch\u01B0\u01A1ng tr\xECnh"]', "N\xFAt t\u1EAFt"],
+    ["bHide", '[aria-label^="\u1EA8n app xu\u1ED1ng"]', "N\xFAt \u1EA9n app"],
+    ["bSet", '[aria-label^="C\xE0i \u0110\u1EB7t \u2014 b\u1EA5m gi\u1EEF"]', "N\xFAt c\xE0i \u0111\u1EB7t"],
+    ["bLoc", '[aria-label="V\u1EC1 v\u1ECB tr\xED xe"]', "N\xFAt v\u1EC1 v\u1ECB tr\xED xe"],
+    ["bAll", '[aria-label="Xem c\u1EA3 chuy\u1EBFn"]', "N\xFAt xem c\u1EA3 chuy\u1EBFn"],
+    ["bLay", '[aria-label^="Ki\u1EC3u b\u1EA3n \u0111\u1ED3"]', "N\xFAt ki\u1EC3u b\u1EA3n \u0111\u1ED3"],
+    ["bZi", '[aria-label="Ph\xF3ng to"]', "N\xFAt ph\xF3ng to"],
+    ["bZo", '[aria-label="Thu nh\u1ECF"]', "N\xFAt thu nh\u1ECF"],
+    ["chp", "#tcchiprow", "H\xE0ng t\xECm nhanh"],
+    ["qnb", "#tcnavchips", "N\xFAt t\xECm nhanh (l\xFAc ch\u1EC9 \u0111\u01B0\u1EDDng)"],
+    ["nvt", ".nvtop", "B\u1EA3ng qu\u1EB9o"],
+    ["eta", ".etarnd", "N\xFAt gi\u1ECDng / loa"],
+    ["etr", ".etarow", "Gi\u1EDD t\u1EDBi n\u01A1i"],
+    ["tl1", ".tlengT", "\xD4 nhi\u1EC7t m\xE1y"],
+    ["tl2", ".tlbatV", "\xD4 b\xECnh \u0111i\u1EC7n"]
   ];
   const SNAP = 8, M = 12;
   const ui = () => window.__ui;

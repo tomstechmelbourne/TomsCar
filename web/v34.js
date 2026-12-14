@@ -60,9 +60,10 @@
      (written as a style rule, the app redraws the panel every second) */
   var pnCss = document.createElement('style'); pnCss.id = 'tc34pn'; document.head.appendChild(pnCss);
   setInterval(function () {
-    var el = document.querySelector('#ui .nvtop:is(.nvlane,.nvroad)'), col = document.querySelector('#ui [data-fly="r"]'), rule = '';
-    if (el && col && col.offsetParent) { var k = window.__stageScale || 1, w0 = parseFloat(el.style.width) || 0, a = el.getBoundingClientRect(), b = col.getBoundingClientRect(), top0 = a.top, bot = top0 + (parseFloat(el.style.height) || a.height / k) * k;
-      if (w0 && b.top < bot + 6 * k && b.bottom > top0) { var cw = Math.round(b.width / k); rule = '#ui .nvtop:is(.nvlane,.nvroad){right:' + (20 + cw + 12) + 'px!important;width:' + Math.round(w0 - cw - 12) + 'px!important}'; } }
+    /* 0.9.35 (#406): any taller panel (lanes or the "rồi …" line inside) */
+    var el = document.querySelector('#ui .nvtop'), col = document.querySelector('#ui [data-fly="r"]'), rule = '';
+    if (el && col && col.offsetParent) { var k = window.__stageScale || 1, w0 = parseFloat(el.style.width) || 0, a = el.getBoundingClientRect(), b = col.getBoundingClientRect(), top0 = a.top, bot = a.bottom;
+      if (w0 && b.top < bot + 6 * k && b.bottom > top0) { var cw = Math.round(b.width / k); rule = '#ui .nvtop{right:' + (20 + cw + 12) + 'px!important;width:' + Math.round(w0 - cw - 12) + 'px!important}'; } }
     if (pnCss.textContent !== rule) pnCss.textContent = rule;
   }, 400);
   var st = document.createElement('style'); st.id = 'tcv34'; st.textContent = css; (document.head || document.documentElement).appendChild(st);

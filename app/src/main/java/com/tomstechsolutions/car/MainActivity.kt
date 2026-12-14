@@ -296,7 +296,25 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         if (::voice.isInitialized) voice.recheck()
     }
 
+    // 0.9.35 (#430): Flex Mode — the Fold half folded like a little laptop: tell the screen where the fold is,
+    // so the map stays on the top half and the buttons + music go on the bottom half
+    private var foldTracker: androidx.window.java.layout.WindowInfoTrackerCallbackAdapter? = null
+    private val foldListener = androidx.core.util.Consumer<androidx.window.layout.WindowLayoutInfo> { info ->
+        try {
+            val f = info.displayFeatures.filterIsInstance<androidx.window.layout.FoldingFeature>().firstOrNull()
+            val half = f != null && f.state == androidx.window.layout.FoldingFeature.State.HALF_OPENED && f.orientation == androidx.window.layout.FoldingFeature.Orientation.HORIZONTAL
+            val o = JSONObject().put("half", half)
+            if (f != null) { val loc = IntArray(2); web.getLocationOnScreen(loc); val d = resources.displayMetrics.density; o.put("y", (f.bounds.top - loc[1]) / d).put("h", web.height / d) }
+            if (ready) js("tcFold", o.toString())
+        } catch (_: Exception) {}
+    }
+    override fun onStart() {
+        super.onStart()
+        try { if (foldTracker == null) foldTracker = androidx.window.java.layout.WindowInfoTrackerCallbackAdapter(androidx.window.layout.WindowInfoTracker.getOrCreate(this)); foldTracker?.addWindowLayoutInfoListener(this, androidx.core.content.ContextCompat.getMainExecutor(this), foldListener) } catch (_: Exception) {}
+    }
+
     override fun onStop() {
+        try { foldTracker?.removeWindowLayoutInfoListener(foldListener) } catch (_: Exception) {}
         lightOff()
         super.onStop()
         if (!isFinishing && !isChangingConfigurations) Bubble.show(this)   // #73: covered by other apps → floating bubble
@@ -449,12 +467,14 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                 java.util.zip.ZipOutputStream(zf.outputStream()).use { z ->
                     z.putNextEntry(java.util.zip.ZipEntry("baoloi.json")); z.write(arg.toByteArray(Charsets.UTF_8)); z.closeEntry()
                     if (shot != null) { z.putNextEntry(java.util.zip.ZipEntry("manhinh.png")); shot.compress(Bitmap.CompressFormat.PNG, 90, z); z.closeEntry() }
+                    // 0.9.35 (#418): the music Nhật Ký goes in the same file
+                    val pl = java.io.File(filesDir, "nhatky_phatnhac.txt"); if (pl.exists()) { z.putNextEntry(java.util.zip.ZipEntry("nhatky_nhac.txt")); z.write(pl.readLines().takeLast(1500).joinToString("\n").toByteArray(Charsets.UTF_8)); z.closeEntry() }
                     val crash = java.io.File(filesDir, "crash.txt"); if (crash.exists()) { z.putNextEntry(java.util.zip.ZipEntry("crash.txt")); z.write(crash.readBytes().takeLast(200000).toByteArray()); z.closeEntry() }
                     z.putNextEntry(java.util.zip.ZipEntry("may.txt")); z.write((Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " · " + BuildConfig.VERSION_NAME).toByteArray()); z.closeEntry()
                 }
                 main.post {
                     try { val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", zf)
-                        val i = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "Báo lỗi Tom's Car " + BuildConfig.VERSION_NAME + " · " + stamp)
+                        val i = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, "Nhật Ký Tom's Car " + BuildConfig.VERSION_NAME + " · " + stamp)
                             .putExtra(Intent.EXTRA_EMAIL, arrayOf("tomstechmelbourne@gmail.com")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         startActivity(Intent.createChooser(i, "Gửi báo lỗi").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
                 }
@@ -471,7 +491,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.34")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.35")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
@@ -570,6 +590,9 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         if (::vol.isInitialized) { o.put("vol", vol.percent); o.put("volAt", vol.changedAt) }
         o.put("device", Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE)
         try { o.put("piper", Piper.state()) } catch (_: Exception) {}
+        // 0.9.35 (#432): phone heat — battery temperature (°C) and Android's heat level (0 normal … 4+ hot), so the screen can go easy on effects
+        try { val bi = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)); val t = bi?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1000) ?: -1000; if (t > -1000) o.put("batTemp", t / 10.0)
+            if (Build.VERSION.SDK_INT >= 29) o.put("heat", (getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).currentThermalStatus) } catch (_: Exception) {}
         val age = SystemClock.elapsedRealtime() - locAt
         val fresh = l != null && age < 15000
         val ob = obd
@@ -1055,6 +1078,8 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
                     "restore" -> try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                         .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream")), 52) } catch (_: Exception) { js("tcRestore", JSONObject().put("ok", false).toString()) }
                     "bugreport" -> bugReport(arg)
+                    // 0.9.35 (#433): keep the screen turned one way (the van's bumps and corners no longer turn it)
+                    "rotLock" -> requestedOrientation = when (arg) { "land" -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE; "port" -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT; else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER }
                     "clip" -> { val t = try { (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: "" } catch (_: Exception) { "" }
                         js("tcClip", JSONObject().put("text", t.trim().take(200)).toString()) }
                     "mail" -> try { val o = JSONObject(arg); startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf("tomstechmelbourne@gmail.com")).putExtra(Intent.EXTRA_SUBJECT, o.optString("subject")).putExtra(Intent.EXTRA_TEXT, o.optString("body")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}

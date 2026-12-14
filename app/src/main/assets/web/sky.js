@@ -428,7 +428,7 @@
       if (ic && ic.style.display !== "none") draw(ic, ws, dt, ts);
       return;
     }
-    draw(document.getElementById("wxmini"), ws, dt, ts);
+    if (!document.body.classList.contains("tcwx3d")) draw(document.getElementById("wxmini"), ws, dt, ts);
     draw(document.getElementById("phsky"), ws, dt, ts);
     draw(document.getElementById("bootsky"), ws, dt, ts);
   }
