@@ -96,7 +96,7 @@ class MusicService : MediaSessionService() {
                 if (ke.repeatCount > 0) return true
                 val pw = p.playWhenReady
                 val wantPlay = when (code) { android.view.KeyEvent.KEYCODE_MEDIA_PLAY -> true; android.view.KeyEvent.KEYCODE_MEDIA_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_STOP -> false; else -> heldPause != null || !pw }
-                if (decide(wantPlay, c, "phím $name")) { if (wantPlay) { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() } else p.pause() }
+                if (decide(wantPlay, c, "phím $name", true)) { if (wantPlay) { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() } else p.pause() }
                 return true
             }
             // items come from Tom's Car with the address in mediaId; rebuild the playable address here
@@ -116,16 +116,18 @@ class MusicService : MediaSessionService() {
     private fun sender(ci: MediaSession.ControllerInfo?): String {
         val c = ci ?: try { session?.controllerForCurrentRequest } catch (_: Exception) { null }
         val pkg = c?.packageName ?: ""
-        if (c != null && pkg == Music.ownPkg()) return ""
+        if (c != null && pkg == Music.ownPkg() && Music.ownCmdRecent()) return ""
+        if (c != null && pkg == Music.ownPkg()) return "phím media trong máy (Bluetooth / đầu xe)"
         if (c == null && Music.ownCmdRecent()) return ""
         return when { c == null -> "đầu xe / Bluetooth (không kèm tên)"; pkg.contains("bluetooth", true) -> "đầu xe qua Bluetooth"; pkg == "android.media.session.MediaController" || pkg.isEmpty() -> "hệ thống / Bluetooth"
             pkg.startsWith("com.android.systemui") || pkg.startsWith("com.samsung") || pkg.startsWith("com.sec.") -> "hệ thống Samsung"; pkg.startsWith("com.google.android.projection") -> "Android Auto"; else -> "app khác" } + (if (pkg.isNotEmpty()) " · $pkg" else "")
     }
 
     /** 0.9.35 (#402): true = carry out the stop / play now. Commands from Tom's Car itself always go through. */
-    private fun decide(play: Boolean, ci: MediaSession.ControllerInfo?, how: String): Boolean {
+    private fun decide(play: Boolean, ci: MediaSession.ControllerInfo?, how: String, key: Boolean = false): Boolean {
         return try {
-            val who0 = sender(ci)
+            /* a media key (Bluetooth / steering wheel / head unit button) never comes from Tom's Car's own screen, so it is always "outside" */
+            val who0 = sender(ci).ifEmpty { if (key) "phím media (Bluetooth / đầu xe)" else "" }
             if (who0.isEmpty()) { cancelHeld(); return true }
             val who = who0 + (if (how.isNotEmpty()) " · $how" else "")
             lastFrom = who
