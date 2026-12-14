@@ -862,7 +862,7 @@
     NAV.__locAt = now;
     if (map && at) {
       const cz = map.getZoom();
-      const zt = z ? cz < z - 1 || cz > z + 2 ? z : cz : S.active ? cz : cz < 14.5 || cz > 17.5 ? 15.5 : cz;
+      const zt = z ? cz < z - 1 || cz > z + 2 ? z : cz : S.active ? cz : cz < 14.5 || cz > 17.5 ? 15.5 : routeL && NAV.st.route ? Math.max(cz, 15.5) : cz;
       if (GLM && lastVan && Car.to) {
         Cam.locZ = zt;
         Cam.locUntil = now + 3500;

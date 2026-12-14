@@ -314,7 +314,7 @@
     if (!at) { try { const hp = NAV.hist && NAV.hist.park; if (hp && hp.lat != null) at = [hp.lat, hp.lon]; else { const h = window.tcHome && window.tcHome(); if (h && h.lat != null) at = [h.lat, h.lon]; } } catch (e) {} }
     if (!lastVan) toast(EN() ? 'Waiting for GPS…' : 'Đang chờ GPS… tạm đưa về chỗ cuối cùng app biết');
     follow = !!lastVan; userAt = lastVan ? 0 : now; Rot.free = false; NAV.__locAt = now;
-    if (map && at) { const cz = map.getZoom(); const zt = z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (S.active ? cz : (cz < 14.5 || cz > 17.5 ? 15.5 : cz));
+    if (map && at) { const cz = map.getZoom(); const zt = z ? (cz < z - 1 || cz > z + 2 ? z : cz) : (S.active ? cz : (cz < 14.5 || cz > 17.5 ? 15.5 : (routeL && NAV.st.route ? Math.max(cz, 15.5) : cz)));   /* 0.9.35: while previewing a route, "Về vị trí xe" always comes in close to the car (the second tap then shows the whole route again) */
       if (GLM && lastVan && Car.to) { Cam.locZ = zt; Cam.locUntil = now + 3500; Cam.easing = true; startLoop(); }   // the camera loop glides there (an animation of its own would be cut off by the loop)
       else map.setView(at, zt, { animate: false }); }
     redraw(); };
