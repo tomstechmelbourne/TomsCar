@@ -170,7 +170,7 @@
   setInterval(() => run("open"), 6e5);
 })();
 window.tcOverlapCheck = function() {
-  const SEL = [".samwx", "#tcdevpill", ".gobox", ".tabrow > .tab3", '[data-fly="r"][data-zone] > *', "#tcspp", "#tcbar", ".nvtop", "#tcchiprow > *", "#tcnavchips > *", ".dimbox:not(.tcdisc) > *", ".etarnd > *", ".navchip"];
+  const SEL = [".samwx", "#tcdevpill", ".gobox", ".tabrow > .tab3", '[data-fly="r"][data-zone] > *', "#tcspp", "#tcbar", ".nvtop", ".arrdone", "#tcchiprow > *", "#tcnavchips > *", ".dimbox:not(.tcdisc) > *", ".etarnd > *", ".navchip", "#tc36rain"];
   const vis = (e) => {
     if (!e.offsetParent && getComputedStyle(e).position !== "fixed") return false;
     const c = getComputedStyle(e);
@@ -202,9 +202,67 @@ window.tcOverlapCheck = function() {
       if (t.scrollWidth > t.clientWidth + 2 && c.overflow !== "visible" && c.textOverflow !== "ellipsis") out.push('b\u1ECB c\u1EAFt: "' + t.textContent.trim().slice(0, 24) + '"');
     });
   });
+  const mb = document.getElementById("tcbar");
+  if (mb && vis(mb)) {
+    const MB = mb.getBoundingClientRect(), it = [...mb.querySelectorAll('.jbcov, [aria-label="Ch\u1ECDn ngu\u1ED3n nghe"] > button, .jbpre, .jbbtn, .jbsrc')].filter(vis);
+    for (let i = 0; i < it.length; i++) {
+      const a = it[i].getBoundingClientRect();
+      if (a.left < MB.left - 2 || a.right > MB.right + 2) out.push('thanh nh\u1EA1c: "' + name(it[i]) + '" l\xF2i ra ngo\xE0i');
+      const cl = it[i].closest('div[style*="flex: 1"]');
+      if (cl && cl !== mb) {
+        const C = cl.getBoundingClientRect();
+        if (a.left < C.left - 1 || a.right > C.right + 1) out.push('thanh nh\u1EA1c: "' + (it[i].textContent || name(it[i])).trim().slice(0, 16) + '" b\u1ECB che m\u1ED9t ph\u1EA7n');
+      }
+      for (let j = i + 1; j < it.length; j++) {
+        const b = it[j].getBoundingClientRect();
+        if (it[i].contains(it[j]) || it[j].contains(it[i])) continue;
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > 1) out.push("thanh nh\u1EA1c ch\u1ED3ng: " + (it[i].textContent || name(it[i])).trim().slice(0, 14) + " \xD7 " + (it[j].textContent || name(it[j])).trim().slice(0, 14));
+      }
+    }
+  }
   return out.slice(0, 12);
 };
+window.tcAlignCheck = function() {
+  const out = [], vis = (e) => e && e.offsetParent && e.getBoundingClientRect().width > 4, cx = (r) => (r.left + r.right) / 2, k = window.__stageScale || 1;
+  const col = document.querySelector('#ui [data-fly="r"][data-zone]'), spp = document.getElementById("tcspp");
+  if (col && vis(col)) {
+    const q = document.querySelector("#tcchiprow .chipmore") || document.querySelector("#tcnavchips .qnbtn");
+    const items = [q].concat([...col.children]).filter(vis).map((e) => e.getBoundingClientRect());
+    const ax = spp && vis(spp) ? cx(spp.getBoundingClientRect()) : items.length ? cx(items[items.length - 1]) : 0;
+    items.forEach((r, i) => {
+      if (Math.abs(cx(r) - ax) > 2 * k) out.push("c\u1ED9t ph\u1EA3i: n\xFAt " + (i + 1) + " l\u1EC7ch " + Math.round((cx(r) - ax) / k) + " \u0111i\u1EC3m");
+    });
+    const gaps = [];
+    for (let i = 1; i < items.length; i++) gaps.push(items[i].top - items[i - 1].bottom);
+    if (gaps.length > 1) {
+      const mn = Math.min(...gaps), mx = Math.max(...gaps);
+      if (mx - mn > 2.5 * k) out.push("c\u1ED9t ph\u1EA3i: kho\u1EA3ng c\xE1ch kh\xF4ng \u0111\u1EC1u (" + Math.round(mn / k) + "\u2013" + Math.round(mx / k) + ")");
+      if (mn < 3 * k) out.push("c\u1ED9t ph\u1EA3i: n\xFAt s\xE1t nhau");
+    }
+  }
+  const mic = document.getElementById("tcasb"), tabs = [...document.querySelectorAll(".tabrow > .tab3")].filter(vis);
+  if (vis(mic) && tabs.length) {
+    const ax = cx(mic.getBoundingClientRect());
+    tabs.forEach((t, i) => {
+      const r = t.getBoundingClientRect();
+      if (Math.abs(cx(r) - ax) > 2 * k) out.push("tab " + (i + 1) + " l\u1EC7ch tr\u1EE5c mic " + Math.round((cx(r) - ax) / k) + " \u0111i\u1EC3m");
+    });
+    const last = tabs[tabs.length - 1].getBoundingClientRect(), m = mic.getBoundingClientRect();
+    if (last.bottom > m.top - 3 * k) out.push("tab \u0111\xE8 l\xEAn n\xFAt mic");
+  }
+  return out.slice(0, 10);
+};
 window.tcTour = function(arg) {
+  window.__tcTourOn = true;
+  try {
+    localStorage.setItem("tc-new36seen", "1");
+  } catch (e) {
+  }
+  {
+    const nd = document.getElementById("tc36new");
+    if (nd) nd.remove();
+  }
   const u = window.__ui;
   if (!u) return;
   const A = String(arg || "full");
@@ -240,6 +298,10 @@ window.tcTour = function(arg) {
       {
         const ov = window.tcOverlapCheck();
         chk("no-text-overlap-home", ov.length === 0, ov.length ? ov.join(" | ") : "ok");
+      }
+      {
+        const al = window.tcAlignCheck();
+        chk("buttons-aligned-home", al.length === 0, al.length ? al.join(" | ") : "ok");
       }
       let c = N.mapCenter(), z = N.debug().zoom;
       chk("locate", dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + " m, zoom " + z.toFixed(1));
@@ -279,6 +341,10 @@ window.tcTour = function(arg) {
         const ov = window.tcOverlapCheck();
         chk("no-text-overlap-driving", ov.length === 0, ov.length ? ov.join(" | ") : "ok");
       }
+      {
+        const al = window.tcAlignCheck();
+        chk("buttons-aligned-driving", al.length === 0, al.length ? al.join(" | ") : "ok");
+      }
       try {
         N.cancel();
       } catch (e) {
@@ -308,6 +374,23 @@ window.tcTour = function(arg) {
       chk("headunit-stop-play-ignored", ok8, ok8 ? "kept playing 7 s" : pl ? "stopped " + n8 + " times" : "music not playing");
       mark("b-ext");
       await sleep(2e3);
+      let ok9 = pl, n9 = 0;
+      if (pl) {
+        tcnB("mus", JSON.stringify({ cmd: "pause" }));
+        await sleep(1500);
+        tcnB("mus", JSON.stringify({ cmd: "testExtPlay" }));
+        for (let t = 0; t < 24; t++) {
+          await sleep(250);
+          const L = u.state.live || {};
+          if (L.media && L.media.playing) {
+            ok9 = false;
+            n9++;
+          }
+        }
+      }
+      chk("pause-stays-paused", ok9, ok9 ? "stayed stopped 6 s after the head unit sent Ph\xE1t" : pl ? "played again (" + n9 + " samples)" : "music not playing");
+      mark("b-pause");
+      await sleep(1500);
       tcnB("mus", JSON.stringify({ cmd: "pause" }));
       mark("end");
     })();

@@ -98,7 +98,7 @@
     if (wxBusy || Date.now() - wxAt < 15 * 60 * 1e3 && !far) return;
     wxLL = [lat, lon];
     wxBusy = true;
-    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(3) + "&longitude=" + lon.toFixed(3) + "&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day,wind_direction_10m,cloud_cover,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=7";
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat.toFixed(3) + "&longitude=" + lon.toFixed(3) + "&current=temperature_2m,apparent_temperature,weather_code,precipitation_probability,wind_speed_10m,wind_gusts_10m,uv_index,is_day,wind_direction_10m,cloud_cover,precipitation&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max&minutely_15=precipitation&forecast_minutely_15=12&past_days=1&timezone=auto&forecast_days=7";
     fetch(u).then((r) => r.json()).then((j) => {
       wxAt = Date.now();
       const nowH = /* @__PURE__ */ new Date();
@@ -114,11 +114,22 @@
           hourly.push({ t: ht[i], temp: j.hourly.temperature_2m[i], code: c, rain: j.hourly.precipitation_probability ? j.hourly.precipitation_probability[i] : null });
         }
       }
+      const D0 = j.daily || {}, P2 = (a) => (a || []).slice(1), yday = D0.temperature_2m_max ? { hi: D0.temperature_2m_max[0], lo: D0.temperature_2m_min[0] } : null;
+      const JD = { time: P2(D0.time), temperature_2m_max: P2(D0.temperature_2m_max), temperature_2m_min: P2(D0.temperature_2m_min), weather_code: P2(D0.weather_code), sunrise: P2(D0.sunrise), sunset: P2(D0.sunset), precipitation_probability_max: D0.precipitation_probability_max ? P2(D0.precipitation_probability_max) : null };
+      j.daily = JD;
+      const m15 = [];
+      {
+        const MT = j.minutely_15 && j.minutely_15.time || [], now15 = Date.now() - 15 * 6e4;
+        for (let i = 0; i < MT.length; i++) {
+          const t = new Date(MT[i]).getTime();
+          if (t >= now15) m15.push({ t, mm: (j.minutely_15.precipitation || [])[i] || 0 });
+        }
+      }
       const daily = (j.daily && j.daily.time || []).map((d, i) => ({ d, hi: j.daily.temperature_2m_max[i], lo: j.daily.temperature_2m_min[i], code: wxCode(j.daily.weather_code[i]), rain: j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[i] : null }));
       const sun = j.daily && j.daily.sunrise ? { rise: j.daily.sunrise[0], set: j.daily.sunset[0] } : null;
       window.__sun = sun;
       window.__sunDays = j.daily ? { rise: j.daily.sunrise, set: j.daily.sunset } : null;
-      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, wdir: j.current.wind_direction_10m, cloud: j.current.cloud_cover, mm: j.current.precipitation, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly, daily, sun } });
+      push({ wx: { temp: j.current.temperature_2m, feels: j.current.apparent_temperature, code: wxCode(j.current.weather_code), wcode: j.current.weather_code, gust: j.current.wind_gusts_10m, uv: j.current.uv_index, isDay: j.current.is_day, rain: j.current.precipitation_probability || 0, wind: j.current.wind_speed_10m, wdir: j.current.wind_direction_10m, cloud: j.current.cloud_cover, mm: j.current.precipitation, hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0], hourly, daily, sun, yday, m15 } });
     }).catch(() => {
     }).then(() => {
       wxBusy = false;

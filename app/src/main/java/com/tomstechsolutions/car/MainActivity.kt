@@ -243,7 +243,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         askPermissions()
         val bm = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         obd = Obd(bm?.adapter, { prefs.getString("obd", null) }, { prefs.getBoolean("obdOn", false) })
-        Music.cmdExt = prefs.getString("cmdExt", "auto") ?: "auto"   // 0.9.33 (#375)
+        Music.cmdExt = prefs.getString("cmdExt", "app") ?: "app"   // 0.9.33 (#375) · 0.9.36 (#443): default = only the app buttons
         phone = Phone(this)
         radio = Radio(this)
         vol = Vol(this) { main.post { if (ready) push() } }.also { it.start() }
@@ -491,7 +491,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.35")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.36")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode

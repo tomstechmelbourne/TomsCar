@@ -28,8 +28,16 @@
     L.spRing = false;
     if (C.tabStyle !== "c") L.tabStyle = "b";
     if (C.barCol === "hh") L.barCol = "blue";
+    if (C.barCol === "g2" || C.barCol === "g5") L.barCol = "blue";
+    if (["sam", "ring", "off"].indexOf(C.spPanel) < 0) L.spPanel = "sam";
+    L.layPreset = "mauA";
+    if (["silk", "layers", "ripple", "radial", "sea", "aurora", "j70", "j71", "j75", "j76", "x20", "off"].indexOf(C.mpWave) < 0) L.mpWave = "silk";
+    if (["flat", "vinyl", "cd"].indexOf(C.mpCov3) < 0) L.mpCov3 = "flat";
+    if (["off", "glow", "ring", "vinyl", "plasma"].indexOf(C.tdot) < 0) L.tdot = "off";
+    if (["sam", "gl", "gd", "kl"].indexOf(C.icoSet) < 0) L.icoSet = "gd";
+    L.tabsV = true;
+    L.nvPanel = "def";
     if (["analog", "minimal", "xiaomi", "jerseym", "jerseyw", "w3win", "w3globe", "w3city", "w3num", "w3isle", "w3house", "w3card", "dash", "lcd", "e5", "e7"].indexOf(C.idleLayout) >= 0) L.idleLayout = "3d";
-    if (["sam", "gl", "chr", "o3d", "ring", "off"].indexOf(C.spPanel) < 0) L.spPanel = "sam";
     L.spStyle = { sam: "oneui3d", gl: "glass3d", chr: "chrome", o3d: "oneuil", ring: "gauge3d", off: "clear" }[L.spPanel || C.spPanel] || "oneui3d";
     L.mapEngine = "gl";
     L.mapIcons = "blue";

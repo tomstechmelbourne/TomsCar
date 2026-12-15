@@ -84,7 +84,7 @@
 /* 0.9.35 (#417): no words on top of other words, and no words running out of their box. Returns a list of problems (empty = fine).
    Boxes = the bars and buttons on the main screen; two boxes that cover each other, or words that spill out of their box, are reported. */
 window.tcOverlapCheck = function () {
-  const SEL = ['.samwx', '#tcdevpill', '.gobox', '.tabrow > .tab3', '[data-fly="r"][data-zone] > *', '#tcspp', '#tcbar', '.nvtop', '#tcchiprow > *', '#tcnavchips > *', '.dimbox:not(.tcdisc) > *', '.etarnd > *', '.navchip'];
+  const SEL = ['.samwx', '#tcdevpill', '.gobox', '.tabrow > .tab3', '[data-fly="r"][data-zone] > *', '#tcspp', '#tcbar', '.nvtop', '.arrdone', '#tcchiprow > *', '#tcnavchips > *', '.dimbox:not(.tcdisc) > *', '.etarnd > *', '.navchip', '#tc36rain'];
   const vis = (e) => { if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') return false; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity < 0.2 || c.display === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
   const boxes = []; SEL.forEach((q) => document.querySelectorAll(q).forEach((e) => { if (vis(e) && boxes.indexOf(e) < 0 && !boxes.some((b) => b.contains(e) || e.contains(b))) boxes.push(e); }));
   const name = (e) => (e.getAttribute('aria-label') || e.className || e.id || e.tagName).toString().slice(0, 40);
@@ -101,10 +101,36 @@ window.tcOverlapCheck = function () {
     const r = t.getBoundingClientRect(); if (r.left < B.left - 3 || r.right > B.right + 3 || r.top < B.top - 3 || r.bottom > B.bottom + 3) out.push('tràn: "' + t.textContent.trim().slice(0, 24) + '" ra ngoài ' + name(bx));
     if (t.scrollWidth > t.clientWidth + 2 && c.overflow !== 'visible' && c.textOverflow !== 'ellipsis') out.push('bị cắt: "' + t.textContent.trim().slice(0, 24) + '"');
   }); });
+  /* 0.9.36 (#438): inside the music bar too — the disc, the source names, the station buttons and the round buttons never touch */
+  const mb = document.getElementById('tcbar');
+  if (mb && vis(mb)) { const MB = mb.getBoundingClientRect(), it = [...mb.querySelectorAll('.jbcov, [aria-label="Chọn nguồn nghe"] > button, .jbpre, .jbbtn, .jbsrc')].filter(vis);
+    for (let i = 0; i < it.length; i++) { const a = it[i].getBoundingClientRect();
+      if (a.left < MB.left - 2 || a.right > MB.right + 2) out.push('thanh nhạc: "' + name(it[i]) + '" lòi ra ngoài');
+      const cl = it[i].closest('div[style*="flex: 1"]'); if (cl && cl !== mb) { const C = cl.getBoundingClientRect(); if (a.left < C.left - 1 || a.right > C.right + 1) out.push('thanh nhạc: "' + (it[i].textContent || name(it[i])).trim().slice(0, 16) + '" bị che một phần'); }
+      for (let j = i + 1; j < it.length; j++) { const b = it[j].getBoundingClientRect(); if (it[i].contains(it[j]) || it[j].contains(it[i])) continue;
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > 1) out.push('thanh nhạc chồng: ' + (it[i].textContent || name(it[i])).trim().slice(0, 14) + ' × ' + (it[j].textContent || name(it[j])).trim().slice(0, 14)); } } }
   return out.slice(0, 12);
+};
+/* 0.9.36 (#454 / #450): the right-hand buttons stand on the speed panel's centre line, evenly spaced; the tabs stand on the mic's centre line */
+window.tcAlignCheck = function () {
+  const out = [], vis = (e) => e && e.offsetParent && e.getBoundingClientRect().width > 4, cx = (r) => (r.left + r.right) / 2, k = window.__stageScale || 1;
+  const col = document.querySelector('#ui [data-fly="r"][data-zone]'), spp = document.getElementById('tcspp');
+  if (col && vis(col)) { const q = document.querySelector('#tcchiprow .chipmore') || document.querySelector('#tcnavchips .qnbtn');
+    const items = [q].concat([...col.children]).filter(vis).map((e) => e.getBoundingClientRect());
+    const ax = spp && vis(spp) ? cx(spp.getBoundingClientRect()) : (items.length ? cx(items[items.length - 1]) : 0);
+    items.forEach((r, i) => { if (Math.abs(cx(r) - ax) > 2 * k) out.push('cột phải: nút ' + (i + 1) + ' lệch ' + Math.round((cx(r) - ax) / k) + ' điểm'); });
+    const gaps = []; for (let i = 1; i < items.length; i++) gaps.push(items[i].top - items[i - 1].bottom);
+    if (gaps.length > 1) { const mn = Math.min(...gaps), mx = Math.max(...gaps); if (mx - mn > 2.5 * k) out.push('cột phải: khoảng cách không đều (' + Math.round(mn / k) + '–' + Math.round(mx / k) + ')'); if (mn < 3 * k) out.push('cột phải: nút sát nhau'); } }
+  const mic = document.getElementById('tcasb'), tabs = [...document.querySelectorAll('.tabrow > .tab3')].filter(vis);
+  if (vis(mic) && tabs.length) { const ax = cx(mic.getBoundingClientRect()); tabs.forEach((t, i) => { const r = t.getBoundingClientRect(); if (Math.abs(cx(r) - ax) > 2 * k) out.push('tab ' + (i + 1) + ' lệch trục mic ' + Math.round((cx(r) - ax) / k) + ' điểm'); });
+    const last = tabs[tabs.length - 1].getBoundingClientRect(), m = mic.getBoundingClientRect(); if (last.bottom > m.top - 3 * k) out.push('tab đè lên nút mic'); }
+  return out.slice(0, 10);
 };
 /* emulator check (tools/darktest.sh): walk the main screens, one every 7 s, and log each step */
 window.tcTour = function (arg) {
+  /* 0.9.36: no "what's new" sheet over the emulator screenshots */
+  window.__tcTourOn = true; try { localStorage.setItem('tc-new36seen', '1'); } catch (e) {} { const nd = document.getElementById('tc36new'); if (nd) nd.remove(); }
   const u = window.__ui; if (!u) return;
   const A = String(arg || 'full');
   // 0.9.29: the basic checks every build must pass (car arrow, "Về vị trí xe", route preview, driving view, music)
@@ -120,6 +146,7 @@ window.tcTour = function (arg) {
       chk('car-arrow', !!car && !!N.carPos(), car ? car.map((x) => x.toFixed(4)).join(',') : 'no position'); mark('b-car'); await sleep(4000);
       N.flyTo([-37.65, 144.95], 12); await sleep(2000); N.locate(null, true); await sleep(4500);
       { const ov = window.tcOverlapCheck(); chk('no-text-overlap-home', ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); }
+      { const al = window.tcAlignCheck(); chk('buttons-aligned-home', al.length === 0, al.length ? al.join(' | ') : 'ok'); }
       let c = N.mapCenter(), z = N.debug().zoom; chk('locate', dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + ' m, zoom ' + z.toFixed(1)); mark('b-locate'); await sleep(3000);
       try { await N.plan([{ name: 'Vị trí của Tom', lat: car[0], lon: car[1] }, { name: 'Caroline Springs Square', lat: -37.7286, lon: 144.7405 }], { name: 'Caroline Springs Square' }); } catch (e) {}
       await sleep(6000); chk('route-preview', !!(N.st.route && !N.st.active), N.st.route ? Math.round(N.st.route.dist) + ' m' : (N.st.err || 'no route')); mark('b-preview'); await sleep(3000);
@@ -129,6 +156,7 @@ window.tcTour = function (arg) {
       try { N.start(); } catch (e) {} await sleep(8000); c = N.mapCenter();
       chk('driving-view-follows-car', N.st.active && N.following() && dm(c, car) < 400, 'active ' + N.st.active + ', ' + Math.round(dm(c, car)) + ' m'); mark('b-nav'); await sleep(3000);
       { const ov = window.tcOverlapCheck(); chk('no-text-overlap-driving', ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); }
+      { const al = window.tcAlignCheck(); chk('buttons-aligned-driving', al.length === 0, al.length ? al.join(' | ') : 'ok'); }
       try { N.cancel(); } catch (e) {}
       tcnB('mus', JSON.stringify({ cmd: 'radioPlay', name: 'SBS Tiếng Việt (SBS Radio 1)', url: 'https://sbs-ice.streamguys1.com/sbs1-sbs-web' }));
       let pl = false; for (let t = 0; t < 30 && !pl; t++) { await sleep(500); const L = u.state.live || {}; pl = !!(L.media && L.media.playing); }
@@ -136,6 +164,10 @@ window.tcTour = function (arg) {
       /* 0.9.35 (#402): the head unit sends Dừng then Phát (the way Tom's Sony does) while driving — the music must not stop at all */
       let ok8 = pl, n8 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'testExtKeys' })); for (let t = 0; t < 28; t++) { await sleep(250); const L = u.state.live || {}; if (!(L.media && L.media.playing)) { ok8 = false; n8++; } } }
       chk('headunit-stop-play-ignored', ok8, ok8 ? 'kept playing 7 s' : (pl ? 'stopped ' + n8 + ' times' : 'music not playing'));  mark('b-ext'); await sleep(2000);
+      /* 0.9.36 (#443): Tom presses Dừng in the app, then the head unit sends Phát (Tom's Sony did that on 15/12) — the music must stay stopped */
+      let ok9 = pl, n9 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'pause' })); await sleep(1500); tcnB('mus', JSON.stringify({ cmd: 'testExtPlay' }));
+        for (let t = 0; t < 24; t++) { await sleep(250); const L = u.state.live || {}; if (L.media && L.media.playing) { ok9 = false; n9++; } } }
+      chk('pause-stays-paused', ok9, ok9 ? 'stayed stopped 6 s after the head unit sent Phát' : (pl ? 'played again (' + n9 + ' samples)' : 'music not playing')); mark('b-pause'); await sleep(1500);
       tcnB('mus', JSON.stringify({ cmd: 'pause' })); mark('end');
     })();
     return;

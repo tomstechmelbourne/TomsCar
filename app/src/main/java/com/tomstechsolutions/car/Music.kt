@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.35 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.36 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -103,8 +103,11 @@ object Music {
     fun noteCtx(t: String) { synchronized(ctxEv) { ctxEv.add(System.currentTimeMillis() to t); while (ctxEv.size > 20) ctxEv.removeAt(0) } }
     fun recentCtx(ms: Long = 6000): String { val now = System.currentTimeMillis(); return synchronized(ctxEv) { ctxEv.filter { now - it.first < ms }.map { it.second + " " + ((now - it.first) / 1000) + " giây trước" }.distinct().joinToString(", ") } }
     fun ownCmdRecent(): Boolean = System.currentTimeMillis() - lastOwn < 3000
-    /** 0.9.33 (#375): stop / play from outside the app — auto (ignore a flood while driving), follow, drive (ignore while driving), never (always ignore stop) */
-    @Volatile var cmdExt = "auto"
+    /** 0.9.33 (#375): stop / play from outside the app — auto (ignore a flood while driving), follow, drive (ignore while driving), never (always ignore stop)
+     *  0.9.36 (#443): app = only the buttons in Tom's Car count; the head unit's Dừng and Phát are both ignored (the default) */
+    @Volatile var cmdExt = "app"
+    /** 0.9.36 (#443): Tom pressed Dừng in the app — nothing from outside may start the music again until Tom presses Phát in the app */
+    @Volatile var tomPaused = false
     fun ownPkg(): String = if (::app.isInitialized) app.packageName else ""
     fun wasBuffering(): Boolean = buffering
     fun setBuffering(b: Boolean) { buffering = b
@@ -202,10 +205,15 @@ object Music {
         val o = try { JSONObject(arg) } catch (_: Exception) { JSONObject().put("cmd", arg) }
         val req = o.optString("req")
         val cm = o.optString("cmd"); if (cm in setOf("toggle", "play", "pause", "next", "prev", "stop", "resume", "jump", "radioPlay", "podPlay", "playLib", "playFile")) lastOwn = System.currentTimeMillis()
+        if (cm in setOf("play", "next", "prev", "resume", "jump", "radioPlay", "podPlay", "playLib", "playFile")) tomPaused = false
+        if (cm == "stop") tomPaused = true
         when (cm) {
-            "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else if (c.isPlaying) c.pause() else c.play() }
+            "toggle" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) { tomPaused = false; resumeLast() } else if (c.playWhenReady) { tomPaused = true; wdArm(null); c.pause() } else { tomPaused = false; c.play() } }
             "play" -> connect { val c = ctrl!!; if (c.mediaItemCount == 0) resumeLast() else c.play() }
-            "pause" -> { wdArm(null); ctrl?.pause() }
+            "pause" -> { tomPaused = true; wdArm(null); ctrl?.pause() }
+            /* 0.9.36 (#443): emulator check — after Tom pressed Dừng in the app, the head unit sends Phát (the way the Sony did on 15/12) */
+            "testExtPlay" -> { val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                android.os.Handler(android.os.Looper.getMainLooper()).post { am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_MEDIA_PLAY)); am.dispatchMediaKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_MEDIA_PLAY)) } }
             /* 0.9.35 (#402): emulator check — a stop and then a play from "outside", the way the Sony head unit sends them, while driving */
             "testExtKeys" -> { testDriveUntil = System.currentTimeMillis() + 20_000
                 val am = app.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager

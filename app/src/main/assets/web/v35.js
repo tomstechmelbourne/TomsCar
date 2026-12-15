@@ -10,7 +10,7 @@
     g6: ["linear-gradient(180deg,#B48BFF 0%,#7A4FE0 45%,#5A32C2 55%,#6C43D6 100%)", "#3C1F8C", 0],
     g7: ["linear-gradient(180deg,#8EE39A 0%,#2FAE4B 46%,#1C8A36 54%,#27A043 100%)", "#12602A", 0]
   };
-  var BARS = [".ckp", ".samwx", ".wxp", "#tcdevpill.rdp:not(.rds-txt):not(.rds-sign)", ".nvtop", ".gobox", ".glr", "#tcbar.jbpill", '[role="menu"]'];
+  var BARS = [".ckp", "#tcdevpill.rdp:not(.rds-txt):not(.rds-sign)", ".nvtop", ".gobox", "#tcbar.jbpill", '[role="menu"]'];
   Object.keys(G).forEach(function(k) {
     var g = G[k], light = g[2] === 1, ink = k === "g2" ? "#16202A" : "#2A1C00";
     var sel = BARS.map(function(b) {
@@ -108,7 +108,7 @@
   };
   var draw3 = function(ts) {
     requestAnimationFrame(draw3);
-    if (!document.body || !document.body.classList.contains("tcwx3d") || window.__idleOn) return;
+    if (!document.body || !document.body.classList.contains("tcwx3d") || document.body.classList.contains("tc36wx") || window.__idleOn) return;
     if (window.__tcHot && W3.last && ts - W3.last < 5e3) return;
     var cv = document.getElementById("wxmini"), ws = window.__wxState || {};
     if (!cv) return;

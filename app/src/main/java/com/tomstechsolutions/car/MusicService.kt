@@ -116,8 +116,9 @@ class MusicService : MediaSessionService() {
     private fun sender(ci: MediaSession.ControllerInfo?): String {
         val c = ci ?: try { session?.controllerForCurrentRequest } catch (_: Exception) { null }
         val pkg = c?.packageName ?: ""
-        if (c != null && pkg == Music.ownPkg() && Music.ownCmdRecent()) return ""
-        if (c != null && pkg == Music.ownPkg()) return "phím media trong máy (Bluetooth / đầu xe)"
+        /* 0.9.36 (#443): a session command from Tom's Car's own controller is Tom's button, however long the connection took
+           (media keys are told apart in decide: they always count as outside) */
+        if (c != null && pkg == Music.ownPkg()) return ""
         if (c == null && Music.ownCmdRecent()) return ""
         return when { c == null -> "đầu xe / Bluetooth (không kèm tên)"; pkg.contains("bluetooth", true) -> "đầu xe qua Bluetooth"; pkg == "android.media.session.MediaController" || pkg.isEmpty() -> "hệ thống / Bluetooth"
             pkg.startsWith("com.android.systemui") || pkg.startsWith("com.samsung") || pkg.startsWith("com.sec.") -> "hệ thống Samsung"; pkg.startsWith("com.google.android.projection") -> "Android Auto"; else -> "app khác" } + (if (pkg.isNotEmpty()) " · $pkg" else "")
@@ -136,9 +137,14 @@ class MusicService : MediaSessionService() {
             val ctx = Music.recentCtx().let { if (it.isEmpty()) "" else " · trước đó: $it" }
             val mode = Music.cmdExt
             val drive = Music.driving()
+            /* 0.9.36 (#443): the phone's own notification / lock-screen buttons are Tom's hand too */
+            val phoneUi = who0.contains("com.android.systemui")
+            if (mode == "app" && !phoneUi) { cancelHeld(); Music.log("🛡 Bỏ qua lệnh " + (if (play) "phát" else "dừng") + " · $who (Cài Đặt: Chỉ nghe nút trong app)$ctx"); return false }
+            /* 0.9.36 (#443): on 15/12 Tom pressed Dừng in the app and 3–20 s later the Sony sent Phát each time — after Tom's Dừng, nothing from outside starts the music */
+            if (play && Music.tomPaused && !phoneUi) { cancelHeld(); Music.log("🛡 Bỏ qua lệnh phát · $who · Tom đã bấm Dừng trong app, chỉ nút Phát trong app mới mở lại$ctx"); return false }
             if (play) {
                 if (heldPause != null) { cancelHeld(); Music.log("🛡 Đầu xe gửi Dừng rồi Phát lại trong vòng 4 giây → bỏ qua cả hai, nhạc không ngắt · $who$ctx"); return false }
-                Music.log("▶ Lệnh phát từ $who$ctx"); return true
+                Music.tomPaused = false; Music.log("▶ Lệnh phát từ $who$ctx"); return true
             }
             if (mode == "never" || (mode == "drive" && drive)) { Music.log("🛡 Bỏ qua lệnh dừng · $who (Cài Đặt: " + (if (mode == "never") "Bỏ qua luôn" else "Bỏ qua khi xe chạy") + ")$ctx"); return false }
             if (mode == "auto" && drive) {
@@ -151,7 +157,7 @@ class MusicService : MediaSessionService() {
                 }
                 return false
             }
-            Music.log("⏸ Lệnh dừng từ $who$ctx"); cancelHeld(); true
+            Music.log("⏸ Lệnh dừng từ $who$ctx"); cancelHeld(); if (phoneUi) Music.tomPaused = true; true
         } catch (_: Exception) { true }
     }
     private fun cancelHeld() { heldPause?.let { wdH.removeCallbacks(it) }; heldPause = null }
@@ -170,10 +176,11 @@ class MusicService : MediaSessionService() {
                 if (p.playWhenReady && p.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) { if (supSince == 0L) supSince = now } else supSince = 0L
                 val why = Music.wdWhy()
                 val stuck = supSince > 0 && now - supSince > 15_000
-                if (Music.driving() && !inCall && wdTries.size < 3 && p.mediaItemCount > 0 && ((why != null && !p.playWhenReady && now - Music.wdAt() > 5000) || stuck)) {
+                if (Music.driving() && !inCall && !Music.tomPaused && wdTries.size < 3 && p.mediaItemCount > 0 && ((why != null && !p.playWhenReady && now - Music.wdAt() > 5000) || stuck)) {
                     wdTries.add(now)
                     Music.log("🔁 Tự phát lại · nhạc tắt hơn " + (if (stuck) "15" else "5") + " giây khi đang chạy, Tom không bấm dừng (" + (if (stuck) "app khác giữ loa: " + Music.focusHolder() else why) + ")")
                     if (stuck) p.pause()
+                    lastFrom = "Tom's Car tự phát lại"
                     if (p.playbackState == Player.STATE_IDLE) p.prepare()
                     p.play(); Music.wdArm(null); supSince = 0L
                 }

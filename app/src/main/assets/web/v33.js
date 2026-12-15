@@ -6,7 +6,7 @@
     ngoc: ["linear-gradient(180deg,#6FAEAA,#4A8389)", "linear-gradient(180deg,#285254,#1B3A3D)"],
     hh: ["linear-gradient(100deg,#9C7AAE,#D49C88)", "linear-gradient(100deg,#4A3456,#5E3F3B)"]
   };
-  var BARS = [".ckp", ".samwx", ".wxp", "#tcdevpill.rdp:not(.rds-txt):not(.rds-sign)", ".nvtop", ".nvtopthen", ".gobox", ".tab3", ".glr", "#tcbar.jbpill", '[role="menu"]'];
+  var BARS = [".ckp", "#tcdevpill.rdp:not(.rds-txt):not(.rds-sign)", ".nvtop", ".nvtopthen", ".gobox", ".tab3", "#tcbar.jbpill", '[role="menu"]'];
   var css = "";
   Object.keys(COL).forEach(function(k) {
     var sel = function(night) {
