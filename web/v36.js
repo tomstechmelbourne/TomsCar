@@ -142,6 +142,8 @@
     if (bar && bar.r > W - 20 - Math.max(Ws, S) - 10) B = Math.min(B, bar.t - 14);
     var T0 = rowB + 74;
     var need = function () { return n * (S + g) + Hs * kS; };
+    /* short screens: first use the free space under the top row, then tighten the gaps, then smaller buttons, last a smaller speed panel */
+    if (need() > B - T0) T0 = Math.max(rowB + 16, B - need());
     if (need() > B - T0) g = Math.max(6, Math.floor((B - T0 - n * S - Hs) / Math.max(1, n)));
     if (need() > B - T0) S = Math.max(40, Math.floor((B - T0 - n * g - Hs) / Math.max(1, n)));
     if (need() > B - T0 && Hs) kS = Math.max(0.55, (B - T0 - n * (S + g)) / Hs);

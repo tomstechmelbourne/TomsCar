@@ -165,6 +165,7 @@
     var need = function() {
       return n * (S + g) + Hs * kS;
     };
+    if (need() > B - T0) T0 = Math.max(rowB + 16, B - need());
     if (need() > B - T0) g = Math.max(6, Math.floor((B - T0 - n * S - Hs) / Math.max(1, n)));
     if (need() > B - T0) S = Math.max(40, Math.floor((B - T0 - n * g - Hs) / Math.max(1, n)));
     if (need() > B - T0 && Hs) kS = Math.max(0.55, (B - T0 - n * (S + g)) / Hs);
