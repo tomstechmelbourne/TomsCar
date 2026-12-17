@@ -1,0 +1,31 @@
+12-17 22:05:57.645  3934  3934 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~89igcvj77boxQN1yFZt8dg==/com.google.android.webview-jcceVgFgnezxbb6GsCkMfQ==/WebViewGoogle.apk): ok
+12-17 22:05:57.654  3934  3980 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-17 22:05:57.657  3934  3980 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-17 22:05:57.671   574   608 I ActivityManager: Start proc 3984:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-17 22:05:57.699   574  1705 I ActivityManager: Start proc 3985:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.tomstechsolutions.car/org.chromium.content.app.SandboxedProcessService0:0}
+12-17 22:05:57.718  3985  3985 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-17 22:05:57.822   574   608 I ActivityManager: Start proc 4030:com.google.android.webview:webview_apk/u0a151 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-17 22:05:57.911  3985  4004 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-17 22:05:57.911  3985  4004 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-17 22:05:58.129  4030  4053 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+12-17 22:05:58.512  3985  4004 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-17 22:06:11.377  1297  2040 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@db6ebc6
+12-17 22:06:11.440  1297  2040 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@fe8c077
+12-17 22:06:14.242  3934  4017 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream5
+12-17 22:06:18.793  3934  3934 I chromium: [INFO:CONSOLE(5)] "layers[highway-shield-non-us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-17 22:06:18.793  3934  3934 I chromium: [INFO:CONSOLE(5)] "layers[highway-shield-us-interstate].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-17 22:06:18.793  3934  3934 I chromium: [INFO:CONSOLE(5)] "layers[road_shield_us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl-worker.mjs?v=6.21.0 (5)
+12-17 22:06:18.793  3934  3934 I chromium: [INFO:CONSOLE(5)] "Image "office" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.mjs (5)
+12-17 22:06:18.793  3934  3934 I chromium: [INFO:CONSOLE(5)] "Image "gate" could not be loaded. Please make sure you have added the image before it is needed with map.addImage(), resolved it with map.setMissingStyleImageResolver(), or included it in a "sprite" property in your style.", source: https://appassets.androidplatform.net/assets/web/maplibre-gl.mjs (5)
+12-17 22:06:35.366  1297  2490 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-17 22:06:35.411  1297  2490 E HeterodyneSyncTaskChime: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-17 22:06:37.397  1565  1804 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~89igcvj77boxQN1yFZt8dg==/com.google.android.webview-jcceVgFgnezxbb6GsCkMfQ==/WebViewGoogle.apk): ok
+12-17 22:06:37.401  1565  5076 I chromium: [1217/220637.401478:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-17 22:06:37.401  1565  5076 I chromium: [1217/220637.401673:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-17 22:06:37.455  1565  5082 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-17 22:06:37.464   574   608 I ActivityManager: Start proc 5080:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-17 22:06:37.535  5080  5080 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-17 22:06:37.597  1565  1856 W A       : Caused by: org.chromium.net.impl.ct: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+12-17 22:06:37.597  1565  1856 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(PG:80)
+12-17 22:06:37.597  1565  1856 W A       : Caused by: org.chromium.net.impl.ct: Exception in CronetUrlRequest: net::ERR_INTERNET_DISCONNECTED, ErrorCode=2, InternalErrorCode=-106, Retryable=false
+12-17 22:06:37.597  1565  1856 W A       : 	at org.chromium.net.impl.CronetUrlRequest.onError(PG:80)
