@@ -43,7 +43,7 @@ object Music {
     private var connecting = false
     private val waiting = ArrayList<() -> Unit>()
 
-    private const val UA = "TomsCar/0.9.37 (Android; Tom's Technology Solutions)"
+    private const val UA = "TomsCar/0.9.38 (Android; Tom's Technology Solutions)"
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun get(url: String, timeout: Int = 10000): String {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -63,6 +63,7 @@ object Music {
         app = c.applicationContext; emit = onJs
         bg.execute { cleanDownloads() }
         Logos.init(app, UA)
+        Logos.onNew = { n, d -> main.post { emit("tcLogo", JSONObject().put("n", n).put("img", d).toString()) } }   // 0.9.38 (#487): the list redraws when a logo arrives
         bg.execute { try { favRename() } catch (_: Exception) {} }
         RadioTap.onTitle = { t -> if (t.isNotBlank()) log("🎵 Đang phát trên đài: $t") }
         RadioTap.onBytes = { n -> addBytes(n) }
@@ -397,7 +398,7 @@ object Music {
     private fun stations(): JSONArray = data().optJSONArray("stations") ?: JSONArray()
     private val GENRE = mapOf("news" to "Tin Tức", "talk" to "Nói Chuyện", "pop" to "Nhạc Trẻ", "hits" to "Nhạc Hits", "classic" to "Nhạc Xưa", "sport" to "Thể Thao",
         "community" to "Cộng Đồng", "jazz" to "Jazz", "country" to "Đồng Quê", "kids" to "Thiếu Nhi", "viet" to "Tiếng Việt", "relax" to "Thư Giãn", "classical" to "Thính Phòng", "hymn" to "Thánh Ca")
-    private val GROUP = mapOf("NAT" to "Toàn Úc", "AUVN" to "Tiếng Việt tại Úc", "OS" to "Người Việt hải ngoại", "VOV" to "VOV", "HN" to "Hà Nội", "PROV" to "Các tỉnh", "CATH" to "Công Giáo", "HYMN" to "Thánh Ca", "CALM" to "Nhạc Nhẹ & Hòa Tấu", "MUSIC" to "Kênh Nhạc", "HIFI" to "Hi-Fi")
+    private val GROUP = mapOf("NAT" to "Toàn Úc", "AUVN" to "Tiếng Việt tại Úc", "OS" to "Người Việt hải ngoại", "VNET" to "Đài mạng Việt Nam", "VOV" to "VOV", "HN" to "Hà Nội", "PROV" to "Các tỉnh", "CATH" to "Công Giáo", "HYMN" to "Thánh Ca", "CALM" to "Nhạc Nhẹ & Hòa Tấu", "MUSIC" to "Kênh Nhạc", "HIFI" to "Hi-Fi")
     /** 0.9.37 (#467): Đài Melbourne / Đài Adelaide / Úc toàn quốc are their own lists; #468 logos; #460 stations that would not open are marked;
      *  #460 Gần Đây adds up to 30 stations near the van from the free directory; #461 a search also looks in the directory (▶ try, ＋ add). */
     private fun radioList(tab: String, state: String, q: String, lat: Double = Double.NaN, lon: Double = Double.NaN): JSONArray {
@@ -412,7 +413,8 @@ object Music {
                 "mel" -> g == "VIC" || xs(s, "MEL")
                 "adl" -> g == "SA" || xs(s, "ADL")
                 "au" -> c == "AU" && g != "VIC" && g != "SA" && g != "AUVN"
-                "vn" -> c == "VN" || c == "OS" || g == "AUVN"
+                "vn" -> c == "VN"   // 0.9.38 (#485): only stations inside Việt Nam
+                "vno" -> c == "OS" || g == "AUVN"   // 0.9.38 (#485): Việt Hải Ngoại — Úc, Mỹ, đài quốc tế
                 "cath" -> g == "CATH" || g == "HYMN"   // 0.9.33 (#386): Công Giáo & Thánh Ca
                 "calm" -> g == "CALM" || g == "MUSIC"  // 0.9.33 (#386): Nhạc Nhẹ & Hòa Tấu
                 "hifi" -> g == "HIFI"
@@ -425,12 +427,19 @@ object Music {
             "near" -> rows.sortedBy { if (it.optString("g") == state) 0 else 1 }
             "mel", "adl" -> rows.sortedBy { if (xs(it, if (tab == "mel") "MEL" else "ADL") && it.optString("g") == "NAT") 1 else 0 }
             "au" -> rows.sortedWith(compareBy({ ord(it) }, { it.optString("g") }))
+            "vno" -> rows.sortedBy { when (it.optString("o")) { "AU" -> 0; "US" -> 1; else -> 2 } }
             else -> rows
         }
         var lastHdr = ""
+        /* 0.9.38 (#486): each group title carries how many stations are under it */
+        val hdrOf = { s: JSONObject -> when (tab) {
+            "au" -> if (s.optString("g") == "NAT") "TOÀN ÚC" else "BANG " + s.optString("g")
+            "vno" -> when (s.optString("o")) { "AU" -> "ÚC"; "US" -> "MỸ"; else -> "ĐÀI QUỐC TẾ" }
+            else -> "" } }
+        val cnt = HashMap<String, Int>(); list.forEach { val h = hdrOf(it); if (h.isNotEmpty()) cnt[h] = (cnt[h] ?: 0) + 1 }
         list.forEach { s ->
-            val g = s.optString("g")
-            if (tab == "au") { val h = if (g == "NAT") "TOÀN ÚC" else "BANG $g"; if (h != lastHdr) { a.put(JSONObject().put("hdr", true).put("t", h)); lastHdr = h } }
+            val h = hdrOf(s)
+            if (h.isNotEmpty() && h != lastHdr) { a.put(JSONObject().put("hdr", true).put("t", h).put("cnt", cnt[h] ?: 0)); lastHdr = h }
             a.put(row(s, fav))
         }
         // #460: stations near the van that are not in the list yet (free directory, kept for 12 hours)
@@ -438,7 +447,7 @@ object Music {
         // #461: search the directory too
         if (tab == "search" && fq.length >= 2) {
             val have = HashSet<String>(); for (i in 0 until a.length()) have += fold(a.getJSONObject(i).optString("n"))
-            val web = webSearch(q); if (web.isNotEmpty()) a.put(JSONObject().put("hdr", true).put("t", "TÌM TRÊN MẠNG · ▶ NGHE THỬ · ＋ THÊM VÀO ĐÀI CỦA TOM"))
+            val web = webSearch(q); if (web.isNotEmpty()) a.put(JSONObject().put("hdr", true).put("t", "TÌM TRÊN MẠNG · ▶ NGHE THỬ · ＋ THÊM VÀO ĐÀI CỦA TOM").put("cnt", web.size))
             web.forEach { w -> if (fold(w.optString("n")) !in have) a.put(w) }
         }
         return a

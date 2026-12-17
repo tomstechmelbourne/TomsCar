@@ -220,7 +220,54 @@ window.tcTour = function (arg) {
         ['podcast', { builtin: true, kind: 'podcast', title: 'SBS Việt ngữ — Bản tin thời sự tối thứ Năm', artist: 'SBS Vietnamese', playing: true, dur: 1500000, pos: 300000 }, 'podcast']];
       for (const [nm, md, src] of FK) { window.__tcMediaFake = md; window.__tcPlaySrc = src; try { u.setState({ src: src, tick37: Date.now() }); } catch (e) {} await sleep(2500);
         const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-' + nm, ov.length === 0, (ov.length ? ov.join(' | ') : 'ok') + ' · ' + (window.__tc37d || '')); mark('b-bar-' + nm); await sleep(2500); }
-      window.__tcMediaFake = null; mark('end');
+      window.__tcMediaFake = null;
+      /* 0.9.38 (#488): the 4 raised styles of the 3 top bars — nothing cut, nothing on top of anything */
+      { const bad = []; for (const tb of ['card', 'strip', 'chrome', 'two']) { try { u.setS('topBox', tb); } catch (e) {} await sleep(1800); const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); if (ov.length) bad.push(tb + ': ' + ov.join(' | ')); }
+        chk('top-bars-styles', bad.length === 0, bad.length ? bad.join(' · ') : 'card, strip, chrome, two ok'); mark('b-topbox-two'); await sleep(2500); try { u.setS('topBox', 'pill'); } catch (e) {} }
+      /* 0.9.38 (#476 #477): the 6 new bar colours: white words keep contrast ≥ 4.5 at 40 %, 70 % and 100 %, day and night */
+      { const out = [], bad = []; for (const k of ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']) { let mn = 99; for (const op of [0.4, 0.7, 1]) for (const nt of [false, true]) { const r = window.tcBarContrast(k, op, nt); if (r < mn) mn = r; } out.push(k + ' ' + mn); if (mn < 4.5) bad.push(k + ' ' + mn); }
+        try { u.setS('barCol', 'k3'); u.setS('boxOp', 45); } catch (e) {} await sleep(1500);
+        const lo = document.body.classList.contains('bx38lo'), dim = document.body.classList.contains('bx38dim') || /tod-(night|dusk)/.test(document.body.className), op = parseFloat(document.body.style.getPropertyValue('--bxop')) || 1;
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
+        chk('bar-colors-contrast', bad.length === 0 && op < 0.5 && lo && dim && ov.length === 0, 'lowest per colour: ' + out.join(', ') + ' · slider 45% → --bxop ' + op + (ov.length ? ' · ' + ov.join(' | ') : ''));
+        try { u.setS('barCol', 'blue'); u.setS('boxOp', 100); } catch (e) {} await sleep(800); }
+      /* 0.9.38 (#481): no idle screen while Cài Đặt is open (and it does come on the home screen, so the test is real) */
+      { let inSet = null, onHome = null; try { u.setS('idleOn', true); u.setS('idleMin', 1); u.setState({ scr: 'settings', grp: 'gd', last: Date.now() - 300000, idleOn: false, clkBig: false }); await sleep(3000); inSet = !!window.__idleOn;
+          u.setState({ scr: 'home', last: Date.now() - 300000 }); await sleep(3000); onHome = !!window.__idleOn; mark('b-idle-home'); await sleep(3000); } catch (e) {}
+        try { if (window.__idleClose) window.__idleClose(); u.setS('idleMin', 3); } catch (e) {}
+        chk('idle-not-in-settings', inSet === false && onHome === true, 'in Cài Đặt: ' + inSet + ' · on the home screen: ' + onHome); await sleep(1500); }
+      /* 0.9.38 (#479 #480): the 3D sky and the big globe draw a picture */
+      for (const [nm, st] of [['idle-sky-3d', 'sky'], ['idle-globe', 'g3m1']]) { let det = 'no picture'; try { u.setS('idleLayout', st); u.setState({ idleOn: true, idleAt: Date.now() }); await sleep(4500);
+          const cv = document.querySelector('#tcidle canvas.i5cv'); if (cv) { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let mn = 255, mx = 0; for (let p = 0; p < d.length; p += 4 * 997) { const v = (d[p] + d[p + 1] + d[p + 2]) / 3; if (v < mn) mn = v; if (v > mx) mx = v; } det = cv.width + 'x' + cv.height + ' range ' + Math.round(mn) + '–' + Math.round(mx); chk(nm, mx - mn > 40, det); } else chk(nm, false, det); } catch (e) { chk(nm, false, 'error ' + e); }
+        mark('b-' + nm); await sleep(3000); try { if (window.__idleClose) window.__idleClose(); } catch (e) {} await sleep(800); }
+      try { u.setS('idleLayout', 'htc'); } catch (e) {}
+      /* 0.9.38 (#484 #485 #486 #487): radio panel — tabs on 2 lines without arrows, Việt Hải Ngoại in 3 groups with counts, logos */
+      { try { u.setState({ src: 'radio', mpOpen: true, mpTab: 'vno', boot: null }); } catch (e) {} let L = null;
+        for (let t = 0; t < 30 && !L; t++) { await sleep(500); const M = u.state.musL || {}; for (const k in M) if (k.indexOf('"tab":"vno"') >= 0 && Array.isArray(M[k]) && M[k].length) L = M[k]; }
+        const H = (L || []).filter((r) => r.hdr), names = H.map((r) => r.t + ' ' + r.cnt).join(', '), okG = H.length === 3 && H.every((r) => r.cnt > 0) && /ÚC/.test(names) && /MỸ/.test(names) && /QUỐC TẾ/.test(names);
+        const strip = document.querySelector('#tcmp .mprow[data-hdr="1"]'), bgc = strip ? getComputedStyle(strip).backgroundColor : '';
+        const ar = document.getElementById('tc33ar'), arOn = !!(ar && ar.offsetParent && getComputedStyle(ar).display !== 'none'), tabs = document.querySelector('#tcmp .mptabs'), wrap = tabs ? getComputedStyle(tabs).flexWrap : '';
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
+        chk('radio-overseas-groups', okG && /251, 176, 64/.test(bgc), (names || 'no list') + ' · strip ' + bgc); chk('radio-tabs-no-arrows', !arOn && wrap === 'wrap' && ov.length === 0, 'arrows ' + arOn + ', wrap ' + wrap + (ov.length ? ' · ' + ov.join(' | ') : ''));
+        mark('b-radio-vno'); await sleep(3500);
+        let VN = null; try { u.setState({ mpTab: 'vn' }); } catch (e) {} for (let t = 0; t < 20 && !VN; t++) { await sleep(500); const M = u.state.musL || {}; for (const k in M) if (k.indexOf('"tab":"vn"') >= 0 && Array.isArray(M[k]) && M[k].length) VN = M[k]; }
+        const all = []; const M = u.state.musL || {}; for (const k in M) if (k.indexOf('radioList') >= 0 && Array.isArray(M[k])) M[k].forEach((r) => { if (r && !r.hdr && r.n && !r.web && all.every((x) => x.n !== r.n)) all.push(r); });
+        const withL = all.filter((r) => r.img).length, missing = all.filter((r) => !r.img).map((r) => r.n).slice(0, 25);
+        chk('radio-logos', withL > 0 && withL >= all.length * 0.5, withL + ' / ' + all.length + ' stations shown have a logo' + (missing.length ? ' · missing: ' + missing.join(', ') : ''));
+        /* #483: drag the panel by ⠿⠿, it stays on screen, double tap puts it back */
+        let det = 'no handle', okD = false; const h = document.querySelector('#tcmp .p38h'), P = document.getElementById('tcmp');
+        if (h && P) { const r0 = P.getBoundingClientRect(), hb = h.getBoundingClientRect(), x = hb.left + hb.width / 2, y = hb.top + hb.height / 2;
+          const ev = (t, cx, cy) => h.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 7, pointerType: 'mouse', isPrimary: true }));
+          ev('pointerdown', x, y); for (let s2 = 1; s2 <= 6; s2++) { document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x - s2 * 400, clientY: y + s2 * 300, pointerId: 7 })); await sleep(40); } document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(600);
+          const r1 = P.getBoundingClientRect(), inside = r1.left >= 0 && r1.top >= 0 && r1.right <= innerWidth + 1 && r1.bottom <= innerHeight + 1, moved = Math.abs(r1.left - r0.left) > 20;
+          mark('b-panel-moved'); await sleep(3000); const hb2 = h.getBoundingClientRect(); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(120); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(700);
+          const r2 = P.getBoundingClientRect(), back = Math.abs(r2.left - r0.left) < 3 && Math.abs(r2.top - r0.top) < 3;
+          okD = moved && inside && back; det = 'moved ' + moved + ', kept on screen ' + inside + ' (' + Math.round(r1.left) + ',' + Math.round(r1.top) + ',' + Math.round(r1.right) + ',' + Math.round(r1.bottom) + ' in ' + innerWidth + 'x' + innerHeight + '), double tap back ' + back; }
+        chk('panel-drag', okD, det); try { u.setState({ mpOpen: false }); } catch (e) {} await sleep(1000); }
+      /* 0.9.38 (#489 #497): map pieces along a route are fetched ahead (kept by the phone), and the data date is known */
+      { let r = null; try { r = await window.tcVecPrefetch([[-37.7445, 144.7352], [-37.7286, 144.7405], [-37.70, 144.80]], 'test'); } catch (e) {}
+        chk('offline-map-prefetch', !!(r && r.total > 0 && r.bad <= r.total * 0.1), r ? r.total + ' pieces, ' + r.bad + ' failed, ' + r.s + ' s' : 'did not run'); chk('map-data-date', /\d\d\/\d\d\/\d{4}/.test(window.tcMapDates()), window.tcMapDates()); }
+      mark('end');
     })();
     return;
   }

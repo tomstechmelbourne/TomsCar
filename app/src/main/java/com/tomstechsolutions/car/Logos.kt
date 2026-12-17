@@ -15,6 +15,8 @@ import java.util.concurrent.Executors
 /**
  * 0.9.37 (#468): each station's own logo (the "favicon" the free radio directory keeps), fetched once and kept in the phone,
  * so the station list shows logos without using data again. A station with no logo gets the initials circle on the web side.
+ * 0.9.38 (#487): logos fetched at build time on GitHub are packed into the app (assets/rlogos) and used first; a logo that arrives later
+ * is pushed to the list straight away (onNew); no logo → try the station's website icon; try again after 1 day, not 7.
  */
 object Logos {
     private lateinit var dir: File
@@ -23,6 +25,7 @@ object Logos {
     private val busy = HashSet<String>()
     private val mem = HashMap<String, String>()
     private var ua = "TomsCar"
+    var onNew: ((String, String) -> Unit)? = null
     private val hosts = listOf("de1.api.radio-browser.info", "nl1.api.radio-browser.info", "at1.api.radio-browser.info", "de2.api.radio-browser.info")
 
     fun init(c: Context, userAgent: String) { app = c.applicationContext; ua = userAgent; dir = File(app.filesDir, "logos").apply { mkdirs() } }
@@ -36,8 +39,9 @@ object Logos {
         mem[k]?.let { return it }
         val f = File(dir, "$k.png")
         if (f.exists() && f.length() > 0) { val d = "data:image/png;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP); mem[k] = d; return d }
+        try { app.assets.open("rlogos/$k.png").use { val d = "data:image/png;base64," + Base64.encodeToString(it.readBytes(), Base64.NO_WRAP); mem[k] = d; return d } } catch (_: Exception) {}
         val tried = prefs.getLong("t_$k", 0L)
-        if (System.currentTimeMillis() - tried > 7 * 24 * 3600_000L && busy.add(k)) q.execute { try { fetch(k, query.ifBlank { name }, favicon) } finally { synchronized(this) { busy.remove(k) } } }
+        if (System.currentTimeMillis() - tried > 24 * 3600_000L && busy.add(k)) q.execute { try { fetch(k, name, query.ifBlank { name }, favicon) } finally { synchronized(this) { busy.remove(k) } } }
         return ""
     }
 
@@ -57,25 +61,34 @@ object Logos {
         return null
     }
 
-    private fun fetch(k: String, query: String, fav0: String) {
+    private fun decode(u: String): Bitmap? { if (!u.startsWith("http")) return null
+        val bytes = try { get(u) } catch (_: Exception) { null } ?: return null
+        val b = try { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) } catch (_: Throwable) { null } ?: return null   /* PNG, JPG, GIF, WEBP and ICO; SVG gives null */
+        return if (b.width < 16 || b.height < 16) null else b }
+    private fun host(u: String) = try { URL(u).host.removePrefix("www.") } catch (_: Exception) { "" }
+
+    private fun fetch(k: String, name: String, query: String, fav0: String) {
         prefs.edit().putLong("t_$k", System.currentTimeMillis()).apply()
-        var fav = fav0
-        if (fav.isBlank()) for (h in hosts) {
+        var fav = fav0; var home = ""
+        for (h in hosts) {
+            if (fav.isNotBlank()) break
             try {
-                val a = JSONArray(String(get("https://$h/json/stations/search?name=${java.net.URLEncoder.encode(query, "UTF-8")}&countrycode=AU&hidebroken=true&order=votes&reverse=true&limit=8") ?: continue, Charsets.UTF_8))
-                for (i in 0 until a.length()) { val f = a.getJSONObject(i).optString("favicon"); if (f.startsWith("http")) { fav = f; break } }
+                val a = JSONArray(String(get("https://$h/json/stations/search?name=${java.net.URLEncoder.encode(query, "UTF-8")}&hidebroken=true&order=votes&reverse=true&limit=8") ?: continue, Charsets.UTF_8))
+                for (i in 0 until a.length()) { val o = a.getJSONObject(i); if (home.isBlank()) home = o.optString("homepage"); val f = o.optString("favicon"); if (f.startsWith("http")) { fav = f; break } }
                 break
             } catch (_: Exception) {}
         }
-        if (fav.isBlank()) return
-        val bytes = try { get(fav) } catch (_: Exception) { null } ?: return
-        val b = try { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) } catch (_: Throwable) { null } ?: return
-        if (b.width < 16 || b.height < 16) return
+        /* the directory's picture first; if it is missing, an SVG or broken, the website's own icon */
+        val site = host(home.ifBlank { fav })
+        val b = decode(fav) ?: (if (site.isNotBlank()) decode("https://www.google.com/s2/favicons?domain=$site&sz=128") else null) ?: return
         val px = 96; val sc = minOf(px.toFloat() / b.width, px.toFloat() / b.height)
         val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val cv = Canvas(out); val w = b.width * sc; val h = b.height * sc
         cv.drawBitmap(Bitmap.createScaledBitmap(b, maxOf(1, w.toInt()), maxOf(1, h.toInt()), true), (px - w) / 2f, (px - h) / 2f, null)
         val bo = ByteArrayOutputStream(); out.compress(Bitmap.CompressFormat.PNG, 100, bo)
         File(dir, "$k.png").writeBytes(bo.toByteArray())
+        val d = "data:image/png;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP)
+        synchronized(this) { mem[k] = d }
+        try { onNew?.invoke(name, d) } catch (_: Exception) {}
     }
 }

@@ -2344,6 +2344,7 @@
       return j2;
     })).then((j) => {
       if (j.code !== "Ok" || !j.routes || !j.routes.length) throw new Error(j.message || "route");
+      if (j.data_version) LS.set("tc-mapdate-osrm", String(j.data_version));
       return j.routes.map((r) => Object.assign(build(r, wps, j.noEx), { src: "osrm" }));
     });
   };
@@ -4180,6 +4181,8 @@
     }
     return best <= maxM ? { d: best, along: bestAlong, total: along2 } : null;
   };
+  NAV.nearLine = onLine;
+  NAV.fuelList = () => FUEL.list;
   const rooZones = (pts, items) => {
     const r = items.filter((x) => x.kind === "roo").map((x) => {
       const o = onLine(pts, [x.lat, x.lon], 250);

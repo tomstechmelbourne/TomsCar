@@ -20,7 +20,7 @@
     try { if (!localStorage.getItem('tc-m36')) {
       u.setS('cmdExt', 'app'); u.setS('hotOn', false); u.setS('icoSet', 'gd'); u.setS('tdot', 'off'); u.setS('nvPanel', 'def');
       u.setS('layPreset', 'mauA'); u.setS('layXY', {}); u.setS('tabsV', true); if (u.state.set.topFx == null || u.state.set.topFx === true) u.setS('topFx', '3d');
-      localStorage.setItem('tc-m36', '1'); localStorage.removeItem('tc-new37seen'); } } catch (e) {} };
+      localStorage.setItem('tc-m36', '1'); localStorage.removeItem('tc-new38seen'); } } catch (e) {} };
   setTimeout(migr, 1500);
 
   /* ---------- #451 one colour for every bar ---------- */
@@ -370,24 +370,25 @@
     if (u.toast) u.toast('Đã trả về đúng những gì Tom đã chọn'); };
 
   /* ---------- #457 what's new, once ---------- */
-  /* 0.9.37: the sheet now tells what is new in 0.9.37 */
-  var NEW = ['Thanh nhạc: 1 nút nguồn ghi đủ chữ (Radio ▾), 6 nút đài không còn chen nhau, tên đài dài có "…"',
-    'Radio: mục Đài Melbourne, Đài Adelaide, ~30 đài gần đây, có logo đài · ô Tìm đài: ▶ nghe thử, ＋ Thêm vào Đài Của Tom',
-    'Tên bài đang phát trên đài · ⟲ lùi 30 giây / ● Trực tiếp · Tiết kiệm 4G + số MB hôm nay · gợi ý đài khi đi xa (Tom bấm mới đổi)',
-    'Podcast: Nghe Dở, Kênh Của Tom, Tập Mới, Chủ Đề (thêm Kinh Doanh, Công Nghệ, Lịch Sử)',
-    'Bản đồ: tự học đường quen cả khi không bật dẫn đường · đường khác có màu + nhãn, bấm để chọn · 🔀 Đường khác khi đang đi',
-    '8 hiệu ứng mở app mới (Trái Đất, hạt sáng, kính vỡ, gạch lật, biển đường Úc, cửa cuốn, chữ 3D, theo dịp)'];
+  /* 0.9.38: the sheet now tells what is new in 0.9.38 */
+  var NEW = ['Giao Diện: 6 bộ nút tròn mới (Pha Lê, Gốm Sứ, Vàng Champagne, Chrome, Neon, Kính theo màu) · 6 màu thanh bóng kính · thanh "Độ đậm nền" chạy thật',
+    '3 thanh trên cùng: 4 kiểu khối nổi (Thẻ kính, Dải liền, Viền crôm, Hai tầng)',
+    'Màn hình chờ: bỏ 10 kiểu · Bầu trời theo giờ 3D thật (mặt trời, trăng, mây theo thời tiết) · quả địa cầu to, rõ như thật · đang ở Cài Đặt thì không hiện',
+    'Bảng chọn nhạc/đài: kéo nút ⠿⠿ để dời đi đâu cũng được (bấm 2 lần về chỗ cũ) · bỏ mũi tên cam · tab xuống 2 hàng khi đậu xe',
+    'Radio: tách Việt Nam và Việt Hải Ngoại (Úc, Mỹ, đài quốc tế) · tiêu đề nhóm màu cam có số đài · logo đài có sẵn trong app',
+    'Bản đồ: tải sẵn bản đồ dọc đường để mất sóng vẫn thấy · trạm rẻ nhất dọc cả tuyến · 📩 nhắn giờ tới · ngày dữ liệu bản đồ · Báo bản đồ sai',
+    'Màn hình 2K / 4K: hình nét hơn, dòng độ phân giải ở Cài Đặt › Giới Thiệu'];
   var newTry = function () { var u = ui(); if (!u || !u.state || !u.state.set) { setTimeout(newTry, 1500); return; }
-    try { if (localStorage.getItem('tc-new37seen') || !localStorage.getItem('tc-m36')) { if (!localStorage.getItem('tc-new37seen')) setTimeout(newTry, 3000); return; } } catch (e) { return; }
+    try { if (localStorage.getItem('tc-new38seen') || !localStorage.getItem('tc-m36')) { if (!localStorage.getItem('tc-new38seen')) setTimeout(newTry, 3000); return; } } catch (e) { return; }
     var ws = window.__wxState || {}; if (/[?&]pv=/.test(location.search) || window.top !== window) return;
     if (ws.drive || window.__tcTourOn) { setTimeout(newTry, 15000); return; }
-    var d = document.createElement('div'); d.id = 'tc36new'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Có gì mới ở 0.9.37');
+    var d = document.createElement('div'); d.id = 'tc36new'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Có gì mới ở 0.9.38');
     var k = window.__stageScale || 1;
     d.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(0,10,20,.55);display:flex;align-items:center;justify-content:center';
     var box = document.createElement('div'); box.style.cssText = 'width:' + Math.round(Math.min(640 * k, window.innerWidth - 40)) + 'px;max-height:' + Math.round(window.innerHeight - 60) + 'px;overflow:auto;box-sizing:border-box;padding:' + Math.round(20 * k) + 'px ' + Math.round(24 * k) + 'px;border-radius:' + Math.round(22 * k) + 'px;background:#0F2A3E;color:#EAF3F8;font-family:' + ((document.getElementById('ui') && getComputedStyle(document.getElementById('ui')).fontFamily) || 'sans-serif').replace(/'/g, '"') + ';box-shadow:0 18px 40px rgba(0,0,0,.5)';
-    var h = document.createElement('div'); h.textContent = 'Có gì mới ở 0.9.37'; h.style.cssText = 'font-size:' + Math.round(22 * k) + 'px;font-weight:800;margin-bottom:' + Math.round(10 * k) + 'px;color:#FBB040'; box.appendChild(h);
+    var h = document.createElement('div'); h.textContent = 'Có gì mới ở 0.9.38'; h.style.cssText = 'font-size:' + Math.round(22 * k) + 'px;font-weight:800;margin-bottom:' + Math.round(10 * k) + 'px;color:#FBB040'; box.appendChild(h);
     NEW.forEach(function (t) { var p = document.createElement('div'); p.textContent = '• ' + t; p.style.cssText = 'font-size:' + Math.round(15 * k) + 'px;line-height:1.45;margin:' + Math.round(6 * k) + 'px 0'; box.appendChild(p); });
     var ok = document.createElement('button'); ok.textContent = 'Đóng'; ok.style.fontFamily = 'inherit'; ok.style.cssText += ';margin-top:' + Math.round(14 * k) + 'px;height:' + Math.round(46 * k) + 'px;padding:0 ' + Math.round(28 * k) + 'px;border:0;border-radius:' + Math.round(14 * k) + 'px;background:#FBB040;color:#2A1A00;font-size:' + Math.round(17 * k) + 'px;font-weight:800;cursor:pointer';
-    ok.onclick = function () { try { localStorage.setItem('tc-new37seen', '1'); } catch (e) {} d.remove(); }; box.appendChild(ok); d.appendChild(box); document.body.appendChild(d); };
+    ok.onclick = function () { try { localStorage.setItem('tc-new38seen', '1'); } catch (e) {} d.remove(); }; box.appendChild(ok); d.appendChild(box); document.body.appendChild(d); };
   setTimeout(newTry, 4000);
 })();

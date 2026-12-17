@@ -29,7 +29,8 @@
     if (['silk', 'layers', 'ripple', 'radial', 'sea', 'aurora', 'j70', 'j71', 'j75', 'j76', 'x20', 'off'].indexOf(C.mpWave) < 0) L.mpWave = 'silk';
     if (['flat', 'vinyl', 'cd'].indexOf(C.mpCov3) < 0) L.mpCov3 = 'flat';
     if (['off', 'glow', 'ring', 'vinyl', 'plasma'].indexOf(C.tdot) < 0) L.tdot = 'off';
-    if (['sam', 'gl', 'gd', 'kl'].indexOf(C.icoSet) < 0) L.icoSet = 'gd';
+    if (['fwood', 'sony', 't3', 'd3', 'g3m3', 'e1', 'e3', 'e4', 'e6', 'e8'].indexOf(C.idleLayout) >= 0) L.idleLayout = 'htc';   /* 0.9.38 (#478) */
+    if (['sam', 'gl', 'gd', 'kl', 'pl', 'gs', 'vc', 'cg', 'nx', 'tm'].indexOf(C.icoSet) < 0) L.icoSet = 'gd';
     L.tabsV = true;
     L.nvPanel = 'def';   /* #451: the turn panel follows Màu các thanh */
     // 0.9.27 (#310): the clock faces Tom removed fall back to 3D

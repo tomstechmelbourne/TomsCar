@@ -22,7 +22,7 @@
         u.setS("tabsV", true);
         if (u.state.set.topFx == null || u.state.set.topFx === true) u.setS("topFx", "3d");
         localStorage.setItem("tc-m36", "1");
-        localStorage.removeItem("tc-new37seen");
+        localStorage.removeItem("tc-new38seen");
       }
     } catch (e) {
     }
@@ -761,12 +761,13 @@
     if (u.toast) u.toast("\u0110\xE3 tr\u1EA3 v\u1EC1 \u0111\xFAng nh\u1EEFng g\xEC Tom \u0111\xE3 ch\u1ECDn");
   };
   var NEW = [
-    'Thanh nh\u1EA1c: 1 n\xFAt ngu\u1ED3n ghi \u0111\u1EE7 ch\u1EEF (Radio \u25BE), 6 n\xFAt \u0111\xE0i kh\xF4ng c\xF2n chen nhau, t\xEAn \u0111\xE0i d\xE0i c\xF3 "\u2026"',
-    "Radio: m\u1EE5c \u0110\xE0i Melbourne, \u0110\xE0i Adelaide, ~30 \u0111\xE0i g\u1EA7n \u0111\xE2y, c\xF3 logo \u0111\xE0i \xB7 \xF4 T\xECm \u0111\xE0i: \u25B6 nghe th\u1EED, \uFF0B Th\xEAm v\xE0o \u0110\xE0i C\u1EE7a Tom",
-    "T\xEAn b\xE0i \u0111ang ph\xE1t tr\xEAn \u0111\xE0i \xB7 \u27F2 l\xF9i 30 gi\xE2y / \u25CF Tr\u1EF1c ti\u1EBFp \xB7 Ti\u1EBFt ki\u1EC7m 4G + s\u1ED1 MB h\xF4m nay \xB7 g\u1EE3i \xFD \u0111\xE0i khi \u0111i xa (Tom b\u1EA5m m\u1EDBi \u0111\u1ED5i)",
-    "Podcast: Nghe D\u1EDF, K\xEAnh C\u1EE7a Tom, T\u1EADp M\u1EDBi, Ch\u1EE7 \u0110\u1EC1 (th\xEAm Kinh Doanh, C\xF4ng Ngh\u1EC7, L\u1ECBch S\u1EED)",
-    "B\u1EA3n \u0111\u1ED3: t\u1EF1 h\u1ECDc \u0111\u01B0\u1EDDng quen c\u1EA3 khi kh\xF4ng b\u1EADt d\u1EABn \u0111\u01B0\u1EDDng \xB7 \u0111\u01B0\u1EDDng kh\xE1c c\xF3 m\xE0u + nh\xE3n, b\u1EA5m \u0111\u1EC3 ch\u1ECDn \xB7 \u{1F500} \u0110\u01B0\u1EDDng kh\xE1c khi \u0111ang \u0111i",
-    "8 hi\u1EC7u \u1EE9ng m\u1EDF app m\u1EDBi (Tr\xE1i \u0110\u1EA5t, h\u1EA1t s\xE1ng, k\xEDnh v\u1EE1, g\u1EA1ch l\u1EADt, bi\u1EC3n \u0111\u01B0\u1EDDng \xDAc, c\u1EEDa cu\u1ED1n, ch\u1EEF 3D, theo d\u1ECBp)"
+    'Giao Di\u1EC7n: 6 b\u1ED9 n\xFAt tr\xF2n m\u1EDBi (Pha L\xEA, G\u1ED1m S\u1EE9, V\xE0ng Champagne, Chrome, Neon, K\xEDnh theo m\xE0u) \xB7 6 m\xE0u thanh b\xF3ng k\xEDnh \xB7 thanh "\u0110\u1ED9 \u0111\u1EADm n\u1EC1n" ch\u1EA1y th\u1EADt',
+    "3 thanh tr\xEAn c\xF9ng: 4 ki\u1EC3u kh\u1ED1i n\u1ED5i (Th\u1EBB k\xEDnh, D\u1EA3i li\u1EC1n, Vi\u1EC1n cr\xF4m, Hai t\u1EA7ng)",
+    "M\xE0n h\xECnh ch\u1EDD: b\u1ECF 10 ki\u1EC3u \xB7 B\u1EA7u tr\u1EDDi theo gi\u1EDD 3D th\u1EADt (m\u1EB7t tr\u1EDDi, tr\u0103ng, m\xE2y theo th\u1EDDi ti\u1EBFt) \xB7 qu\u1EA3 \u0111\u1ECBa c\u1EA7u to, r\xF5 nh\u01B0 th\u1EADt \xB7 \u0111ang \u1EDF C\xE0i \u0110\u1EB7t th\xEC kh\xF4ng hi\u1EC7n",
+    "B\u1EA3ng ch\u1ECDn nh\u1EA1c/\u0111\xE0i: k\xE9o n\xFAt \u283F\u283F \u0111\u1EC3 d\u1EDDi \u0111i \u0111\xE2u c\u0169ng \u0111\u01B0\u1EE3c (b\u1EA5m 2 l\u1EA7n v\u1EC1 ch\u1ED7 c\u0169) \xB7 b\u1ECF m\u0169i t\xEAn cam \xB7 tab xu\u1ED1ng 2 h\xE0ng khi \u0111\u1EADu xe",
+    "Radio: t\xE1ch Vi\u1EC7t Nam v\xE0 Vi\u1EC7t H\u1EA3i Ngo\u1EA1i (\xDAc, M\u1EF9, \u0111\xE0i qu\u1ED1c t\u1EBF) \xB7 ti\xEAu \u0111\u1EC1 nh\xF3m m\xE0u cam c\xF3 s\u1ED1 \u0111\xE0i \xB7 logo \u0111\xE0i c\xF3 s\u1EB5n trong app",
+    "B\u1EA3n \u0111\u1ED3: t\u1EA3i s\u1EB5n b\u1EA3n \u0111\u1ED3 d\u1ECDc \u0111\u01B0\u1EDDng \u0111\u1EC3 m\u1EA5t s\xF3ng v\u1EABn th\u1EA5y \xB7 tr\u1EA1m r\u1EBB nh\u1EA5t d\u1ECDc c\u1EA3 tuy\u1EBFn \xB7 \u{1F4E9} nh\u1EAFn gi\u1EDD t\u1EDBi \xB7 ng\xE0y d\u1EEF li\u1EC7u b\u1EA3n \u0111\u1ED3 \xB7 B\xE1o b\u1EA3n \u0111\u1ED3 sai",
+    "M\xE0n h\xECnh 2K / 4K: h\xECnh n\xE9t h\u01A1n, d\xF2ng \u0111\u1ED9 ph\xE2n gi\u1EA3i \u1EDF C\xE0i \u0110\u1EB7t \u203A Gi\u1EDBi Thi\u1EC7u"
   ];
   var newTry = function() {
     var u = ui();
@@ -775,8 +776,8 @@
       return;
     }
     try {
-      if (localStorage.getItem("tc-new37seen") || !localStorage.getItem("tc-m36")) {
-        if (!localStorage.getItem("tc-new37seen")) setTimeout(newTry, 3e3);
+      if (localStorage.getItem("tc-new38seen") || !localStorage.getItem("tc-m36")) {
+        if (!localStorage.getItem("tc-new38seen")) setTimeout(newTry, 3e3);
         return;
       }
     } catch (e) {
@@ -791,13 +792,13 @@
     var d = document.createElement("div");
     d.id = "tc36new";
     d.setAttribute("role", "dialog");
-    d.setAttribute("aria-label", "C\xF3 g\xEC m\u1EDBi \u1EDF 0.9.37");
+    d.setAttribute("aria-label", "C\xF3 g\xEC m\u1EDBi \u1EDF 0.9.38");
     var k = window.__stageScale || 1;
     d.style.cssText = "position:fixed;inset:0;z-index:80;background:rgba(0,10,20,.55);display:flex;align-items:center;justify-content:center";
     var box = document.createElement("div");
     box.style.cssText = "width:" + Math.round(Math.min(640 * k, window.innerWidth - 40)) + "px;max-height:" + Math.round(window.innerHeight - 60) + "px;overflow:auto;box-sizing:border-box;padding:" + Math.round(20 * k) + "px " + Math.round(24 * k) + "px;border-radius:" + Math.round(22 * k) + "px;background:#0F2A3E;color:#EAF3F8;font-family:" + (document.getElementById("ui") && getComputedStyle(document.getElementById("ui")).fontFamily || "sans-serif").replace(/'/g, '"') + ";box-shadow:0 18px 40px rgba(0,0,0,.5)";
     var h = document.createElement("div");
-    h.textContent = "C\xF3 g\xEC m\u1EDBi \u1EDF 0.9.37";
+    h.textContent = "C\xF3 g\xEC m\u1EDBi \u1EDF 0.9.38";
     h.style.cssText = "font-size:" + Math.round(22 * k) + "px;font-weight:800;margin-bottom:" + Math.round(10 * k) + "px;color:#FBB040";
     box.appendChild(h);
     NEW.forEach(function(t) {
@@ -812,7 +813,7 @@
     ok.style.cssText += ";margin-top:" + Math.round(14 * k) + "px;height:" + Math.round(46 * k) + "px;padding:0 " + Math.round(28 * k) + "px;border:0;border-radius:" + Math.round(14 * k) + "px;background:#FBB040;color:#2A1A00;font-size:" + Math.round(17 * k) + "px;font-weight:800;cursor:pointer";
     ok.onclick = function() {
       try {
-        localStorage.setItem("tc-new37seen", "1");
+        localStorage.setItem("tc-new38seen", "1");
       } catch (e) {
       }
       d.remove();

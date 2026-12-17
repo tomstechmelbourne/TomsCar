@@ -958,7 +958,8 @@
       .catch(() => tfetch(u.replace(OSRM, OSRM2), 10000).then((r) => r.json()));
     const noAnn = (u) => u.replace('&annotations=maxspeed', '');
     return go(base + (ex ? '&exclude=' + ex : '')).then((j) => j.code === 'Ok' ? j : go(noAnn(base) + (ex ? '&exclude=' + ex : ''))).then((j) => (j.code === 'Ok' || !ex) ? j : go(noAnn(base)).then((j2) => { j2.noEx = true; return j2; }))
-      .then((j) => { if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.message || 'route'); return j.routes.map((r) => Object.assign(build(r, wps, j.noEx), { src: 'osrm' })); });
+      .then((j) => { if (j.code !== 'Ok' || !j.routes || !j.routes.length) throw new Error(j.message || 'route'); if (j.data_version) LS.set('tc-mapdate-osrm', String(j.data_version));   /* 0.9.38 (#497) */
+        return j.routes.map((r) => Object.assign(build(r, wps, j.noEx), { src: 'osrm' })); });
   };
   // preview a route (Hành Trình / màn hình chính): alternatives shown grey, tap to pick
   NAV.plan = (wps, opt) => {
@@ -1619,6 +1620,7 @@
       let u = ((qx - ax) * bx + (qy - ay) * by) / (bx * bx + by * by); u = Math.max(0, Math.min(1, u)); const d = Math.hypot(qx - u * bx, qy - u * by);
       if (d < best) { best = d; bestAlong = acc + u * L; } acc += L; along = acc; }
     return best <= maxM ? { d: best, along: bestAlong, total: along } : null; };
+  NAV.nearLine = onLine; NAV.fuelList = () => FUEL.list;   /* 0.9.38 (#490) */
   // kangaroo signs a few km apart → one zone
   const rooZones = (pts, items) => { const r = items.filter((x) => x.kind === 'roo').map((x) => { const o = onLine(pts, [x.lat, x.lon], 250); return o ? Object.assign({ a: o.along }, x) : null; }).filter(Boolean).sort((p, q) => p.a - q.a);
     const z = []; r.forEach((x) => { const l = z[z.length - 1]; if (l && x.a - l.b < 4000) { l.b = x.a; l.n++; } else z.push({ a: x.a, b: x.a, n: 1, lat: x.lat, lon: x.lon, id: 'z' + x.id }); });

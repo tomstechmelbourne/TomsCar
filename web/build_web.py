@@ -170,6 +170,7 @@ shutil.copy(here / 'v34.js', out_dir / 'v34.js')   # 0.9.34
 shutil.copy(here / 'v35.js', out_dir / 'v35.js')   # 0.9.35
 shutil.copy(here / 'v36.js', out_dir / 'v36.js')   # 0.9.36
 shutil.copy(here / 'v37.js', out_dir / 'v37.js')   # 0.9.37
+shutil.copy(here / 'v38.js', out_dir / 'v38.js')   # 0.9.38
 shutil.copy(here / 'mpfx2.js', out_dir / 'mpfx2.js')   # 0.9.33 (#389 #390)
 for _e in ('earth-day.jpg', 'earth-night.jpg', 'earth-clouds.jpg'):   # 0.9.34 (#399): NASA Blue Marble / Black Marble + clouds (public domain)
     shutil.copy(here / _e, out_dir / _e)
@@ -286,6 +287,7 @@ body.narrow #scene{{display:none}}
 <script src="v35.js"></script>
 <script src="v36.js"></script>
 <script src="v37.js"></script>
+<script src="v38.js"></script>
 <script src="lowpoly.js"></script>
 <script>
 window.__tc = dcMount(document.getElementById('scene'), window.__SCENE_TPL, window.__SceneComp, window.__SCENE_PROPS, {{ post: function (v, c) {{ v = (window.tcPost ? window.tcPost(v, c) : v) || v; return window.tcScenePost ? window.tcScenePost(v, c) : v; }} }});
@@ -298,6 +300,6 @@ if (window.TCNative) {{ try {{ window.TCNative.call('ready', ''); }} catch (e) {
 """, encoding='utf-8')
 import subprocess, os
 esb = os.environ.get('ESBUILD', '/tmp/node_modules/.bin/esbuild')
-for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js', 'rdfx.js', 'selftest.js', 'mpfx.js', 'idle4.js', 'theme26.js', 'v30.js', 'v31.js', 'v32.js', 'pv.js', 'idle5.js', 'v33.js', 'v34.js', 'v35.js', 'v36.js', 'v37.js', 'mpfx2.js'):
+for f in ('scene.js', 'app.js', 'glue.js', 'dcmini.js', 'sky.js', 'lowpoly.js', 'nav.js', 'i18n.js', 'idle.js', 'idle2.js', 'idle3.js', 'cath.js', 'boot.js', 'moon.js', 'ricons.js', 'schoolhol.js', 'arrange.js', 'wxfx.js', 'moonui.js', 'rdfx.js', 'selftest.js', 'mpfx.js', 'idle4.js', 'theme26.js', 'v30.js', 'v31.js', 'v32.js', 'pv.js', 'idle5.js', 'v33.js', 'v34.js', 'v35.js', 'v36.js', 'v37.js', 'v38.js', 'mpfx2.js'):
     subprocess.run([esb, str(out_dir / f), '--target=chrome61', '--allow-overwrite', '--log-level=warning', '--outfile=' + str(out_dir / f)], check=True)
 print('web UI written to', out_dir)

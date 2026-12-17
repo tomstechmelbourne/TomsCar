@@ -209,7 +209,17 @@
     }
     this.lat0 = lat0;
     this.tilt = tilt || 0;
+    this.hq = R >= 240;
+    this.at = 0;
   }
+  Globe.prototype.cached = function(lon0, sun, style, ms) {
+    const now = performance.now();
+    if (this.at && now - this.at < ms) return this.cv;
+    const c = this.render(lon0, sun, style);
+    if (c) this.at = now;
+    return c;
+  };
+  const bigR = () => document.body.classList.contains("fx-lite") || (navigator.hardwareConcurrency || 8) <= 4 ? 240 : Math.round(320 * Math.min(1.75, hiK() || 1));
   Globe.prototype.render = function(lon0, sun, style) {
     if (!mask) return null;
     const N = 2 * this.R, D2 = this.id.data, cl0 = Math.cos(lon0 * RAD), sl0 = Math.sin(lon0 * RAD);
@@ -240,7 +250,16 @@
       if (texDay && style !== "flat") {
         const tu = Math.min(TW - 1, Math.floor(lon / 360 * TW)), tv = Math.min(TH - 1, Math.max(0, Math.floor((90 - la) / 180 * TH))), tk = tv * TW + tu, to = tk * 4;
         const dayK = dsun <= -0.12 ? 0 : dsun >= 0.1 ? 1 : (dsun + 0.12) / 0.22, sh2 = 0.62 + 0.38 * z, lit = dayK * sh2 * (0.55 + 0.45 * Math.max(0, dsun));
-        let rr2 = texDay[to] * (0.05 + lit * 1.05), gg2 = texDay[to + 1] * (0.05 + lit * 1.05), bb2 = texDay[to + 2] * (0.08 + lit * 1);
+        let tr = texDay[to], tg = texDay[to + 1], tb = texDay[to + 2];
+        if (this.hq) {
+          const fu = lon / 360 * TW - 0.5, fv = (90 - la) / 180 * TH - 0.5, u0 = Math.floor(fu), v0 = Math.max(0, Math.min(TH - 2, Math.floor(fv))), au = fu - u0, av = Math.max(0, Math.min(1, fv - v0));
+          const a0 = (v0 * TW + (u0 % TW + TW) % TW) * 4, a1 = (v0 * TW + ((u0 + 1) % TW + TW) % TW) * 4, b0 = a0 + TW * 4, b1 = a1 + TW * 4;
+          const w00 = (1 - au) * (1 - av), w10 = au * (1 - av), w01 = (1 - au) * av, w11 = au * av;
+          tr = texDay[a0] * w00 + texDay[a1] * w10 + texDay[b0] * w01 + texDay[b1] * w11;
+          tg = texDay[a0 + 1] * w00 + texDay[a1 + 1] * w10 + texDay[b0 + 1] * w01 + texDay[b1 + 1] * w11;
+          tb = texDay[a0 + 2] * w00 + texDay[a1 + 2] * w10 + texDay[b0 + 2] * w01 + texDay[b1 + 2] * w11;
+        }
+        let rr2 = tr * (0.05 + lit * 1.05), gg2 = tg * (0.05 + lit * 1.05), bb2 = tb * (0.08 + lit * 1);
         if (texCloud) {
           const cu = Math.min(TW - 1, Math.floor(((lon + cloudShift) % 360 + 360) % 360 / 360 * TW)), ca = texCloud[tv * TW + cu] / 255 * 0.85, cl = 255 * (0.06 + lit * 0.98);
           rr2 = rr2 * (1 - ca) + cl * ca;
@@ -254,7 +273,7 @@
           bb2 += spec;
         }
         if (texNight) {
-          const L2 = texNight[tk] / 255 * (1 - dayK) * (lightsAll ? 1.5 : 1.15);
+          const L2 = Math.max(0, texNight[tk] / 255 - 0.09) / 0.91 * (1 - dayK) * (lightsAll ? 1.6 : 1.2);
           if (L2 > 0.02) {
             rr2 += 255 * L2;
             gg2 += 200 * L2;
@@ -352,6 +371,16 @@
       g.fillRect(x, y, r % 3 ? 1.5 : 2.5, r % 3 ? 1.5 : 2.5);
     }
     g.globalAlpha = 1;
+  };
+  const atmo = (g, cx, cy, R) => {
+    const gr = g.createRadialGradient(cx, cy, R * 0.965, cx, cy, R * 1.045);
+    gr.addColorStop(0, "rgba(120,190,255,0)");
+    gr.addColorStop(0.45, "rgba(140,200,255,.55)");
+    gr.addColorStop(1, "rgba(120,190,255,0)");
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(cx, cy, R * 1.05, 0, 7);
+    g.fill();
   };
   const space = (g) => {
     const gr = g.createRadialGradient(400, 360, 50, 640, 360, 900);
@@ -586,11 +615,12 @@
     },
     m1(g, t2) {
       space(g);
-      const G = globe("m1", 170, -22, 0), lon0 = 135 + Math.sin(t2 * 0.04) * 22;
-      const c = G.render(lon0, sunLL(Date.now()));
-      halo(g, 360, 380, 290, "rgba(90,160,255,.45)");
-      if (c) g.drawImage(c, 70, 90, 580, 580);
-      dot(g, G.xy(HOME[0], HOME[1], lon0, 360, 380, 290), "#FF9A2A", 6);
+      const R = bigR(), G = globe("m1" + R, R, -22, 0), lon0 = 135 + Math.sin(t2 * 0.04) * 22;
+      const c = G.cached(lon0, sunLL(Date.now()), void 0, R > 400 ? 600 : 380);
+      halo(g, 360, 360, 318, "rgba(90,160,255,.5)");
+      if (c) g.drawImage(c, 40, 40, 640, 640);
+      atmo(g, 360, 360, 320);
+      dot(g, G.xy(HOME[0], HOME[1], lon0, 360, 360, 320), "#FF9A2A", 7);
     },
     e1(g, t2) {
       g.fillStyle = "#000";
@@ -633,11 +663,12 @@
       g.fillStyle = "#02040A";
       g.fillRect(0, 0, 1280, 720);
       stars(g, 200, 19);
-      const G = globe("e2", 180, -12, 0), lon0 = 125 + Math.sin(t2 * 0.03) * 40;
-      const c = G.render(lon0, sunLL(Date.now()), "lights");
-      halo(g, 390, 360, 300, "rgba(255,190,110,.18)");
-      if (c) g.drawImage(c, 90, 60, 600, 600);
-      dot(g, G.xy(HOME[0], HOME[1], lon0, 390, 360, 300), "#FF9A2A", 5);
+      const R = bigR(), G = globe("e2" + R, R, -12, 0), lon0 = 125 + Math.sin(t2 * 0.03) * 40;
+      const c = G.cached(lon0, sunLL(Date.now()), "lights", R > 400 ? 600 : 380);
+      halo(g, 380, 360, 318, "rgba(255,190,110,.2)");
+      if (c) g.drawImage(c, 60, 40, 640, 640);
+      atmo(g, 380, 360, 320);
+      dot(g, G.xy(HOME[0], HOME[1], lon0, 380, 360, 320), "#FF9A2A", 6);
     },
     e3(g, t2) {
       space(g);
@@ -1030,6 +1061,212 @@
       g.stroke();
     }
   };
+  const SKY = { d: null };
+  const mixC = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgb = (c, a) => "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (a == null ? 1 : a) + ")";
+  const skyPal = (alt) => {
+    const N = [[6, 12, 32], [14, 28, 60], [28, 44, 78]], T = [[40, 60, 120], [236, 140, 90], [255, 205, 150]], Dy = [[46, 128, 224], [124, 190, 240], [214, 236, 250]];
+    if (alt <= -0.25) return N;
+    if (alt < 0.05) {
+      const k = (alt + 0.25) / 0.3;
+      return N.map((c, i) => mixC(c, T[i], k));
+    }
+    if (alt < 0.35) {
+      const k = (alt - 0.05) / 0.3;
+      return T.map((c, i) => mixC(c, Dy[i], k));
+    }
+    return Dy;
+  };
+  const moonPhase = (ms) => {
+    const p = (ms / 864e5 - 10957.25 - 6.1) / 29.530588 % 1;
+    return p < 0 ? p + 1 : p;
+  };
+  const CLOUDS = [];
+  (function() {
+    let r = 77;
+    const R = () => {
+      r = (r * 9301 + 49297) % 233280;
+      return r / 233280;
+    };
+    for (let L = 0; L < 3; L++) for (let i = 0; i < 10; i++) {
+      const puffs = [];
+      const n = 4 + Math.floor(R() * 3);
+      for (let j = 0; j < n; j++) {
+        const mid = 1 - Math.abs(j - (n - 1) / 2) / ((n - 1) / 2 + 0.5);
+        puffs.push([(j - (n - 1) / 2) * (24 + R() * 8), -mid * (14 + R() * 12), 16 + mid * 16 + R() * 6]);
+      }
+      CLOUDS.push({ L, x: R() * 1500 - 110, y: [505, 70, 40][L] + R() * [22, 60, 50][L], s: [0.45, 0.8, 1.15][L] + R() * 0.2, puffs });
+    }
+  })();
+  const drawCloud = (g, c, x, lit, dark, sunX, sunY, a) => {
+    g.save();
+    g.globalAlpha = a;
+    g.translate(x, c.y);
+    g.scale(c.s, c.s);
+    g.beginPath();
+    g.rect(-200, -120, 400, 136);
+    g.clip();
+    c.puffs.forEach(([px, py, r]) => {
+      const ang = Math.atan2(sunY - c.y, sunX - x), hx = px + Math.cos(ang) * r * 0.45, hy = py + Math.sin(ang) * r * 0.45;
+      const gr = g.createRadialGradient(hx, hy, r * 0.1, px, py, r * 1.05);
+      gr.addColorStop(0, rgb(lit));
+      gr.addColorStop(0.65, rgb(mixC(lit, dark, 0.45)));
+      gr.addColorStop(1, rgb(dark));
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(px, py, r, 0, 7);
+      g.fill();
+    });
+    g.restore();
+  };
+  const hills = (g, y0, amp, seed, col, t2, sp) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(0, 720);
+    for (let x = 0; x <= 1280; x += 16) {
+      const X = x + t2 * sp;
+      g.lineTo(x, y0 - amp * (0.5 + 0.3 * Math.sin(X * 4e-3 + seed) + 0.2 * Math.sin(X * 0.011 + seed * 2.3)));
+    }
+    g.lineTo(1280, 720);
+    g.fill();
+  };
+  const behind = (x, y, r) => x + r > 330 && x - r < 950 && y + r > 150 && y - r < 500 ? 0.3 : 1;
+  D.sky3 = (g, t2) => {
+    const d = SKY.d || {}, now = /* @__PURE__ */ new Date(), mn = d.H24 != null ? d.H24 * 60 + (+d.M || 0) + now.getSeconds() / 60 : now.getHours() * 60 + now.getMinutes();
+    const rise = d.riseMin == null ? 390 : d.riseMin, set = d.setMin == null ? 1170 : d.setMin, dayLen = set - rise;
+    const f = (mn - rise) / dayLen, alt = f >= 0 && f <= 1 ? Math.sin(f * Math.PI) : -Math.min(1, Math.min(Math.abs(mn - rise), Math.abs(mn - set + (mn < rise ? -1440 : 0)), Math.abs(mn - set)) / 120);
+    const code = d.code || "clear", wet = code === "rain" || code === "storm", cover = code === "clear" || code === "night" ? 0.25 : code === "partly" ? 0.55 : wet ? 1 : code === "fog" ? 0.6 : 0.85;
+    let P = skyPal(alt);
+    if (wet || code === "cloudy") P = P.map((c) => mixC(c, [110, 118, 130], alt > 0 ? wet ? 0.6 : 0.35 : 0.2));
+    const gr = g.createLinearGradient(0, 0, 0, 560);
+    gr.addColorStop(0, rgb(P[0]));
+    gr.addColorStop(0.6, rgb(P[1]));
+    gr.addColorStop(1, rgb(P[2]));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 1280, 720);
+    const night = alt < -0.05;
+    if (alt < 0.1) {
+      let r = 31;
+      const k = Math.min(1, (0.1 - alt) / 0.35) * (1 - cover * 0.6);
+      for (let i = 0; i < 180; i++) {
+        r = (r * 9301 + 49297) % 233280;
+        const x = r / 233280 * 1280;
+        r = (r * 9301 + 49297) % 233280;
+        const y = r / 233280 * 460;
+        const tw = 0.55 + 0.45 * Math.sin(t2 * (1.5 + i % 5) + i);
+        g.globalAlpha = k * tw * (i % 4 === 0 ? 1 : 0.6);
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.arc(x, y, i % 9 === 0 ? 1.7 : 1, 0, 7);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    const fx = Math.max(-0.08, Math.min(1.08, f)), sx = 120 + fx * 1040, sy = 540 - Math.sin(Math.max(0, Math.min(1, fx)) * Math.PI) * 400;
+    if (alt > -0.15) {
+      const sunCol = alt < 0.2 ? [255, 150, 70] : [255, 236, 170], vis = (wet ? 0.35 : 1) * behind(sx, sy, 50);
+      const halo2 = g.createRadialGradient(sx, sy, 10, sx, sy, 260);
+      halo2.addColorStop(0, rgb(sunCol, 0.55 * vis));
+      halo2.addColorStop(1, rgb(sunCol, 0));
+      g.fillStyle = halo2;
+      g.beginPath();
+      g.arc(sx, sy, 260, 0, 7);
+      g.fill();
+      const sb = g.createRadialGradient(sx - 12, sy - 12, 4, sx, sy, 48);
+      sb.addColorStop(0, rgb([255, 252, 230], vis));
+      sb.addColorStop(0.7, rgb(sunCol, vis));
+      sb.addColorStop(1, rgb(mixC(sunCol, [230, 110, 30], 0.4), vis));
+      g.fillStyle = sb;
+      g.beginPath();
+      g.arc(sx, sy, 46, 0, 7);
+      g.fill();
+    }
+    const ph = moonPhase(Date.now()), mOff = ph * 1440, mf = ((mn - rise - mOff) % 1440 + 1440) % 1440 / Math.max(600, dayLen);
+    if (mf >= 0 && mf <= 1 && Math.abs(ph - 0.5) < 0.47) {
+      const mx = 120 + mf * 1040, my = 540 - Math.sin(mf * Math.PI) * 380, R = 34, a = (night ? 1 : 0.45) * behind(mx, my, R);
+      g.save();
+      g.globalAlpha = a;
+      const mh = g.createRadialGradient(mx, my, R, mx, my, R * 3.2);
+      mh.addColorStop(0, "rgba(240,236,210,.35)");
+      mh.addColorStop(1, "rgba(240,236,210,0)");
+      g.fillStyle = mh;
+      g.beginPath();
+      g.arc(mx, my, R * 3.2, 0, 7);
+      g.fill();
+      g.beginPath();
+      g.arc(mx, my, R, 0, 7);
+      g.clip();
+      g.fillStyle = "rgba(30,36,60,.55)";
+      g.fillRect(mx - R, my - R, R * 2, R * 2);
+      const lit2 = Math.cos(ph * 2 * Math.PI), wax = ph < 0.5, south = (window.__wxState && window.__wxState.lat != null ? window.__wxState.lat : -37.7) < 0, right = wax !== south;
+      const mb = g.createRadialGradient(mx - 10, my - 10, 4, mx, my, R);
+      mb.addColorStop(0, "#FFFDF2");
+      mb.addColorStop(1, "#CFC8A8");
+      g.fillStyle = mb;
+      g.beginPath();
+      g.arc(mx, my, R, -Math.PI / 2, Math.PI / 2, !right);
+      g.ellipse(mx, my, Math.abs(lit2) * R, R, 0, Math.PI / 2, -Math.PI / 2, lit2 > 0 ? !right : right);
+      g.fill();
+      g.fillStyle = "rgba(150,140,110,.25)";
+      [[-10, -8, 7], [8, 6, 9], [-4, 14, 5]].forEach(([u, v, r]) => {
+        g.beginPath();
+        g.arc(mx + u, my + v, r, 0, 7);
+        g.fill();
+      });
+      g.restore();
+    }
+    const haze = rgb(P[2]), dayK = Math.max(0, Math.min(1, alt * 3 + 0.3));
+    hills(g, 560, 70, 1, rgb(mixC(mixC([60, 90, 110], [14, 22, 36], 1 - dayK), P[2], 0.55)), t2, 4);
+    const lit = night ? [120, 132, 160] : alt < 0.2 ? [255, 214, 180] : wet ? [200, 205, 212] : [255, 255, 255], dark = night ? [40, 48, 72] : wet ? [92, 100, 112] : alt < 0.2 ? [150, 110, 130] : [176, 194, 214];
+    CLOUDS.forEach((c, i) => {
+      if (i % 10 >= Math.round(cover * [9, 6, 4][c.L])) return;
+      const sp = [6, 12, 22][c.L], w = 1500;
+      const x = ((c.x + t2 * sp) % w + w) % w - 110;
+      drawCloud(g, c, x, lit, dark, sx, sy, [0.7, 0.85, 0.97][c.L]);
+    });
+    hills(g, 610, 60, 4, rgb(mixC(mixC([47, 90, 70], [10, 20, 32], 1 - dayK), P[2], 0.25)), t2, 9);
+    hills(g, 670, 50, 7, rgb(mixC([33, 64, 47], [6, 13, 22], 1 - dayK)), t2, 16);
+    if (wet) {
+      g.strokeStyle = "rgba(200,220,240,.45)";
+      g.lineWidth = 1.6;
+      let r = 9;
+      g.beginPath();
+      for (let i = 0; i < 140; i++) {
+        r = (r * 9301 + 49297) % 233280;
+        const x0 = r / 233280 * 1340;
+        const y0 = (r % 720 + t2 * 900 * (0.8 + i % 3 * 0.2)) % 760 - 40;
+        g.moveTo(x0, y0);
+        g.lineTo(x0 - 8, y0 + 26);
+      }
+      g.stroke();
+    }
+    if (code === "storm" && Math.sin(t2 * 0.7) > 0.985) {
+      g.fillStyle = "rgba(255,255,255,.35)";
+      g.fillRect(0, 0, 1280, 720);
+    }
+    if (code === "fog") {
+      const fg = g.createLinearGradient(0, 300, 0, 720);
+      fg.addColorStop(0, rgb(P[2], 0));
+      fg.addColorStop(1, rgb(P[2], 0.85));
+      g.fillStyle = fg;
+      g.fillRect(0, 300, 1280, 420);
+    }
+  };
+  const skyOld = S.sky;
+  if (skyOld) {
+    S.sky = (d) => {
+      SKY.d = d;
+      const h = skyOld(d);
+      return '<canvas class="i5cv" data-k="sky3" width="1280" height="720"></canvas>' + h.replace(/^<svg[\s\S]*?<\/svg>/, "");
+    };
+  }
+  const hiK = () => {
+    const L = document.getElementById("tcidleL");
+    if (!L || document.body.classList.contains("idle38pv")) return 1;
+    const w = L.clientWidth || innerWidth, h = L.clientHeight || innerHeight;
+    const k = Math.min(w / 1280, h / 720) * (window.devicePixelRatio || 1);
+    return lite() ? 1 : Math.max(1, Math.min(2, Math.round(k * 4) / 4));
+  };
   let last = 0, t = 0;
   function loop(now) {
     requestAnimationFrame(loop);
@@ -1043,10 +1280,18 @@
     if (now - last < step) return;
     t += Math.min(0.3, (now - last) / 1e3);
     last = now;
+    const K = hiK();
     cs.forEach((c) => {
       const k = c.getAttribute("data-k");
+      if (c.__K !== K) {
+        c.__K = K;
+        c.width = Math.round(1280 * K);
+        c.height = Math.round(720 * K);
+        c.__done = 0;
+      }
       if (k === "stars" && c.__done) return;
       const g = c.getContext("2d");
+      g.setTransform(K, 0, 0, K, 0, 0);
       try {
         (D[k] || D.stars)(g, t);
         if (k === "stars") c.__done = 1;

@@ -111,8 +111,11 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
       const xr = x * ct - y * stt, yr = x * stt + y * ct; x = xr; y = yr; const z = Math.sqrt(1 - r2);
       const la = Math.asin(Math.max(-1, Math.min(1, z * s0 + y * c0))), dl = Math.atan2(x, z * c0 - y * s0);
       this.ok[i] = 1; this.z[i] = z; this.lat[i] = la / RAD; this.cl[i] = Math.cos(la); this.sl[i] = Math.sin(la); this.dl[i] = dl / RAD; this.cd[i] = Math.cos(dl); this.sd[i] = Math.sin(dl); }
-    this.lat0 = lat0; this.tilt = tilt || 0;
+    this.lat0 = lat0; this.tilt = tilt || 0; this.hq = R >= 240; this.at = 0;
   }
+  /* 0.9.38 (#480): a big globe is redrawn a few times a second only (it turns slowly), the picture in between is reused */
+  Globe.prototype.cached = function (lon0, sun, style, ms) { const now = performance.now(); if (this.at && now - this.at < ms) return this.cv; const c = this.render(lon0, sun, style); if (c) this.at = now; return c; };
+  const bigR = () => (document.body.classList.contains('fx-lite') || (navigator.hardwareConcurrency || 8) <= 4) ? 240 : Math.round(320 * Math.min(1.75, hiK() || 1));
   Globe.prototype.render = function (lon0, sun, style) {
     if (!mask) return null;
     const N = 2 * this.R, D = this.id.data, cl0 = Math.cos(lon0 * RAD), sl0 = Math.sin(lon0 * RAD);
@@ -128,10 +131,16 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
       const dsun = cL * cO * sx + cL * sO * sy + sL * sz;
       if (texDay && style !== 'flat') { const tu = Math.min(TW - 1, Math.floor(lon / 360 * TW)), tv = Math.min(TH - 1, Math.max(0, Math.floor((90 - la) / 180 * TH))), tk = tv * TW + tu, to = tk * 4;
         const dayK = dsun <= -0.12 ? 0 : dsun >= 0.10 ? 1 : (dsun + 0.12) / 0.22, sh2 = 0.62 + 0.38 * z, lit = dayK * sh2 * (0.55 + 0.45 * Math.max(0, dsun));
-        let rr = texDay[to] * (0.05 + lit * 1.05), gg = texDay[to + 1] * (0.05 + lit * 1.05), bb = texDay[to + 2] * (0.08 + lit * 1.0);
+        /* 0.9.38 (#480): big globes read the picture smoothly (between 4 pixels) so the coasts stay sharp, not blocky */
+        let tr = texDay[to], tg = texDay[to + 1], tb = texDay[to + 2];
+        if (this.hq) { const fu = lon / 360 * TW - 0.5, fv = (90 - la) / 180 * TH - 0.5, u0 = Math.floor(fu), v0 = Math.max(0, Math.min(TH - 2, Math.floor(fv))), au = fu - u0, av = Math.max(0, Math.min(1, fv - v0));
+          const a0 = (v0 * TW + ((u0 % TW) + TW) % TW) * 4, a1 = (v0 * TW + (((u0 + 1) % TW) + TW) % TW) * 4, b0 = a0 + TW * 4, b1 = a1 + TW * 4;
+          const w00 = (1 - au) * (1 - av), w10 = au * (1 - av), w01 = (1 - au) * av, w11 = au * av;
+          tr = texDay[a0] * w00 + texDay[a1] * w10 + texDay[b0] * w01 + texDay[b1] * w11; tg = texDay[a0 + 1] * w00 + texDay[a1 + 1] * w10 + texDay[b0 + 1] * w01 + texDay[b1 + 1] * w11; tb = texDay[a0 + 2] * w00 + texDay[a1 + 2] * w10 + texDay[b0 + 2] * w01 + texDay[b1 + 2] * w11; }
+        let rr = tr * (0.05 + lit * 1.05), gg = tg * (0.05 + lit * 1.05), bb = tb * (0.08 + lit * 1.0);
         if (texCloud) { const cu = Math.min(TW - 1, Math.floor((((lon + cloudShift) % 360 + 360) % 360) / 360 * TW)), ca = texCloud[tv * TW + cu] / 255 * 0.85, cl = 255 * (0.06 + lit * 0.98); rr = rr * (1 - ca) + cl * ca; gg = gg * (1 - ca) + cl * ca; bb = bb * (1 - ca) + cl * ca * 1.02; }
         if (!land && dayK > 0.3) { const spec = Math.pow(Math.max(0, dsun * z), 22) * 90 * dayK; rr += spec; gg += spec; bb += spec; }
-        if (texNight) { const L = texNight[tk] / 255 * (1 - dayK) * (lightsAll ? 1.5 : 1.15); if (L > 0.02) { rr += 255 * L; gg += 200 * L; bb += 120 * L; } }
+        if (texNight) { const L = Math.max(0, texNight[tk] / 255 - 0.09) / 0.91 * (1 - dayK) * (lightsAll ? 1.6 : 1.2);   /* 0.9.38 (#480): dark sea at night, only real lights glow */ if (L > 0.02) { rr += 255 * L; gg += 200 * L; bb += 120 * L; } }
         const rim = Math.pow(1 - z, 3) * 70 * (0.3 + dayK); rr += rim * 0.4; gg += rim * 0.6; bb += rim;
         D[o] = rr > 255 ? 255 : rr; D[o + 1] = gg > 255 ? 255 : gg; D[o + 2] = bb > 255 ? 255 : bb; D[o + 3] = 255; continue; }
       const day = dsun <= -0.1 ? 0 : dsun >= 0.12 ? 1 : (dsun + 0.1) / 0.22;
@@ -158,6 +167,7 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
   const GL = {}; const globe = (key, R, lat0, tilt) => GL[key] || (GL[key] = new Globe(R, lat0, tilt));
   const halo = (g, cx, cy, R, col) => { const gr = g.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.18); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 1.18, 0, 7); g.fill(); };
   const stars = (g, n, seed, h) => { let r = seed; for (let i = 0; i < n; i++) { r = (r * 9301 + 49297) % 233280; const x = r / 233280 * 1280; r = (r * 9301 + 49297) % 233280; const y = r / 233280 * (h || 720); r = (r * 9301 + 49297) % 233280; g.globalAlpha = 0.25 + r / 233280 * 0.7; g.fillStyle = '#fff'; g.fillRect(x, y, r % 3 ? 1.5 : 2.5, r % 3 ? 1.5 : 2.5); } g.globalAlpha = 1; };
+  const atmo = (g, cx, cy, R) => { const gr = g.createRadialGradient(cx, cy, R * 0.965, cx, cy, R * 1.045); gr.addColorStop(0, 'rgba(120,190,255,0)'); gr.addColorStop(0.45, 'rgba(140,200,255,.55)'); gr.addColorStop(1, 'rgba(120,190,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 1.05, 0, 7); g.fill(); };
   const space = (g) => { const gr = g.createRadialGradient(400, 360, 50, 640, 360, 900); gr.addColorStop(0, '#0E1C33'); gr.addColorStop(1, '#03060D'); g.fillStyle = gr; g.fillRect(0, 0, 1280, 720); stars(g, 220, 11); };
   const HOME = [144.71, -37.74], SGN = [106.70, 10.78];
   const dot = (g, p, c, r) => { if (!p) return; g.beginPath(); g.arc(p[0], p[1], r * 2.2, 0, 7); g.strokeStyle = c; g.globalAlpha = 0.6; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fillStyle = c; g.fill(); };
@@ -326,12 +336,14 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
     return { pts: [[144.71, -37.74], [143.85, -37.56], [142.20, -37.05], [141.20, -36.70], [140.35, -36.30], [139.30, -35.60], [138.64, -34.87]], name: 'Woodville Gardens (Adelaide)', demo: true }; };
   const D = {
     stars(g) { g.clearRect(0, 0, 1280, 720); stars(g, 160, 7); },
-    m1(g, t) { space(g); const G = globe('m1', 170, -22, 0), lon0 = 135 + Math.sin(t * 0.04) * 22; const c = G.render(lon0, sunLL(Date.now())); halo(g, 360, 380, 290, 'rgba(90,160,255,.45)'); if (c) g.drawImage(c, 70, 90, 580, 580); dot(g, G.xy(HOME[0], HOME[1], lon0, 360, 380, 290), '#FF9A2A', 6); },
+    m1(g, t) { space(g); const R = bigR(), G = globe('m1' + R, R, -22, 0), lon0 = 135 + Math.sin(t * 0.04) * 22; const c = G.cached(lon0, sunLL(Date.now()), undefined, R > 400 ? 600 : 380);   /* 0.9.38 (#480): bigger, sharper */
+      halo(g, 360, 360, 318, 'rgba(90,160,255,.5)'); if (c) g.drawImage(c, 40, 40, 640, 640); atmo(g, 360, 360, 320); dot(g, G.xy(HOME[0], HOME[1], lon0, 360, 360, 320), '#FF9A2A', 7); },
     e1(g, t) { g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720); stars(g, 260, 3, 520);
       const G = globe('e1', 120, 10, 0), lon0 = 110 + t * 0.6; const c = G.render(lon0, sunLL(Date.now())); halo(g, 900, 270, 170, 'rgba(110,170,255,.5)'); if (c) g.drawImage(c, 730, 100, 340, 340);
       const gr = g.createLinearGradient(0, 470, 0, 720); gr.addColorStop(0, '#9A9A96'); gr.addColorStop(0.25, '#6E6E6A'); gr.addColorStop(1, '#2C2C2A'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 560); g.quadraticCurveTo(320, 470, 700, 500); g.quadraticCurveTo(1000, 520, 1280, 470); g.lineTo(1280, 720); g.lineTo(0, 720); g.fill();
       let r = 5; for (let i = 0; i < 26; i++) { r = (r * 9301 + 49297) % 233280; const x = r / 233280 * 1280; r = (r * 9301 + 49297) % 233280; const y = 540 + r / 233280 * 170, s = 8 + (r % 40) * (y - 500) / 120; g.fillStyle = 'rgba(40,40,38,.55)'; g.beginPath(); g.ellipse(x, y, s, s * 0.35, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(200,200,190,.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y + 1, s, s * 0.35, 0, 0.2, 2.9); g.stroke(); } },
-    e2(g, t) { g.fillStyle = '#02040A'; g.fillRect(0, 0, 1280, 720); stars(g, 200, 19); const G = globe('e2', 180, -12, 0), lon0 = 125 + Math.sin(t * 0.03) * 40; const c = G.render(lon0, sunLL(Date.now()), 'lights'); halo(g, 390, 360, 300, 'rgba(255,190,110,.18)'); if (c) g.drawImage(c, 90, 60, 600, 600); dot(g, G.xy(HOME[0], HOME[1], lon0, 390, 360, 300), '#FF9A2A', 5); },
+    e2(g, t) { g.fillStyle = '#02040A'; g.fillRect(0, 0, 1280, 720); stars(g, 200, 19); const R = bigR(), G = globe('e2' + R, R, -12, 0), lon0 = 125 + Math.sin(t * 0.03) * 40; const c = G.cached(lon0, sunLL(Date.now()), 'lights', R > 400 ? 600 : 380);
+      halo(g, 380, 360, 318, 'rgba(255,190,110,.2)'); if (c) g.drawImage(c, 60, 40, 640, 640); atmo(g, 380, 360, 320); dot(g, G.xy(HOME[0], HOME[1], lon0, 380, 360, 320), '#FF9A2A', 6); },
     e3(g, t) { space(g); const R0 = routePts(); const a = R0.pts[0], b = R0.pts[R0.pts.length - 1], cl = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const key = 'e3:' + Math.round(cl[1]); const G = GL[key] || (GL[key] = new Globe(200, cl[1], 0)); const lon0 = cl[0]; const c = G.render(lon0, sunLL(Date.now())); halo(g, 400, 380, 360, 'rgba(90,160,255,.35)'); g.save(); g.beginPath(); g.arc(400, 380, 360, 0, 7); g.clip(); if (c) g.drawImage(c, 40, 20, 720, 720); g.restore();
       /* zoom so the trip fills the globe: draw the route on a 3x larger projection centred on it */
@@ -388,12 +400,75 @@ body.fx-lite #tcidle .i5bob,body.fx-lite #tcidle .i5drift,body.fx-lite #tcidle .
       g.fillStyle = '#2A2F36'; g.beginPath(); g.roundRect ? g.roundRect(540, 24, 200, 62, 14) : g.rect(540, 24, 200, 62); g.fill();
       const dg = g.createLinearGradient(0, 460, 0, 720); dg.addColorStop(0, '#3A4048'); dg.addColorStop(0.2, '#262A30'); dg.addColorStop(1, '#15181C'); g.fillStyle = dg; g.beginPath(); g.moveTo(-40, 720); g.lineTo(-40, 560); g.quadraticCurveTo(640, 400, 1320, 560); g.lineTo(1320, 720); g.fill(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-40, 560); g.quadraticCurveTo(640, 400, 1320, 560); g.stroke(); }
   };
+  /* 0.9.38 (#479): Bầu trời theo giờ in real 3D — the sky colour follows the real sun height, the sun and moon sit where they really are
+     (sunrise → sunset arc, real moon phase), clouds are lit balls in 3 layers that drift at different speeds (near ones faster),
+     hills fade into the haze, stars twinkle at night, and the weather really changes the sky (clear / cloudy / rain / storm / fog). */
+  const SKY = { d: null };
+  const mixC = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgb = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')';
+  const skyPal = (alt) => { /* alt: sun height, -1 deep night … 1 noon */
+    const N = [[6, 12, 32], [14, 28, 60], [28, 44, 78]], T = [[40, 60, 120], [236, 140, 90], [255, 205, 150]], Dy = [[46, 128, 224], [124, 190, 240], [214, 236, 250]];
+    if (alt <= -0.25) return N; if (alt < 0.05) { const k = (alt + 0.25) / 0.3; return N.map((c, i) => mixC(c, T[i], k)); }
+    if (alt < 0.35) { const k = (alt - 0.05) / 0.3; return T.map((c, i) => mixC(c, Dy[i], k)); } return Dy; };
+  const moonPhase = (ms) => { const p = ((ms / 864e5 - 10957.25 - 6.1) / 29.530588) % 1; return p < 0 ? p + 1 : p; };   /* 0 new · 0.5 full */
+  const CLOUDS = []; (function () { let r = 77; const R = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    /* far clouds sit low near the hills, near ones high near the top, so the clock in the middle stays clear */
+    for (let L = 0; L < 3; L++) for (let i = 0; i < 10; i++) { const puffs = []; const n = 4 + Math.floor(R() * 3); for (let j = 0; j < n; j++) { const mid = 1 - Math.abs(j - (n - 1) / 2) / ((n - 1) / 2 + 0.5); puffs.push([(j - (n - 1) / 2) * (24 + R() * 8), -mid * (14 + R() * 12), 16 + mid * 16 + R() * 6]); }
+      CLOUDS.push({ L, x: R() * 1500 - 110, y: [505, 70, 40][L] + R() * [22, 60, 50][L], s: [0.45, 0.8, 1.15][L] + R() * 0.2, puffs }); } })();
+  const drawCloud = (g, c, x, lit, dark, sunX, sunY, a) => { g.save(); g.globalAlpha = a; g.translate(x, c.y); g.scale(c.s, c.s);
+    g.beginPath(); g.rect(-200, -120, 400, 136); g.clip();   /* flat cloud base */
+    c.puffs.forEach(([px, py, r]) => { const ang = Math.atan2(sunY - c.y, sunX - x), hx = px + Math.cos(ang) * r * 0.45, hy = py + Math.sin(ang) * r * 0.45;
+      const gr = g.createRadialGradient(hx, hy, r * 0.1, px, py, r * 1.05); gr.addColorStop(0, rgb(lit)); gr.addColorStop(0.65, rgb(mixC(lit, dark, 0.45))); gr.addColorStop(1, rgb(dark)); g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); });
+    g.restore(); };
+  const hills = (g, y0, amp, seed, col, t, sp) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 720); for (let x = 0; x <= 1280; x += 16) { const X = x + t * sp; g.lineTo(x, y0 - amp * (0.5 + 0.3 * Math.sin(X * 0.004 + seed) + 0.2 * Math.sin(X * 0.011 + seed * 2.3))); } g.lineTo(1280, 720); g.fill(); };
+  const behind = (x, y, r) => (x + r > 330 && x - r < 950 && y + r > 150 && y - r < 500) ? 0.3 : 1;   /* sun or moon behind the clock: faded so the digits stay clear */
+  D.sky3 = (g, t) => { const d = SKY.d || {}, now = new Date(), mn = d.H24 != null ? d.H24 * 60 + (+d.M || 0) + now.getSeconds() / 60 : now.getHours() * 60 + now.getMinutes();
+    const rise = d.riseMin == null ? 390 : d.riseMin, set = d.setMin == null ? 1170 : d.setMin, dayLen = set - rise;
+    const f = (mn - rise) / dayLen, alt = f >= 0 && f <= 1 ? Math.sin(f * Math.PI) : -Math.min(1, Math.min(Math.abs(mn - rise), Math.abs(mn - set + (mn < rise ? -1440 : 0)), Math.abs(mn - set)) / 120);
+    const code = d.code || 'clear', wet = code === 'rain' || code === 'storm', cover = code === 'clear' || code === 'night' ? 0.25 : code === 'partly' ? 0.55 : wet ? 1 : code === 'fog' ? 0.6 : 0.85;
+    let P = skyPal(alt); if (wet || code === 'cloudy') P = P.map((c) => mixC(c, [110, 118, 130], alt > 0 ? (wet ? 0.6 : 0.35) : 0.2));
+    const gr = g.createLinearGradient(0, 0, 0, 560); gr.addColorStop(0, rgb(P[0])); gr.addColorStop(0.6, rgb(P[1])); gr.addColorStop(1, rgb(P[2])); g.fillStyle = gr; g.fillRect(0, 0, 1280, 720);
+    const night = alt < -0.05;
+    if (alt < 0.1) { let r = 31; const k = Math.min(1, (0.1 - alt) / 0.35) * (1 - cover * 0.6); for (let i = 0; i < 180; i++) { r = (r * 9301 + 49297) % 233280; const x = r / 233280 * 1280; r = (r * 9301 + 49297) % 233280; const y = r / 233280 * 460; const tw = 0.55 + 0.45 * Math.sin(t * (1.5 + (i % 5)) + i);
+      g.globalAlpha = k * tw * (i % 4 === 0 ? 1 : 0.6); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, i % 9 === 0 ? 1.7 : 1, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    /* the sun on its real arc */
+    const fx = Math.max(-0.08, Math.min(1.08, f)), sx = 120 + fx * 1040, sy = 540 - Math.sin(Math.max(0, Math.min(1, fx)) * Math.PI) * 400;
+    if (alt > -0.15) { const sunCol = alt < 0.2 ? [255, 150, 70] : [255, 236, 170], vis = (wet ? 0.35 : 1) * behind(sx, sy, 50);
+      const halo2 = g.createRadialGradient(sx, sy, 10, sx, sy, 260); halo2.addColorStop(0, rgb(sunCol, 0.55 * vis)); halo2.addColorStop(1, rgb(sunCol, 0)); g.fillStyle = halo2; g.beginPath(); g.arc(sx, sy, 260, 0, 7); g.fill();
+      const sb = g.createRadialGradient(sx - 12, sy - 12, 4, sx, sy, 48); sb.addColorStop(0, rgb([255, 252, 230], vis)); sb.addColorStop(0.7, rgb(sunCol, vis)); sb.addColorStop(1, rgb(mixC(sunCol, [230, 110, 30], 0.4), vis)); g.fillStyle = sb; g.beginPath(); g.arc(sx, sy, 46, 0, 7); g.fill(); }
+    /* the moon with its real phase: rises about (phase × 24 h) after the sun */
+    const ph = moonPhase(Date.now()), mOff = ph * 1440, mf = (((mn - rise - mOff) % 1440 + 1440) % 1440) / Math.max(600, dayLen);
+    if (mf >= 0 && mf <= 1 && Math.abs(ph - 0.5) < 0.47) { const mx = 120 + mf * 1040, my = 540 - Math.sin(mf * Math.PI) * 380, R = 34, a = (night ? 1 : 0.45) * behind(mx, my, R);
+      g.save(); g.globalAlpha = a; const mh = g.createRadialGradient(mx, my, R, mx, my, R * 3.2); mh.addColorStop(0, 'rgba(240,236,210,.35)'); mh.addColorStop(1, 'rgba(240,236,210,0)'); g.fillStyle = mh; g.beginPath(); g.arc(mx, my, R * 3.2, 0, 7); g.fill();
+      g.beginPath(); g.arc(mx, my, R, 0, 7); g.clip(); g.fillStyle = 'rgba(30,36,60,.55)'; g.fillRect(mx - R, my - R, R * 2, R * 2);
+      const lit = Math.cos(ph * 2 * Math.PI), wax = ph < 0.5, south = (window.__wxState && window.__wxState.lat != null ? window.__wxState.lat : -37.7) < 0, right = wax !== south;   /* in Australia a waxing moon is lit on the left */
+      const mb = g.createRadialGradient(mx - 10, my - 10, 4, mx, my, R); mb.addColorStop(0, '#FFFDF2'); mb.addColorStop(1, '#CFC8A8'); g.fillStyle = mb; g.beginPath();
+      g.arc(mx, my, R, -Math.PI / 2, Math.PI / 2, !right); g.ellipse(mx, my, Math.abs(lit) * R, R, 0, Math.PI / 2, -Math.PI / 2, lit > 0 ? !right : right); g.fill();
+      g.fillStyle = 'rgba(150,140,110,.25)'; [[-10, -8, 7], [8, 6, 9], [-4, 14, 5]].forEach(([u, v, r]) => { g.beginPath(); g.arc(mx + u, my + v, r, 0, 7); g.fill(); }); g.restore(); }
+    /* hills far → near with haze */
+    const haze = rgb(P[2]), dayK = Math.max(0, Math.min(1, alt * 3 + 0.3));
+    hills(g, 560, 70, 1, rgb(mixC(mixC([60, 90, 110], [14, 22, 36], 1 - dayK), P[2], 0.55)), t, 4);
+    /* clouds in 3 layers, the far ones slow and pale, the near ones fast and big */
+    const lit = night ? [120, 132, 160] : alt < 0.2 ? [255, 214, 180] : wet ? [200, 205, 212] : [255, 255, 255], dark = night ? [40, 48, 72] : wet ? [92, 100, 112] : alt < 0.2 ? [150, 110, 130] : [176, 194, 214];
+    CLOUDS.forEach((c, i) => { if (i % 10 >= Math.round(cover * [9, 6, 4][c.L])) return; const sp = [6, 12, 22][c.L], w = 1500; const x = ((c.x + t * sp) % w + w) % w - 110; drawCloud(g, c, x, lit, dark, sx, sy, [0.7, 0.85, 0.97][c.L]); });
+    hills(g, 610, 60, 4, rgb(mixC(mixC([47, 90, 70], [10, 20, 32], 1 - dayK), P[2], 0.25)), t, 9);
+    hills(g, 670, 50, 7, rgb(mixC([33, 64, 47], [6, 13, 22], 1 - dayK)), t, 16);
+    if (wet) { g.strokeStyle = 'rgba(200,220,240,.45)'; g.lineWidth = 1.6; let r = 9; g.beginPath(); for (let i = 0; i < 140; i++) { r = (r * 9301 + 49297) % 233280; const x0 = r / 233280 * 1340; const y0 = ((r % 720) + t * 900 * (0.8 + (i % 3) * 0.2)) % 760 - 40; g.moveTo(x0, y0); g.lineTo(x0 - 8, y0 + 26); } g.stroke(); }
+    if (code === 'storm' && Math.sin(t * 0.7) > 0.985) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, 0, 1280, 720); }
+    if (code === 'fog') { const fg = g.createLinearGradient(0, 300, 0, 720); fg.addColorStop(0, rgb(P[2], 0)); fg.addColorStop(1, rgb(P[2], 0.85)); g.fillStyle = fg; g.fillRect(0, 300, 1280, 420); }
+    };
+  const skyOld = S.sky;
+  if (skyOld) { S.sky = (d) => { SKY.d = d; const h = skyOld(d); return '<canvas class="i5cv" data-k="sky3" width="1280" height="720"></canvas>' + h.replace(/^<svg[\s\S]*?<\/svg>/, ''); }; }
+  /* how many real pixels one idle-screen pixel covers (1 on a normal screen, up to 2 on 2K / 4K) */
+  const hiK = () => { const L = document.getElementById('tcidleL'); if (!L || document.body.classList.contains('idle38pv')) return 1; const w = L.clientWidth || innerWidth, h = L.clientHeight || innerHeight;
+    const k = Math.min(w / 1280, h / 720) * (window.devicePixelRatio || 1); return lite() ? 1 : Math.max(1, Math.min(2, Math.round(k * 4) / 4)); };
   let last = 0, t = 0;
   function loop(now) {
     requestAnimationFrame(loop); cloudShift = (now / 1000) * 0.15;
     const cs = document.querySelectorAll('#tcidle canvas.i5cv'); if (!cs.length) { last = now; return; }
     const step = lite() ? 200 : 110; if (now - last < step) return; t += Math.min(0.3, (now - last) / 1000); last = now;
-    cs.forEach((c) => { const k = c.getAttribute('data-k'); if (k === 'stars' && c.__done) return; const g = c.getContext('2d'); try { (D[k] || D.stars)(g, t); if (k === 'stars') c.__done = 1; } catch (e) {} });
+    const K = hiK(); cs.forEach((c) => { const k = c.getAttribute('data-k'); if (c.__K !== K) { c.__K = K; c.width = Math.round(1280 * K); c.height = Math.round(720 * K); c.__done = 0; }   /* 0.9.38 (#482): drawn at the screen's real pixels */
+      if (k === 'stars' && c.__done) return; const g = c.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0); try { (D[k] || D.stars)(g, t); if (k === 'stars') c.__done = 1; } catch (e) {} });
   }
   requestAnimationFrame(loop);
   /* seconds and clock hands move on their own, without redrawing the whole face */

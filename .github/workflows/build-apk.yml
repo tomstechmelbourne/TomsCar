@@ -51,6 +51,11 @@ jobs:
           ls -lh app/libs
       - name: Brand logos (#53, packed into the app)
         run: pip install pillow > /dev/null 2>&1; python3 tools/fetch_logos.py app/src/main/assets/web/logos
+      - name: Radio station logos (#487, packed into the app)
+        run: |
+          pip install pillow cairosvg > /dev/null 2>&1 || true
+          timeout 900 python3 tools/fetch_radio_logos.py app/src/main/assets/music/data.json app/src/main/assets/rlogos || echo "logo fetch did not finish"
+          ls app/src/main/assets/rlogos | wc -l
       - name: Unpack signing key
         env:
           SIGN_SECRET: ${{ secrets.SIGN_SECRET }}
@@ -72,6 +77,7 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/*.apk out/TomsCar.apk
           cp -r app/src/main/assets/web/logos out/logos 2>/dev/null || true
+          cp app/src/main/assets/rlogos/missing.txt out/rlogos_missing.txt 2>/dev/null || true; ls app/src/main/assets/rlogos/*.png 2>/dev/null | wc -l > out/rlogos_count.txt
           echo "$(cat sdk_used.txt) commit=${GITHUB_SHA}" > out/build_info.txt; cp build37.log out/ 2>/dev/null || true
           cd out && git init -q && git checkout -q -b apk && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "APK ${GITHUB_SHA::7}"

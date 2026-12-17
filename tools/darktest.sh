@@ -38,7 +38,7 @@ tour() {  # $1 = label, $2 = tour kind, $3 = steps, extra am args after
 }
 # 0.9.29: basic checks first — car arrow with GPS, "Về vị trí xe", route preview, driving view, music
 timeout 10 adb emu geo fix 144.7352 -37.7445 2>/dev/null || true
-tour basic basic 18
+tour basic basic 24
 adb logcat -d | grep -o "\[check\].*" > shots/api${API}_basic_checks.txt || true
 cat shots/api${API}_basic_checks.txt
 # real night time in Melbourne first (emulator clock), then the clock set to 1 pm Melbourne for the day look

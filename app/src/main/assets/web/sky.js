@@ -20,7 +20,7 @@
   function prep(cv) {
     const st = state[cv.id] || (state[cv.id] = {});
     const r = cv.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, window.__tcHiRes ? 2 : 1.5);
     const w = Math.max(60, Math.round(r.width * dpr)), h = Math.max(30, Math.round(r.height * dpr));
     if (cv.width !== w || cv.height !== h) {
       cv.width = w;

@@ -175,6 +175,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         web.webViewClient = object : WebViewClient() {
             // 0.9.27 (#313): MapLibre 6 ships as JavaScript modules (.mjs) — the page only runs them when they are served as JavaScript
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): android.webkit.WebResourceResponse? {
+                MapCache.intercept(request.url, request.method)?.let { return it }   // 0.9.38 (#489): map kept for offline
                 val r = loader.shouldInterceptRequest(request.url)
                 if (r != null && (request.url.path ?: "").endsWith(".mjs")) r.mimeType = "text/javascript"
                 return r
@@ -253,6 +254,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
         jukebox.start()
         MediaListener.onNew = { o -> main.post { js("tcNewMsg", o.toString()) } }
         Music.init(this) { fn, j -> js(fn, j) }
+        MapCache.init(this)
         Boost.init(this); Boost.onBeat = { b -> js("tcBeat", b) }   // 0.9.28 (#329 tăng âm, #321 sóng theo nhịp)   // 0.9.15 (#138): music built into Tom's Car
         Piper.init(this) { if (ready) push() }   // 0.9.17 (#171): optional Piper English voice
     }
@@ -491,7 +493,7 @@ class MainActivity : Activity(), android.hardware.SensorEventListener {
             try {
                 val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 c.connectTimeout = 12000; c.readTimeout = 15000; c.instanceFollowRedirects = true
-                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.37")
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TomsCar/0.9.38")
                 c.setRequestProperty("Accept", "application/json, application/xml, text/xml, */*")
                 o.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> c.setRequestProperty(k, h.optString(k)) } }
                 code = c.responseCode
