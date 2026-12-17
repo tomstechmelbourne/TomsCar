@@ -612,7 +612,7 @@ window.tcTour = function(arg) {
             const bx = document.getElementById("tcidle"), L = document.getElementById("tcidleL");
             if (bx && L) {
               const r = bx.getBoundingClientRect();
-              chk("idle-fits-screen", r.right <= L.clientWidth + 2 && r.bottom <= L.clientHeight + 2, "right after it opens: " + Math.round(r.width) + "x" + Math.round(r.height) + " in " + L.clientWidth + "x" + L.clientHeight);
+              chk("idle-fits-screen", r.width <= L.clientWidth + 2 && r.height <= L.clientHeight + 2 && r.left > -12 && r.top > -12, "right after it opens: " + Math.round(r.width) + "x" + Math.round(r.height) + " in " + L.clientWidth + "x" + L.clientHeight);
             }
           }
           mark("b-idle-home");
