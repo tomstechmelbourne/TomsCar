@@ -65,12 +65,29 @@ object Logos {
         val bytes = try { get(u) } catch (_: Exception) { null } ?: return null
         val b = try { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) } catch (_: Throwable) { null } ?: return null   /* PNG, JPG, GIF, WEBP and ICO; SVG gives null */
         return if (b.width < 16 || b.height < 16) null else b }
+    /** 0.9.38: the directory's servers change — ask for the current list (kept for the app's run), fall back to the known ones */
+    @Volatile private var srv: List<String>? = null
+    private fun servers(): List<String> { srv?.let { return it }
+        val l = try {
+            val a = JSONArray(String(get("https://all.api.radio-browser.info/json/servers", 8000) ?: ByteArray(0), Charsets.UTF_8))
+            (0 until a.length()).map { a.getJSONObject(it).optString("name") }.filter { it.endsWith("radio-browser.info") }.distinct().ifEmpty { hosts }
+        } catch (_: Exception) { hosts }
+        srv = l; return l }
+    /** 0.9.38: TuneIn's public station search has a logo for most stations the directory has no picture for */
+    private fun tunein(q: String): String = try {
+        val o = org.json.JSONObject(String(get("https://opml.radiotime.com/Search.ashx?render=json&types=station&query=" + java.net.URLEncoder.encode(q, "UTF-8")) ?: ByteArray(0), Charsets.UTF_8))
+        val b = o.optJSONArray("body") ?: JSONArray(); var u = ""
+        val want = q.lowercase().split(Regex("[^\\p{L}0-9]+")).filter { it.isNotBlank() }.toSet()
+        for (i in 0 until b.length()) { val it = b.getJSONObject(i); val img = it.optString("image"); if (!img.startsWith("http")) continue
+            val got = it.optString("text").lowercase().split(Regex("[^\\p{L}0-9]+")).toSet(); if (want.isEmpty() || want.count { w -> w in got } * 10 >= want.size * 6) { u = img; break } }
+        u
+    } catch (_: Exception) { "" }
     private fun host(u: String) = try { URL(u).host.removePrefix("www.") } catch (_: Exception) { "" }
 
     private fun fetch(k: String, name: String, query: String, fav0: String) {
         prefs.edit().putLong("t_$k", System.currentTimeMillis()).apply()
         var fav = fav0; var home = ""
-        for (h in hosts) {
+        for (h in servers()) {
             if (fav.isNotBlank()) break
             try {
                 val a = JSONArray(String(get("https://$h/json/stations/search?name=${java.net.URLEncoder.encode(query, "UTF-8")}&hidebroken=true&order=votes&reverse=true&limit=8") ?: continue, Charsets.UTF_8))
@@ -80,7 +97,7 @@ object Logos {
         }
         /* the directory's picture first; if it is missing, an SVG or broken, the website's own icon */
         val site = host(home.ifBlank { fav })
-        val b = decode(fav) ?: (if (site.isNotBlank()) decode("https://www.google.com/s2/favicons?domain=$site&sz=128") else null) ?: return
+        val b = decode(fav) ?: decode(tunein(query)) ?: (if (site.isNotBlank()) decode("https://www.google.com/s2/favicons?domain=$site&sz=128") else null) ?: return
         val px = 96; val sc = minOf(px.toFloat() / b.width, px.toFloat() / b.height)
         val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val cv = Canvas(out); val w = b.width * sc; val h = b.height * sc

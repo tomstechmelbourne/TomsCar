@@ -3,9 +3,10 @@
 and pack them into the app as assets/rlogos/<key>.png, so the station list shows logos from the first start.
 
 Where a logo comes from, in order:
-  1. the free radio directory (radio-browser.info) - the station's "favicon" picture
-  2. the station's own website - apple-touch-icon / icon links / og:image in the page, then /favicon.ico
-  3. the website icon service at Google (s2/favicons, 128 px)
+  1. the free radio directory (radio-browser.info, its servers looked up fresh) - the station's "favicon" picture
+  2. TuneIn's public station search - the station logo
+  3. the station's own website - apple-touch-icon / icon links / og:image in the page, then /favicon.ico
+  4. the website icon service at Google (s2/favicons, 128 px)
 PNG, JPG, GIF, WEBP, ICO and SVG are read. Each logo is saved as a 128 x 128 PNG with a see-through edge.
 The file name is the same key the phone uses (Java String.hashCode of the lower-case name, in hex).
 Stations with no logo are listed in rlogos/missing.txt and printed, so Tom can see them in the build log.
@@ -83,14 +84,73 @@ def to_png(b):
     return bo.getvalue()
 
 
+ERR = {}
+
+
+def note(k, e):
+    if k not in ERR:
+        ERR[k] = str(e)[:160]
+
+
+def servers():
+    out = []
+    try:
+        b, _ = get('https://all.api.radio-browser.info/json/servers', t=10)
+        out = [x['name'] for x in json.loads(b) if x.get('name')]
+    except Exception as e:
+        note('servers-api', e)
+    if not out:
+        try:
+            import socket
+            for ip in {a[4][0] for a in socket.getaddrinfo('all.api.radio-browser.info', 443)}:
+                try:
+                    out.append(socket.gethostbyaddr(ip)[0])
+                except Exception:
+                    pass
+        except Exception as e:
+            note('servers-dns', e)
+    out = [h for h in dict.fromkeys(out) if h.endswith('radio-browser.info')]
+    return out or HOSTS
+
+
+SRV = []
+
+
 def directory(q):
-    for h in HOSTS:
+    for h in SRV:
         try:
             b, _ = get('https://%s/json/stations/search?name=%s&hidebroken=true&order=votes&reverse=true&limit=8' % (h, urllib.parse.quote(q)))
             return json.loads(b or b'[]')
-        except Exception:
+        except Exception as e:
+            note('directory ' + h, e)
             continue
     return []
+
+
+def fold(s):
+    import unicodedata
+    s = unicodedata.normalize('NFD', s.lower().replace('đ', 'd'))
+    return re.sub(r'[^a-z0-9]+', ' ', ''.join(c for c in s if unicodedata.category(c) != 'Mn')).strip()
+
+
+def tunein(q):
+    try:
+        b, _ = get('https://opml.radiotime.com/Search.ashx?render=json&types=station&query=' + urllib.parse.quote(q))
+        body = json.loads(b or b'{}').get('body') or []
+    except Exception as e:
+        note('tunein', e)
+        return []
+    want = set(fold(q).split())
+    out = []
+    for it in body:
+        img, txt = it.get('image') or '', fold(it.get('text') or '')
+        if not img.startswith('http') or it.get('item') not in (None, 'station'):
+            continue
+        hit = len(want & set(txt.split())) / max(1, len(want))
+        if hit >= 0.6:
+            out.append((hit, img.replace('q.png', 'd.png') if img.endswith('q.png') else img))
+    out.sort(key=lambda x: -x[0])
+    return [u for _, u in out]
 
 
 def page_icons(home):
@@ -132,8 +192,15 @@ def one(s):
             p = to_png(get(f)[0])
             if p:
                 return name, p, 'directory'
-        except Exception:
-            pass
+        except Exception as e:
+            note('favicon', e)
+    for f in tunein(q)[:2] + (tunein(name)[:2] if q != name else []):
+        try:
+            p = to_png(get(f)[0])
+            if p:
+                return name, p, 'tunein'
+        except Exception as e:
+            note('tunein-img', e)
     for home in homes[:2]:
         for u in page_icons(home)[:5]:
             try:
@@ -163,6 +230,8 @@ def main():
         if k not in seen:
             seen.add(k)
             todo.append(s)
+    SRV[:] = servers()
+    print('[logos] directory servers: ' + ', '.join(SRV))
     t0 = time.time()
     got, miss, how = 0, [], {}
     with ThreadPoolExecutor(8) as ex:
@@ -176,6 +245,8 @@ def main():
     open(os.path.join(out, 'missing.txt'), 'w', encoding='utf-8').write('\n'.join(miss) + '\n')
     print('[logos] %d / %d stations have a logo (%s) in %.0f s' % (got, len(todo), ', '.join('%s %d' % kv for kv in how.items()), time.time() - t0))
     print('[logos] missing %d: %s' % (len(miss), ' | '.join(miss)))
+    for k, v in list(ERR.items())[:12]:
+        print('[logos] first error · %s: %s' % (k, v))
 
 
 if __name__ == '__main__':

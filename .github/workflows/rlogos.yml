@@ -1,0 +1,8 @@
+name: Radio logos check
+on: workflow_dispatch
+jobs:
+  rlogos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow cairosvg >/dev/null 2>&1; timeout 900 python3 tools/fetch_radio_logos.py app/src/main/assets/music/data.json out/rlogos
