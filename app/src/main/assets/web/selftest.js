@@ -560,7 +560,7 @@ window.tcTour = function(arg) {
         }
         chk("top-bars-styles", bad.length === 0, bad.length ? bad.join(" \xB7 ") : "card, strip, chrome, two ok");
         mark("b-topbox-two");
-        await sleep(2500);
+        await sleep(4500);
         try {
           u.setS("topBox", "pill");
         } catch (e) {
@@ -678,7 +678,7 @@ window.tcTour = function(arg) {
         chk("radio-overseas-groups", okG && /251, 176, 64/.test(bgc), (names || "no list") + " \xB7 strip " + bgc);
         chk("radio-tabs-no-arrows", !arOn && wrap === "wrap" && ov.length === 0, "arrows " + arOn + ", wrap " + wrap + (ov.length ? " \xB7 " + ov.join(" | ") : ""));
         mark("b-radio-vno");
-        await sleep(3500);
+        await sleep(4500);
         let VN = null;
         try {
           u.setState({ mpTab: "vn" });
@@ -710,7 +710,7 @@ window.tcTour = function(arg) {
           await sleep(600);
           const r1 = P.getBoundingClientRect(), inside = r1.left >= 0 && r1.top >= 0 && r1.right <= innerWidth + 1 && r1.bottom <= innerHeight + 1, moved = Math.abs(r1.left - r0.left) > 20;
           mark("b-panel-moved");
-          await sleep(3e3);
+          await sleep(4500);
           const hb2 = h.getBoundingClientRect();
           ev("pointerdown", hb2.left + 5, hb2.top + 5);
           document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 7 }));

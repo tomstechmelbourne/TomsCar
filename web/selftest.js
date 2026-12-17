@@ -223,7 +223,7 @@ window.tcTour = function (arg) {
       window.__tcMediaFake = null;
       /* 0.9.38 (#488): the 4 raised styles of the 3 top bars — nothing cut, nothing on top of anything */
       { const bad = []; for (const tb of ['card', 'strip', 'chrome', 'two']) { try { u.setS('topBox', tb); } catch (e) {} await sleep(1800); const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); if (ov.length) bad.push(tb + ': ' + ov.join(' | ')); }
-        chk('top-bars-styles', bad.length === 0, bad.length ? bad.join(' · ') : 'card, strip, chrome, two ok'); mark('b-topbox-two'); await sleep(2500); try { u.setS('topBox', 'pill'); } catch (e) {} }
+        chk('top-bars-styles', bad.length === 0, bad.length ? bad.join(' · ') : 'card, strip, chrome, two ok'); mark('b-topbox-two'); await sleep(4500); try { u.setS('topBox', 'pill'); } catch (e) {} }
       /* 0.9.38 (#476 #477): the 6 new bar colours: white words keep contrast ≥ 4.5 at 40 %, 70 % and 100 %, day and night */
       { const out = [], bad = []; for (const k of ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']) { let mn = 99; for (const op of [0.4, 0.7, 1]) for (const nt of [false, true]) { const r = window.tcBarContrast(k, op, nt); if (r < mn) mn = r; } out.push(k + ' ' + mn); if (mn < 4.5) bad.push(k + ' ' + mn); }
         try { u.setS('barCol', 'k3'); u.setS('boxOp', 45); } catch (e) {} await sleep(1500);
@@ -251,7 +251,7 @@ window.tcTour = function (arg) {
         const ar = document.getElementById('tc33ar'), arOn = !!(ar && ar.offsetParent && getComputedStyle(ar).display !== 'none'), tabs = document.querySelector('#tcmp .mptabs'), wrap = tabs ? getComputedStyle(tabs).flexWrap : '';
         const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
         chk('radio-overseas-groups', okG && /251, 176, 64/.test(bgc), (names || 'no list') + ' · strip ' + bgc); chk('radio-tabs-no-arrows', !arOn && wrap === 'wrap' && ov.length === 0, 'arrows ' + arOn + ', wrap ' + wrap + (ov.length ? ' · ' + ov.join(' | ') : ''));
-        mark('b-radio-vno'); await sleep(3500);
+        mark('b-radio-vno'); await sleep(4500);
         let VN = null; try { u.setState({ mpTab: 'vn' }); } catch (e) {} for (let t = 0; t < 20 && !VN; t++) { await sleep(500); const M = u.state.musL || {}; for (const k in M) if (k.indexOf('"tab":"vn"') >= 0 && Array.isArray(M[k]) && M[k].length) VN = M[k]; }
         const all = []; const M = u.state.musL || {}; for (const k in M) if (k.indexOf('radioList') >= 0 && Array.isArray(M[k])) M[k].forEach((r) => { if (r && !r.hdr && r.n && !r.web && all.every((x) => x.n !== r.n)) all.push(r); });
         const withL = all.filter((r) => r.img).length, missing = all.filter((r) => !r.img).map((r) => r.n).slice(0, 25);
@@ -262,7 +262,7 @@ window.tcTour = function (arg) {
           const ev = (t, cx, cy) => h.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, clientX: cx, clientY: cy, pointerId: 7, pointerType: 'mouse', isPrimary: true }));
           ev('pointerdown', x, y); for (let s2 = 1; s2 <= 6; s2++) { document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x - s2 * 400, clientY: y + s2 * 300, pointerId: 7 })); await sleep(40); } document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(600);
           const r1 = P.getBoundingClientRect(), inside = r1.left >= 0 && r1.top >= 0 && r1.right <= innerWidth + 1 && r1.bottom <= innerHeight + 1, moved = Math.abs(r1.left - r0.left) > 20;
-          mark('b-panel-moved'); await sleep(3000); const hb2 = h.getBoundingClientRect(); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(120); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(700);
+          mark('b-panel-moved'); await sleep(4500); const hb2 = h.getBoundingClientRect(); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(120); ev('pointerdown', hb2.left + 5, hb2.top + 5); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7 })); await sleep(700);
           const r2 = P.getBoundingClientRect(), back = Math.abs(r2.left - r0.left) < 3 && Math.abs(r2.top - r0.top) < 3;
           okD = moved && inside && back; det = 'moved ' + moved + ', kept on screen ' + inside + ' (' + Math.round(r1.left) + ',' + Math.round(r1.top) + ',' + Math.round(r1.right) + ',' + Math.round(r1.bottom) + ' in ' + innerWidth + 'x' + innerHeight + '), double tap back ' + back; }
         chk('panel-drag', okD, det); try { u.setState({ mpOpen: false }); } catch (e) {} await sleep(1000); }
