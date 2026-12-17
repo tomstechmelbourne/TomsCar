@@ -84,7 +84,7 @@
 /* 0.9.35 (#417): no words on top of other words, and no words running out of their box. Returns a list of problems (empty = fine).
    Boxes = the bars and buttons on the main screen; two boxes that cover each other, or words that spill out of their box, are reported. */
 window.tcOverlapCheck = function () {
-  const SEL = ['.samwx', '#tcdevpill', '.gobox', '.tabrow > .tab3', '[data-fly="r"][data-zone] > *', '#tcspp', '#tcbar', '.nvtop', '.arrdone', '#tcchiprow > *', '#tcnavchips > *', '.dimbox:not(.tcdisc) > *', '.etarnd > *', '.navchip', '#tc36rain'];
+  const SEL = ['.samwx', '#tcdevpill', '.gobox', '.tabrow > .tab3', '[data-fly="r"][data-zone] > *', '#tcspp', '#tcbar', '.nvtop', '.arrdone', '#tcchiprow > *', '#tcnavchips > *', '.dimbox:not(.tcdisc) > *', '.etarnd > *', '.navchip', '#tc36rain', '#tc37sugg'];
   const vis = (e) => { if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') return false; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity < 0.2 || c.display === 'none') return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
   const boxes = []; SEL.forEach((q) => document.querySelectorAll(q).forEach((e) => { if (vis(e) && boxes.indexOf(e) < 0 && !boxes.some((b) => b.contains(e) || e.contains(b))) boxes.push(e); }));
   const name = (e) => (e.getAttribute('aria-label') || e.className || e.id || e.tagName).toString().slice(0, 40);
@@ -112,6 +112,24 @@ window.tcOverlapCheck = function () {
         if (w > 1 && h > 1) out.push('thanh nhạc chồng: ' + (it[i].textContent || name(it[i])).trim().slice(0, 14) + ' × ' + (it[j].textContent || name(it[j])).trim().slice(0, 14)); } } }
   return out.slice(0, 12);
 };
+/* 0.9.37 (#459): words on a button are never cut ("…" or clipped) and never hidden — only a long song / station name may end with "…".
+   Looks at every button on the main screen bars and inside the music bar. Returns a list of problems (empty = fine). */
+window.tcTextCutCheck = function () {
+  const out = [], vis = (e) => { if (!e.offsetParent) return false; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity < 0.2) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
+  const roots = ['#tcbar', '.samwx', '#tcdevpill', '.gobox', '.nvtop', '.arrdone', '#tcchiprow', '#tcnavchips', '[data-fly="r"][data-zone]', '.tabrow', '[role="menu"]', '#tc37rp'].map((q) => [...document.querySelectorAll(q)]).flat().filter(vis);
+  const seen = new Set();
+  roots.forEach((R) => R.querySelectorAll('button').forEach((b) => { if (seen.has(b) || !vis(b)) return; seen.add(b);
+    const t = (b.textContent || '').trim(); if (!t || b.querySelector('.mq')) return;
+    const c = getComputedStyle(b), clip = c.overflow !== 'visible' || c.textOverflow === 'ellipsis';
+    if (clip && b.scrollWidth > b.clientWidth + 1) out.push('chữ nút bị cắt: "' + t.slice(0, 20) + '"');
+    const r = b.getBoundingClientRect(); for (let q = b.parentElement; q && q !== document.body; q = q.parentElement) { const qc = getComputedStyle(q); if (qc.overflow === 'visible') continue; const Q = q.getBoundingClientRect();
+      if (r.left < Q.left - 1 || r.right > Q.right + 1 || r.top < Q.top - 1 || r.bottom > Q.bottom + 1) { out.push('nút bị che: "' + t.slice(0, 20) + '"'); break; } if (q.id === 'tcbar' || q.id === 'ui') break; }
+  }));
+  /* the song / station name: if it is too long it must scroll or end with "…", never just stop mid-word */
+  document.querySelectorAll('#tcbar .mq').forEach((m) => { if (!vis(m)) return; const w = m.parentElement, c = getComputedStyle(m);
+    if (!m.classList.contains('run') && m.scrollWidth > w.clientWidth + 2 && c.textOverflow !== 'ellipsis') out.push('tên bài bị cắt cụt: "' + m.textContent.trim().slice(0, 20) + '"'); });
+  return out.slice(0, 10);
+};
 /* 0.9.36 (#454 / #450): the right-hand buttons stand on the speed panel's centre line, evenly spaced; the tabs stand on the mic's centre line */
 window.tcAlignCheck = function () {
   const out = [], vis = (e) => e && e.offsetParent && e.getBoundingClientRect().width > 4, cx = (r) => (r.left + r.right) / 2, k = window.__stageScale || 1;
@@ -130,7 +148,7 @@ window.tcAlignCheck = function () {
 /* emulator check (tools/darktest.sh): walk the main screens, one every 7 s, and log each step */
 window.tcTour = function (arg) {
   /* 0.9.36: no "what's new" sheet over the emulator screenshots */
-  window.__tcTourOn = true; try { localStorage.setItem('tc-new36seen', '1'); } catch (e) {} { const nd = document.getElementById('tc36new'); if (nd) nd.remove(); }
+  window.__tcTourOn = true; try { localStorage.setItem('tc-new37seen', '1'); } catch (e) {} { const nd = document.getElementById('tc36new'); if (nd) nd.remove(); }
   const u = window.__ui; if (!u) return;
   const A = String(arg || 'full');
   // 0.9.29: the basic checks every build must pass (car arrow, "Về vị trí xe", route preview, driving view, music)
@@ -148,8 +166,33 @@ window.tcTour = function (arg) {
       { const ov = window.tcOverlapCheck(); chk('no-text-overlap-home', ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); }
       { const al = window.tcAlignCheck(); chk('buttons-aligned-home', al.length === 0, al.length ? al.join(' | ') : 'ok'); }
       let c = N.mapCenter(), z = N.debug().zoom; chk('locate', dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + ' m, zoom ' + z.toFixed(1)); mark('b-locate'); await sleep(3000);
+      /* 0.9.37: the map has a picture (not blank) */
+      { let md = N.mapDebug(); for (let t = 0; t < 20 && !(md.feats > 0 || md.tiles > 0); t++) { await sleep(500); md = N.mapDebug(); }
+        chk('map-has-picture', md.shown && (md.feats > 0 || md.tiles > 0), md.engine + ' ' + md.style + ' features ' + md.feats + ' tiles ' + md.tiles + ' ' + md.w + 'x' + md.h); }
       try { await N.plan([{ name: 'Vị trí của Tom', lat: car[0], lon: car[1] }, { name: 'Caroline Springs Square', lat: -37.7286, lon: 144.7405 }], { name: 'Caroline Springs Square' }); } catch (e) {}
       await sleep(6000); chk('route-preview', !!(N.st.route && !N.st.active), N.st.route ? Math.round(N.st.route.dist) + ' m' : (N.st.err || 'no route')); mark('b-preview'); await sleep(3000);
+      chk('route-drawn', N.mapDebug().route, 'route line on the map: ' + N.mapDebug().route);
+      /* 0.9.37 (#473): other ways drawn in their own colours, labels never on top of each other */
+      { let ad = N.altDebug(); for (let t = 0; t < 24 && ad.drawn < 1; t++) { await sleep(500); ad = N.altDebug(); }
+        const L = ad.labels; let ovl = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const w = Math.min(L[i][2], L[j][2]) - Math.max(L[i][0], L[j][0]), h = Math.min(L[i][3], L[j][3]) - Math.max(L[i][1], L[j][1]); if (w > 2 && h > 2) ovl++; }
+        chk('other-routes-drawn', ad.drawn >= 1 && ovl === 0, ad.drawn + ' other ways, ' + L.length + ' labels, ' + ovl + ' overlapping'); mark('b-alts'); await sleep(2500); }
+      /* 0.9.37 (#472): two drives the same way → the third preview offers "⭐ quen" */
+      { let okH = false, det = ''; try { const R0 = N.st.route, D = [-37.7286, 144.7405]; N._habReset(); N._habLearn(R0.pts, D, 'test'); N._habReset(); const n = N._habLearn(R0.pts, D, 'test'); N._habReset();
+          await N.plan([{ name: 'Vị trí của Tom', lat: car[0], lon: car[1] }, { name: 'Caroline Springs Square', lat: D[0], lon: D[1] }], { name: 'Caroline Springs Square' });
+          for (let t = 0; t < 24 && !okH; t++) { await sleep(500); okH = (N.st.alts || []).some((r) => r.hab); }
+          det = 'learned n=' + n + ', ⭐ in preview: ' + okH; const Lh = N.habList(); const ix = Lh.findIndex((h) => Math.abs(h.d[0] - D[0]) < 0.003 && Math.abs(h.d[1] - D[1]) < 0.003); if (ix >= 0) N.habDel(ix); } catch (e) { det = 'error ' + e; }
+        chk('habit-route-offered', okH, det); mark('b-habit'); await sleep(2500); }
+      /* 0.9.37: changing the map style (Địa Hình, Vệ Tinh, back to Liberty) keeps a picture on the map */
+      { const want = { topo: 'topo', sat: 'sat', auto: '' }, bad = [];
+        for (const st of ['topo', 'sat', 'auto']) { try { u.setS('mapStyle', st); } catch (e) {} let md = N.mapDebug(); for (let t = 0; t < 16; t++) { await sleep(500); md = N.mapDebug(); if ((!want[st] || md.style === want[st]) && (md.feats > 0 || md.tiles > 0 || md.rasterOk)) break; }
+          if ((want[st] && md.style !== want[st]) || !(md.feats > 0 || md.tiles > 0 || md.rasterOk)) bad.push(st + '→' + md.style + ' f' + md.feats + ' t' + md.tiles + ' err' + md.tileErr);
+          if (st !== 'auto') { mark('b-style-' + st); await sleep(2000); } }
+        chk('map-style-switch', bad.length === 0, bad.length ? bad.join(' | ') : 'topo, sat, liberty ok'); }
+      /* 0.9.37: the old picture map (used when the vector map cannot load) shows the map and the route */
+      { let okL = false, det = ''; try { N.__rebuild('old'); let md = N.mapDebug(); for (let t = 0; t < 24; t++) { await sleep(500); md = N.mapDebug(); if (md.engine === 'old' && md.tiles > 0 && md.route) break; }
+          okL = md.engine === 'old' && md.tiles > 0 && md.route; det = md.engine + ' tiles ' + md.tiles + ' route ' + md.route; mark('b-old-map'); await sleep(2500);
+          N.__rebuild(''); for (let t = 0; t < 24; t++) { await sleep(500); if (N.mapDebug().engine === 'gl' && N.mapDebug().feats > 0) break; } det += ' · back to ' + N.mapDebug().engine; } catch (e) { det = 'error ' + e; }
+        chk('map-fallback-leaflet', okL, det); }
       N.locate(null, true); await sleep(4500); c = N.mapCenter(); z = N.debug().zoom;
       chk('locate-while-preview', dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + ' m, zoom ' + z.toFixed(1)); mark('b-prev-locate'); await sleep(3000);
       N.locate(null, true); await sleep(3000); const z2 = N.debug().zoom; chk('second-tap-shows-route', !N.following() && z2 < z, 'zoom ' + z2.toFixed(1)); mark('b-prev-fit'); await sleep(2000);
@@ -161,6 +204,8 @@ window.tcTour = function (arg) {
       tcnB('mus', JSON.stringify({ cmd: 'radioPlay', name: 'SBS Tiếng Việt (SBS Radio 1)', url: 'https://sbs-ice.streamguys1.com/sbs1-sbs-web' }));
       let pl = false; for (let t = 0; t < 30 && !pl; t++) { await sleep(500); const L = u.state.live || {}; pl = !!(L.media && L.media.playing); }
       chk('music-plays', pl, pl ? 'SBS playing' : 'not playing after 15 s'); mark('b-music'); await sleep(3000);
+      /* 0.9.37 (#459): the music bar while a station plays (record + heart buttons shown) — nothing cut, nothing on top of anything */
+      { const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-radio', pl && ov.length === 0, !pl ? 'music not playing' : (ov.length ? ov.join(' | ') : 'ok')); }
       /* 0.9.35 (#402): the head unit sends Dừng then Phát (the way Tom's Sony does) while driving — the music must not stop at all */
       let ok8 = pl, n8 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'testExtKeys' })); for (let t = 0; t < 28; t++) { await sleep(250); const L = u.state.live || {}; if (!(L.media && L.media.playing)) { ok8 = false; n8++; } } }
       chk('headunit-stop-play-ignored', ok8, ok8 ? 'kept playing 7 s' : (pl ? 'stopped ' + n8 + ' times' : 'music not playing'));  mark('b-ext'); await sleep(2000);
@@ -168,7 +213,14 @@ window.tcTour = function (arg) {
       let ok9 = pl, n9 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'pause' })); await sleep(1500); tcnB('mus', JSON.stringify({ cmd: 'testExtPlay' }));
         for (let t = 0; t < 24; t++) { await sleep(250); const L = u.state.live || {}; if (L.media && L.media.playing) { ok9 = false; n9++; } } }
       chk('pause-stays-paused', ok9, ok9 ? 'stayed stopped 6 s after the head unit sent Phát' : (pl ? 'played again (' + n9 + ' samples)' : 'music not playing')); mark('b-pause'); await sleep(1500);
-      tcnB('mus', JSON.stringify({ cmd: 'pause' })); mark('end');
+      tcnB('mus', JSON.stringify({ cmd: 'pause' }));
+      /* 0.9.37 (#459): every other music bar state, shown with a stand-in for what is playing (long names on purpose) */
+      const FK = [['radio-long', { builtin: true, kind: 'radio', station: 'ABC Radio Melbourne 774 AM Trực Tiếp', title: 'ABC Radio Melbourne 774 AM Trực Tiếp', playing: true, rfav: true }, 'radio'],
+        ['music', { builtin: true, kind: 'track', title: 'Hạ Trắng (Live at Sydney Opera House 2019)', artist: 'Khánh Ly', playing: true, dur: 240000, pos: 60000 }, 'music'],
+        ['podcast', { builtin: true, kind: 'podcast', title: 'SBS Việt ngữ — Bản tin thời sự tối thứ Năm', artist: 'SBS Vietnamese', playing: true, dur: 1500000, pos: 300000 }, 'podcast']];
+      for (const [nm, md, src] of FK) { window.__tcMediaFake = md; window.__tcPlaySrc = src; try { u.setState({ src: src, tick37: Date.now() }); } catch (e) {} await sleep(2500);
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-' + nm, ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); mark('b-bar-' + nm); await sleep(2500); }
+      window.__tcMediaFake = null; mark('end');
     })();
     return;
   }

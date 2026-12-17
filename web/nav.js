@@ -246,7 +246,7 @@
       setTimeout(() => { if (styled || !map || !GLM) return; NAV.__glFailed = true; NAV.logEvt && NAV.logEvt('gl-fallback');
         try { map.gl.remove(); } catch (e) {} box.innerHTML = ''; map = null; van = null; layer = null; layerKey = ''; lastSig = ''; fittedSig = ''; routeL = routeC = routeG = trailL = passedL = null; altL = []; marks = []; passedL0 = '';
         GLM = false; loopOn = false; box.__first = false; box.__sz = ''; NAV.__shown = false; redraw(); toast('Bản đồ vector chưa tải được — tạm dùng bản đồ kiểu cũ'); }, 10000);
-      map.gl.on('error', (e) => { const m = String(e && e.error && (e.error.message || e.error.url) || ''); if (map.styleKey === 'dark' && /styles\/dark/.test(m)) { map.styleKey = ''; map.setStyle('dark2', OFM + 'fiord'); } });
+      map.gl.on('error', (e) => { if (e && (e.tile || e.sourceId)) NAV.__tileErr = (NAV.__tileErr || 0) + 1; }); map.gl.on('error', (e) => { const m = String(e && e.error && (e.error.message || e.error.url) || ''); if (map.styleKey === 'dark' && /styles\/dark/.test(m)) { map.styleKey = ''; map.setStyle('dark2', OFM + 'fiord'); } });
       const off = () => { follow = false; userAt = Date.now(); redraw(); };
       map.on('dragstart', off);
       let zLab = 0; map.on('move', () => NAV.hzHide && NAV.hzHide()); map.on('zoomend', () => { const zl = map.getZoom() >= 9 ? 1 : 0; if (zl !== zLab) { zLab = zl; lastSig = ''; } });
@@ -347,7 +347,7 @@
     // #102: satellite photos are heavy — whole-trip view (zoomed out) and fast driving use the light map instead
     if (key === 'sat' && (map.getZoom() < 10 || (o.satFast !== false && (o.spd || 0) > 80))) key = o.night ? 'dark' : 'light';
     if (GLM) {
-      if (layerKey !== key) { layerKey = key; map.setStyle(key, glStyle(key)); }
+      if (layerKey !== key) { layerKey = key; NAV.__tileErr = 0; map.setStyle(key, glStyle(key)); }
       const cv = map.gl.getCanvas(); const flt = o.bright && o.bright !== 100 ? 'brightness(' + (o.bright / 100) + ')' : ''; if (cv.style.filter !== flt) cv.style.filter = flt;
       if (map.setTextScale) map.setTextScale(NAV.cfg.textScale || 1.25);
       if (map.setHouseNumbers) { const S0 = NAV.st; map.setHouseNumbers(o.hno !== false && (!!(S0.active && S0.remain != null && S0.remain < 300) || (map.getZoom && map.getZoom() >= 18)));   /* 0.9.33 (#378): Tom can turn it off */ }
@@ -365,13 +365,29 @@
     }
     // what to draw: active/preview navigation route > Road Trip route; history trail; places
     const S = NAV.st, R = S.route;
-    const sig = (R ? 'n' + R.id + ':' + S.altPick + ':' + S.alts.length : '') + '|' + (o.rt ? o.rt.sig : '') + '|' + (S.preview ? S.preview.t0 : '') + '|' + (o.places || []).map((p) => p.name).join(',') + '|' + (o.park ? o.park.t : '') + '|' + (S.wps || []).length;
+    const sig = (R ? 'n' + R.id + ':' + S.altPick + ':' + S.alts.length + ':' + (S.altsLive ? S.altsLive.length + 'L' + S.altsLiveAt : '') : '') + '|' + (o.rt ? o.rt.sig : '') + '|' + (S.preview ? S.preview.t0 : '') + '|' + (o.places || []).map((p) => p.name).join(',') + '|' + (o.park ? o.park.t : '') + '|' + (S.wps || []).length;
     if (sig !== lastSig) {
       lastSig = sig;
       [routeL, routeC, routeG, trailL, passedL].concat(altL).forEach((l) => { if (l) map.removeLayer(l); }); routeL = routeC = routeG = trailL = passedL = null; passedL0 = ''; altL = [];
       marks.forEach((m) => map.removeLayer(m)); marks = [];
       if (R) {
-        S.alts.forEach((a, i) => { if (a === R) return; const l = Lf.polyline(a.pts, { color: '#7d8f9c', weight: 7, opacity: 0.75 }).addTo(map); l.on('click', () => NAV.pickAlt(i)); altL.push(l); });
+        /* 0.9.37 (#473): the other ways in their own colours, each with a label on the map ("+4 ph · qua Western Fwy"); tap the line or the label to take it.
+           While guiding, "Đường khác" shows them for 40 seconds (S.altsLive). */
+        const AC = ['#9B6BFF', '#1FB27A', '#E07B2B', '#D94FA0'], live = S.active && S.altsLive && Date.now() - S.altsLiveAt < 40000;
+        const list = live ? S.altsLive : (S.active ? [] : S.alts), take = (i) => live ? NAV.altTake(i) : NAV.pickAlt(i);
+        const placed = []; let ci = 0;
+        list.forEach((a, i) => { if (a === R || !a.pts || a.pts.length < 2) return; const col = a.hab ? '#F5B400' : AC[ci++ % AC.length];
+          const lc = Lf.polyline(a.pts, { color: '#FFFFFF', weight: 11, opacity: 0.85, lineCap: 'round' }).addTo(map); lc.on('click', () => take(i)); altL.push(lc);
+          const l = Lf.polyline(a.pts, { color: col, weight: 7, opacity: 0.95, lineCap: 'round' }).addTo(map); l.on('click', () => take(i)); altL.push(l);
+          /* label where this way is furthest from the picked one */
+          let best = null, bd = -1; sampleBy(a.pts, 40).forEach((q, k, arr) => { if (k < 3 || k > arr.length - 4) return; let md = 1e9; for (let j = 0; j < R.pts.length - 1; j += Math.max(1, Math.floor(R.pts.length / 300))) { const d0 = segD(q, R.pts[j], R.pts[Math.min(R.pts.length - 1, j + Math.max(1, Math.floor(R.pts.length / 300)))]); if (d0 < md) md = d0; } if (md > bd) { bd = md; best = q; } });
+          if (!best) best = a.pts[Math.floor(a.pts.length / 2)];
+          const ref = live ? (S.remainDur || R.dur) : R.dur, dm = Math.round(((a.dur || 0) - (ref || 0)) / 60), via = (mainRoad(a) || '').slice(0, 22);
+          const txt = (a.hab ? '⭐ ' : '') + (dm > 0 ? '+' + dm + ' ph' : dm < 0 ? '−' + (-dm) + ' ph' : 'bằng giờ') + (via ? ' · qua ' + via : '');
+          let off = 0; try { const pt = map.latLngToContainerPoint(best); placed.forEach((q) => { if (Math.abs(q.x - pt.x) < 150 && Math.abs(q.y - (pt.y + off)) < 30) off += 34; }); placed.push({ x: pt.x, y: pt.y + off }); } catch (e) {}
+          const html = '<div class="alt37" data-i="' + i + '" style="transform:translate(-50%,calc(-50% + ' + off + 'px));padding:4px 10px;border-radius:999px;background:' + col + ';color:#fff;font:800 13px Overpass,sans-serif;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 8px rgba(0,0,0,.35);cursor:pointer">' + txt.replace(/</g, '&lt;') + '</div>';
+          const m = pin(best, html, 700).on('click', () => take(i)).addTo(map); marks.push(m); });
+        NAV.__altDrawn = list.filter((a) => a !== R).length;
         // 0.9.17 (#170): "Đường đi nổi" — a soft glow under the route and direction arrows along it (vector map)
         if (GLM && NAV.cfg.glow !== false) routeG = Lf.polyline(R.pts, { color: '#7ff0ff', weight: 24, opacity: 0.32, blur: 10, lineCap: 'round' }).addTo(map);
         routeC = Lf.polyline(R.pts, { color: '#FFFFFF', weight: 14, opacity: 0.95, lineCap: 'round' }).addTo(map);   // 0.9.27 (#314): white edge so the route never mixes with yellow roads
@@ -540,6 +556,16 @@
   };
   NAV.carPos = () => Car.cur;
   NAV.mapCenter = () => { if (!map) return null; const c = map.getCenter(); return c && c.lat != null ? [c.lat, c.lng != null ? c.lng : c.lon] : (Array.isArray(c) ? c : null); };   // 0.9.29: for the basic checks
+  /* 0.9.37: what the emulator check needs to know about the map — is there a picture, is the route drawn, which style, which engine */
+  NAV.mapDebug = () => { let feats = 0, tiles = 0, loaded = false;
+    let rasterOk = false;
+    try { if (GLM && map) { loaded = !!map.gl.loaded() || !!map.gl.areTilesLoaded(); feats = map.gl.queryRenderedFeatures().length; rasterOk = !!(map.gl.isStyleLoaded() && map.gl.areTilesLoaded() && (NAV.__tileErr || 0) < 4); } else if (wrap) { tiles = wrap.querySelectorAll('.leaflet-tile-loaded').length; loaded = tiles > 0; } } catch (e) {}
+    return { engine: GLM ? 'gl' : 'old', style: layerKey, route: !!routeL, rasterOk, tileErr: NAV.__tileErr || 0, alts: NAV.__altDrawn || 0, feats, tiles, loaded, shown: !!NAV.__shown, w: box ? box.clientWidth : 0, h: box ? box.clientHeight : 0 }; };
+  /* the old picture map (Leaflet) is what shows when the vector map cannot load — the check switches to it once and back */
+  NAV.__rebuild = (eng) => { NAV.cfg.engine = eng; NAV.__glFailed = false; if (!map) return;
+    try { if (GLM) map.gl.remove(); else map.remove(); } catch (e) {}
+    if (box) box.innerHTML = ''; map = null; van = null; layer = null; layerKey = ''; lastSig = ''; fittedSig = ''; routeL = routeC = routeG = trailL = passedL = null; altL = []; marks = []; passedL0 = '';
+    GLM = false; loopOn = false; if (box) { box.__first = false; box.__sz = ''; } NAV.__shown = false; redraw(); };
   NAV.debug = () => ({ engine: NAV.engine, carBrg: Car.brg, carBrgT: Car.brgT, mapBrg: GLM && map ? map.gl.getBearing() : -Rot.view, pitch: GLM && map ? map.gl.getPitch() : 0, zoom: map ? map.getZoom() : 0, follow, lowFx: NAV.lowFx, cur: Car.cur });
   NAV.ahead = (km) => {   // #85: sample points on the remaining route (every ~1.5 km, up to km)
     const S = NAV.st, R = S.route; if (!R || !S.active || !R.pts) return null;
@@ -884,22 +910,41 @@
     const R0 = rs[0], a = [+wps[0].lat, +wps[0].lon], b = [+wps[1].lat, +wps[1].lon], jobs = [];
     const hab = habFind(a, b);
     if (hab) jobs.push(osrmVia([a].concat(sampleBy(hab.pts, 5).slice(1, 4), [b])).then((r) => { r._hab = true; return r; }).catch(() => null));
-    if (rs.length < 3 && R0.dist > 800) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
+    if (rs.length < 4 && R0.dist > 800) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
       [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null))); }
     if (!jobs.length) return Promise.resolve(rs);
     return Promise.race([Promise.all(jobs), delay(9000).then(() => [])]).then((xs) => { const out = rs.slice();
       (xs || []).filter(Boolean).forEach((r) => { if (r._hab) { const same = out.find((x) => simR(r, x) > 0.85 && simR(x, r) > 0.85); if (same) { same.hab = true; return; } if (r.dur > R0.dur * 1.8) return; r.hab = true; out.splice(1, 0, r); return; }
-        if (r.dur > R0.dur * 1.6 || out.some((x) => simR(r, x) > 0.75)) return; if (out.length < 4) out.push(r); });   /* 0.9.33 (#381): looser — up to +60% time, ≥25% different */
+        if (r.dur > R0.dur * 1.8 || out.some((x) => simR(r, x) > 0.82)) return; if (out.length < 4) out.push(r); });   /* 0.9.37 (#473): looser still — up to +80% time, ≥18% different, so there are 2–3 ways */
       return out; }); };
   // ---- the way Tom usually drives (kept only on this phone) ----
   let HT = null;
-  const habTrace = (p, spd) => { const S = NAV.st; if (!S.active || !S.dest || spd < 5) return; HT = HT && HT.dest === S.dest ? HT : { dest: S.dest, start: p, pts: [p] }; const l = HT.pts[HT.pts.length - 1]; if (dist(l, p) >= 70) HT.pts.push(p); if (HT.pts.length > 600) HT.pts = sampleBy(HT.pts, 300); };
+  /* 0.9.37 (#472): the trace follows the destination by place, not by object — a re-route no longer starts it again */
+  const habTrace = (p, spd) => { const S = NAV.st; if (!S.active || !S.dest || spd < 5) return; const D = [+S.dest.lat, +S.dest.lon];
+    HT = HT && dist(HT.D, D) < 150 ? HT : { dest: S.dest, D, start: p, pts: [p] }; const l = HT.pts[HT.pts.length - 1]; if (dist(l, p) >= 70) HT.pts.push(p); if (HT.pts.length > 600) HT.pts = sampleBy(HT.pts, 300); };
   const habLoad = () => { try { return JSON.parse(localStorage.getItem('tc-habit') || '[]'); } catch (e) { return []; } };
-  const habSaveTrip = () => { try { if (!HT || HT.pts.length < 6) return; const d = HT.dest, D = [+d.lat, +d.lon], pts = sampleBy(HT.pts, 40).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]);
-      if (dist(pts[pts.length - 1], D) > 600) return; const A = habLoad(); const e = A.find((x) => dist(x.d, D) < 300 && dist(x.s, pts[0]) < 1500 && simR(pts, x.pts, 60) > 0.8 && simR(x.pts, pts, 60) > 0.8);
+  let habLast = null;
+  /* 0.9.37 (#472): one place that learns a drive — from a guided trip that arrived, and from every drive the trip log records (drive, then parked
+     more than 3 minutes), guided or not. Looser matching (150 m, ~70 % the same way, start within 2 km) so the same drive adds up instead of
+     making a new entry each time. */
+  const habLearn = (raw, D, why) => { try { if (!raw || raw.length < 6 || !D) return null;
+      const pts = sampleBy(raw, 40).map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]);
+      if (dist(pts[pts.length - 1], D) > 600) return null;
+      let km = 0; for (let i = 1; i < pts.length; i++) km += dist(pts[i - 1], pts[i]); if (km < 1500) return null;
+      if (habLast && Date.now() - habLast.t < 15 * 60000 && dist(habLast.D, D) < 300) return null;   /* the same drive told twice (arrived, then parked) */
+      const A = habLoad(); const e = A.find((x) => dist(x.d, D) < 300 && dist(x.s, pts[0]) < 2000 && simR(pts, x.pts, 150) > 0.7 && simR(x.pts, pts, 150) > 0.7);
       if (e) { e.n = (e.n || 1) + 1; e.t = Date.now(); e.pts = pts; } else A.push({ d: D, s: pts[0], pts, n: 1, t: Date.now() });
-      A.sort((x, y) => y.t - x.t); localStorage.setItem('tc-habit', JSON.stringify(A.slice(0, 40))); } catch (e) {} HT = null; };
-  const habFind = (a, b) => { const A = habLoad().filter((x) => dist(x.d, b) < 300 && dist(x.s, a) < 1500 && (x.n || 1) >= 2); A.sort((x, y) => (y.n - x.n) || (y.t - x.t)); return A[0] || null; };
+      A.sort((x, y) => y.t - x.t); localStorage.setItem('tc-habit', JSON.stringify(A.slice(0, 40))); habLast = { t: Date.now(), D };
+      const n = e ? e.n : 1; NAV.logEvt && NAV.logEvt('habit', (why || '') + ' n=' + n);
+      return n; } catch (e) { return null; } };
+  const habSaveTrip = () => { if (HT) habLearn(HT.pts, HT.D, 'arrive'); HT = null; };
+  const habFind = (a, b) => { const A = habLoad().filter((x) => dist(x.d, b) < 300 && dist(x.s, a) < 2000 && (x.n || 1) >= 2); A.sort((x, y) => (y.n - x.n) || (y.t - x.t)); return A[0] || null; };
+  NAV._habLearn = habLearn;
+  NAV._habReset = () => { habLast = null; };
+  /* Cài Đặt › Dẫn Đường: see and delete the familiar ways one by one */
+  NAV.habList = () => habLoad().map((x, i) => ({ i, n: x.n || 1, t: x.t, d: x.d, s: x.s, name: x.name || '' }));
+  NAV.habDel = (i) => { const A = habLoad(); A.splice(i, 1); try { localStorage.setItem('tc-habit', JSON.stringify(A)); } catch (e) {} };
+  NAV.habName = (i, nm) => { const A = habLoad(); if (A[i]) { A[i].name = nm; try { localStorage.setItem('tc-habit', JSON.stringify(A)); } catch (e) {} } };
   NAV.habClear = () => { try { localStorage.removeItem('tc-habit'); } catch (e) {} };
   NAV.habCount = () => habLoad().length;
   const onHabit = (p) => { const S = NAV.st; if (!S.dest) return false; const A = habLoad().filter((x) => dist(x.d, [+S.dest.lat, +S.dest.lon]) < 300); return A.some((x) => nearLine(p, x.pts, 60)); };
@@ -1230,6 +1275,9 @@
       H.trips.unshift({ t0: s.t0, t1: Date.now(), from: s.from, to, km: +s.km.toFixed(1), pts: simplify(s.pts, 35) }); H.trips = H.trips.slice(0, 300);
       try { NAV.tripSave({ t0: s.t0, t1: Date.now(), from: s.from, to, km: +s.km.toFixed(1) }); } catch (e) {}   // 0.9.20 (#220)
       const k = pkey(p), pl = H.places[k] || { name, lat: p[0], lon: p[1], n: 0 }; pl.n++; pl.last = Date.now(); if (!pl.name || pl.name === 'Chỗ đậu xe') pl.name = name; H.places[k] = pl;
+      /* 0.9.37 (#472): every drive teaches the familiar ways, not only guided ones */
+      { const n = habLearn(s.pts.concat([p]), p, 'trip'); if (n) { const A = habLoad(), e = A.find((x) => dist(x.d, p) < 300); if (e && !e.name) { e.name = name; try { localStorage.setItem('tc-habit', JSON.stringify(A)); } catch (er) {} }
+        if (n >= 2) { toast('⭐ Đã học đường tới ' + name + ' (lần ' + n + ')'); NAV.logEvt && NAV.logEvt('habit-learn', name + ' lần ' + n); } } }
       if ((NAV.cfg.parkMode || 'auto') === 'auto') H.park = { lat: p[0], lon: p[1], t: Date.now(), name };   // #154: only when set to auto
       saveH(); redraw();
     };
@@ -1454,6 +1502,21 @@
     else if (o.type === 'avoid' && o.area) { NAV.cfg.avoidArea = o.area; const p = carLL(); if (p) reroute(p, null); setTimeout(() => { NAV.cfg.avoidArea = null; }, 60000); }
     redraw(); };
   NAV.hzDismiss = () => { HZ.offer = null; redraw(); };
+  /* 0.9.37 (#473): "Đường khác" while guiding — 2–3 other ways from where the car is, drawn for 40 s; tap one to take it */
+  NAV.otherWays = () => { const S = NAV.st, R = S.route, p = carLL(); if (!S.active || !R || !p) return Promise.resolve([]);
+    const passedLegs = R.steps.slice(0, S.next).filter((x) => x.wp).length, rest = S.wps.slice(1 + passedLegs); if (!rest.length) return Promise.resolve([]);
+    toast('Đang tìm đường khác…');
+    const wps = [{ name: 'Vị trí của Tom', lat: p[0], lon: p[1] }].concat(rest);
+    return NAV.route(wps, NAV.cfg.avoid, Car.brg).then((rs) => moreRoutes(wps, rs)).then((rs) => { if (!S.active) return [];
+      const others = rs.filter((r) => simR(r, R) < 0.85 || simR(R, r) < 0.85).slice(0, 3);
+      if (!others.length) { toast('Không có đường khác hợp lý — đường đang đi là tốt nhất'); return []; }
+      S.altsLive = others; S.altsLiveAt = Date.now(); S.altsWps = wps; fittedSig = ''; lastSig = ''; redraw();
+      toast('Có ' + others.length + ' đường khác — bấm vào đường trên bản đồ để đổi'); setTimeout(() => { if (S.altsLive === others) { S.altsLive = null; lastSig = ''; redraw(); } }, 40000);
+      return others; }).catch(() => { toast('Mạng chậm — chưa tìm được đường khác'); return []; }); };
+  NAV.altTake = (i) => { const S = NAV.st, r = S.altsLive && S.altsLive[i]; if (!r || !S.active) return;
+    S.route = r; S.alts = [r]; S.wps = S.altsWps; S.altsLive = null; S.idx = 0; S.along = null; S.said = {}; S.next = 1; S.off = 0; S.offRoute = false; S.snap = null; fittedSig = ''; lastSig = '';
+    S.remain = r.dist; S.remainDur = r.dur; NAV.logEvt && NAV.logEvt('route', 'other way ' + Math.round(r.dist) + 'm'); logSteps(r); say(VEN() ? 'Route changed' : 'Dạ, đã đổi đường'); redraw(); };
+  NAV.altDebug = () => ({ drawn: NAV.__altDrawn || 0, labels: [...document.querySelectorAll('.alt37')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }) });
   NAV.hzBannerX = () => { HZ.banner = null; redraw(); };
   // timers: traffic every 4 min while driving / navigating; hazards every 5 min; faster-route check every 5 min
   const due = (k, ms) => { const now = Date.now(); if (now - (HZ.at[k] || 0) < ms) return false; HZ.at[k] = now; return true; };

@@ -1,0 +1,81 @@
+package com.tomstechsolutions.car
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.util.Base64
+import org.json.JSONArray
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+/**
+ * 0.9.37 (#468): each station's own logo (the "favicon" the free radio directory keeps), fetched once and kept in the phone,
+ * so the station list shows logos without using data again. A station with no logo gets the initials circle on the web side.
+ */
+object Logos {
+    private lateinit var dir: File
+    private lateinit var app: Context
+    private val q = Executors.newSingleThreadExecutor()
+    private val busy = HashSet<String>()
+    private val mem = HashMap<String, String>()
+    private var ua = "TomsCar"
+    private val hosts = listOf("de1.api.radio-browser.info", "nl1.api.radio-browser.info", "at1.api.radio-browser.info", "de2.api.radio-browser.info")
+
+    fun init(c: Context, userAgent: String) { app = c.applicationContext; ua = userAgent; dir = File(app.filesDir, "logos").apply { mkdirs() } }
+    private fun key(name: String) = Integer.toHexString(name.lowercase().trim().hashCode())
+    private val prefs by lazy { app.getSharedPreferences("tc_logos", Context.MODE_PRIVATE) }
+
+    /** The logo as a data: address if it is in the phone; otherwise "" and it is fetched in the background. */
+    @Synchronized fun img(name: String, query: String, favicon: String = ""): String {
+        if (!::dir.isInitialized || name.isBlank()) return ""
+        val k = key(name)
+        mem[k]?.let { return it }
+        val f = File(dir, "$k.png")
+        if (f.exists() && f.length() > 0) { val d = "data:image/png;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP); mem[k] = d; return d }
+        val tried = prefs.getLong("t_$k", 0L)
+        if (System.currentTimeMillis() - tried > 7 * 24 * 3600_000L && busy.add(k)) q.execute { try { fetch(k, query.ifBlank { name }, favicon) } finally { synchronized(this) { busy.remove(k) } } }
+        return ""
+    }
+
+    private fun get(u: String, t: Int = 9000): ByteArray? {
+        var url = u; var hops = 0
+        while (hops < 6) {
+            val c = URL(url).openConnection() as HttpURLConnection
+            c.instanceFollowRedirects = false; c.connectTimeout = t; c.readTimeout = t; c.setRequestProperty("User-Agent", ua)
+            try {
+                val code = c.responseCode
+                if (code in 300..399) { url = URL(URL(url), c.getHeaderField("Location")).toString(); hops++; continue }
+                if (code >= 400) return null
+                val len = c.contentLength; if (len > 600_000) return null
+                return c.inputStream.use { it.readBytes() }.takeIf { it.size <= 600_000 }
+            } finally { c.disconnect() }
+        }
+        return null
+    }
+
+    private fun fetch(k: String, query: String, fav0: String) {
+        prefs.edit().putLong("t_$k", System.currentTimeMillis()).apply()
+        var fav = fav0
+        if (fav.isBlank()) for (h in hosts) {
+            try {
+                val a = JSONArray(String(get("https://$h/json/stations/search?name=${java.net.URLEncoder.encode(query, "UTF-8")}&countrycode=AU&hidebroken=true&order=votes&reverse=true&limit=8") ?: continue, Charsets.UTF_8))
+                for (i in 0 until a.length()) { val f = a.getJSONObject(i).optString("favicon"); if (f.startsWith("http")) { fav = f; break } }
+                break
+            } catch (_: Exception) {}
+        }
+        if (fav.isBlank()) return
+        val bytes = try { get(fav) } catch (_: Exception) { null } ?: return
+        val b = try { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) } catch (_: Throwable) { null } ?: return
+        if (b.width < 16 || b.height < 16) return
+        val px = 96; val sc = minOf(px.toFloat() / b.width, px.toFloat() / b.height)
+        val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(out); val w = b.width * sc; val h = b.height * sc
+        cv.drawBitmap(Bitmap.createScaledBitmap(b, maxOf(1, w.toInt()), maxOf(1, h.toInt()), true), (px - w) / 2f, (px - h) / 2f, null)
+        val bo = ByteArrayOutputStream(); out.compress(Bitmap.CompressFormat.PNG, 100, bo)
+        File(dir, "$k.png").writeBytes(bo.toByteArray())
+    }
+}

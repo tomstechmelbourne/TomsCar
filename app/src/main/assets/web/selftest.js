@@ -170,7 +170,7 @@
   setInterval(() => run("open"), 6e5);
 })();
 window.tcOverlapCheck = function() {
-  const SEL = [".samwx", "#tcdevpill", ".gobox", ".tabrow > .tab3", '[data-fly="r"][data-zone] > *', "#tcspp", "#tcbar", ".nvtop", ".arrdone", "#tcchiprow > *", "#tcnavchips > *", ".dimbox:not(.tcdisc) > *", ".etarnd > *", ".navchip", "#tc36rain"];
+  const SEL = [".samwx", "#tcdevpill", ".gobox", ".tabrow > .tab3", '[data-fly="r"][data-zone] > *', "#tcspp", "#tcbar", ".nvtop", ".arrdone", "#tcchiprow > *", "#tcnavchips > *", ".dimbox:not(.tcdisc) > *", ".etarnd > *", ".navchip", "#tc36rain", "#tc37sugg"];
   const vis = (e) => {
     if (!e.offsetParent && getComputedStyle(e).position !== "fixed") return false;
     const c = getComputedStyle(e);
@@ -223,6 +223,42 @@ window.tcOverlapCheck = function() {
   }
   return out.slice(0, 12);
 };
+window.tcTextCutCheck = function() {
+  const out = [], vis = (e) => {
+    if (!e.offsetParent) return false;
+    const c = getComputedStyle(e);
+    if (c.visibility === "hidden" || +c.opacity < 0.2) return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 4 && r.height > 4;
+  };
+  const roots = ["#tcbar", ".samwx", "#tcdevpill", ".gobox", ".nvtop", ".arrdone", "#tcchiprow", "#tcnavchips", '[data-fly="r"][data-zone]', ".tabrow", '[role="menu"]', "#tc37rp"].map((q) => [...document.querySelectorAll(q)]).flat().filter(vis);
+  const seen = /* @__PURE__ */ new Set();
+  roots.forEach((R) => R.querySelectorAll("button").forEach((b) => {
+    if (seen.has(b) || !vis(b)) return;
+    seen.add(b);
+    const t = (b.textContent || "").trim();
+    if (!t || b.querySelector(".mq")) return;
+    const c = getComputedStyle(b), clip = c.overflow !== "visible" || c.textOverflow === "ellipsis";
+    if (clip && b.scrollWidth > b.clientWidth + 1) out.push('ch\u1EEF n\xFAt b\u1ECB c\u1EAFt: "' + t.slice(0, 20) + '"');
+    const r = b.getBoundingClientRect();
+    for (let q = b.parentElement; q && q !== document.body; q = q.parentElement) {
+      const qc = getComputedStyle(q);
+      if (qc.overflow === "visible") continue;
+      const Q = q.getBoundingClientRect();
+      if (r.left < Q.left - 1 || r.right > Q.right + 1 || r.top < Q.top - 1 || r.bottom > Q.bottom + 1) {
+        out.push('n\xFAt b\u1ECB che: "' + t.slice(0, 20) + '"');
+        break;
+      }
+      if (q.id === "tcbar" || q.id === "ui") break;
+    }
+  }));
+  document.querySelectorAll("#tcbar .mq").forEach((m) => {
+    if (!vis(m)) return;
+    const w = m.parentElement, c = getComputedStyle(m);
+    if (!m.classList.contains("run") && m.scrollWidth > w.clientWidth + 2 && c.textOverflow !== "ellipsis") out.push('t\xEAn b\xE0i b\u1ECB c\u1EAFt c\u1EE5t: "' + m.textContent.trim().slice(0, 20) + '"');
+  });
+  return out.slice(0, 10);
+};
 window.tcAlignCheck = function() {
   const out = [], vis = (e) => e && e.offsetParent && e.getBoundingClientRect().width > 4, cx = (r) => (r.left + r.right) / 2, k = window.__stageScale || 1;
   const col = document.querySelector('#ui [data-fly="r"][data-zone]'), spp = document.getElementById("tcspp");
@@ -256,7 +292,7 @@ window.tcAlignCheck = function() {
 window.tcTour = function(arg) {
   window.__tcTourOn = true;
   try {
-    localStorage.setItem("tc-new36seen", "1");
+    localStorage.setItem("tc-new37seen", "1");
   } catch (e) {
   }
   {
@@ -307,6 +343,14 @@ window.tcTour = function(arg) {
       chk("locate", dm(c, car) < 200 && z >= 14.5, Math.round(dm(c, car)) + " m, zoom " + z.toFixed(1));
       mark("b-locate");
       await sleep(3e3);
+      {
+        let md = N.mapDebug();
+        for (let t = 0; t < 20 && !(md.feats > 0 || md.tiles > 0); t++) {
+          await sleep(500);
+          md = N.mapDebug();
+        }
+        chk("map-has-picture", md.shown && (md.feats > 0 || md.tiles > 0), md.engine + " " + md.style + " features " + md.feats + " tiles " + md.tiles + " " + md.w + "x" + md.h);
+      }
       try {
         await N.plan([{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: car[0], lon: car[1] }, { name: "Caroline Springs Square", lat: -37.7286, lon: 144.7405 }], { name: "Caroline Springs Square" });
       } catch (e) {
@@ -315,6 +359,94 @@ window.tcTour = function(arg) {
       chk("route-preview", !!(N.st.route && !N.st.active), N.st.route ? Math.round(N.st.route.dist) + " m" : N.st.err || "no route");
       mark("b-preview");
       await sleep(3e3);
+      chk("route-drawn", N.mapDebug().route, "route line on the map: " + N.mapDebug().route);
+      {
+        let ad = N.altDebug();
+        for (let t = 0; t < 24 && ad.drawn < 1; t++) {
+          await sleep(500);
+          ad = N.altDebug();
+        }
+        const L = ad.labels;
+        let ovl = 0;
+        for (let i3 = 0; i3 < L.length; i3++) for (let j = i3 + 1; j < L.length; j++) {
+          const w = Math.min(L[i3][2], L[j][2]) - Math.max(L[i3][0], L[j][0]), h = Math.min(L[i3][3], L[j][3]) - Math.max(L[i3][1], L[j][1]);
+          if (w > 2 && h > 2) ovl++;
+        }
+        chk("other-routes-drawn", ad.drawn >= 1 && ovl === 0, ad.drawn + " other ways, " + L.length + " labels, " + ovl + " overlapping");
+        mark("b-alts");
+        await sleep(2500);
+      }
+      {
+        let okH = false, det = "";
+        try {
+          const R0 = N.st.route, D = [-37.7286, 144.7405];
+          N._habReset();
+          N._habLearn(R0.pts, D, "test");
+          N._habReset();
+          const n = N._habLearn(R0.pts, D, "test");
+          N._habReset();
+          await N.plan([{ name: "V\u1ECB tr\xED c\u1EE7a Tom", lat: car[0], lon: car[1] }, { name: "Caroline Springs Square", lat: D[0], lon: D[1] }], { name: "Caroline Springs Square" });
+          for (let t = 0; t < 24 && !okH; t++) {
+            await sleep(500);
+            okH = (N.st.alts || []).some((r) => r.hab);
+          }
+          det = "learned n=" + n + ", \u2B50 in preview: " + okH;
+          const Lh = N.habList();
+          const ix = Lh.findIndex((h) => Math.abs(h.d[0] - D[0]) < 3e-3 && Math.abs(h.d[1] - D[1]) < 3e-3);
+          if (ix >= 0) N.habDel(ix);
+        } catch (e) {
+          det = "error " + e;
+        }
+        chk("habit-route-offered", okH, det);
+        mark("b-habit");
+        await sleep(2500);
+      }
+      {
+        const want = { topo: "topo", sat: "sat", auto: "" }, bad = [];
+        for (const st of ["topo", "sat", "auto"]) {
+          try {
+            u.setS("mapStyle", st);
+          } catch (e) {
+          }
+          let md = N.mapDebug();
+          for (let t = 0; t < 16; t++) {
+            await sleep(500);
+            md = N.mapDebug();
+            if ((!want[st] || md.style === want[st]) && (md.feats > 0 || md.tiles > 0 || md.rasterOk)) break;
+          }
+          if (want[st] && md.style !== want[st] || !(md.feats > 0 || md.tiles > 0 || md.rasterOk)) bad.push(st + "\u2192" + md.style + " f" + md.feats + " t" + md.tiles + " err" + md.tileErr);
+          if (st !== "auto") {
+            mark("b-style-" + st);
+            await sleep(2e3);
+          }
+        }
+        chk("map-style-switch", bad.length === 0, bad.length ? bad.join(" | ") : "topo, sat, liberty ok");
+      }
+      {
+        let okL = false, det = "";
+        try {
+          N.__rebuild("old");
+          let md = N.mapDebug();
+          for (let t = 0; t < 24; t++) {
+            await sleep(500);
+            md = N.mapDebug();
+            if (md.engine === "old" && md.tiles > 0 && md.route) break;
+          }
+          okL = md.engine === "old" && md.tiles > 0 && md.route;
+          det = md.engine + " tiles " + md.tiles + " route " + md.route;
+          mark("b-old-map");
+          await sleep(2500);
+          N.__rebuild("");
+          for (let t = 0; t < 24; t++) {
+            await sleep(500);
+            if (N.mapDebug().engine === "gl" && N.mapDebug().feats > 0) break;
+          }
+          det += " \xB7 back to " + N.mapDebug().engine;
+        } catch (e) {
+          det = "error " + e;
+        }
+        chk("map-fallback-leaflet", okL, det);
+      }
       N.locate(null, true);
       await sleep(4500);
       c = N.mapCenter();
@@ -359,6 +491,10 @@ window.tcTour = function(arg) {
       chk("music-plays", pl, pl ? "SBS playing" : "not playing after 15 s");
       mark("b-music");
       await sleep(3e3);
+      {
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
+        chk("music-bar-radio", pl && ov.length === 0, !pl ? "music not playing" : ov.length ? ov.join(" | ") : "ok");
+      }
       let ok8 = pl, n8 = 0;
       if (pl) {
         tcnB("mus", JSON.stringify({ cmd: "testExtKeys" }));
@@ -392,6 +528,25 @@ window.tcTour = function(arg) {
       mark("b-pause");
       await sleep(1500);
       tcnB("mus", JSON.stringify({ cmd: "pause" }));
+      const FK = [
+        ["radio-long", { builtin: true, kind: "radio", station: "ABC Radio Melbourne 774 AM Tr\u1EF1c Ti\u1EBFp", title: "ABC Radio Melbourne 774 AM Tr\u1EF1c Ti\u1EBFp", playing: true, rfav: true }, "radio"],
+        ["music", { builtin: true, kind: "track", title: "H\u1EA1 Tr\u1EAFng (Live at Sydney Opera House 2019)", artist: "Kh\xE1nh Ly", playing: true, dur: 24e4, pos: 6e4 }, "music"],
+        ["podcast", { builtin: true, kind: "podcast", title: "SBS Vi\u1EC7t ng\u1EEF \u2014 B\u1EA3n tin th\u1EDDi s\u1EF1 t\u1ED1i th\u1EE9 N\u0103m", artist: "SBS Vietnamese", playing: true, dur: 15e5, pos: 3e5 }, "podcast"]
+      ];
+      for (const [nm, md, src] of FK) {
+        window.__tcMediaFake = md;
+        window.__tcPlaySrc = src;
+        try {
+          u.setState({ src, tick37: Date.now() });
+        } catch (e) {
+        }
+        await sleep(2500);
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
+        chk("music-bar-" + nm, ov.length === 0, ov.length ? ov.join(" | ") : "ok");
+        mark("b-bar-" + nm);
+        await sleep(2500);
+      }
+      window.__tcMediaFake = null;
       mark("end");
     })();
     return;

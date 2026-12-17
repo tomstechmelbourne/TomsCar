@@ -32,6 +32,7 @@ class MusicService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setLoadControl(load)
+            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(TapFactory(this)))   /* 0.9.37 (#463): tap:// = the radio kept in memory */
             .build()
         Boost.attachMusic(p.audioSessionId)   // 0.9.28 (#329/#321)
         p.addListener(object : Player.Listener {
