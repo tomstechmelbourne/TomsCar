@@ -232,10 +232,11 @@ window.tcTour = function (arg) {
         chk('bar-colors-contrast', bad.length === 0 && op < 0.5 && lo && dim && ov.length === 0, 'lowest per colour: ' + out.join(', ') + ' · slider 45% → --bxop ' + op + (ov.length ? ' · ' + ov.join(' | ') : ''));
         try { u.setS('barCol', 'blue'); u.setS('boxOp', 100); } catch (e) {} await sleep(800); }
       /* 0.9.38 (#481): no idle screen while Cài Đặt is open (and it does come on the home screen, so the test is real) */
-      { let inSet = null, onHome = null; try { u.setS('idleOn', true); u.setS('idleMin', 1); u.setState({ scr: 'settings', grp: 'gd', last: Date.now() - 300000, idleOn: false, clkBig: false }); await sleep(3000); inSet = !!window.__idleOn;
-          u.setState({ scr: 'home', last: Date.now() - 300000 }); await sleep(3000); onHome = !!window.__idleOn; mark('b-idle-home'); await sleep(3000); } catch (e) {}
+      { let inSet = null, onHome = null; try { u.setS('idleOn', true); u.setS('idleMin', 1); u.__busyAt = 0; u.setState({ scr: 'settings', grp: 'gd', last: Date.now() - 300000, idleOn: false, clkBig: false, mpOpen: false }); await sleep(3000); inSet = !!window.__idleOn;
+          u.__busyAt = 0; u.setState({ scr: 'home', last: Date.now() - 300000, mpOpen: false }); await sleep(3000); onHome = !!window.__idleOn;
+          var why = 'edit open ' + (window.__tcEditOpen && window.__tcEditOpen()) + ', route ' + !!(N.st && (N.st.active || N.st.route)) + ', speed ' + ((u.state.live || {}).speed || 0) + ', idleOn ' + (u.state.set || {}).idleOn; mark('b-idle-home'); await sleep(3000); } catch (e) {}
         try { if (window.__idleClose) window.__idleClose(); u.setS('idleMin', 3); } catch (e) {}
-        chk('idle-not-in-settings', inSet === false && onHome === true, 'in Cài Đặt: ' + inSet + ' · on the home screen: ' + onHome); await sleep(1500); }
+        chk('idle-not-in-settings', inSet === false && onHome === true, 'in Cài Đặt: ' + inSet + ' · on the home screen: ' + onHome + (onHome ? '' : ' · ' + (typeof why !== 'undefined' ? why : ''))); await sleep(1500); }
       /* 0.9.38 (#479 #480): the 3D sky and the big globe draw a picture */
       for (const [nm, st] of [['idle-sky-3d', 'sky'], ['idle-globe', 'g3m1']]) { let det = 'no picture'; try { u.setS('idleLayout', st); u.setState({ idleOn: true, idleAt: Date.now() }); await sleep(4500);
           const cv = document.querySelector('#tcidle canvas.i5cv'); if (cv) { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let mn = 255, mx = 0; for (let p = 0; p < d.length; p += 4 * 997) { const v = (d[p] + d[p + 1] + d[p + 2]) / 3; if (v < mn) mn = v; if (v > mx) mx = v; } det = cv.width + 'x' + cv.height + ' range ' + Math.round(mn) + '–' + Math.round(mx); chk(nm, mx - mn > 40, det); } else chk(nm, false, det); } catch (e) { chk(nm, false, 'error ' + e); }

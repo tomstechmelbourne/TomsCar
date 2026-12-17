@@ -242,6 +242,15 @@ def main():
                 how[src_] = how.get(src_, 0) + 1
             else:
                 miss.append(name)
+    # same brand, same logo (ABC local stations, SEN, Triple M, Radio Paradise ...)
+    BRAND = ['Radio Paradise', 'Triple M', 'ABC', 'SEN', 'Gold', 'Magic']
+    have = {n: key(n) for n in [s['n'] for s in todo] if n not in miss}
+    for n in list(miss):
+        br = next((b for b in BRAND if n.startswith(b + ' ') or n.startswith(b + ' –')), None)
+        src_n = next((h for h in have if br and h.startswith(br)), None) if br else None
+        if src_n:
+            open(os.path.join(out, key(n) + '.png'), 'wb').write(open(os.path.join(out, have[src_n] + '.png'), 'rb').read())
+            miss.remove(n); got += 1; how['same brand'] = how.get('same brand', 0) + 1
     open(os.path.join(out, 'missing.txt'), 'w', encoding='utf-8').write('\n'.join(miss) + '\n')
     print('[logos] %d / %d stations have a logo (%s) in %.0f s' % (got, len(todo), ', '.join('%s %d' % kv for kv in how.items()), time.time() - t0))
     print('[logos] missing %d: %s' % (len(miss), ' | '.join(miss)))

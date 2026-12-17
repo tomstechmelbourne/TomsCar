@@ -598,12 +598,15 @@ window.tcTour = function(arg) {
         try {
           u.setS("idleOn", true);
           u.setS("idleMin", 1);
-          u.setState({ scr: "settings", grp: "gd", last: Date.now() - 3e5, idleOn: false, clkBig: false });
+          u.__busyAt = 0;
+          u.setState({ scr: "settings", grp: "gd", last: Date.now() - 3e5, idleOn: false, clkBig: false, mpOpen: false });
           await sleep(3e3);
           inSet = !!window.__idleOn;
-          u.setState({ scr: "home", last: Date.now() - 3e5 });
+          u.__busyAt = 0;
+          u.setState({ scr: "home", last: Date.now() - 3e5, mpOpen: false });
           await sleep(3e3);
           onHome = !!window.__idleOn;
+          var why = "edit open " + (window.__tcEditOpen && window.__tcEditOpen()) + ", route " + !!(N.st && (N.st.active || N.st.route)) + ", speed " + ((u.state.live || {}).speed || 0) + ", idleOn " + (u.state.set || {}).idleOn;
           mark("b-idle-home");
           await sleep(3e3);
         } catch (e) {
@@ -613,7 +616,7 @@ window.tcTour = function(arg) {
           u.setS("idleMin", 3);
         } catch (e) {
         }
-        chk("idle-not-in-settings", inSet === false && onHome === true, "in C\xE0i \u0110\u1EB7t: " + inSet + " \xB7 on the home screen: " + onHome);
+        chk("idle-not-in-settings", inSet === false && onHome === true, "in C\xE0i \u0110\u1EB7t: " + inSet + " \xB7 on the home screen: " + onHome + (onHome ? "" : " \xB7 " + (typeof why !== "undefined" ? why : "")));
         await sleep(1500);
       }
       for (const [nm, st] of [["idle-sky-3d", "sky"], ["idle-globe", "g3m1"]]) {
