@@ -7161,13 +7161,13 @@ window.__AppComp = (function() {
         srcMenuOn: !!S.srcMenu,
         srcMenuOnA: S.srcMenu ? "true" : "false",
         srcCurL: (() => {
-          const pk = playing && window.__tcPlaySrc ? window.__tcPlaySrc : APP && LV.radio && LV.radio.playing ? "radio" : S.src;
+          const pk = MD && MD.builtin && MD.kind ? { radio: "radio", podcast: "podcast", track: "music" }[MD.kind] || S.src : playing && window.__tcPlaySrc ? window.__tcPlaySrc : APP && LV.radio && LV.radio.playing ? "radio" : S.src;
           return { music: "Nh\u1EA1c", radio: "Radio", podcast: "Podcast" }[pk] || "Nh\u1EA1c";
         })(),
         srcMenuX: 760,
         srcMenuTap: () => self.setState({ srcMenu: !S.srcMenu }),
         srcMenu: [["music", "Nh\u1EA1c"], ["radio", "Radio"], ["podcast", "Podcast"]].map(([k, l]) => {
-          const pk = playing && window.__tcPlaySrc ? window.__tcPlaySrc : APP && LV.radio && LV.radio.playing ? "radio" : S.src, on = pk === k;
+          const pk = MD && MD.builtin && MD.kind ? { radio: "radio", podcast: "podcast", track: "music" }[MD.kind] || S.src : playing && window.__tcPlaySrc ? window.__tcPlaySrc : APP && LV.radio && LV.radio.playing ? "radio" : S.src, on = pk === k;
           return { label: l, on: on ? "true" : "false", bg: on ? "#FBB040" : "#0D2C40", fg: on ? "#2A1A00" : "#E8F1F5", fw: on ? 700 : 400, tc: on ? "#FFD08A" : "#8FC3D3", ul: on ? "underline" : "none", pick: () => (APP && k === "podcast" && !BI && 0, self.setState({ src: k, srcMenu: false, mpOpen: true, mpQ: "", musDrill: null, musPod: null, mpTab: BI ? k === "radio" ? auSt === "SA" ? "adl" : "mel" : biTabs[k][0][0] : k === "radio" ? "near" : k === "music" ? "lists" : self.state.mpTab, panelAt: Date.now() })) };
         }),
         townOn: !!(S.townSign && S.now - S.townSign.at < 6e3 && S.scr === "home"),

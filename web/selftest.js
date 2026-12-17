@@ -205,7 +205,7 @@ window.tcTour = function (arg) {
       let pl = false; for (let t = 0; t < 30 && !pl; t++) { await sleep(500); const L = u.state.live || {}; pl = !!(L.media && L.media.playing); }
       chk('music-plays', pl, pl ? 'SBS playing' : 'not playing after 15 s'); mark('b-music'); await sleep(3000);
       /* 0.9.37 (#459): the music bar while a station plays (record + heart buttons shown) — nothing cut, nothing on top of anything */
-      { const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-radio', pl && ov.length === 0, !pl ? 'music not playing' : (ov.length ? ov.join(' | ') : 'ok')); }
+      { const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-radio', pl && ov.length === 0, !pl ? 'music not playing' : (ov.length ? ov.join(' | ') + ' · ' + (window.__tc37d || '') : 'ok · ' + (window.__tc37d || ''))); }
       /* 0.9.35 (#402): the head unit sends Dừng then Phát (the way Tom's Sony does) while driving — the music must not stop at all */
       let ok8 = pl, n8 = 0; if (pl) { tcnB('mus', JSON.stringify({ cmd: 'testExtKeys' })); for (let t = 0; t < 28; t++) { await sleep(250); const L = u.state.live || {}; if (!(L.media && L.media.playing)) { ok8 = false; n8++; } } }
       chk('headunit-stop-play-ignored', ok8, ok8 ? 'kept playing 7 s' : (pl ? 'stopped ' + n8 + ' times' : 'music not playing'));  mark('b-ext'); await sleep(2000);
@@ -219,7 +219,7 @@ window.tcTour = function (arg) {
         ['music', { builtin: true, kind: 'track', title: 'Hạ Trắng (Live at Sydney Opera House 2019)', artist: 'Khánh Ly', playing: true, dur: 240000, pos: 60000 }, 'music'],
         ['podcast', { builtin: true, kind: 'podcast', title: 'SBS Việt ngữ — Bản tin thời sự tối thứ Năm', artist: 'SBS Vietnamese', playing: true, dur: 1500000, pos: 300000 }, 'podcast']];
       for (const [nm, md, src] of FK) { window.__tcMediaFake = md; window.__tcPlaySrc = src; try { u.setState({ src: src, tick37: Date.now() }); } catch (e) {} await sleep(2500);
-        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-' + nm, ov.length === 0, ov.length ? ov.join(' | ') : 'ok'); mark('b-bar-' + nm); await sleep(2500); }
+        const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck()); chk('music-bar-' + nm, ov.length === 0, (ov.length ? ov.join(' | ') : 'ok') + ' · ' + (window.__tc37d || '')); mark('b-bar-' + nm); await sleep(2500); }
       window.__tcMediaFake = null; mark('end');
     })();
     return;

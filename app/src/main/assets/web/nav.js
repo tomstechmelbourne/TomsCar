@@ -599,7 +599,7 @@
     box = document.getElementById("tcmap");
     if (!box) return false;
     if (!window.GLL && NAV.cfg.engine !== "old" && performance.now() < 6e3) return false;
-    GLM = !!(window.GLL && window.GLL.ok && NAV.cfg.engine !== "old" && navigator.onLine !== false && !NAV.__glFailed);
+    GLM = !!(window.GLL && window.GLL.ok && NAV.cfg.engine !== "old" && navigator.onLine !== false && !NAV.__glFailed && !NAV.__forceOld);
     NAV.engine = GLM ? "gl" : "old";
     if (GLM) {
       Lf = window.GLL;
@@ -1390,7 +1390,7 @@
     return { engine: GLM ? "gl" : "old", style: layerKey, route: !!routeL, rasterOk, tileErr: NAV.__tileErr || 0, alts: NAV.__altDrawn || 0, feats, tiles, loaded, shown: !!NAV.__shown, w: box ? box.clientWidth : 0, h: box ? box.clientHeight : 0 };
   };
   NAV.__rebuild = (eng) => {
-    NAV.cfg.engine = eng;
+    NAV.__forceOld = eng === "old";
     NAV.__glFailed = false;
     if (!map) return;
     try {
@@ -2216,7 +2216,7 @@
       return r;
     }).catch(() => null));
     if (rs.length < 4 && R0.dist > 800) {
-      const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6e3, R0.dist * 0.14));
+      const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(R0.dist < 5e3 ? 350 : 500, Math.min(6e3, R0.dist * (R0.dist < 5e3 ? 0.2 : 0.14)));
       [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null)));
     }
     if (!jobs.length) return Promise.resolve(rs);
@@ -2234,7 +2234,7 @@
           out.splice(1, 0, r);
           return;
         }
-        if (r.dur > R0.dur * 1.8 || out.some((x) => simR(r, x) > 0.82)) return;
+        if (r.dur > R0.dur * (R0.dist < 5e3 ? 2.5 : 1.8) || out.some((x) => simR(r, x) > 0.82)) return;
         if (out.length < 4) out.push(r);
       });
       return out;

@@ -26,37 +26,42 @@
   css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill .jbbtn{width:32px!important;height:32px!important}' + Q.replace('body:','body.t37b:') + ' #tcbar.jbpill' + RB + ' > .jbbtn:nth-last-child(2){width:40px!important;height:40px!important}';
   css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill > .jbbtn[aria-expanded]{width:28px!important;height:28px!important}';
   css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill .jbbtn svg{transform:scale(.85)}';
+  /* level 3 for very small screens (the emulator, a phone held sideways) */
+  var L3 = Q.replace('body:','body.t37c:') + ' #tcbar.jbpill';
+  css += L3 + '{gap:4px!important;padding-right:8px!important}' + L3 + RB + '{gap:3px!important}' + L3 + ' .jbbtn{width:28px!important;height:28px!important}' + L3 + RB + ' > .jbbtn:nth-last-child(2){width:34px!important;height:34px!important}';
+  css += L3 + ' > .jbbtn[aria-expanded]{width:26px!important;height:26px!important}' + L3 + ' .jbbtn svg{transform:scale(.72)}' + L3 + ' .jbheart{font-size:15px!important}';
   /* the source chooser opens right above the source button */
   css += Q.replace('body:','body.s37:') + ' [role="menu"][aria-label="Chọn nguồn nghe"]{left:var(--s37l)!important;top:var(--s37t)!important;bottom:auto!important}';
 
   var px = function (e, k) { var v = parseFloat((e.style && e.style[k]) || ''); return isNaN(v) ? e.offsetWidth : v; };
   var barLay = function () {
-    [].slice.call(document.querySelectorAll('#tcbar.jbpill')).filter(function (e) { return e.offsetWidth && getComputedStyle(e).pointerEvents !== 'none'; }).slice(0, 1).forEach(function (bar) {
+    [].slice.call(document.querySelectorAll('#tcbar.jbpill')).filter(function (e) { return e.offsetWidth && !e.closest('#tcmpv'); }).slice(0, 1).forEach(function (bar) {
       var mid = bar.querySelector(':scope > div[style*="flex: 1"]'); if (!mid || !bar.offsetWidth) return;
       var pre = mid.querySelector('[aria-label^="6 nút nhớ đài"]'), src = mid.querySelector('.jbsrcb');
       var need = Math.max(src ? src.offsetWidth : 0, 96) + 6;
-      var preW = [[24, 3], [21, 3], [19, 2]];
+      var preW = [[24, 3], [21, 3], [19, 2], [16, 2]];
       /* round buttons outside the middle part, and what each level would make them */
       var btns = [].slice.call(bar.querySelectorAll('.jbbtn, .jbsrc')).filter(function (b) { return !mid.contains(b) && b.offsetWidth; });
       var rowEl = bar.querySelector(':scope' + RB), playB = rowEl ? rowEl.querySelector(':scope > .jbbtn:nth-last-child(2)') : null;
       var size = function (b, L) { var w = px(b, 'width'); if (b.classList.contains('jbsrc')) return w;
-        if (b.hasAttribute('aria-expanded') && b.parentElement === bar) return L === 0 ? w : (L === 1 ? 30 : 28);
-        if (b === playB) return L === 0 ? w : (L === 1 ? 44 : 40); return L === 0 ? w : (L === 1 ? 36 : 32); };
+        if (b.hasAttribute('aria-expanded') && b.parentElement === bar) return [w, 30, 28, 26][L];
+        if (b === playB) return [w, 44, 40, 34][L]; return [w, 36, 32, 28][L]; };
       var inRow = rowEl ? [].slice.call(rowEl.children).filter(function (c) { return c.offsetWidth; }).length : 0;
       var outer = [].slice.call(bar.children).filter(function (c) { return c.offsetWidth && getComputedStyle(c).position !== 'absolute'; }).length;
-      var gapsAt = function (L) { var g = [10, 7, 5][L], gi = [8, 6, 4][L]; return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1); };
-      var cur = document.body.classList.contains('t37b') ? 2 : (document.body.classList.contains('t37a') ? 1 : 0);
+      var gapsAt = function (L) { var g = [10, 7, 5, 4][L], gi = [8, 6, 4, 3][L]; return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1) + (L === 3 ? -4 : 0); };
+      var cl = document.body.classList, cur = cl.contains('t37c') ? 3 : cl.contains('t37b') ? 2 : (cl.contains('t37a') ? 1 : 0);
       var widthAt = function (L) { var s = 0; btns.forEach(function (b) { s += size(b, L); }); return s + gapsAt(L); };
       var midAt = function (L) { return mid.clientWidth + widthAt(cur) - widthAt(L); };
       var pick = -1, pw = 0;
-      for (var L = 0; L < 3 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
+      for (var L = 0; L < 4 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
         var n2 = pre ? Math.max(need, preW[p][0] * 6 + preW[p][1] * 5 + 6) : need;
         if (midAt(L) >= n2) { pick = L; pw = p; break; }
         if (!pre) break;
       }
-      if (pick < 0) { pick = 2; pw = preW.length - 1; }
+      if (pick < 0) { pick = 3; pw = preW.length - 1; }
+      window.__tc37d = 'bar ' + bar.offsetWidth + ' mid ' + mid.clientWidth + ' need ' + need + ' level ' + pick + ' pre ' + preW[pw][0] + ' btns ' + btns.length + ' k ' + (window.__stageScale || 1);
       /* the bar's own class and style are redrawn by the app all the time, so the level lives on <body> */
-      var B = document.body; B.classList.toggle('t37a', pick === 1); B.classList.toggle('t37b', pick === 2);
+      var B = document.body; B.classList.toggle('t37a', pick === 1); B.classList.toggle('t37b', pick === 2); B.classList.toggle('t37c', pick === 3);
       B.style.setProperty('--p37w', preW[pw][0] + 'px'); B.style.setProperty('--p37g', preW[pw][1] + 'px');
     });
     var m = document.querySelector('[role="menu"][aria-label="Chọn nguồn nghe"]'), b = document.querySelector('#tcbar .jbsrcb');
@@ -65,7 +70,7 @@
       l = Math.max(8, Math.min(l, m.offsetParent.clientWidth - m.offsetWidth - 8));
       document.body.style.setProperty('--s37l', Math.round(l) + 'px'); document.body.style.setProperty('--s37t', Math.round(t) + 'px'); document.body.classList.add('s37'); }
   };
-  setInterval(barLay, 350); window.tc37bar = barLay;
+  setInterval(function () { try { barLay(); } catch (e) { window.__tc37d = 'error ' + e; } }, 350); window.tc37bar = barLay;
 
 
   /* ---------- #467 station / channel cards: 4 across parked, 2 big ones while driving; the one playing has an orange rim ---------- */

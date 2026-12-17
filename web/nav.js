@@ -236,7 +236,7 @@
     if (map) return true;
     box = document.getElementById('tcmap'); if (!box) return false;
     if (!window.GLL && NAV.cfg.engine !== 'old' && performance.now() < 6000) return false;   // 0.9.27 (#313): MapLibre 6 loads as a module, a moment after the page
-    GLM = !!(window.GLL && window.GLL.ok && NAV.cfg.engine !== 'old' && navigator.onLine !== false && !NAV.__glFailed);
+    GLM = !!(window.GLL && window.GLL.ok && NAV.cfg.engine !== 'old' && navigator.onLine !== false && !NAV.__glFailed && !NAV.__forceOld);
     NAV.engine = GLM ? 'gl' : 'old';
     if (GLM) {
       Lf = window.GLL; wrap = box;
@@ -562,7 +562,7 @@
     try { if (GLM && map) { loaded = !!map.gl.loaded() || !!map.gl.areTilesLoaded(); feats = map.gl.queryRenderedFeatures().length; rasterOk = !!(map.gl.isStyleLoaded() && map.gl.areTilesLoaded() && (NAV.__tileErr || 0) < 4); } else if (wrap) { tiles = wrap.querySelectorAll('.leaflet-tile-loaded').length; loaded = tiles > 0; } } catch (e) {}
     return { engine: GLM ? 'gl' : 'old', style: layerKey, route: !!routeL, rasterOk, tileErr: NAV.__tileErr || 0, alts: NAV.__altDrawn || 0, feats, tiles, loaded, shown: !!NAV.__shown, w: box ? box.clientWidth : 0, h: box ? box.clientHeight : 0 }; };
   /* the old picture map (Leaflet) is what shows when the vector map cannot load — the check switches to it once and back */
-  NAV.__rebuild = (eng) => { NAV.cfg.engine = eng; NAV.__glFailed = false; if (!map) return;
+  NAV.__rebuild = (eng) => { NAV.__forceOld = eng === 'old'; NAV.__glFailed = false; if (!map) return;
     try { if (GLM) map.gl.remove(); else map.remove(); } catch (e) {}
     if (box) box.innerHTML = ''; map = null; van = null; layer = null; layerKey = ''; lastSig = ''; fittedSig = ''; routeL = routeC = routeG = trailL = passedL = null; altL = []; marks = []; passedL0 = '';
     GLM = false; loopOn = false; if (box) { box.__first = false; box.__sz = ''; } NAV.__shown = false; redraw(); };
@@ -910,12 +910,12 @@
     const R0 = rs[0], a = [+wps[0].lat, +wps[0].lon], b = [+wps[1].lat, +wps[1].lon], jobs = [];
     const hab = habFind(a, b);
     if (hab) jobs.push(osrmVia([a].concat(sampleBy(hab.pts, 5).slice(1, 4), [b])).then((r) => { r._hab = true; return r; }).catch(() => null));
-    if (rs.length < 4 && R0.dist > 800) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(500, Math.min(6000, R0.dist * 0.14));
+    if (rs.length < 4 && R0.dist > 800) { const mid = posAlong(R0, R0.dist / 2), br = bearingOf(a, b), off = Math.max(R0.dist < 5000 ? 350 : 500, Math.min(6000, R0.dist * (R0.dist < 5000 ? 0.2 : 0.14)));
       [90, -90].forEach((t) => jobs.push(osrmVia([a, destPt(mid, (br + t + 360) % 360, off), b]).catch(() => null))); }
     if (!jobs.length) return Promise.resolve(rs);
     return Promise.race([Promise.all(jobs), delay(9000).then(() => [])]).then((xs) => { const out = rs.slice();
       (xs || []).filter(Boolean).forEach((r) => { if (r._hab) { const same = out.find((x) => simR(r, x) > 0.85 && simR(x, r) > 0.85); if (same) { same.hab = true; return; } if (r.dur > R0.dur * 1.8) return; r.hab = true; out.splice(1, 0, r); return; }
-        if (r.dur > R0.dur * 1.8 || out.some((x) => simR(r, x) > 0.82)) return; if (out.length < 4) out.push(r); });   /* 0.9.37 (#473): looser still — up to +80% time, ≥18% different, so there are 2–3 ways */
+        if (r.dur > R0.dur * (R0.dist < 5000 ? 2.5 : 1.8) || out.some((x) => simR(r, x) > 0.82)) return; if (out.length < 4) out.push(r); });   /* short trips: a detour costs more in % */   /* 0.9.37 (#473): looser still — up to +80% time, ≥18% different, so there are 2–3 ways */
       return out; }); };
   // ---- the way Tom usually drives (kept only on this phone) ----
   let HT = null;

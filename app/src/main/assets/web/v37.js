@@ -20,6 +20,9 @@
   css += Q.replace("body:", "body.t37b:") + " #tcbar.jbpill .jbbtn{width:32px!important;height:32px!important}" + Q.replace("body:", "body.t37b:") + " #tcbar.jbpill" + RB + " > .jbbtn:nth-last-child(2){width:40px!important;height:40px!important}";
   css += Q.replace("body:", "body.t37b:") + " #tcbar.jbpill > .jbbtn[aria-expanded]{width:28px!important;height:28px!important}";
   css += Q.replace("body:", "body.t37b:") + " #tcbar.jbpill .jbbtn svg{transform:scale(.85)}";
+  var L3 = Q.replace("body:", "body.t37c:") + " #tcbar.jbpill";
+  css += L3 + "{gap:4px!important;padding-right:8px!important}" + L3 + RB + "{gap:3px!important}" + L3 + " .jbbtn{width:28px!important;height:28px!important}" + L3 + RB + " > .jbbtn:nth-last-child(2){width:34px!important;height:34px!important}";
+  css += L3 + " > .jbbtn[aria-expanded]{width:26px!important;height:26px!important}" + L3 + " .jbbtn svg{transform:scale(.72)}" + L3 + " .jbheart{font-size:15px!important}";
   css += Q.replace("body:", "body.s37:") + ' [role="menu"][aria-label="Ch\u1ECDn ngu\u1ED3n nghe"]{left:var(--s37l)!important;top:var(--s37t)!important;bottom:auto!important}';
   var px = function(e, k) {
     var v = parseFloat(e.style && e.style[k] || "");
@@ -27,13 +30,13 @@
   };
   var barLay = function() {
     [].slice.call(document.querySelectorAll("#tcbar.jbpill")).filter(function(e) {
-      return e.offsetWidth && getComputedStyle(e).pointerEvents !== "none";
+      return e.offsetWidth && !e.closest("#tcmpv");
     }).slice(0, 1).forEach(function(bar) {
       var mid = bar.querySelector(':scope > div[style*="flex: 1"]');
       if (!mid || !bar.offsetWidth) return;
       var pre = mid.querySelector('[aria-label^="6 n\xFAt nh\u1EDB \u0111\xE0i"]'), src = mid.querySelector(".jbsrcb");
       var need = Math.max(src ? src.offsetWidth : 0, 96) + 6;
-      var preW = [[24, 3], [21, 3], [19, 2]];
+      var preW = [[24, 3], [21, 3], [19, 2], [16, 2]];
       var btns = [].slice.call(bar.querySelectorAll(".jbbtn, .jbsrc")).filter(function(b2) {
         return !mid.contains(b2) && b2.offsetWidth;
       });
@@ -41,9 +44,9 @@
       var size = function(b2, L2) {
         var w = px(b2, "width");
         if (b2.classList.contains("jbsrc")) return w;
-        if (b2.hasAttribute("aria-expanded") && b2.parentElement === bar) return L2 === 0 ? w : L2 === 1 ? 30 : 28;
-        if (b2 === playB) return L2 === 0 ? w : L2 === 1 ? 44 : 40;
-        return L2 === 0 ? w : L2 === 1 ? 36 : 32;
+        if (b2.hasAttribute("aria-expanded") && b2.parentElement === bar) return [w, 30, 28, 26][L2];
+        if (b2 === playB) return [w, 44, 40, 34][L2];
+        return [w, 36, 32, 28][L2];
       };
       var inRow = rowEl ? [].slice.call(rowEl.children).filter(function(c) {
         return c.offsetWidth;
@@ -52,10 +55,10 @@
         return c.offsetWidth && getComputedStyle(c).position !== "absolute";
       }).length;
       var gapsAt = function(L2) {
-        var g = [10, 7, 5][L2], gi = [8, 6, 4][L2];
-        return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1);
+        var g = [10, 7, 5, 4][L2], gi = [8, 6, 4, 3][L2];
+        return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1) + (L2 === 3 ? -4 : 0);
       };
-      var cur = document.body.classList.contains("t37b") ? 2 : document.body.classList.contains("t37a") ? 1 : 0;
+      var cl = document.body.classList, cur = cl.contains("t37c") ? 3 : cl.contains("t37b") ? 2 : cl.contains("t37a") ? 1 : 0;
       var widthAt = function(L2) {
         var s = 0;
         btns.forEach(function(b2) {
@@ -67,7 +70,7 @@
         return mid.clientWidth + widthAt(cur) - widthAt(L2);
       };
       var pick = -1, pw = 0;
-      for (var L = 0; L < 3 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
+      for (var L = 0; L < 4 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
         var n2 = pre ? Math.max(need, preW[p][0] * 6 + preW[p][1] * 5 + 6) : need;
         if (midAt(L) >= n2) {
           pick = L;
@@ -77,12 +80,14 @@
         if (!pre) break;
       }
       if (pick < 0) {
-        pick = 2;
+        pick = 3;
         pw = preW.length - 1;
       }
+      window.__tc37d = "bar " + bar.offsetWidth + " mid " + mid.clientWidth + " need " + need + " level " + pick + " pre " + preW[pw][0] + " btns " + btns.length + " k " + (window.__stageScale || 1);
       var B = document.body;
       B.classList.toggle("t37a", pick === 1);
       B.classList.toggle("t37b", pick === 2);
+      B.classList.toggle("t37c", pick === 3);
       B.style.setProperty("--p37w", preW[pw][0] + "px");
       B.style.setProperty("--p37g", preW[pw][1] + "px");
     });
@@ -96,7 +101,13 @@
       document.body.classList.add("s37");
     }
   };
-  setInterval(barLay, 350);
+  setInterval(function() {
+    try {
+      barLay();
+    } catch (e) {
+      window.__tc37d = "error " + e;
+    }
+  }, 350);
   window.tc37bar = barLay;
   ["4", "3", "2"].forEach(function(n) {
     css += Q + ' #tcmp .scrl[data-grid="' + n + '"]{display:grid!important;grid-template-columns:repeat(' + n + ",minmax(0,1fr));grid-auto-rows:min-content;align-content:start;gap:6px!important}";

@@ -493,7 +493,7 @@ window.tcTour = function(arg) {
       await sleep(3e3);
       {
         const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
-        chk("music-bar-radio", pl && ov.length === 0, !pl ? "music not playing" : ov.length ? ov.join(" | ") : "ok");
+        chk("music-bar-radio", pl && ov.length === 0, !pl ? "music not playing" : ov.length ? ov.join(" | ") + " \xB7 " + (window.__tc37d || "") : "ok \xB7 " + (window.__tc37d || ""));
       }
       let ok8 = pl, n8 = 0;
       if (pl) {
@@ -542,7 +542,7 @@ window.tcTour = function(arg) {
         }
         await sleep(2500);
         const ov = window.tcOverlapCheck().concat(window.tcTextCutCheck());
-        chk("music-bar-" + nm, ov.length === 0, ov.length ? ov.join(" | ") : "ok");
+        chk("music-bar-" + nm, ov.length === 0, (ov.length ? ov.join(" | ") : "ok") + " \xB7 " + (window.__tc37d || ""));
         mark("b-bar-" + nm);
         await sleep(2500);
       }
