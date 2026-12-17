@@ -1,0 +1,40 @@
+12-17 22:05:03.400  5863  5924 E WebViewAssetLoader: 	at WV.q6.a(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:86)
+12-17 22:05:03.400  5863  5924 E WebViewAssetLoader: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:15)
+12-17 22:05:11.266  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 7 set-gt", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:12.217  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 0 home", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:17.994  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 8 exit", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:20.139  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 1 go", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:24.927  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 9 mus-now", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:25.783  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 2 ws", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:30.266  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream5
+12-17 22:05:30.266  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream7
+12-17 22:05:30.268  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream9
+12-17 22:05:30.271  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream11
+12-17 22:05:30.274  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream13
+12-17 22:05:30.276  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream15
+12-17 22:05:30.276  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream17
+12-17 22:05:30.383  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream19
+12-17 22:05:30.385  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream21
+12-17 22:05:30.395  5863  5908 W chromium: [WARNING:spdy_session.cc(2712)] Received RST for invalid stream23
+12-17 22:05:31.920  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 10 mus-vnh", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:32.775  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 3 rt", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:38.928  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 11 mus-log", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:39.851  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 4 rt-more", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:45.933  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 12 map-topo", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:46.944  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 5 search", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:52.930  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 13 map-xl", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:53.909  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 6 settings", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:05:54.198  5863  5902 E WebViewAssetLoader: 	at WV.q6.a(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:86)
+12-17 22:05:54.198  5863  5902 E WebViewAssetLoader: 	at org.chromium.android_webview.AwContentsBackgroundThreadClient.shouldInterceptRequestFromNative(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:15)
+12-17 22:06:00.425  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 14 rd-sign", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:01.095  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 0 home", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:01.095  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 7 set-gt", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:07.237  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 15 mp-card", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:07.813  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 1 go", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:07.955  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 8 exit", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:14.256  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 16 idle-3d", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:14.798  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 2 ws", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:15.446  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 9 mus-now", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:21.284  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 17 end", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:21.903  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 3 rt", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
+12-17 22:06:22.511  5863  5863 I chromium: [INFO:CONSOLE(1167)] "[tour] 10 mus-vnh", source: https://appassets.androidplatform.net/assets/web/glue.js (1167)
