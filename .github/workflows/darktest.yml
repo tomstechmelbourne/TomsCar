@@ -30,6 +30,8 @@ jobs:
           cd /tmp && unzip -q vosk.zip && mv /tmp/vosk-model-small-en-us-0.15 $GITHUB_WORKSPACE/app/src/main/assets/model-en && echo "small-en-us-0.15" > $GITHUB_WORKSPACE/app/src/main/assets/model-en/uuid
       - name: Piper engine
         run: mkdir -p app/libs && curl -sSL --retry 4 -o app/libs/sherpa-onnx.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar
+      - name: Radio station logos (same as the real APK)
+        run: pip install pillow cairosvg > /dev/null 2>&1 || true; timeout 900 python3 tools/fetch_radio_logos.py app/src/main/assets/music/data.json app/src/main/assets/rlogos || true
       - name: Unpack signing key
         env:
           SIGN_SECRET: ${{ secrets.SIGN_SECRET }}
