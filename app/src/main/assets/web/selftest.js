@@ -604,11 +604,19 @@ window.tcTour = function(arg) {
           inSet = !!window.__idleOn;
           u.__busyAt = 0;
           u.setState({ scr: "home", last: Date.now() - 3e5, mpOpen: false });
-          await sleep(3e3);
+          for (let t = 0; t < 40 && !document.getElementById("tcidle"); t++) await sleep(100);
+          await sleep(150);
           onHome = !!window.__idleOn;
           var why = "edit open " + (window.__tcEditOpen && window.__tcEditOpen()) + ", route " + !!(N.st && (N.st.active || N.st.route)) + ", speed " + ((u.state.live || {}).speed || 0) + ", idleOn " + (u.state.set || {}).idleOn;
+          {
+            const bx = document.getElementById("tcidle"), L = document.getElementById("tcidleL");
+            if (bx && L) {
+              const r = bx.getBoundingClientRect();
+              chk("idle-fits-screen", r.right <= L.clientWidth + 2 && r.bottom <= L.clientHeight + 2, "right after it opens: " + Math.round(r.width) + "x" + Math.round(r.height) + " in " + L.clientWidth + "x" + L.clientHeight);
+            }
+          }
           mark("b-idle-home");
-          await sleep(3e3);
+          await sleep(4500);
         } catch (e) {
         }
         try {
@@ -641,7 +649,7 @@ window.tcTour = function(arg) {
           chk(nm, false, "error " + e);
         }
         mark("b-" + nm);
-        await sleep(3e3);
+        await sleep(4500);
         try {
           if (window.__idleClose) window.__idleClose();
         } catch (e) {

@@ -101,7 +101,15 @@
     const W = layer.clientWidth || innerWidth, H = layer.clientHeight || innerHeight;
     const sc = Math.min(W / 1280, H / 720);
     const sh = cur ? [[0, 0], [5, 3], [9, 6], [5, 3], [-5, -3], [-9, -6]][cur.shift || 0] : [0, 0];
-    box.style.transform = "translate(" + Math.round((W - 1280 * sc) / 2 + sh[0]) + "px," + Math.round((H - 720 * sc) / 2 + sh[1]) + "px) scale(" + sc + ")";
+    const tr = "translate(" + Math.round((W - 1280 * sc) / 2 + sh[0]) + "px," + Math.round((H - 720 * sc) / 2 + sh[1]) + "px) scale(" + sc + ")";
+    const jump = !box.__sc || Math.abs(box.__sc - sc) > 1e-3;
+    box.__sc = sc;
+    if (jump) {
+      box.style.transition = "none";
+      box.style.transform = tr;
+      void box.offsetWidth;
+      box.style.transition = "";
+    } else box.style.transform = tr;
   };
   const mkLayer = () => {
     if (layer) return;

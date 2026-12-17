@@ -233,14 +233,15 @@ window.tcTour = function (arg) {
         try { u.setS('barCol', 'blue'); u.setS('boxOp', 100); } catch (e) {} await sleep(800); }
       /* 0.9.38 (#481): no idle screen while Cài Đặt is open (and it does come on the home screen, so the test is real) */
       { let inSet = null, onHome = null; try { u.setS('idleOn', true); u.setS('idleMin', 1); u.__busyAt = 0; u.setState({ scr: 'settings', grp: 'gd', last: Date.now() - 300000, idleOn: false, clkBig: false, mpOpen: false }); await sleep(3000); inSet = !!window.__idleOn;
-          u.__busyAt = 0; u.setState({ scr: 'home', last: Date.now() - 300000, mpOpen: false }); await sleep(3000); onHome = !!window.__idleOn;
-          var why = 'edit open ' + (window.__tcEditOpen && window.__tcEditOpen()) + ', route ' + !!(N.st && (N.st.active || N.st.route)) + ', speed ' + ((u.state.live || {}).speed || 0) + ', idleOn ' + (u.state.set || {}).idleOn; mark('b-idle-home'); await sleep(3000); } catch (e) {}
+          u.__busyAt = 0; u.setState({ scr: 'home', last: Date.now() - 300000, mpOpen: false }); for (let t = 0; t < 40 && !document.getElementById('tcidle'); t++) await sleep(100); await sleep(150); onHome = !!window.__idleOn;
+          var why = 'edit open ' + (window.__tcEditOpen && window.__tcEditOpen()) + ', route ' + !!(N.st && (N.st.active || N.st.route)) + ', speed ' + ((u.state.live || {}).speed || 0) + ', idleOn ' + (u.state.set || {}).idleOn; { const bx = document.getElementById('tcidle'), L = document.getElementById('tcidleL'); if (bx && L) { const r = bx.getBoundingClientRect(); chk('idle-fits-screen', r.right <= L.clientWidth + 2 && r.bottom <= L.clientHeight + 2, 'right after it opens: ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' in ' + L.clientWidth + 'x' + L.clientHeight); } }
+          mark('b-idle-home'); await sleep(4500); } catch (e) {}
         try { if (window.__idleClose) window.__idleClose(); u.setS('idleMin', 3); } catch (e) {}
         chk('idle-not-in-settings', inSet === false && onHome === true, 'in Cài Đặt: ' + inSet + ' · on the home screen: ' + onHome + (onHome ? '' : ' · ' + (typeof why !== 'undefined' ? why : ''))); await sleep(1500); }
       /* 0.9.38 (#479 #480): the 3D sky and the big globe draw a picture */
       for (const [nm, st] of [['idle-sky-3d', 'sky'], ['idle-globe', 'g3m1']]) { let det = 'no picture'; try { u.setS('idleLayout', st); u.setState({ idleOn: true, idleAt: Date.now() }); await sleep(4500);
           const cv = document.querySelector('#tcidle canvas.i5cv'); if (cv) { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let mn = 255, mx = 0; for (let p = 0; p < d.length; p += 4 * 997) { const v = (d[p] + d[p + 1] + d[p + 2]) / 3; if (v < mn) mn = v; if (v > mx) mx = v; } det = cv.width + 'x' + cv.height + ' range ' + Math.round(mn) + '–' + Math.round(mx); chk(nm, mx - mn > 40, det); } else chk(nm, false, det); } catch (e) { chk(nm, false, 'error ' + e); }
-        mark('b-' + nm); await sleep(3000); try { if (window.__idleClose) window.__idleClose(); } catch (e) {} await sleep(800); }
+        mark('b-' + nm); await sleep(4500); try { if (window.__idleClose) window.__idleClose(); } catch (e) {} await sleep(800); }
       try { u.setS('idleLayout', 'htc'); } catch (e) {}
       /* 0.9.38 (#484 #485 #486 #487): radio panel — tabs on 2 lines without arrows, Việt Hải Ngoại in 3 groups with counts, logos */
       { try { u.setState({ src: 'radio', mpOpen: true, mpTab: 'vno', boot: null }); } catch (e) {} let L = null;

@@ -117,7 +117,10 @@
   let last = '', prevH = '', prevM = '', styleEl = null, shownAt = 0, prevS = null;
   const fitBox = () => { if (!layer || !box) return; const W = layer.clientWidth || innerWidth, H = layer.clientHeight || innerHeight;
     const sc = Math.min(W / 1280, H / 720); const sh = cur ? [[0, 0], [5, 3], [9, 6], [5, 3], [-5, -3], [-9, -6]][cur.shift || 0] : [0, 0];
-    box.style.transform = 'translate(' + Math.round((W - 1280 * sc) / 2 + sh[0]) + 'px,' + Math.round((H - 720 * sc) / 2 + sh[1]) + 'px) scale(' + sc + ')'; };
+    const tr = 'translate(' + Math.round((W - 1280 * sc) / 2 + sh[0]) + 'px,' + Math.round((H - 720 * sc) / 2 + sh[1]) + 'px) scale(' + sc + ')';
+    /* 0.9.38: the first fit (and a new screen size) is instant; only the small anti burn-in shift glides. Before, the clock flew in from 2× size for 3 s */
+    const jump = !box.__sc || Math.abs(box.__sc - sc) > 0.001; box.__sc = sc;
+    if (jump) { box.style.transition = 'none'; box.style.transform = tr; void box.offsetWidth; box.style.transition = ''; } else box.style.transform = tr; };
   const mkLayer = () => {
     if (layer) return;
     if (!styleEl) { styleEl = document.createElement('style'); styleEl.textContent = CSS + '#tcidleL{position:fixed;inset:0;z-index:99990;overflow:hidden;background:#0B1A2A;cursor:pointer;animation:tcidlein .4s ease-out}@keyframes tcidlein{from{opacity:0}to{opacity:1}}#tcidleL .bx{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform 3s ease-in-out}#tcidleL .tap{position:absolute;left:50%;top:12px;transform:translateX(-50%);font:14px Overpass,sans-serif;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5);animation:tctap 6s forwards}@keyframes tctap{0%,70%{opacity:.8}100%{opacity:0}}'; document.head.appendChild(styleEl); }
