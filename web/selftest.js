@@ -175,22 +175,22 @@ window.tcTour = function (arg) {
       /* 0.9.37 (#473): other ways drawn in their own colours, labels never on top of each other */
       { let ad = N.altDebug(); for (let t = 0; t < 24 && ad.drawn < 1; t++) { await sleep(500); ad = N.altDebug(); }
         const L = ad.labels; let ovl = 0; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const w = Math.min(L[i][2], L[j][2]) - Math.max(L[i][0], L[j][0]), h = Math.min(L[i][3], L[j][3]) - Math.max(L[i][1], L[j][1]); if (w > 2 && h > 2) ovl++; }
-        chk('other-routes-drawn', ad.drawn >= 1 && ovl === 0, ad.drawn + ' other ways, ' + L.length + ' labels, ' + ovl + ' overlapping'); mark('b-alts'); await sleep(2500); }
+        chk('other-routes-drawn', ad.drawn >= 1 && ovl === 0, ad.drawn + ' other ways, ' + L.length + ' labels, ' + ovl + ' overlapping'); mark('b-alts'); await sleep(4500); }
       /* 0.9.37 (#472): two drives the same way → the third preview offers "⭐ quen" */
       { let okH = false, det = ''; try { const R0 = N.st.route, D = [-37.7286, 144.7405]; N._habReset(); N._habLearn(R0.pts, D, 'test'); N._habReset(); const n = N._habLearn(R0.pts, D, 'test'); N._habReset();
           await N.plan([{ name: 'Vị trí của Tom', lat: car[0], lon: car[1] }, { name: 'Caroline Springs Square', lat: D[0], lon: D[1] }], { name: 'Caroline Springs Square' });
           for (let t = 0; t < 24 && !okH; t++) { await sleep(500); okH = (N.st.alts || []).some((r) => r.hab); }
           det = 'learned n=' + n + ', ⭐ in preview: ' + okH; const Lh = N.habList(); const ix = Lh.findIndex((h) => Math.abs(h.d[0] - D[0]) < 0.003 && Math.abs(h.d[1] - D[1]) < 0.003); if (ix >= 0) N.habDel(ix); } catch (e) { det = 'error ' + e; }
-        chk('habit-route-offered', okH, det); mark('b-habit'); await sleep(2500); }
+        chk('habit-route-offered', okH, det); mark('b-habit'); await sleep(4500); }
       /* 0.9.37: changing the map style (Địa Hình, Vệ Tinh, back to Liberty) keeps a picture on the map */
       { const want = { topo: 'topo', sat: 'sat', auto: '' }, bad = [];
         for (const st of ['topo', 'sat', 'auto']) { try { u.setS('mapStyle', st); } catch (e) {} let md = N.mapDebug(); for (let t = 0; t < 16; t++) { await sleep(500); md = N.mapDebug(); if ((!want[st] || md.style === want[st]) && (md.feats > 0 || md.tiles > 0 || md.rasterOk)) break; }
           if ((want[st] && md.style !== want[st]) || !(md.feats > 0 || md.tiles > 0 || md.rasterOk)) bad.push(st + '→' + md.style + ' f' + md.feats + ' t' + md.tiles + ' err' + md.tileErr);
-          if (st !== 'auto') { mark('b-style-' + st); await sleep(2000); } }
+          if (st !== 'auto') { mark('b-style-' + st); await sleep(4500); } }
         chk('map-style-switch', bad.length === 0, bad.length ? bad.join(' | ') : 'topo, sat, liberty ok'); }
       /* 0.9.37: the old picture map (used when the vector map cannot load) shows the map and the route */
       { let okL = false, det = ''; try { N.__rebuild('old'); let md = N.mapDebug(); for (let t = 0; t < 24; t++) { await sleep(500); md = N.mapDebug(); if (md.engine === 'old' && md.tiles > 0 && md.route) break; }
-          okL = md.engine === 'old' && md.tiles > 0 && md.route; det = md.engine + ' tiles ' + md.tiles + ' route ' + md.route; mark('b-old-map'); await sleep(2500);
+          okL = md.engine === 'old' && md.tiles > 0 && md.route; det = md.engine + ' tiles ' + md.tiles + ' route ' + md.route; mark('b-old-map'); await sleep(4500);
           N.__rebuild(''); for (let t = 0; t < 24; t++) { await sleep(500); if (N.mapDebug().engine === 'gl' && N.mapDebug().feats > 0) break; } det += ' · back to ' + N.mapDebug().engine; } catch (e) { det = 'error ' + e; }
         chk('map-fallback-leaflet', okL, det); }
       N.locate(null, true); await sleep(4500); c = N.mapCenter(); z = N.debug().zoom;

@@ -374,7 +374,7 @@ window.tcTour = function(arg) {
         }
         chk("other-routes-drawn", ad.drawn >= 1 && ovl === 0, ad.drawn + " other ways, " + L.length + " labels, " + ovl + " overlapping");
         mark("b-alts");
-        await sleep(2500);
+        await sleep(4500);
       }
       {
         let okH = false, det = "";
@@ -399,7 +399,7 @@ window.tcTour = function(arg) {
         }
         chk("habit-route-offered", okH, det);
         mark("b-habit");
-        await sleep(2500);
+        await sleep(4500);
       }
       {
         const want = { topo: "topo", sat: "sat", auto: "" }, bad = [];
@@ -417,7 +417,7 @@ window.tcTour = function(arg) {
           if (want[st] && md.style !== want[st] || !(md.feats > 0 || md.tiles > 0 || md.rasterOk)) bad.push(st + "\u2192" + md.style + " f" + md.feats + " t" + md.tiles + " err" + md.tileErr);
           if (st !== "auto") {
             mark("b-style-" + st);
-            await sleep(2e3);
+            await sleep(4500);
           }
         }
         chk("map-style-switch", bad.length === 0, bad.length ? bad.join(" | ") : "topo, sat, liberty ok");
@@ -435,7 +435,7 @@ window.tcTour = function(arg) {
           okL = md.engine === "old" && md.tiles > 0 && md.route;
           det = md.engine + " tiles " + md.tiles + " route " + md.route;
           mark("b-old-map");
-          await sleep(2500);
+          await sleep(4500);
           N.__rebuild("");
           for (let t = 0; t < 24; t++) {
             await sleep(500);
