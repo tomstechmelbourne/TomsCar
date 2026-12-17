@@ -19,17 +19,16 @@
   css += MB + ' [aria-label^="6 nút nhớ đài"] .jbpre{flex:0 0 var(--p37w,24px)!important;width:var(--p37w,24px)!important;max-width:none!important;min-width:0!important;padding:0!important;overflow:visible}';
   /* tight bar: level 1 and level 2 make the round buttons smaller, the play button stays the biggest */
   var RB = ' > div[style*="flex-shrink: 0"]';
-  css += Q.replace('body:','body.t37a:') + ' #tcbar.jbpill{gap:7px!important}' + Q.replace('body:','body.t37a:') + ' #tcbar.jbpill' + RB + '{gap:6px!important}';
-  css += Q.replace('body:','body.t37a:') + ' #tcbar.jbpill .jbbtn{width:36px!important;height:36px!important}' + Q.replace('body:','body.t37a:') + ' #tcbar.jbpill' + RB + ' > .jbbtn:nth-last-child(2){width:44px!important;height:44px!important}';
-  css += Q.replace('body:','body.t37a:') + ' #tcbar.jbpill > .jbbtn[aria-expanded]{width:30px!important;height:30px!important}';
-  css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill{gap:5px!important}' + Q.replace('body:','body.t37b:') + ' #tcbar.jbpill' + RB + '{gap:4px!important}';
-  css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill .jbbtn{width:32px!important;height:32px!important}' + Q.replace('body:','body.t37b:') + ' #tcbar.jbpill' + RB + ' > .jbbtn:nth-last-child(2){width:40px!important;height:40px!important}';
-  css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill > .jbbtn[aria-expanded]{width:28px!important;height:28px!important}';
-  css += Q.replace('body:','body.t37b:') + ' #tcbar.jbpill .jbbtn svg{transform:scale(.85)}';
-  /* level 3 for very small screens (the emulator, a phone held sideways) */
-  var L3 = Q.replace('body:','body.t37c:') + ' #tcbar.jbpill';
-  css += L3 + '{gap:4px!important;padding-right:8px!important}' + L3 + RB + '{gap:3px!important}' + L3 + ' .jbbtn{width:28px!important;height:28px!important}' + L3 + RB + ' > .jbbtn:nth-last-child(2){width:34px!important;height:34px!important}';
-  css += L3 + ' > .jbbtn[aria-expanded]{width:26px!important;height:26px!important}' + L3 + ' .jbbtn svg{transform:scale(.72)}' + L3 + ' .jbheart{font-size:15px!important}';
+  /* sizes per level: [round button, play button, volume button, bar gap, gap between the round buttons]; touch screens (Fold8, #431) keep bigger buttons for a finger */
+  var LV37 = { mouse: [null, [36, 44, 30, 7, 6], [32, 40, 28, 5, 4], [28, 34, 26, 4, 3]], touch: [null, [42, 48, 36, 6, 5], [38, 44, 32, 5, 4], [34, 40, 30, 4, 3]] };
+  ['mouse', 'touch'].forEach(function (mode) { ['t37a', 't37b', 't37c'].forEach(function (cls, i) { var v = LV37[mode][i + 1];
+    var B0 = Q.replace('body:', 'body.' + cls + (mode === 'touch' ? '.tc35touch' : ':not(.tc35touch)') + ':') + ' #tcbar.jbpill';
+    css += B0 + '{gap:' + v[3] + 'px!important}' + B0 + RB + '{gap:' + v[4] + 'px!important}';
+    css += B0 + ' .jbbtn{width:' + v[0] + 'px!important;height:' + v[0] + 'px!important;min-width:0!important;min-height:0!important}';
+    css += B0 + RB + ' > .jbbtn:nth-last-child(2){width:' + v[1] + 'px!important;height:' + v[1] + 'px!important}';
+    css += B0 + ' > .jbbtn[aria-expanded]{width:' + v[2] + 'px!important;height:' + v[2] + 'px!important}';
+    if (i > 0) css += B0 + ' .jbbtn svg{transform:scale(' + (i === 1 ? 0.85 : 0.75) + ')}';
+    if (i === 2) css += B0 + '{padding-right:8px!important}' + B0 + ' .jbheart{font-size:15px!important}'; }); });
   /* the source chooser opens right above the source button */
   css += Q.replace('body:','body.s37:') + ' [role="menu"][aria-label="Chọn nguồn nghe"]{left:var(--s37l)!important;top:var(--s37t)!important;bottom:auto!important}';
 
@@ -44,11 +43,12 @@
       var btns = [].slice.call(bar.querySelectorAll('.jbbtn, .jbsrc')).filter(function (b) { return !mid.contains(b) && b.offsetWidth; });
       var rowEl = bar.querySelector(':scope' + RB), playB = rowEl ? rowEl.querySelector(':scope > .jbbtn:nth-last-child(2)') : null;
       var size = function (b, L) { var w = px(b, 'width'); if (b.classList.contains('jbsrc')) return w;
-        if (b.hasAttribute('aria-expanded') && b.parentElement === bar) return [w, 30, 28, 26][L];
-        if (b === playB) return [w, 44, 40, 34][L]; return [w, 36, 32, 28][L]; };
+        var T = LV37[document.body.classList.contains('tc35touch') ? 'touch' : 'mouse'][L];
+        if (L === 0) return Math.max(w, document.body.classList.contains('tc35touch') ? 48 : 0); if (b.hasAttribute('aria-expanded') && b.parentElement === bar) return T[2];
+        if (b === playB) return T[1]; return T[0]; };
       var inRow = rowEl ? [].slice.call(rowEl.children).filter(function (c) { return c.offsetWidth; }).length : 0;
       var outer = [].slice.call(bar.children).filter(function (c) { return c.offsetWidth && getComputedStyle(c).position !== 'absolute'; }).length;
-      var gapsAt = function (L) { var g = [10, 7, 5, 4][L], gi = [8, 6, 4, 3][L]; return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1) + (L === 3 ? -4 : 0); };
+      var gapsAt = function (L) { var T = LV37[document.body.classList.contains('tc35touch') ? 'touch' : 'mouse'][L], g = L ? T[3] : 10, gi = L ? T[4] : 8; return g * Math.max(0, outer - 1) + gi * Math.max(0, inRow - 1) + (L === 3 ? -4 : 0); };
       var cl = document.body.classList, cur = cl.contains('t37c') ? 3 : cl.contains('t37b') ? 2 : (cl.contains('t37a') ? 1 : 0);
       var widthAt = function (L) { var s = 0; btns.forEach(function (b) { s += size(b, L); }); return s + gapsAt(L); };
       var midAt = function (L) { return mid.clientWidth + widthAt(cur) - widthAt(L); };
