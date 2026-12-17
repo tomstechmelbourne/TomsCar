@@ -75,14 +75,14 @@
         return mid.clientWidth + widthAt(cur) - widthAt(L2);
       };
       var pick = -1, pw = 0;
-      for (var L = 0; L < 4 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
+      var ORDER = [[0, 0], [1, 0], [2, 0], [1, 1], [2, 1], [3, 0], [3, 1], [2, 2], [3, 2], [3, 3]];
+      for (var q = 0; q < ORDER.length && pick < 0; q++) {
+        var L = ORDER[q][0], p = ORDER[q][1];
         var n2 = pre ? Math.max(need, preW[p][0] * 6 + preW[p][1] * 5 + 6) : need;
         if (midAt(L) >= n2) {
           pick = L;
           pw = p;
-          break;
-        }
-        if (!pre) break;
+        } else if (!pre && p === 0 && L === 3) break;
       }
       if (pick < 0) {
         pick = 3;

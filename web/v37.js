@@ -53,11 +53,11 @@
       var widthAt = function (L) { var s = 0; btns.forEach(function (b) { s += size(b, L); }); return s + gapsAt(L); };
       var midAt = function (L) { return mid.clientWidth + widthAt(cur) - widthAt(L); };
       var pick = -1, pw = 0;
-      for (var L = 0; L < 4 && pick < 0; L++) for (var p = 0; p < preW.length; p++) {
+      /* the station buttons stay as big as they can (a finger on the Fold8): shrink the round buttons first, the station buttons last */
+      var ORDER = [[0, 0], [1, 0], [2, 0], [1, 1], [2, 1], [3, 0], [3, 1], [2, 2], [3, 2], [3, 3]];
+      for (var q = 0; q < ORDER.length && pick < 0; q++) { var L = ORDER[q][0], p = ORDER[q][1];
         var n2 = pre ? Math.max(need, preW[p][0] * 6 + preW[p][1] * 5 + 6) : need;
-        if (midAt(L) >= n2) { pick = L; pw = p; break; }
-        if (!pre) break;
-      }
+        if (midAt(L) >= n2) { pick = L; pw = p; } else if (!pre && p === 0 && L === 3) break; }
       if (pick < 0) { pick = 3; pw = preW.length - 1; }
       window.__tc37d = 'bar ' + bar.offsetWidth + ' mid ' + mid.clientWidth + ' need ' + need + ' level ' + pick + ' pre ' + preW[pw][0] + ' btns ' + btns.length + ' k ' + (window.__stageScale || 1);
       /* the bar's own class and style are redrawn by the app all the time, so the level lives on <body> */
