@@ -60,4 +60,29 @@ def main():
         if os.path.exists(p): print('[moon]', f, os.path.getsize(p) // 1024, 'KB')
 
 
+EARTH = {   # 0.9.39 (#521): NASA Visible Earth (public domain) — the idle-screen globe at 4096 × 2048 for 2K screens
+    'earth-day4k.jpg': ['https://eoimages.gsfc.nasa.gov/images/imagerecords/73000/73909/world.topo.bathy.200412.3x5400x2700.jpg',
+                        'https://eoimages.gsfc.nasa.gov/images/imagerecords/74000/74092/world.200412.3x5400x2700.jpg'],
+    'earth-night4k.jpg': ['https://eoimages.gsfc.nasa.gov/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg',
+                          'https://eoimages.gsfc.nasa.gov/images/imagerecords/79000/79765/dnb_land_ocean_ice.2012.3600x1800.jpg'],
+}
+
+
+def earth():
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    for out, urls in EARTH.items():
+        for u in urls:
+            try:
+                req = urllib.request.Request(u, headers={'User-Agent': 'TomsCar-build/0.9.39'})
+                with urllib.request.urlopen(req, timeout=240) as r: d = r.read()
+                im = Image.open(io.BytesIO(d)).convert('RGB')
+                if im.size[0] < 3000: print('earth: small', u, im.size); continue
+                im.resize((4096, 2048), Image.LANCZOS).save(os.path.join(OUT, out), quality=86, optimize=True, progressive=True)
+                print('[earth]', out, 'from', u.rsplit('/', 1)[-1], os.path.getsize(os.path.join(OUT, out)) // 1024, 'KB'); break
+            except Exception as e:
+                print('earth: no', u.rsplit('/', 1)[-1], '-', str(e)[:120])
+
+
 main()
+earth()
