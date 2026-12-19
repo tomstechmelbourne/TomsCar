@@ -1,0 +1,18 @@
+name: moon-assets
+# 0.9.39 (#501): fetch NASA's CGI Moon Kit once and put the three moon pictures on the "moon" branch (run by hand)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ moonfetch ]
+permissions:
+  contents: write
+jobs:
+  moon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow numpy tifffile imagecodecs >/dev/null 2>&1; python3 tools/fetch_moon.py out
+      - name: put the files on the moon branch
+        run: |
+          cd out && git init -q && git checkout -q -b moon && git add . && git -c user.name=ci -c user.email=ci@x commit -qm "moon pictures" && \
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" moon
